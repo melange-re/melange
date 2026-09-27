@@ -43,6 +43,13 @@ type external_id_info = { is_relative : bool }
 
 let external_id_tbl : external_id_info Ident.Hashtbl.t = Ident.Hashtbl.create 31
 
+let local_js_bindings = String.Hashtbl.create 31
+
+let register_local_js_binding name =
+  String.Hashtbl.replace local_js_bindings ~key:name ~data:()
+
+let is_local_js_binding name = String.Hashtbl.mem local_js_bindings name
+
 (* Several optimization passes can query the same module. *)
 let missing_cmj_warnings : unit Lam_module_ident.Hashtbl.t =
   Lam_module_ident.Hashtbl.create 7
@@ -55,7 +62,8 @@ let reset () =
      In the payground, it seems we need reset more states *)
   Lam_module_ident.Hashtbl.clear cached_tbl;
   Lam_module_ident.Hashtbl.clear missing_cmj_warnings;
-  Ident.Hashtbl.clear external_id_tbl
+  Ident.Hashtbl.clear external_id_tbl;
+  String.Hashtbl.clear local_js_bindings
 
 let register_external_id id module_name =
   Ident.Hashtbl.replace external_id_tbl ~key:id

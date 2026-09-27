@@ -26,6 +26,10 @@
 
 val reset : unit -> unit
 
+val register_local_js_binding : string -> unit
+val is_local_js_binding : string -> bool
+(** JavaScript names collected during Lambda conversion, cleared by [reset]. *)
+
 val add_js_module :
   Melange_ffi.External_ffi_types.Module_bind_name.t ->
   string ->
