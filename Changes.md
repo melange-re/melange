@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: fold physical equality and inequality between float literals
+  ([#2062](https://github.com/melange-re/melange/pull/2062),
+  [#2063](https://github.com/melange-re/melange/pull/2063)).
+
 - compiler: preserve object identity of allocating constant arguments during inlining
   ([#2307](https://github.com/melange-re/melange/pull/2307),
   [#2310](https://github.com/melange-re/melange/pull/2310)).

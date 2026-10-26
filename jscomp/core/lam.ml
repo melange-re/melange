@@ -583,6 +583,10 @@ let prim ~primitive:(prim : Lam_primitive.t) ~args ~loc : t =
           Lift.bool (Lam_compat.Integer_comparison.cmp_int64 cmp a b)
       | Pintcomp cmp, Const_int a, Const_int b ->
           Lift.bool (Lam_compat.Integer_comparison.cmp_int32 cmp a.i b.i)
+      | Pintcomp Ceq, Const_float a, Const_float b ->
+          Lift.bool Float.(of_string a = of_string b)
+      | Pintcomp Cne, Const_float a, Const_float b ->
+          Lift.bool Float.(of_string a <> of_string b)
       | Pfloatcomp cmp, Const_float a, Const_float b ->
           (* FIXME: could raise? *)
           Lift.bool
