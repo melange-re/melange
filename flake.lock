@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797730532,
-        "narHash": "sha256-UUAFwHZj11VAhr74OHAtyUBIx0L2vV+oo5JnWHvJ/n0=",
+        "lastModified": 1797730537,
+        "narHash": "sha256-mj53OVlop9znWU2rBm3hakDrcwTp1ziDtdfJ2W++/EE=",
         "owner": "melange-re",
         "repo": "melange-compiler-libs",
-        "rev": "2527cf1cfc3fb67d03c889f43bf8958d62a71b2a",
+        "rev": "e496cfc0c8bb071fc32e4667e86fa782e30aa12e",
         "type": "github"
       },
       "original": {
