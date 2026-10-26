@@ -18,11 +18,11 @@ Pure negations and conditionals should fold the array length; effectful operands
   
   
   function pure_not(x) {
-    return [!x].length;
+    return 1;
   }
   
   function pure_cond(p) {
-    return [p ? 11 : 22].length;
+    return 1;
   }
   
   function effect_not(param) {
