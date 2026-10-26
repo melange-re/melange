@@ -17,11 +17,11 @@ Literal float equality must fold by value, including alternate spellings, signed
   
   
   const values = [
-    1 === 1,
-    1 !== 2,
-    0 !== -0,
     true,
-    4.94065645841e-324 !== 0,
+    true,
+    false,
+    true,
+    true,
     0 / 0 === 0 / 0
   ];
   
