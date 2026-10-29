@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: allow cross-module inlining of closed exception handlers
+  ([#2135](https://github.com/melange-re/melange/pull/2135),
+  [#2136](https://github.com/melange-re/melange/pull/2136))
+
 - compiler: protect raw JavaScript literals containing comments from
   consuming surrounding generated syntax
   ([#2220](https://github.com/melange-re/melange/pull/2220),
