@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: collect recursive-binding dependencies without scanning the entire
+  group for each binding
+  ([#2152](https://github.com/melange-re/melange/pull/2152)).
+
 - compiler: preserve exceptions raised while evaluating arguments to inlined
   functions, including bounds checks on unused arguments
   ([#2373](https://github.com/melange-re/melange/pull/2373),
