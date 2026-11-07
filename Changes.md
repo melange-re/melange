@@ -2,7 +2,8 @@ Unreleased
 ----------
 
 - runtime: read signed and endian-specific integers directly from strings,
-  avoiding a full-source copy for each fixed-width read.
+  avoiding a full-source copy for each fixed-width read
+  ([#2179](https://github.com/melange-re/melange/pull/2179)).
 
 - compiler: eliminate unused updates of freshly constructed large records
   while preserving calls that compute field values
