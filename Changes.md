@@ -55,6 +55,10 @@ Unreleased
   `String.split_on_char` performance on strings with many fields
   ([#2177](https://github.com/melange-re/melange/pull/2177))
 
+- compiler: preserve mutable values captured by immutable tuples, records,
+  variants and loop closures
+  ([#2168](https://github.com/melange-re/melange/pull/2168))
+
 - compiler: give each recursive binding its own dependency vector so independent
   recursive components remain separate
   ([#2150](https://github.com/melange-re/melange/pull/2150),
