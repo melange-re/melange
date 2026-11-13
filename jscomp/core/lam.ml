@@ -28,7 +28,7 @@ module Methname = Melange_ffi.Lam_methname
 module Tag_info = Melange_ffi.Lam_tag_info
 
 type ident = Ident.t
-type apply_status = App_na | App_infer_full | App_uncurry
+type apply_status = App_na | App_infer_full | App_uncurry | App_type_full
 
 type ap_info = {
   ap_loc : Location.t;
@@ -510,6 +510,21 @@ let global_module ~dynamic_import id = Lglobal_module { id; dynamic_import }
 let const ct : t = Lconst ct
 
 let function_ ~attr ~arity ~params ~body : t =
+  let body =
+    match (params, body) with
+    | ( [ p ],
+        Lapply
+          ({
+             ap_args = [ Lvar x ];
+             ap_info = { ap_status = App_type_full; _ };
+             _;
+           } as app) )
+      when Ident.same p x ->
+        (* Keep the runtime arity check in [Curry.__1] for a forwarding
+           function until we know the actual arity of the callee. *)
+        Lapply { app with ap_info = { app.ap_info with ap_status = App_na } }
+    | _ -> body
+  in
   Lfunction { arity; params; body; attr }
 
 let let_ kind id e body : t = Llet (kind, id, e, body)

@@ -29,6 +29,18 @@ open Import
 (* let meaningless_names  = ["*opt*"; "param";] *)
 
 let values_of_export =
+  (* Older .cmj readers only know the original application statuses. Keep
+     the type-based hint local and let importers infer arity after inlining. *)
+  let rec for_cmj (lam : Lam.t) =
+    match lam with
+    | Lapply
+        { ap_func; ap_args; ap_info = { ap_status = App_type_full; _ } as info }
+      ->
+        Lam.apply (for_cmj ap_func)
+          (List.map ~f:for_cmj ap_args)
+          { info with ap_status = App_na }
+    | _ -> Lam.inner_map lam for_cmj
+  in
   let param_map = function
     | Lam.Lfunction { params; body; _ } ->
         let _is_closed, param_map =
@@ -192,7 +204,7 @@ let values_of_export =
                         if
                           Lam_closure.is_closed
                             lambda (* TODO: seriealize more*)
-                        then Some (lambda, param_map lambda)
+                        then Some (for_cmj lambda, param_map lambda)
                         else None
                     | _ ->
                         let lam_size = Lam_analysis.size lambda in
@@ -210,7 +222,7 @@ let values_of_export =
                           Log.warn ~loc:(Loc.of_pos __POS__)
                             (Pp.textf "%s recorded for inlining @."
                                (Ident.name x));
-                          Some (lambda, param_map lambda))
+                          Some (for_cmj lambda, param_map lambda))
                         else None))
         in
         let call_summary =

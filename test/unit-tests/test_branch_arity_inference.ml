@@ -17,6 +17,7 @@ let measure ~opaque count =
         ap_tailcall = Default_tailcall;
         ap_inlined = Default_inline;
         ap_specialised = Default_specialise;
+        ap_arity = Arity_unknown;
       }
   in
   let hide value = Lambda.Lprim (Popaque, [ value ], loc) in

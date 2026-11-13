@@ -193,7 +193,8 @@ let analyze_groups ~stable_params groups =
         | None ->
             (match (ap_info.ap_status, ap_args) with
             | App_na, _ :: _ :: _ -> record_call id positions ap_args
-            | App_na, ([] | [ _ ]) | App_uncurry, _ -> block id
+            | App_na, ([] | [ _ ]) | (App_uncurry | App_type_full), _ ->
+                block id
             | App_infer_full, _ -> ());
             List.iter ap_args ~f:visit_operand)
     | Lwhile _ -> Lam_iter.iter lam ~f:(visit (inside_loop positions))
