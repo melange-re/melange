@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- compiler: hoist repeated `Curry.__n` calls out of loops and recursive
+  functions
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
