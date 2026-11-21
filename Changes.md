@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: parenthesize `typeof` results used as JavaScript property or
+  method receivers
+  ([#2219](https://github.com/melange-re/melange/pull/2219),
+  [#2223](https://github.com/melange-re/melange/pull/2223))
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
