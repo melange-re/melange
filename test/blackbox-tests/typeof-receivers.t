@@ -16,11 +16,11 @@ Property and method access must target the typeof result: expect 6 and STRING.
   
   
   function len(x) {
-    return typeof x.length;
+    return (typeof x).length;
   }
   
   function up(x) {
-    return typeof x.toUpperCase();
+    return (typeof x).toUpperCase();
   }
   
   module.exports = {
@@ -33,4 +33,4 @@ Property and method access must target the typeof result: expect 6 and STRING.
   > const m = require('./_build/default/out/run.js');
   > console.log(m.len('abc'), m.up('abc'));
   > JS
-  number string
+  6 STRING
