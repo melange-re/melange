@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: parenthesize `typeof` results used as JavaScript property or
+  method receivers
+  ([#2219](https://github.com/melange-re/melange/pull/2219),
+  [#2223](https://github.com/melange-re/melange/pull/2223))
+
 - compiler: parenthesize sequence expressions in for-loop initializers
   ([#2264](https://github.com/melange-re/melange/pull/2264),
    [#2265](https://github.com/melange-re/melange/pull/2265))
