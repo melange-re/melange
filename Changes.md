@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- PPX: report located errors for erased unit receivers, indices and values
+  in property and index externals instead of crashing
+  ([#2221](https://github.com/melange-re/melange/pull/2221),
+  [#2225](https://github.com/melange-re/melange/pull/2225)).
+
 - compiler: preserve results when folding grouped switch cases
   ([#2308](https://github.com/melange-re/melange/pull/2308),
   [#2311](https://github.com/melange-re/melange/pull/2311)).
