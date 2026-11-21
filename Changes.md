@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: protect raw JavaScript literals containing comments from
+  consuming surrounding generated syntax
+  ([#2220](https://github.com/melange-re/melange/pull/2220),
+  [#2224](https://github.com/melange-re/melange/pull/2224))
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
