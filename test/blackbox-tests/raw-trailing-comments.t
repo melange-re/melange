@@ -18,12 +18,15 @@ A trailing comment must neither hide the addition (expect 2) nor break a call (e
   
   
   function silent(param) {
-    return 1 // comment + 1 | 0;
+    return (1 // comment
+    ) + 1 | 0;
   }
   
-  const url = "http://example.com";
+  const url = ("http://example.com"
+  );
   
-  const regexp = /\/\//;
+  const regexp = (/\/\//
+  );
   
   module.exports = {
     silent,
@@ -35,7 +38,8 @@ A trailing comment must neither hide the addition (expect 2) nor break a call (e
   'use strict';
   
   
-  console.log(3 // comment);
+  console.log((3 // comment
+  ));
   /*  Not a pure module */
   $ node --check _build/default/out/safe.js
   $ node <<'JS'
@@ -44,5 +48,5 @@ A trailing comment must neither hide the addition (expect 2) nor break a call (e
   > try { require('./_build/default/out/run.js'); }
   > catch (e) { if (!(e instanceof SyntaxError)) throw e; console.log(e.name); }
   > JS
-  1 http://example.com true
-  SyntaxError
+  2 http://example.com true
+  3
