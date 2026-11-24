@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: keep for-loop variables scoped to each iteration when evaluating
+  bounds requires statements, preserving closure captures
+  ([#2244](https://github.com/melange-re/melange/pull/2244),
+  [#2250](https://github.com/melange-re/melange/pull/2250))
+
 - compiler: prevent local bindings and generated loop temporaries from
   shadowing JavaScript globals and raw-code identifiers, including escaped
   names, dotted paths and suffixed names
