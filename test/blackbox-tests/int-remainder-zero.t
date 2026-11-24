@@ -20,7 +20,7 @@ Integer remainder must produce positive zero; floating-point remainder must reta
   const constant = 1 / 0;
   
   function literal(x) {
-    return x % 2;
+    return x % 2 | 0;
   }
   
   const variable = Caml_int32.mod_;
@@ -46,6 +46,6 @@ Integer remainder must produce positive zero; floating-point remainder must reta
   > console.log(m.variable(-5, 2));
   > try { m.variable(1, 0); } catch (e) { console.log(e.MEL_EXN_ID); }
   > JS
-  Infinity -Infinity -Infinity -Infinity -Infinity
+  Infinity Infinity Infinity Infinity -Infinity
   -1
   Division_by_zero

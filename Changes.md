@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: normalize integer remainder to signed int32, avoiding negative
+  zero in `int` and `Int32` results while preserving float remainder
+  ([#2246](https://github.com/melange-re/melange/pull/2246),
+  [#2252](https://github.com/melange-re/melange/pull/2252))
+
 - compiler: preserve operand calls and exceptions when simplifying `typeof`
   of arrays and lengths
   ([#2245](https://github.com/melange-re/melange/pull/2245),
