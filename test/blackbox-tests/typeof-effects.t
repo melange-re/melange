@@ -18,11 +18,11 @@ typeof must retain operand calls and exceptions. The getter case remains unfixed
   
   
   function element(param) {
-    return "object";
+    return typeof [tick()];
   }
   
   function length(param) {
-    return "number";
+    return typeof array().length;
   }
   
   function pure(param) {
@@ -53,9 +53,11 @@ typeof must retain operand calls and exceptions. The getter case remains unfixed
   >   try { console.log(f()); } catch (e) { console.log(e.message); }
   > }
   > JS
+  tick
   object
+  array
   number
   object
   object
-  object
-  number
+  operand
+  operand
