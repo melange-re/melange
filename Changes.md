@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve operand calls and exceptions when simplifying `typeof`
+  of arrays and lengths
+  ([#2245](https://github.com/melange-re/melange/pull/2245),
+  [#2251](https://github.com/melange-re/melange/pull/2251))
+
 - compiler: simplify Boolean-returning variant matches to equality comparisons
   ([#2070](https://github.com/melange-re/melange/pull/2070),
   [#2075](https://github.com/melange-re/melange/pull/2075))
