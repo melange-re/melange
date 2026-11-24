@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: prevent local bindings from shadowing the roots of dotted
+  JavaScript global externals and scopes
+  ([#2242](https://github.com/melange-re/melange/pull/2242)).
+
 - compiler: normalize integer remainder to signed int32, avoiding negative
   zero in `int` and `Int32` results while preserving float remainder
   ([#2246](https://github.com/melange-re/melange/pull/2246),
