@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: normalize integer remainder to signed int32, avoiding negative
+  zero in `int` and `Int32` results while preserving float remainder
+  ([#2246](https://github.com/melange-re/melange/pull/2246)).
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
