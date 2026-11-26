@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- compiler: parenthesize sequence expressions in for-loop initializers
+  ([#2264](https://github.com/melange-re/melange/pull/2264))
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
