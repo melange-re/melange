@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler/runtime: preserve `__proto__` as an own data property in record
+  construction, recursive initialization and copies
+  ([#2080](https://github.com/melange-re/melange/pull/2080)).
+
 - compiler: eliminate unused updates of freshly constructed large records
   while preserving calls that compute field values
   ([#2048](https://github.com/melange-re/melange/pull/2048),
