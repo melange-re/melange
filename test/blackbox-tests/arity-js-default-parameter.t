@@ -33,7 +33,7 @@ JavaScript default parameters must not count toward the runtime arity.
   );
   
   function run(param) {
-    return Curry._2(callback, 1, 41);
+    return Curry._1(callback(1), 41);
   }
   
   const result = run();
