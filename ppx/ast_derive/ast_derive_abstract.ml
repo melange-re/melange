@@ -45,9 +45,15 @@ let derive_js_constructor =
            (if ends_with_unit then
               [ Melange_ffi.External_arg_spec.empty_kind Extern_unit ]
             else [])
-         ~f:(fun ((is_option, p) : bool * string Asttypes.loc) arg_kinds ->
+         ~f:(fun
+             ((is_option, p, literal) : bool * string Asttypes.loc * bool)
+             arg_kinds
+           ->
            let obj_arg_label =
-             let label_name = Melange_ffi.Lam_methname.translate p.txt in
+             let label_name =
+               if literal then p.txt
+               else Melange_ffi.Lam_methname.translate p.txt
+             in
              match is_option with
              | true ->
                  Melange_ffi.External_arg_spec.Obj_label.optional
@@ -82,12 +88,12 @@ let derive_js_constructor =
                 }
                 (maker, labels)
               ->
-              let newLabel =
+              let newLabel, literal =
                 match
                   Ast_attributes.iter_process_mel_string_as pld_attributes
                 with
-                | None -> pld_name
-                | Some new_name -> { pld_name with txt = new_name }
+                | None -> (pld_name, false)
+                | Some new_name -> ({ pld_name with txt = new_name }, true)
               in
               let is_optional =
                 Ast_attributes.has_mel_optional pld_attributes
@@ -106,7 +112,7 @@ let derive_js_constructor =
                 | false ->
                     Typ.arrow ~loc:pld_loc (Labelled label_name) pld_type maker
               in
-              (maker, (is_optional, newLabel) :: labels))
+              (maker, (is_optional, newLabel, literal) :: labels))
             label_declarations
             ~init:
               ( (let core_type =
