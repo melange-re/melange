@@ -390,8 +390,11 @@ and pp_function ~return_unit ~is_method cxt ~fn_state (l : Ident.t list)
     when (* match such case:
             {[ function(x,y){ return u(x,y) } ]}
             it can be optimized in to either [u] or [Curry.__n(u)]
+            Keep the wrapper for unknown arities above the Curry helper limit.
          *)
          (not is_method)
+         && (arity = Full
+            || Js_fun_env.get_length env <= Js_runtime_modules.curry_max_arity)
          && List.for_all2_no_exn ls l ~f:is_var
          &&
          match v with

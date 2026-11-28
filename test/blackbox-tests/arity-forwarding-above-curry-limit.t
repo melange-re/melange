@@ -33,18 +33,20 @@ The underlying function can consume its arguments in several stages.
   const Curry = require("melange.js/curry.js");
   
   function run(h) {
-    const wrap = h;
-    return Curry.app(wrap, [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9
-    ]);
+    const wrap = function (a, b, c, d, e, f, g, h$p, i) {
+      return Curry.app(h, [
+        a,
+        b,
+        c,
+        d,
+        e,
+        f,
+        g,
+        h$p,
+        i
+      ]);
+    };
+    return wrap(1, 2, 3, 4, 5, 6, 7, 8, 9);
   }
   
   const effects = {
