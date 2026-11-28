@@ -27,8 +27,9 @@ function invalid_argument_message(f) {
 }
 
 function array_contents(a) {
+  const partial_arg = Stdlib__Atomic.$$Array.get;
   return Stdlib__Array.init(a.length, (function (param) {
-    return Stdlib__Atomic.$$Array.get(a, param);
+    return partial_arg(a, param);
   }));
 }
 

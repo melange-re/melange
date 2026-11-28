@@ -60,10 +60,13 @@ resulting closure is called.
       }) : (function (f, x) {
         return Curry._1(f, x + 1 | 0);
       });
-    const pending = Curry._1(apply, make().f);
+    const partial_arg = make().f;
+    const pending = function (param) {
+      return apply(partial_arg, param);
+    };
     const before = effects.contents;
-    const first = Curry._1(pending, 10);
-    const second = Curry._1(pending, 10);
+    const first = pending(10);
+    const second = pending(10);
     return [
       before,
       first,
