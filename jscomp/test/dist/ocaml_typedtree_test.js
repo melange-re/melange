@@ -73526,8 +73526,9 @@ function compute_variance(env, visited, vari, ty) {
           catch (raw_exn){
             const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
             if (exn.MEL_EXN_ID === Stdlib.Not_found) {
+              const partial_arg = Types_Variance.may_inv;
               return Stdlib__List.iter((function (param) {
-                return compute_variance_rec(Types_Variance.may_inv, param);
+                return compute_variance_rec(partial_arg, param);
               }), tl$1);
             }
             throw raw_exn;
@@ -73953,8 +73954,9 @@ function compute_variance_decl(env, check, decl, rloc) {
     return compute_variance_gadt(env, check, rloc, decl, param);
   }), tll$2);
   if (match) {
+    const partial_arg = Types_Variance.union;
     const varl = Stdlib__List.fold_left((function (param, param$1) {
-      return Stdlib__List.map2(Types_Variance.union, param, param$1);
+      return Stdlib__List.map2(partial_arg, param, param$1);
     }), match.hd, match.tl);
     return Stdlib__List.map((function (v) {
       if (Types_Variance.mem(/* Pos */ 4)(v) && Types_Variance.mem(/* Neg */ 5)(v)) {
@@ -74012,8 +74014,9 @@ function compute_variance_fixpoint(env, decls, required, _variances) {
         return compute_variance_decl(new_env, false, decl, param);
       };
     }), new_decls, required);
+    const partial_arg = Types_Variance.union;
     const new_variances$1 = Stdlib__List.map2((function (param, param$1) {
-      return Stdlib__List.map2(Types_Variance.union, param, param$1);
+      return Stdlib__List.map2(partial_arg, param, param$1);
     }), new_variances, variances);
     if (Caml_obj.caml_notequal(new_variances$1, variances)) {
       _variances = new_variances$1;
