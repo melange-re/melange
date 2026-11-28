@@ -1,5 +1,6 @@
 Folding typeof must retain operand calls and exceptions.
 The array element and length receiver should both run once.
+Getter calls and exceptions must also be preserved; these remain unfixed.
 
   $ . ./setup.sh
   $ cat > input.ml <<'ML'
@@ -9,6 +10,8 @@ The array element and length receiver should both run once.
   > let length () = Js.typeof (Array.length (array ()))
   > let pure () = Js.typeof [|1|]
   > let nullable () = Js.testAny [|tick ()|]
+  > let getter (o : < x : int > Js.t) = Js.typeof [|o##x|]
+  > let nullable_getter (o : < x : int > Js.t) = Js.testAny [|o##x|]
   > let mutation () =
   >   let r = ref 0 in
   >   let kind = Js.typeof [|(incr r; !r)|] in
@@ -36,6 +39,14 @@ The array element and length receiver should both run once.
     return [tick()] == null;
   }
   
+  function getter(o) {
+    return "object";
+  }
+  
+  function nullable_getter(o) {
+    return false;
+  }
+  
   function mutation(param) {
     let r = 0;
     r = r + 1 | 0;
@@ -51,6 +62,8 @@ The array element and length receiver should both run once.
     length,
     pure,
     nullable,
+    getter,
+    nullable_getter,
     mutation,
   }
   /* No side effect */
@@ -64,6 +77,14 @@ The array element and length receiver should both run once.
   > console.log(m.pure(), calls);
   > console.log('nullable', m.nullable(), calls);
   > console.log('mutation', m.mutation());
+  > const object = {get x() {calls++; return 1}};
+  > console.log('getter', m.getter(object), calls);
+  > console.log('nullable getter', m.nullable_getter(object), calls);
+  > const throwing = {get x() {throw new Error('getter')}};
+  > for (const name of ['getter', 'nullable_getter']) {
+  >   try { console.log(name, m[name](throwing)); }
+  >   catch (e) { console.log(name, e.message); }
+  > }
   > global.tick = global.array = () => {throw new Error('operand')};
   > for (const name of ['element', 'length', 'nullable']) {
   >   try { console.log(name, m[name]()); }
@@ -75,6 +96,10 @@ The array element and length receiver should both run once.
   object 0
   nullable false 1
   mutation [ 'object', 1 ]
+  getter object 1
+  nullable getter false 1
+  getter object
+  nullable_getter false
   element object
   length number
   nullable operand
