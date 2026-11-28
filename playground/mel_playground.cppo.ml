@@ -216,6 +216,7 @@ let compile =
         in
         (* finalenv := c ; *)
         types_signature := signature;
+        Mel_ast_invariant.check_typed_structure structure;
         (structure, coercion)
       in
       typed_tree |> Translmod.transl_implementation modulename
