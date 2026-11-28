@@ -8,6 +8,11 @@ The array element and length receiver should both run once.
   > let element () = Js.typeof [|tick ()|]
   > let length () = Js.typeof (Array.length (array ()))
   > let pure () = Js.typeof [|1|]
+  > let nullable () = Js.testAny [|tick ()|]
+  > let mutation () =
+  >   let r = ref 0 in
+  >   let kind = Js.typeof [|(incr r; !r)|] in
+  >   kind, !r
   > ML
   $ melc -ppx melppx -o input.js input.ml
   $ cat input.js
@@ -27,10 +32,26 @@ The array element and length receiver should both run once.
     return "object";
   }
   
+  function nullable(param) {
+    return [tick()] == null;
+  }
+  
+  function mutation(param) {
+    let r = 0;
+    r = r + 1 | 0;
+    const kind = "object";
+    return [
+      kind,
+      r
+    ];
+  }
+  
   module.exports = {
     element,
     length,
     pure,
+    nullable,
+    mutation,
   }
   /* No side effect */
   $ node <<'JS'
@@ -41,8 +62,10 @@ The array element and length receiver should both run once.
   > console.log(m.element(), calls);
   > console.log(m.length(), calls);
   > console.log(m.pure(), calls);
+  > console.log('nullable', m.nullable(), calls);
+  > console.log('mutation', m.mutation());
   > global.tick = global.array = () => {throw new Error('operand')};
-  > for (const name of ['element', 'length']) {
+  > for (const name of ['element', 'length', 'nullable']) {
   >   try { console.log(name, m[name]()); }
   >   catch (e) { console.log(name, e.message); }
   > }
@@ -50,5 +73,8 @@ The array element and length receiver should both run once.
   object 0
   number 0
   object 0
+  nullable false 1
+  mutation [ 'object', 1 ]
   element object
   length number
+  nullable operand
