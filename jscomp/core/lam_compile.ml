@@ -486,7 +486,8 @@ and compile_recursive_let :
           | Lmutlet (_, _, body)
           | Lletrec (_, body) ->
               block_tag body
-          | Lprim { primitive = Pmakeblock (_, tag_info, _); _ } ->
+          | Lprim { primitive = Pmakeblock (_, tag_info, _); _ }
+          | Lconst (Const_block (_, tag_info, _)) ->
               Some tag_info
           | _ -> None
         in
