@@ -25,6 +25,17 @@
 open Import
 module Flow_ast = Js_parser.Flow_ast
 
+let function_arity params =
+  (* Function.length excludes the first default parameter and all parameters
+     after it. Defaults inside a destructuring pattern do not affect it. *)
+  let rec count arity = function
+    | []
+    | (_, Flow_ast.Function.Param.RegularParam { default = Some _; _ }) :: _ ->
+        arity
+    | _ :: rest -> count (arity + 1) rest
+  in
+  count 0 params
+
 let classify_exp =
   let rec is_obj_literal = function
     | Flow_ast.Expression.Identifier (_, { name = "undefined"; _ })
@@ -56,7 +67,7 @@ let classify_exp =
         predicate = None;
         _;
       } ->
-      Js_raw_info.Js_function { arity = List.length params; arrow = false }
+      Js_raw_info.Js_function { arity = function_arity params; arrow = false }
   | ArrowFunction
       {
         id = None;
@@ -66,7 +77,7 @@ let classify_exp =
         predicate = None;
         _;
       } ->
-      Js_function { arity = List.length params; arrow = true }
+      Js_function { arity = function_arity params; arrow = true }
   | StringLiteral { comments; _ }
   | BooleanLiteral { comments; _ }
   | NullLiteral comments
