@@ -9519,10 +9519,11 @@ function map$1(sub, param) {
     case /* Ptyp_package */ 9 :
       const match = desc._0;
       const partial_arg = Curry._1(sub.typ, sub);
+      const partial_arg$1 = function (param) {
+        return map_loc(sub, param);
+      };
       return $$package(loc, attrs, map_loc(sub, match[0]), Stdlib__List.map((function (param) {
-        return map_tuple((function (param) {
-          return map_loc(sub, param);
-        }), partial_arg, param);
+        return map_tuple(partial_arg$1, partial_arg, param);
       }), match[1]));
     case /* Ptyp_extension */ 10 :
       return extension(loc, attrs, Curry._2(sub.extension, sub, desc._0));
@@ -9907,10 +9908,11 @@ function map$5(sub, param) {
       return Ast_helper_Exp.variant(loc, attrs, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1));
     case /* Pexp_record */ 11 :
       const partial_arg$1 = Curry._1(sub.expr, sub);
+      const partial_arg$2 = function (param) {
+        return map_loc(sub, param);
+      };
       return Ast_helper_Exp.record(loc, attrs, Stdlib__List.map((function (param) {
-        return map_tuple((function (param) {
-          return map_loc(sub, param);
-        }), partial_arg$1, param);
+        return map_tuple(partial_arg$2, partial_arg$1, param);
       }), desc._0), map_opt(Curry._1(sub.expr, sub), desc._1));
     case /* Pexp_field */ 12 :
       return Ast_helper_Exp.field(loc, attrs, Curry._2(sub.expr, sub, desc._0), map_loc(sub, desc._1));
@@ -9937,11 +9939,12 @@ function map$5(sub, param) {
     case /* Pexp_setinstvar */ 23 :
       return Ast_helper_Exp.setinstvar(loc, attrs, map_loc(sub, desc._0), Curry._2(sub.expr, sub, desc._1));
     case /* Pexp_override */ 24 :
-      const partial_arg$2 = Curry._1(sub.expr, sub);
+      const partial_arg$3 = Curry._1(sub.expr, sub);
+      const partial_arg$4 = function (param) {
+        return map_loc(sub, param);
+      };
       return Ast_helper_Exp.override(loc, attrs, Stdlib__List.map((function (param) {
-        return map_tuple((function (param) {
-          return map_loc(sub, param);
-        }), partial_arg$2, param);
+        return map_tuple(partial_arg$4, partial_arg$3, param);
       }), desc._0));
     case /* Pexp_letmodule */ 25 :
       return Ast_helper_Exp.letmodule(loc, attrs, map_loc(sub, desc._0), Curry._2(sub.module_expr, sub, desc._1), Curry._2(sub.expr, sub, desc._2));
@@ -9988,10 +9991,11 @@ function map$6(sub, param) {
       return variant$1(loc, attrs, desc._0, map_opt(Curry._1(sub.pat, sub), desc._1));
     case /* Ppat_record */ 7 :
       const partial_arg = Curry._1(sub.pat, sub);
+      const partial_arg$1 = function (param) {
+        return map_loc(sub, param);
+      };
       return record(loc, attrs, Stdlib__List.map((function (param) {
-        return map_tuple((function (param) {
-          return map_loc(sub, param);
-        }), partial_arg, param);
+        return map_tuple(partial_arg$1, partial_arg, param);
       }), desc._0), desc._1);
     case /* Ppat_array */ 8 :
       return array(loc, attrs, Stdlib__List.map(Curry._1(sub.pat, sub), desc._0));
@@ -11385,12 +11389,12 @@ function find_name$1(s, tbl) {
 }
 
 function fold_name(f) {
+  const partial_arg = function (k, param) {
+    return Curry._2(f, k, param[0]);
+  };
   return function (param, param$1) {
-    let f$1 = function (k, param) {
-      return Curry._2(f, k, param[0]);
-    };
-    let f$2 = function (k) {
-      return Curry._2(f$1, k.ident, k.data);
+    let f = function (k) {
+      return Curry._2(partial_arg, k.ident, k.data);
     };
     let _stack = /* [] */ 0;
     let _accu = param$1;
@@ -11408,7 +11412,7 @@ function fold_name(f) {
         continue;
       }
       _param = param$2._2;
-      _accu = Curry._1(f$2(param$2._1), accu);
+      _accu = Curry._1(f(param$2._1), accu);
       _stack = {
         hd: param$2._0,
         tl: stack
@@ -11935,36 +11939,52 @@ function find$3(proj1, proj2, path, env) {
   }
 }
 
+function partial_arg(sc) {
+  return sc.comp_values;
+}
+
+function partial_arg$1(env) {
+  return env.values;
+}
+
 function find_value(param, param$1) {
-  return find$3((function (env) {
-    return env.values;
-  }), (function (sc) {
-    return sc.comp_values;
-  }), param, param$1);
+  return find$3(partial_arg$1, partial_arg, param, param$1);
+}
+
+function partial_arg$2(sc) {
+  return sc.comp_types;
+}
+
+function partial_arg$3(env) {
+  return env.types;
 }
 
 function find_type_full(param, param$1) {
-  return find$3((function (env) {
-    return env.types;
-  }), (function (sc) {
-    return sc.comp_types;
-  }), param, param$1);
+  return find$3(partial_arg$3, partial_arg$2, param, param$1);
+}
+
+function partial_arg$4(sc) {
+  return sc.comp_modtypes;
+}
+
+function partial_arg$5(env) {
+  return env.modtypes;
 }
 
 function find_modtype(param, param$1) {
-  return find$3((function (env) {
-    return env.modtypes;
-  }), (function (sc) {
-    return sc.comp_modtypes;
-  }), param, param$1);
+  return find$3(partial_arg$5, partial_arg$4, param, param$1);
+}
+
+function partial_arg$6(sc) {
+  return sc.comp_classes;
+}
+
+function partial_arg$7(env) {
+  return env.classes;
 }
 
 function find_class(param, param$1) {
-  return find$3((function (env) {
-    return env.classes;
-  }), (function (sc) {
-    return sc.comp_classes;
-  }), param, param$1);
+  return find$3(partial_arg$7, partial_arg$6, param, param$1);
 }
 
 function find_module(alias, path, env) {
@@ -12547,60 +12567,88 @@ function lbl_shadow(lbl1, lbl2) {
   return false;
 }
 
+function partial_arg$8(sc) {
+  return sc.comp_values;
+}
+
+function partial_arg$9(env) {
+  return env.values;
+}
+
 function lookup_value(param, param$1) {
-  return lookup((function (env) {
-    return env.values;
-  }), (function (sc) {
-    return sc.comp_values;
-  }), param, param$1);
+  return lookup(partial_arg$9, partial_arg$8, param, param$1);
+}
+
+function partial_arg$10(sc) {
+  return sc.comp_constrs;
+}
+
+function partial_arg$11(env) {
+  return env.constrs;
 }
 
 function lookup_all_constructors(param, param$1) {
-  return lookup_all_simple((function (env) {
-    return env.constrs;
-  }), (function (sc) {
-    return sc.comp_constrs;
-  }), cstr_shadow, param, param$1);
+  return lookup_all_simple(partial_arg$11, partial_arg$10, cstr_shadow, param, param$1);
+}
+
+function partial_arg$12(sc) {
+  return sc.comp_labels;
+}
+
+function partial_arg$13(env) {
+  return env.labels;
 }
 
 function lookup_all_labels(param, param$1) {
-  return lookup_all_simple((function (env) {
-    return env.labels;
-  }), (function (sc) {
-    return sc.comp_labels;
-  }), lbl_shadow, param, param$1);
+  return lookup_all_simple(partial_arg$13, partial_arg$12, lbl_shadow, param, param$1);
+}
+
+function partial_arg$14(sc) {
+  return sc.comp_types;
+}
+
+function partial_arg$15(env) {
+  return env.types;
 }
 
 function lookup_type(param, param$1) {
-  return lookup((function (env) {
-    return env.types;
-  }), (function (sc) {
-    return sc.comp_types;
-  }), param, param$1);
+  return lookup(partial_arg$15, partial_arg$14, param, param$1);
+}
+
+function partial_arg$16(sc) {
+  return sc.comp_modtypes;
+}
+
+function partial_arg$17(env) {
+  return env.modtypes;
 }
 
 function lookup_modtype(param, param$1) {
-  return lookup((function (env) {
-    return env.modtypes;
-  }), (function (sc) {
-    return sc.comp_modtypes;
-  }), param, param$1);
+  return lookup(partial_arg$17, partial_arg$16, param, param$1);
+}
+
+function partial_arg$18(sc) {
+  return sc.comp_classes;
+}
+
+function partial_arg$19(env) {
+  return env.classes;
 }
 
 function lookup_class(param, param$1) {
-  return lookup((function (env) {
-    return env.classes;
-  }), (function (sc) {
-    return sc.comp_classes;
-  }), param, param$1);
+  return lookup(partial_arg$19, partial_arg$18, param, param$1);
+}
+
+function partial_arg$20(sc) {
+  return sc.comp_cltypes;
+}
+
+function partial_arg$21(env) {
+  return env.cltypes;
 }
 
 function lookup_cltype(param, param$1) {
-  return lookup((function (env) {
-    return env.cltypes;
-  }), (function (sc) {
-    return sc.comp_cltypes;
-  }), param, param$1);
+  return lookup(partial_arg$21, partial_arg$20, param, param$1);
 }
 
 function mark_value_used(env, name, vd) {
@@ -12958,19 +13006,19 @@ function run_iter_cont(l) {
 }
 
 function iter_types(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_types;
+  };
+  const partial_arg$1 = function (env) {
+    return env.types;
+  };
   return function (param, param$1) {
-    let proj1 = function (env) {
-      return env.types;
-    };
-    let proj2 = function (sc) {
-      return sc.comp_types;
-    };
     iter((function (id, param) {
       Curry._2(f, {
         TAG: /* Pident */ 0,
         _0: id
       }, param[0]);
-    }), proj1(param));
+    }), partial_arg$1(param));
     const iter_components = function (path, path$p, mcomps) {
       const cont = function (param) {
         const match = get_arg(mcomps);
@@ -13014,7 +13062,7 @@ function iter_types(f) {
             },
             param[0]
           ]);
-        }), proj2(comps$1));
+        }), partial_arg(comps$1));
         iter$2((function (s, param) {
           const n = param[1];
           iter_components({
@@ -13122,10 +13170,11 @@ function find_shadowed_comps(path, env) {
     case /* Pdot */ 1 :
       const s = path._1;
       const l = find_shadowed_comps(path._0, env);
+      const partial_arg = function (comps) {
+        return comps.comp_components;
+      };
       return Stdlib__List.flatten(Stdlib__List.map((function (param) {
-        return find_all_comps((function (comps) {
-          return comps.comp_components;
-        }), s, param);
+        return find_all_comps(partial_arg, s, param);
       }), l));
     case /* Papply */ 2 :
       return /* [] */ 0;
@@ -14614,17 +14663,20 @@ function enter(store_fun, name, data, env) {
 }
 
 function enter_value(check) {
+  const partial_arg = function (param, param$1, param$2, param$3, param$4, param$5) {
+    return store_value(check, param, param$1, param$2, param$3, param$4, param$5);
+  };
   return function (param, param$1, param$2) {
-    return enter((function (param, param$1, param$2, param$3, param$4, param$5) {
-      return store_value(check, param, param$1, param$2, param$3, param$4, param$5);
-    }), param, param$1, param$2);
+    return enter(partial_arg, param, param$1, param$2);
   };
 }
 
+function partial_arg$22(param, param$1, param$2, param$3, param$4, param$5) {
+  return store_type(true, param, param$1, param$2, param$3, param$4, param$5);
+}
+
 function enter_type(param, param$1, param$2) {
-  return enter((function (param, param$1, param$2, param$3, param$4, param$5) {
-    return store_type(true, param, param$1, param$2, param$3, param$4, param$5);
-  }), param, param$1, param$2);
+  return enter(partial_arg$22, param, param$1, param$2);
 }
 
 function enter_module_declaration(arg, name, md, env) {
@@ -14965,72 +15017,86 @@ function fold_modules(f, lid, env, acc) {
 }
 
 function fold_values(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_values;
+  };
+  const partial_arg$1 = function (env) {
+    return env.values;
+  };
   return function (param, param$1, param$2) {
-    return find_all$1((function (env) {
-      return env.values;
-    }), (function (sc) {
-      return sc.comp_values;
-    }), f, param, param$1, param$2);
+    return find_all$1(partial_arg$1, partial_arg, f, param, param$1, param$2);
   };
 }
 
 function fold_constructors(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_constrs;
+  };
+  const partial_arg$1 = function (env) {
+    return env.constrs;
+  };
   return function (param, param$1, param$2) {
-    return find_all_simple_list((function (env) {
-      return env.constrs;
-    }), (function (sc) {
-      return sc.comp_constrs;
-    }), f, param, param$1, param$2);
+    return find_all_simple_list(partial_arg$1, partial_arg, f, param, param$1, param$2);
   };
 }
 
 function fold_labels(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_labels;
+  };
+  const partial_arg$1 = function (env) {
+    return env.labels;
+  };
   return function (param, param$1, param$2) {
-    return find_all_simple_list((function (env) {
-      return env.labels;
-    }), (function (sc) {
-      return sc.comp_labels;
-    }), f, param, param$1, param$2);
+    return find_all_simple_list(partial_arg$1, partial_arg, f, param, param$1, param$2);
   };
 }
 
 function fold_types(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_types;
+  };
+  const partial_arg$1 = function (env) {
+    return env.types;
+  };
   return function (param, param$1, param$2) {
-    return find_all$1((function (env) {
-      return env.types;
-    }), (function (sc) {
-      return sc.comp_types;
-    }), f, param, param$1, param$2);
+    return find_all$1(partial_arg$1, partial_arg, f, param, param$1, param$2);
   };
 }
 
 function fold_modtypes(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_modtypes;
+  };
+  const partial_arg$1 = function (env) {
+    return env.modtypes;
+  };
   return function (param, param$1, param$2) {
-    return find_all$1((function (env) {
-      return env.modtypes;
-    }), (function (sc) {
-      return sc.comp_modtypes;
-    }), f, param, param$1, param$2);
+    return find_all$1(partial_arg$1, partial_arg, f, param, param$1, param$2);
   };
 }
 
 function fold_classs(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_classes;
+  };
+  const partial_arg$1 = function (env) {
+    return env.classes;
+  };
   return function (param, param$1, param$2) {
-    return find_all$1((function (env) {
-      return env.classes;
-    }), (function (sc) {
-      return sc.comp_classes;
-    }), f, param, param$1, param$2);
+    return find_all$1(partial_arg$1, partial_arg, f, param, param$1, param$2);
   };
 }
 
 function fold_cltypes(f) {
+  const partial_arg = function (sc) {
+    return sc.comp_cltypes;
+  };
+  const partial_arg$1 = function (env) {
+    return env.cltypes;
+  };
   return function (param, param$1, param$2) {
-    return find_all$1((function (env) {
-      return env.cltypes;
-    }), (function (sc) {
-      return sc.comp_cltypes;
-    }), f, param, param$1, param$2);
+    return find_all$1(partial_arg$1, partial_arg, f, param, param$1, param$2);
   };
 }
 
@@ -28256,16 +28322,17 @@ function flatten_fields(ty) {
 }
 
 function build_fields(level) {
+  const partial_arg = function (param, ty2) {
+    return newty2(level, {
+      TAG: /* Tfield */ 5,
+      _0: param[0],
+      _1: param[1],
+      _2: param[2],
+      _3: ty2
+    });
+  };
   return function (param, param$1) {
-    return Stdlib__List.fold_right((function (param, ty2) {
-      return newty2(level, {
-        TAG: /* Tfield */ 5,
-        _0: param[0],
-        _1: param[1],
-        _2: param[2],
-        _3: ty2
-      });
-    }), param, param$1);
+    return Stdlib__List.fold_right(partial_arg, param, param$1);
   };
 }
 
@@ -28607,10 +28674,12 @@ function class_type_arity(_param) {
   };
 }
 
+function partial_arg$23(param, param$1) {
+  return Caml.caml_string_compare(param[0], param$1[0]);
+}
+
 function sort_row_fields(param) {
-  return Stdlib__List.sort((function (param, param$1) {
-    return Caml.caml_string_compare(param[0], param$1[0]);
-  }), param);
+  return Stdlib__List.sort(partial_arg$23, param);
 }
 
 function merge_row_fields(fi1, fi2) {
@@ -31277,10 +31346,12 @@ function occur_univar(env, ty) {
   }
 }
 
+function partial_arg$24(s, param) {
+  return add$3(repr(param[0]), s);
+}
+
 function add_univars(param, param$1) {
-  return Stdlib__List.fold_left((function (s, param) {
-    return add$3(repr(param[0]), s);
-  }), param, param$1);
+  return Stdlib__List.fold_left(partial_arg$24, param, param$1);
 }
 
 function get_univar_family(univar_pairs, univars) {
@@ -36884,15 +36955,16 @@ function match_class_declarations(env, patt_params, patt_type, subj_params, subj
       TAG: /* Cty_signature */ 1,
       _0: sign2
     });
+    const partial_arg = function (ty, cty) {
+      return {
+        TAG: /* Cty_arrow */ 2,
+        _0: "*",
+        _1: ty,
+        _2: cty
+      };
+    };
     const clty_params = function (param, param$1) {
-      return Stdlib__List.fold_right((function (ty, cty) {
-        return {
-          TAG: /* Cty_arrow */ 2,
-          _0: "*",
-          _1: ty,
-          _2: cty
-        };
-      }), param, param$1);
+      return Stdlib__List.fold_right(partial_arg, param, param$1);
     };
     return match_class_types(false, env, clty_params(patt_params, patt_type), clty_params(subj_params, subj_type));
   }
@@ -39419,70 +39491,78 @@ function print_list(pr, sep, ppf, _param) {
   };
 }
 
-function pr_present(param, param$1) {
-  return print_list((function (ppf, s) {
-    Curry._1(Stdlib__Format.fprintf(ppf)({
-      TAG: /* Format */ 0,
+function partial_arg$25(ppf) {
+  Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Formatting_lit */ 17,
       _0: {
-        TAG: /* Char_literal */ 12,
-        _0: /* '`' */96,
-        _1: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: /* End_of_format */ 0
-        }
+        TAG: /* Break */ 0,
+        _0: "@ ",
+        _1: 1,
+        _2: 0
       },
-      _1: "`%s"
-    }), s);
-  }), (function (ppf) {
-    Stdlib__Format.fprintf(ppf)({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Formatting_lit */ 17,
-        _0: {
-          TAG: /* Break */ 0,
-          _0: "@ ",
-          _1: 1,
-          _2: 0
-        },
+      _1: /* End_of_format */ 0
+    },
+    _1: "@ "
+  });
+}
+
+function partial_arg$26(ppf, s) {
+  Curry._1(Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Char_literal */ 12,
+      _0: /* '`' */96,
+      _1: {
+        TAG: /* String */ 2,
+        _0: /* No_padding */ 0,
         _1: /* End_of_format */ 0
+      }
+    },
+    _1: "`%s"
+  }), s);
+}
+
+function pr_present(param, param$1) {
+  return print_list(partial_arg$26, partial_arg$25, param, param$1);
+}
+
+function partial_arg$27(ppf) {
+  Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Formatting_lit */ 17,
+      _0: {
+        TAG: /* Break */ 0,
+        _0: "@ ",
+        _1: 1,
+        _2: 0
       },
-      _1: "@ "
-    });
-  }), param, param$1);
+      _1: /* End_of_format */ 0
+    },
+    _1: "@ "
+  });
+}
+
+function partial_arg$28(ppf, s) {
+  Curry._1(Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Char_literal */ 12,
+      _0: /* '\'' */39,
+      _1: {
+        TAG: /* String */ 2,
+        _0: /* No_padding */ 0,
+        _1: /* End_of_format */ 0
+      }
+    },
+    _1: "'%s"
+  }), s);
 }
 
 function pr_vars(param, param$1) {
-  return print_list((function (ppf, s) {
-    Curry._1(Stdlib__Format.fprintf(ppf)({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Char_literal */ 12,
-        _0: /* '\'' */39,
-        _1: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: /* End_of_format */ 0
-        }
-      },
-      _1: "'%s"
-    }), s);
-  }), (function (ppf) {
-    Stdlib__Format.fprintf(ppf)({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Formatting_lit */ 17,
-        _0: {
-          TAG: /* Break */ 0,
-          _0: "@ ",
-          _1: 1,
-          _2: 0
-        },
-        _1: /* End_of_format */ 0
-      },
-      _1: "@ "
-    });
-  }), param, param$1);
+  return print_list(partial_arg$28, partial_arg$27, param, param$1);
 }
 
 function print_typlist(print_elem, sep, ppf, _param) {
@@ -40687,65 +40767,66 @@ function type_parameter(ppf, param) {
 }
 
 function print_out_class_params(ppf, tyl) {
-  if (tyl) {
-    return Curry._2(Stdlib__Format.fprintf(ppf)({
+  if (!tyl) {
+    return;
+  }
+  const partial_arg = function (ppf) {
+    Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
       _0: {
-        TAG: /* Formatting_gen */ 18,
+        TAG: /* String_literal */ 11,
+        _0: ", ",
+        _1: /* End_of_format */ 0
+      },
+      _1: ", "
+    });
+  };
+  Curry._2(Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Formatting_gen */ 18,
+      _0: {
+        TAG: /* Open_box */ 1,
         _0: {
-          TAG: /* Open_box */ 1,
+          TAG: /* Format */ 0,
           _0: {
-            TAG: /* Format */ 0,
-            _0: {
-              TAG: /* String_literal */ 11,
-              _0: "<1>",
-              _1: /* End_of_format */ 0
-            },
-            _1: "<1>"
-          }
-        },
+            TAG: /* String_literal */ 11,
+            _0: "<1>",
+            _1: /* End_of_format */ 0
+          },
+          _1: "<1>"
+        }
+      },
+      _1: {
+        TAG: /* Char_literal */ 12,
+        _0: /* '[' */91,
         _1: {
-          TAG: /* Char_literal */ 12,
-          _0: /* '[' */91,
-          _1: {
-            TAG: /* Alpha */ 15,
-            _0: {
-              TAG: /* Char_literal */ 12,
-              _0: /* ']' */93,
+          TAG: /* Alpha */ 15,
+          _0: {
+            TAG: /* Char_literal */ 12,
+            _0: /* ']' */93,
+            _1: {
+              TAG: /* Formatting_lit */ 17,
+              _0: /* Close_box */ 0,
               _1: {
                 TAG: /* Formatting_lit */ 17,
-                _0: /* Close_box */ 0,
-                _1: {
-                  TAG: /* Formatting_lit */ 17,
-                  _0: {
-                    TAG: /* Break */ 0,
-                    _0: "@ ",
-                    _1: 1,
-                    _2: 0
-                  },
-                  _1: /* End_of_format */ 0
-                }
+                _0: {
+                  TAG: /* Break */ 0,
+                  _0: "@ ",
+                  _1: 1,
+                  _2: 0
+                },
+                _1: /* End_of_format */ 0
               }
             }
           }
         }
-      },
-      _1: "@[<1>[%a]@]@ "
-    }), (function (param, param$1) {
-      return print_list(type_parameter, (function (ppf) {
-        Stdlib__Format.fprintf(ppf)({
-          TAG: /* Format */ 0,
-          _0: {
-            TAG: /* String_literal */ 11,
-            _0: ", ",
-            _1: /* End_of_format */ 0
-          },
-          _1: ", "
-        });
-      }), param, param$1);
-    }), tyl);
-  }
-  
+      }
+    },
+    _1: "@[<1>[%a]@]@ "
+  }), (function (param, param$1) {
+    return print_list(type_parameter, partial_arg, param, param$1);
+  }), tyl);
 }
 
 function print_out_class_sig_item(ppf, param) {
@@ -41087,6 +41168,22 @@ function print_out_class_type(ppf, param) {
         }
         
       };
+      const partial_arg = function (ppf) {
+        Stdlib__Format.fprintf(ppf)({
+          TAG: /* Format */ 0,
+          _0: {
+            TAG: /* Formatting_lit */ 17,
+            _0: {
+              TAG: /* Break */ 0,
+              _0: "@ ",
+              _1: 1,
+              _2: 0
+            },
+            _1: /* End_of_format */ 0
+          },
+          _1: "@ "
+        });
+      };
       return Curry._4(Stdlib__Format.fprintf(ppf)({
         TAG: /* Format */ 0,
         _0: {
@@ -41162,22 +41259,7 @@ function print_out_class_type(ppf, param) {
         },
         _1: "@[<hv 2>@[<2>object%a@]@ %a@;<1 -2>end@]"
       }), pr_param, param._0, (function (param, param$1) {
-        return print_list(print_out_class_sig_item, (function (ppf) {
-          Stdlib__Format.fprintf(ppf)({
-            TAG: /* Format */ 0,
-            _0: {
-              TAG: /* Formatting_lit */ 17,
-              _0: {
-                TAG: /* Break */ 0,
-                _0: "@ ",
-                _1: 1,
-                _2: 0
-              },
-              _1: /* End_of_format */ 0
-            },
-            _1: "@ "
-          });
-        }), param, param$1);
+        return print_list(print_out_class_sig_item, partial_arg, param, param$1);
       }), param._1);
   }
 }
@@ -41916,92 +41998,91 @@ function print_out_sig_item(ppf, param) {
               }), ty === "_" ? ty : "'" + ty);
             };
             const match = ext.oext_type_params;
-            if (match) {
-              if (match.tl) {
-                return Curry._3(Stdlib__Format.fprintf(ppf)({
-                  TAG: /* Format */ 0,
+            if (!match) {
+              return Curry._1(Stdlib__Format.fprintf(ppf)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String */ 2,
+                  _0: /* No_padding */ 0,
+                  _1: /* End_of_format */ 0
+                },
+                _1: "%s"
+              }), ext.oext_type_name);
+            }
+            if (!match.tl) {
+              return Curry._3(Stdlib__Format.fprintf(ppf)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* Formatting_gen */ 18,
                   _0: {
-                    TAG: /* Formatting_gen */ 18,
+                    TAG: /* Open_box */ 1,
                     _0: {
-                      TAG: /* Open_box */ 1,
+                      TAG: /* Format */ 0,
+                      _0: /* End_of_format */ 0,
+                      _1: ""
+                    }
+                  },
+                  _1: {
+                    TAG: /* Alpha */ 15,
+                    _0: {
+                      TAG: /* Formatting_lit */ 17,
                       _0: {
-                        TAG: /* Format */ 0,
-                        _0: /* End_of_format */ 0,
-                        _1: ""
-                      }
-                    },
-                    _1: {
-                      TAG: /* Char_literal */ 12,
-                      _0: /* '(' */40,
+                        TAG: /* Break */ 0,
+                        _0: "@ ",
+                        _1: 1,
+                        _2: 0
+                      },
                       _1: {
-                        TAG: /* Formatting_gen */ 18,
-                        _0: {
-                          TAG: /* Open_box */ 1,
-                          _0: {
-                            TAG: /* Format */ 0,
-                            _0: /* End_of_format */ 0,
-                            _1: ""
-                          }
-                        },
+                        TAG: /* String */ 2,
+                        _0: /* No_padding */ 0,
                         _1: {
-                          TAG: /* Alpha */ 15,
-                          _0: {
-                            TAG: /* Char_literal */ 12,
-                            _0: /* ')' */41,
-                            _1: {
-                              TAG: /* Formatting_lit */ 17,
-                              _0: /* Close_box */ 0,
-                              _1: {
-                                TAG: /* Formatting_lit */ 17,
-                                _0: {
-                                  TAG: /* Break */ 0,
-                                  _0: "@ ",
-                                  _1: 1,
-                                  _2: 0
-                                },
-                                _1: {
-                                  TAG: /* String */ 2,
-                                  _0: /* No_padding */ 0,
-                                  _1: {
-                                    TAG: /* Formatting_lit */ 17,
-                                    _0: /* Close_box */ 0,
-                                    _1: /* End_of_format */ 0
-                                  }
-                                }
-                              }
-                            }
-                          }
+                          TAG: /* Formatting_lit */ 17,
+                          _0: /* Close_box */ 0,
+                          _1: /* End_of_format */ 0
                         }
                       }
                     }
-                  },
-                  _1: "@[(@[%a)@]@ %s@]"
-                }), (function (param, param$1) {
-                  return print_list(print_type_parameter, (function (ppf) {
-                    Stdlib__Format.fprintf(ppf)({
-                      TAG: /* Format */ 0,
-                      _0: {
-                        TAG: /* Char_literal */ 12,
-                        _0: /* ',' */44,
-                        _1: {
-                          TAG: /* Formatting_lit */ 17,
-                          _0: {
-                            TAG: /* Break */ 0,
-                            _0: "@ ",
-                            _1: 1,
-                            _2: 0
-                          },
-                          _1: /* End_of_format */ 0
-                        }
-                      },
-                      _1: ",@ "
-                    });
-                  }), param, param$1);
-                }), ext.oext_type_params, ext.oext_type_name);
-              } else {
-                return Curry._3(Stdlib__Format.fprintf(ppf)({
-                  TAG: /* Format */ 0,
+                  }
+                },
+                _1: "@[%a@ %s@]"
+              }), print_type_parameter, match.hd, ext.oext_type_name);
+            }
+            const partial_arg = function (ppf) {
+              Stdlib__Format.fprintf(ppf)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* Char_literal */ 12,
+                  _0: /* ',' */44,
+                  _1: {
+                    TAG: /* Formatting_lit */ 17,
+                    _0: {
+                      TAG: /* Break */ 0,
+                      _0: "@ ",
+                      _1: 1,
+                      _2: 0
+                    },
+                    _1: /* End_of_format */ 0
+                  }
+                },
+                _1: ",@ "
+              });
+            };
+            Curry._3(Stdlib__Format.fprintf(ppf)({
+              TAG: /* Format */ 0,
+              _0: {
+                TAG: /* Formatting_gen */ 18,
+                _0: {
+                  TAG: /* Open_box */ 1,
                   _0: {
+                    TAG: /* Format */ 0,
+                    _0: /* End_of_format */ 0,
+                    _1: ""
+                  }
+                },
+                _1: {
+                  TAG: /* Char_literal */ 12,
+                  _0: /* '(' */40,
+                  _1: {
                     TAG: /* Formatting_gen */ 18,
                     _0: {
                       TAG: /* Open_box */ 1,
@@ -42014,39 +42095,39 @@ function print_out_sig_item(ppf, param) {
                     _1: {
                       TAG: /* Alpha */ 15,
                       _0: {
-                        TAG: /* Formatting_lit */ 17,
-                        _0: {
-                          TAG: /* Break */ 0,
-                          _0: "@ ",
-                          _1: 1,
-                          _2: 0
-                        },
+                        TAG: /* Char_literal */ 12,
+                        _0: /* ')' */41,
                         _1: {
-                          TAG: /* String */ 2,
-                          _0: /* No_padding */ 0,
+                          TAG: /* Formatting_lit */ 17,
+                          _0: /* Close_box */ 0,
                           _1: {
                             TAG: /* Formatting_lit */ 17,
-                            _0: /* Close_box */ 0,
-                            _1: /* End_of_format */ 0
+                            _0: {
+                              TAG: /* Break */ 0,
+                              _0: "@ ",
+                              _1: 1,
+                              _2: 0
+                            },
+                            _1: {
+                              TAG: /* String */ 2,
+                              _0: /* No_padding */ 0,
+                              _1: {
+                                TAG: /* Formatting_lit */ 17,
+                                _0: /* Close_box */ 0,
+                                _1: /* End_of_format */ 0
+                              }
+                            }
                           }
                         }
                       }
                     }
-                  },
-                  _1: "@[%a@ %s@]"
-                }), print_type_parameter, match.hd, ext.oext_type_name);
-              }
-            } else {
-              return Curry._1(Stdlib__Format.fprintf(ppf)({
-                TAG: /* Format */ 0,
-                _0: {
-                  TAG: /* String */ 2,
-                  _0: /* No_padding */ 0,
-                  _1: /* End_of_format */ 0
-                },
-                _1: "%s"
-              }), ext.oext_type_name);
-            }
+                  }
+                }
+              },
+              _1: "@[(@[%a)@]@ %s@]"
+            }), (function (param, param$1) {
+              return print_list(print_type_parameter, partial_arg, param, param$1);
+            }), ext.oext_type_params, ext.oext_type_name);
           };
           return Curry._4(Stdlib__Format.fprintf(ppf)({
             TAG: /* Format */ 0,
@@ -42419,92 +42500,83 @@ function print_out_sig_item(ppf, param) {
       };
       const type_defined = function (ppf) {
         const match = td.otype_params;
-        if (match) {
-          if (match.tl) {
-            return Curry._3(Stdlib__Format.fprintf(ppf)({
-              TAG: /* Format */ 0,
+        if (!match) {
+          return Stdlib__Format.pp_print_string(ppf, td.otype_name);
+        }
+        if (!match.tl) {
+          return Curry._3(Stdlib__Format.fprintf(ppf)({
+            TAG: /* Format */ 0,
+            _0: {
+              TAG: /* Formatting_gen */ 18,
               _0: {
-                TAG: /* Formatting_gen */ 18,
+                TAG: /* Open_box */ 1,
                 _0: {
-                  TAG: /* Open_box */ 1,
+                  TAG: /* Format */ 0,
+                  _0: /* End_of_format */ 0,
+                  _1: ""
+                }
+              },
+              _1: {
+                TAG: /* Alpha */ 15,
+                _0: {
+                  TAG: /* Formatting_lit */ 17,
                   _0: {
-                    TAG: /* Format */ 0,
-                    _0: /* End_of_format */ 0,
-                    _1: ""
-                  }
-                },
-                _1: {
-                  TAG: /* Char_literal */ 12,
-                  _0: /* '(' */40,
+                    TAG: /* Break */ 0,
+                    _0: "@ ",
+                    _1: 1,
+                    _2: 0
+                  },
                   _1: {
-                    TAG: /* Formatting_gen */ 18,
-                    _0: {
-                      TAG: /* Open_box */ 1,
-                      _0: {
-                        TAG: /* Format */ 0,
-                        _0: /* End_of_format */ 0,
-                        _1: ""
-                      }
-                    },
+                    TAG: /* String */ 2,
+                    _0: /* No_padding */ 0,
                     _1: {
-                      TAG: /* Alpha */ 15,
-                      _0: {
-                        TAG: /* Char_literal */ 12,
-                        _0: /* ')' */41,
-                        _1: {
-                          TAG: /* Formatting_lit */ 17,
-                          _0: /* Close_box */ 0,
-                          _1: {
-                            TAG: /* Formatting_lit */ 17,
-                            _0: {
-                              TAG: /* Break */ 0,
-                              _0: "@ ",
-                              _1: 1,
-                              _2: 0
-                            },
-                            _1: {
-                              TAG: /* String */ 2,
-                              _0: /* No_padding */ 0,
-                              _1: {
-                                TAG: /* Formatting_lit */ 17,
-                                _0: /* Close_box */ 0,
-                                _1: /* End_of_format */ 0
-                              }
-                            }
-                          }
-                        }
-                      }
+                      TAG: /* Formatting_lit */ 17,
+                      _0: /* Close_box */ 0,
+                      _1: /* End_of_format */ 0
                     }
                   }
                 }
-              },
-              _1: "@[(@[%a)@]@ %s@]"
-            }), (function (param, param$1) {
-              return print_list(type_parameter, (function (ppf) {
-                Stdlib__Format.fprintf(ppf)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* Char_literal */ 12,
-                    _0: /* ',' */44,
-                    _1: {
-                      TAG: /* Formatting_lit */ 17,
-                      _0: {
-                        TAG: /* Break */ 0,
-                        _0: "@ ",
-                        _1: 1,
-                        _2: 0
-                      },
-                      _1: /* End_of_format */ 0
-                    }
-                  },
-                  _1: ",@ "
-                });
-              }), param, param$1);
-            }), td.otype_params, td.otype_name);
-          } else {
-            return Curry._3(Stdlib__Format.fprintf(ppf)({
-              TAG: /* Format */ 0,
+              }
+            },
+            _1: "@[%a@ %s@]"
+          }), type_parameter, match.hd, td.otype_name);
+        }
+        const partial_arg = function (ppf) {
+          Stdlib__Format.fprintf(ppf)({
+            TAG: /* Format */ 0,
+            _0: {
+              TAG: /* Char_literal */ 12,
+              _0: /* ',' */44,
+              _1: {
+                TAG: /* Formatting_lit */ 17,
+                _0: {
+                  TAG: /* Break */ 0,
+                  _0: "@ ",
+                  _1: 1,
+                  _2: 0
+                },
+                _1: /* End_of_format */ 0
+              }
+            },
+            _1: ",@ "
+          });
+        };
+        Curry._3(Stdlib__Format.fprintf(ppf)({
+          TAG: /* Format */ 0,
+          _0: {
+            TAG: /* Formatting_gen */ 18,
+            _0: {
+              TAG: /* Open_box */ 1,
               _0: {
+                TAG: /* Format */ 0,
+                _0: /* End_of_format */ 0,
+                _1: ""
+              }
+            },
+            _1: {
+              TAG: /* Char_literal */ 12,
+              _0: /* '(' */40,
+              _1: {
                 TAG: /* Formatting_gen */ 18,
                 _0: {
                   TAG: /* Open_box */ 1,
@@ -42517,31 +42589,39 @@ function print_out_sig_item(ppf, param) {
                 _1: {
                   TAG: /* Alpha */ 15,
                   _0: {
-                    TAG: /* Formatting_lit */ 17,
-                    _0: {
-                      TAG: /* Break */ 0,
-                      _0: "@ ",
-                      _1: 1,
-                      _2: 0
-                    },
+                    TAG: /* Char_literal */ 12,
+                    _0: /* ')' */41,
                     _1: {
-                      TAG: /* String */ 2,
-                      _0: /* No_padding */ 0,
+                      TAG: /* Formatting_lit */ 17,
+                      _0: /* Close_box */ 0,
                       _1: {
                         TAG: /* Formatting_lit */ 17,
-                        _0: /* Close_box */ 0,
-                        _1: /* End_of_format */ 0
+                        _0: {
+                          TAG: /* Break */ 0,
+                          _0: "@ ",
+                          _1: 1,
+                          _2: 0
+                        },
+                        _1: {
+                          TAG: /* String */ 2,
+                          _0: /* No_padding */ 0,
+                          _1: {
+                            TAG: /* Formatting_lit */ 17,
+                            _0: /* Close_box */ 0,
+                            _1: /* End_of_format */ 0
+                          }
+                        }
                       }
                     }
                   }
                 }
-              },
-              _1: "@[%a@ %s@]"
-            }), type_parameter, match.hd, td.otype_name);
-          }
-        } else {
-          return Stdlib__Format.pp_print_string(ppf, td.otype_name);
-        }
+              }
+            }
+          },
+          _1: "@[(@[%a)@]@ %s@]"
+        }), (function (param, param$1) {
+          return print_list(type_parameter, partial_arg, param, param$1);
+        }), td.otype_params, td.otype_name);
       };
       const print_manifest = function (ppf, param) {
         if (/* tag */ typeof param !== "object" && typeof param !== "function" || param.TAG !== /* Otyp_manifest */ 4) {
@@ -42626,6 +42706,22 @@ function print_out_sig_item(ppf, param) {
         }
         switch (lbls.TAG) {
           case /* Otyp_record */ 6 :
+            const partial_arg = function (ppf) {
+              Stdlib__Format.fprintf(ppf)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* Formatting_lit */ 17,
+                  _0: {
+                    TAG: /* Break */ 0,
+                    _0: "@ ",
+                    _1: 1,
+                    _2: 0
+                  },
+                  _1: /* End_of_format */ 0
+                },
+                _1: "@ "
+              });
+            };
             return Curry._4(Stdlib__Format.fprintf(ppf)({
               TAG: /* Format */ 0,
               _0: {
@@ -42658,35 +42754,39 @@ function print_out_sig_item(ppf, param) {
               },
               _1: " =%a {%a@;<1 -2>}"
             }), print_private, td.otype_private, (function (param, param$1) {
-              let sep = function (ppf) {
-                Stdlib__Format.fprintf(ppf)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* Formatting_lit */ 17,
-                    _0: {
-                      TAG: /* Break */ 0,
-                      _0: "@ ",
-                      _1: 1,
-                      _2: 0
-                    },
-                    _1: /* End_of_format */ 0
-                  },
-                  _1: "@ "
-                });
-              };
               let _param = param$1;
               while (true) {
                 const param$2 = _param;
                 if (!param$2) {
                   return;
                 }
-                sep(param);
+                partial_arg(param);
                 print_out_label(param, param$2.hd);
                 _param = param$2.tl;
                 continue;
               };
             }), lbls._0);
           case /* Otyp_sum */ 8 :
+            const partial_arg$1 = function (ppf) {
+              Stdlib__Format.fprintf(ppf)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* Formatting_lit */ 17,
+                  _0: {
+                    TAG: /* Break */ 0,
+                    _0: "@ ",
+                    _1: 1,
+                    _2: 0
+                  },
+                  _1: {
+                    TAG: /* String_literal */ 11,
+                    _0: "| ",
+                    _1: /* End_of_format */ 0
+                  }
+                },
+                _1: "@ | "
+              });
+            };
             return Curry._4(Stdlib__Format.fprintf(ppf)({
               TAG: /* Format */ 0,
               _0: {
@@ -42711,26 +42811,7 @@ function print_out_sig_item(ppf, param) {
               },
               _1: " =%a@;<1 2>%a"
             }), print_private, td.otype_private, (function (param, param$1) {
-              return print_list(print_out_constr, (function (ppf) {
-                Stdlib__Format.fprintf(ppf)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* Formatting_lit */ 17,
-                    _0: {
-                      TAG: /* Break */ 0,
-                      _0: "@ ",
-                      _1: 1,
-                      _2: 0
-                    },
-                    _1: {
-                      TAG: /* String_literal */ 11,
-                      _0: "| ",
-                      _1: /* End_of_format */ 0
-                    }
-                  },
-                  _1: "@ | "
-                });
-              }), param, param$1);
+              return print_list(print_out_constr, partial_arg$1, param, param$1);
             }), lbls._0);
           default:
             return Curry._4(Stdlib__Format.fprintf(ppf)({
@@ -42966,92 +43047,91 @@ function print_out_type_extension(ppf, te) {
       }), ty === "_" ? ty : "'" + ty);
     };
     const match = te.otyext_params;
-    if (match) {
-      if (match.tl) {
-        return Curry._3(Stdlib__Format.fprintf(ppf)({
-          TAG: /* Format */ 0,
+    if (!match) {
+      return Curry._1(Stdlib__Format.fprintf(ppf)({
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* String */ 2,
+          _0: /* No_padding */ 0,
+          _1: /* End_of_format */ 0
+        },
+        _1: "%s"
+      }), te.otyext_name);
+    }
+    if (!match.tl) {
+      return Curry._3(Stdlib__Format.fprintf(ppf)({
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* Formatting_gen */ 18,
           _0: {
-            TAG: /* Formatting_gen */ 18,
+            TAG: /* Open_box */ 1,
             _0: {
-              TAG: /* Open_box */ 1,
+              TAG: /* Format */ 0,
+              _0: /* End_of_format */ 0,
+              _1: ""
+            }
+          },
+          _1: {
+            TAG: /* Alpha */ 15,
+            _0: {
+              TAG: /* Formatting_lit */ 17,
               _0: {
-                TAG: /* Format */ 0,
-                _0: /* End_of_format */ 0,
-                _1: ""
-              }
-            },
-            _1: {
-              TAG: /* Char_literal */ 12,
-              _0: /* '(' */40,
+                TAG: /* Break */ 0,
+                _0: "@ ",
+                _1: 1,
+                _2: 0
+              },
               _1: {
-                TAG: /* Formatting_gen */ 18,
-                _0: {
-                  TAG: /* Open_box */ 1,
-                  _0: {
-                    TAG: /* Format */ 0,
-                    _0: /* End_of_format */ 0,
-                    _1: ""
-                  }
-                },
+                TAG: /* String */ 2,
+                _0: /* No_padding */ 0,
                 _1: {
-                  TAG: /* Alpha */ 15,
-                  _0: {
-                    TAG: /* Char_literal */ 12,
-                    _0: /* ')' */41,
-                    _1: {
-                      TAG: /* Formatting_lit */ 17,
-                      _0: /* Close_box */ 0,
-                      _1: {
-                        TAG: /* Formatting_lit */ 17,
-                        _0: {
-                          TAG: /* Break */ 0,
-                          _0: "@ ",
-                          _1: 1,
-                          _2: 0
-                        },
-                        _1: {
-                          TAG: /* String */ 2,
-                          _0: /* No_padding */ 0,
-                          _1: {
-                            TAG: /* Formatting_lit */ 17,
-                            _0: /* Close_box */ 0,
-                            _1: /* End_of_format */ 0
-                          }
-                        }
-                      }
-                    }
-                  }
+                  TAG: /* Formatting_lit */ 17,
+                  _0: /* Close_box */ 0,
+                  _1: /* End_of_format */ 0
                 }
               }
             }
-          },
-          _1: "@[(@[%a)@]@ %s@]"
-        }), (function (param, param$1) {
-          return print_list(print_type_parameter, (function (ppf) {
-            Stdlib__Format.fprintf(ppf)({
-              TAG: /* Format */ 0,
-              _0: {
-                TAG: /* Char_literal */ 12,
-                _0: /* ',' */44,
-                _1: {
-                  TAG: /* Formatting_lit */ 17,
-                  _0: {
-                    TAG: /* Break */ 0,
-                    _0: "@ ",
-                    _1: 1,
-                    _2: 0
-                  },
-                  _1: /* End_of_format */ 0
-                }
-              },
-              _1: ",@ "
-            });
-          }), param, param$1);
-        }), te.otyext_params, te.otyext_name);
-      } else {
-        return Curry._3(Stdlib__Format.fprintf(ppf)({
-          TAG: /* Format */ 0,
+          }
+        },
+        _1: "@[%a@ %s@]"
+      }), print_type_parameter, match.hd, te.otyext_name);
+    }
+    const partial_arg = function (ppf) {
+      Stdlib__Format.fprintf(ppf)({
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* Char_literal */ 12,
+          _0: /* ',' */44,
+          _1: {
+            TAG: /* Formatting_lit */ 17,
+            _0: {
+              TAG: /* Break */ 0,
+              _0: "@ ",
+              _1: 1,
+              _2: 0
+            },
+            _1: /* End_of_format */ 0
+          }
+        },
+        _1: ",@ "
+      });
+    };
+    Curry._3(Stdlib__Format.fprintf(ppf)({
+      TAG: /* Format */ 0,
+      _0: {
+        TAG: /* Formatting_gen */ 18,
+        _0: {
+          TAG: /* Open_box */ 1,
           _0: {
+            TAG: /* Format */ 0,
+            _0: /* End_of_format */ 0,
+            _1: ""
+          }
+        },
+        _1: {
+          TAG: /* Char_literal */ 12,
+          _0: /* '(' */40,
+          _1: {
             TAG: /* Formatting_gen */ 18,
             _0: {
               TAG: /* Open_box */ 1,
@@ -43064,39 +43144,59 @@ function print_out_type_extension(ppf, te) {
             _1: {
               TAG: /* Alpha */ 15,
               _0: {
-                TAG: /* Formatting_lit */ 17,
-                _0: {
-                  TAG: /* Break */ 0,
-                  _0: "@ ",
-                  _1: 1,
-                  _2: 0
-                },
+                TAG: /* Char_literal */ 12,
+                _0: /* ')' */41,
                 _1: {
-                  TAG: /* String */ 2,
-                  _0: /* No_padding */ 0,
+                  TAG: /* Formatting_lit */ 17,
+                  _0: /* Close_box */ 0,
                   _1: {
                     TAG: /* Formatting_lit */ 17,
-                    _0: /* Close_box */ 0,
-                    _1: /* End_of_format */ 0
+                    _0: {
+                      TAG: /* Break */ 0,
+                      _0: "@ ",
+                      _1: 1,
+                      _2: 0
+                    },
+                    _1: {
+                      TAG: /* String */ 2,
+                      _0: /* No_padding */ 0,
+                      _1: {
+                        TAG: /* Formatting_lit */ 17,
+                        _0: /* Close_box */ 0,
+                        _1: /* End_of_format */ 0
+                      }
+                    }
                   }
                 }
               }
             }
-          },
-          _1: "@[%a@ %s@]"
-        }), print_type_parameter, match.hd, te.otyext_name);
-      }
-    } else {
-      return Curry._1(Stdlib__Format.fprintf(ppf)({
-        TAG: /* Format */ 0,
+          }
+        }
+      },
+      _1: "@[(@[%a)@]@ %s@]"
+    }), (function (param, param$1) {
+      return print_list(print_type_parameter, partial_arg, param, param$1);
+    }), te.otyext_params, te.otyext_name);
+  };
+  const partial_arg = function (ppf) {
+    Stdlib__Format.fprintf(ppf)({
+      TAG: /* Format */ 0,
+      _0: {
+        TAG: /* Formatting_lit */ 17,
         _0: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: /* End_of_format */ 0
+          TAG: /* Break */ 0,
+          _0: "@ ",
+          _1: 1,
+          _2: 0
         },
-        _1: "%s"
-      }), te.otyext_name);
-    }
+        _1: {
+          TAG: /* String_literal */ 11,
+          _0: "| ",
+          _1: /* End_of_format */ 0
+        }
+      },
+      _1: "@ | "
+    });
   };
   Curry._4(Stdlib__Format.fprintf(ppf)({
     TAG: /* Format */ 0,
@@ -43149,26 +43249,7 @@ function print_out_type_extension(ppf, te) {
     },
     _1: "@[<hv 2>type %t +=%s@;<1 2>%a@]"
   }), print_extended_type, te.otyext_private === /* Private */ 0 ? " private" : "", (function (param, param$1) {
-    return print_list(print_out_constr, (function (ppf) {
-      Stdlib__Format.fprintf(ppf)({
-        TAG: /* Format */ 0,
-        _0: {
-          TAG: /* Formatting_lit */ 17,
-          _0: {
-            TAG: /* Break */ 0,
-            _0: "@ ",
-            _1: 1,
-            _2: 0
-          },
-          _1: {
-            TAG: /* String_literal */ 11,
-            _0: "| ",
-            _1: /* End_of_format */ 0
-          }
-        },
-        _1: "@ | "
-      });
-    }), param, param$1);
+    return print_list(print_out_constr, partial_arg, param, param$1);
   }), te.otyext_constructors);
 }
 
@@ -44244,6 +44325,48 @@ function raw_type_desc(ppf, name) {
       }), raw_type, name._0);
     case /* Tvariant */ 8 :
       const row = name._0;
+      const partial_arg = function (ppf, param) {
+        Curry._3(Stdlib__Format.fprintf(ppf)({
+          TAG: /* Format */ 0,
+          _0: {
+            TAG: /* Formatting_gen */ 18,
+            _0: {
+              TAG: /* Open_box */ 1,
+              _0: {
+                TAG: /* Format */ 0,
+                _0: /* End_of_format */ 0,
+                _1: ""
+              }
+            },
+            _1: {
+              TAG: /* String */ 2,
+              _0: /* No_padding */ 0,
+              _1: {
+                TAG: /* Char_literal */ 12,
+                _0: /* ',' */44,
+                _1: {
+                  TAG: /* Formatting_lit */ 17,
+                  _0: {
+                    TAG: /* Break */ 0,
+                    _0: "@ ",
+                    _1: 1,
+                    _2: 0
+                  },
+                  _1: {
+                    TAG: /* Alpha */ 15,
+                    _0: {
+                      TAG: /* Formatting_lit */ 17,
+                      _0: /* Close_box */ 0,
+                      _1: /* End_of_format */ 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          _1: "@[%s,@ %a@]"
+        }), param[0], raw_field, param[1]);
+      };
       return Curry.app(Stdlib__Format.fprintf(ppf)({
         TAG: /* Format */ 0,
         _0: {
@@ -44434,48 +44557,7 @@ function raw_type_desc(ppf, name) {
       }), [
         "row_fields=",
         (function (param, param$1) {
-          return raw_list((function (ppf, param) {
-            Curry._3(Stdlib__Format.fprintf(ppf)({
-              TAG: /* Format */ 0,
-              _0: {
-                TAG: /* Formatting_gen */ 18,
-                _0: {
-                  TAG: /* Open_box */ 1,
-                  _0: {
-                    TAG: /* Format */ 0,
-                    _0: /* End_of_format */ 0,
-                    _1: ""
-                  }
-                },
-                _1: {
-                  TAG: /* String */ 2,
-                  _0: /* No_padding */ 0,
-                  _1: {
-                    TAG: /* Char_literal */ 12,
-                    _0: /* ',' */44,
-                    _1: {
-                      TAG: /* Formatting_lit */ 17,
-                      _0: {
-                        TAG: /* Break */ 0,
-                        _0: "@ ",
-                        _1: 1,
-                        _2: 0
-                      },
-                      _1: {
-                        TAG: /* Alpha */ 15,
-                        _0: {
-                          TAG: /* Formatting_lit */ 17,
-                          _0: /* Close_box */ 0,
-                          _1: /* End_of_format */ 0
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              _1: "@[%s,@ %a@]"
-            }), param[0], raw_field, param[1]);
-          }), param, param$1);
+          return raw_list(partial_arg, param, param$1);
         }),
         row.row_fields,
         "row_more=",
@@ -46814,13 +46896,15 @@ function tree_of_class_param(param, variance) {
   ];
 }
 
+function partial_arg$29(v) {
+  return [
+    Types_Variance.mem(/* May_pos */ 0)(v),
+    Types_Variance.mem(/* May_neg */ 1)(v)
+  ];
+}
+
 function class_variance(param) {
-  return Stdlib__List.map((function (v) {
-    return [
-      Types_Variance.mem(/* May_pos */ 0)(v),
-      Types_Variance.mem(/* May_neg */ 1)(v)
-    ];
-  }), param);
+  return Stdlib__List.map(partial_arg$29, param);
 }
 
 function tree_of_class_declaration(id, cl, rs) {
@@ -49847,187 +49931,224 @@ function type_manifest(env, ty1, params1, ty2, params2, priv2) {
 }
 
 function report_type_mismatch(first, second, decl, ppf) {
-  return function (param) {
-    return Stdlib__List.iter((function (err) {
-      if (Caml_obj.caml_equal(err, /* Manifest */ 4)) {
-        return;
-      } else {
-        return Curry._2(Stdlib__Format.fprintf(ppf)({
-          TAG: /* Format */ 0,
+  const partial_arg = function (err) {
+    if (Caml_obj.caml_equal(err, /* Manifest */ 4)) {
+      return;
+    } else {
+      return Curry._2(Stdlib__Format.fprintf(ppf)({
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* Formatting_lit */ 17,
           _0: {
-            TAG: /* Formatting_lit */ 17,
-            _0: {
-              TAG: /* Break */ 0,
-              _0: "@ ",
-              _1: 1,
-              _2: 0
-            },
-            _1: {
-              TAG: /* Alpha */ 15,
-              _0: {
-                TAG: /* Char_literal */ 12,
-                _0: /* '.' */46,
-                _1: /* End_of_format */ 0
-              }
-            }
+            TAG: /* Break */ 0,
+            _0: "@ ",
+            _1: 1,
+            _2: 0
           },
-          _1: "@ %a."
-        }), (function (param, param$1) {
-          if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
-            switch (param$1) {
-              case /* Arity */ 0 :
-                return Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "They have different arities",
-                    _1: /* End_of_format */ 0
-                  },
-                  _1: "They have different arities"
-                });
-              case /* Privacy */ 1 :
-                return Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "A private type would be revealed",
-                    _1: /* End_of_format */ 0
-                  },
-                  _1: "A private type would be revealed"
-                });
-              case /* Kind */ 2 :
-                return Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "Their kinds differ",
-                    _1: /* End_of_format */ 0
-                  },
-                  _1: "Their kinds differ"
-                });
-              case /* Constraint */ 3 :
-                return Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "Their constraints differ",
-                    _1: /* End_of_format */ 0
-                  },
-                  _1: "Their constraints differ"
-                });
-              case /* Manifest */ 4 :
-                return;
-              case /* Variance */ 5 :
-                return Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "Their variances do not agree",
-                    _1: /* End_of_format */ 0
-                  },
-                  _1: "Their variances do not agree"
-                });
+          _1: {
+            TAG: /* Alpha */ 15,
+            _0: {
+              TAG: /* Char_literal */ 12,
+              _0: /* '.' */46,
+              _1: /* End_of_format */ 0
             }
-          } else {
-            switch (param$1.TAG) {
-              case /* Field_type */ 0 :
-                return Curry._1(Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "The types for field ",
+          }
+        },
+        _1: "@ %a."
+      }), (function (param, param$1) {
+        if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
+          switch (param$1) {
+            case /* Arity */ 0 :
+              return Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "They have different arities",
+                  _1: /* End_of_format */ 0
+                },
+                _1: "They have different arities"
+              });
+            case /* Privacy */ 1 :
+              return Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "A private type would be revealed",
+                  _1: /* End_of_format */ 0
+                },
+                _1: "A private type would be revealed"
+              });
+            case /* Kind */ 2 :
+              return Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "Their kinds differ",
+                  _1: /* End_of_format */ 0
+                },
+                _1: "Their kinds differ"
+              });
+            case /* Constraint */ 3 :
+              return Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "Their constraints differ",
+                  _1: /* End_of_format */ 0
+                },
+                _1: "Their constraints differ"
+              });
+            case /* Manifest */ 4 :
+              return;
+            case /* Variance */ 5 :
+              return Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "Their variances do not agree",
+                  _1: /* End_of_format */ 0
+                },
+                _1: "Their variances do not agree"
+              });
+          }
+        } else {
+          switch (param$1.TAG) {
+            case /* Field_type */ 0 :
+              return Curry._1(Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "The types for field ",
+                  _1: {
+                    TAG: /* String */ 2,
+                    _0: /* No_padding */ 0,
                     _1: {
-                      TAG: /* String */ 2,
-                      _0: /* No_padding */ 0,
-                      _1: {
-                        TAG: /* String_literal */ 11,
-                        _0: " are not equal",
-                        _1: /* End_of_format */ 0
-                      }
+                      TAG: /* String_literal */ 11,
+                      _0: " are not equal",
+                      _1: /* End_of_format */ 0
                     }
-                  },
-                  _1: "The types for field %s are not equal"
-                }), param$1._0.name);
-              case /* Field_mutable */ 1 :
-                return Curry._1(Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "The mutability of field ",
+                  }
+                },
+                _1: "The types for field %s are not equal"
+              }), param$1._0.name);
+            case /* Field_mutable */ 1 :
+              return Curry._1(Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "The mutability of field ",
+                  _1: {
+                    TAG: /* String */ 2,
+                    _0: /* No_padding */ 0,
                     _1: {
-                      TAG: /* String */ 2,
-                      _0: /* No_padding */ 0,
-                      _1: {
-                        TAG: /* String_literal */ 11,
-                        _0: " is different",
-                        _1: /* End_of_format */ 0
-                      }
+                      TAG: /* String_literal */ 11,
+                      _0: " is different",
+                      _1: /* End_of_format */ 0
                     }
-                  },
-                  _1: "The mutability of field %s is different"
-                }), param$1._0.name);
-              case /* Field_arity */ 2 :
-                return Curry._1(Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "The arities for field ",
+                  }
+                },
+                _1: "The mutability of field %s is different"
+              }), param$1._0.name);
+            case /* Field_arity */ 2 :
+              return Curry._1(Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "The arities for field ",
+                  _1: {
+                    TAG: /* String */ 2,
+                    _0: /* No_padding */ 0,
                     _1: {
-                      TAG: /* String */ 2,
-                      _0: /* No_padding */ 0,
-                      _1: {
-                        TAG: /* String_literal */ 11,
-                        _0: " differ",
-                        _1: /* End_of_format */ 0
-                      }
+                      TAG: /* String_literal */ 11,
+                      _0: " differ",
+                      _1: /* End_of_format */ 0
                     }
-                  },
-                  _1: "The arities for field %s differ"
-                }), param$1._0.name);
-              case /* Field_names */ 3 :
-                return Curry._3(Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "Fields number ",
-                    _1: {
-                      TAG: /* Int */ 4,
-                      _0: /* Int_i */ 3,
-                      _1: /* No_padding */ 0,
-                      _2: /* No_precision */ 0,
-                      _3: {
-                        TAG: /* String_literal */ 11,
-                        _0: " have different names, ",
+                  }
+                },
+                _1: "The arities for field %s differ"
+              }), param$1._0.name);
+            case /* Field_names */ 3 :
+              return Curry._3(Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "Fields number ",
+                  _1: {
+                    TAG: /* Int */ 4,
+                    _0: /* Int_i */ 3,
+                    _1: /* No_padding */ 0,
+                    _2: /* No_precision */ 0,
+                    _3: {
+                      TAG: /* String_literal */ 11,
+                      _0: " have different names, ",
+                      _1: {
+                        TAG: /* String */ 2,
+                        _0: /* No_padding */ 0,
                         _1: {
-                          TAG: /* String */ 2,
-                          _0: /* No_padding */ 0,
+                          TAG: /* String_literal */ 11,
+                          _0: " and ",
                           _1: {
-                            TAG: /* String_literal */ 11,
-                            _0: " and ",
-                            _1: {
-                              TAG: /* String */ 2,
-                              _0: /* No_padding */ 0,
-                              _1: /* End_of_format */ 0
-                            }
+                            TAG: /* String */ 2,
+                            _0: /* No_padding */ 0,
+                            _1: /* End_of_format */ 0
                           }
                         }
                       }
                     }
-                  },
-                  _1: "Fields number %i have different names, %s and %s"
-                }), param$1._0, param$1._1.name, param$1._2.name);
-              case /* Field_missing */ 4 :
-                return Curry._3(Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "The field ",
+                  }
+                },
+                _1: "Fields number %i have different names, %s and %s"
+              }), param$1._0, param$1._1.name, param$1._2.name);
+            case /* Field_missing */ 4 :
+              return Curry._3(Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "The field ",
+                  _1: {
+                    TAG: /* String */ 2,
+                    _0: /* No_padding */ 0,
+                    _1: {
+                      TAG: /* String_literal */ 11,
+                      _0: " is only present in ",
+                      _1: {
+                        TAG: /* String */ 2,
+                        _0: /* No_padding */ 0,
+                        _1: {
+                          TAG: /* Char_literal */ 12,
+                          _0: /* ' ' */32,
+                          _1: {
+                            TAG: /* String */ 2,
+                            _0: /* No_padding */ 0,
+                            _1: /* End_of_format */ 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                _1: "The field %s is only present in %s %s"
+              }), param$1._1.name, param$1._0 ? second : first, decl);
+            case /* Record_representation */ 5 :
+              return Curry._3(Stdlib__Format.fprintf(param)({
+                TAG: /* Format */ 0,
+                _0: {
+                  TAG: /* String_literal */ 11,
+                  _0: "Their internal representations differ:",
+                  _1: {
+                    TAG: /* Formatting_lit */ 17,
+                    _0: {
+                      TAG: /* Break */ 0,
+                      _0: "@ ",
+                      _1: 1,
+                      _2: 0
+                    },
                     _1: {
                       TAG: /* String */ 2,
                       _0: /* No_padding */ 0,
                       _1: {
-                        TAG: /* String_literal */ 11,
-                        _0: " is only present in ",
+                        TAG: /* Char_literal */ 12,
+                        _0: /* ' ' */32,
                         _1: {
                           TAG: /* String */ 2,
                           _0: /* No_padding */ 0,
@@ -50043,53 +50164,17 @@ function report_type_mismatch(first, second, decl, ppf) {
                         }
                       }
                     }
-                  },
-                  _1: "The field %s is only present in %s %s"
-                }), param$1._1.name, param$1._0 ? second : first, decl);
-              case /* Record_representation */ 5 :
-                return Curry._3(Stdlib__Format.fprintf(param)({
-                  TAG: /* Format */ 0,
-                  _0: {
-                    TAG: /* String_literal */ 11,
-                    _0: "Their internal representations differ:",
-                    _1: {
-                      TAG: /* Formatting_lit */ 17,
-                      _0: {
-                        TAG: /* Break */ 0,
-                        _0: "@ ",
-                        _1: 1,
-                        _2: 0
-                      },
-                      _1: {
-                        TAG: /* String */ 2,
-                        _0: /* No_padding */ 0,
-                        _1: {
-                          TAG: /* Char_literal */ 12,
-                          _0: /* ' ' */32,
-                          _1: {
-                            TAG: /* String */ 2,
-                            _0: /* No_padding */ 0,
-                            _1: {
-                              TAG: /* Char_literal */ 12,
-                              _0: /* ' ' */32,
-                              _1: {
-                                TAG: /* String */ 2,
-                                _0: /* No_padding */ 0,
-                                _1: /* End_of_format */ 0
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  _1: "Their internal representations differ:@ %s %s %s"
-                }), param$1._0 ? second : first, decl, "uses unboxed float representation");
-            }
+                  }
+                },
+                _1: "Their internal representations differ:@ %s %s %s"
+              }), param$1._0 ? second : first, decl, "uses unboxed float representation");
           }
-        }), err);
-      }
-    }), param);
+        }
+      }), err);
+    }
+  };
+  return function (param) {
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -51053,40 +51138,41 @@ function contains_type(env, _path) {
 }
 
 function contains_type_sig(env) {
-  return function (param) {
-    return Stdlib__List.iter((function (param) {
-      switch (param.TAG) {
-        case /* Sig_type */ 1 :
-          const match = param._1;
-          if (match.type_manifest !== undefined) {
-            let tmp = match.type_kind;
-            if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
-              return;
-            }
-            if (tmp !== /* Type_abstract */ 0) {
-              return;
-            }
-            if (match.type_private !== /* Private */ 0) {
-              return;
-            }
-            throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                MEL_EXN_ID: Stdlib.Exit
-              });
-          } else {
-            throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                MEL_EXN_ID: Stdlib.Exit
-              });
+  const partial_arg = function (param) {
+    switch (param.TAG) {
+      case /* Sig_type */ 1 :
+        const match = param._1;
+        if (match.type_manifest !== undefined) {
+          let tmp = match.type_kind;
+          if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+            return;
           }
-        case /* Sig_module */ 3 :
-          return contains_type(env, param._1.md_type);
-        case /* Sig_modtype */ 4 :
+          if (tmp !== /* Type_abstract */ 0) {
+            return;
+          }
+          if (match.type_private !== /* Private */ 0) {
+            return;
+          }
           throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
               MEL_EXN_ID: Stdlib.Exit
             });
-        default:
-          return;
-      }
-    }), param);
+        } else {
+          throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+              MEL_EXN_ID: Stdlib.Exit
+            });
+        }
+      case /* Sig_module */ 3 :
+        return contains_type(env, param._1.md_type);
+      case /* Sig_modtype */ 4 :
+        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+            MEL_EXN_ID: Stdlib.Exit
+          });
+      default:
+        return;
+    }
+  };
+  return function (param) {
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -54335,39 +54421,15 @@ function report_error$4(ppf, errs) {
     contents: true
   };
   const print_errs = function (ppf) {
-    return function (param) {
-      return Stdlib__List.iter((function (param) {
-        if (is_big(param[2])) {
-          if (pe.contents) {
-            Stdlib__Format.fprintf(ppf)({
-              TAG: /* Format */ 0,
-              _0: {
-                TAG: /* String_literal */ 11,
-                _0: "...",
-                _1: {
-                  TAG: /* Formatting_lit */ 17,
-                  _0: {
-                    TAG: /* Break */ 0,
-                    _0: "@ ",
-                    _1: 1,
-                    _2: 0
-                  },
-                  _1: /* End_of_format */ 0
-                }
-              },
-              _1: "...@ "
-            });
-            pe.contents = false;
-            return;
-          } else {
-            return;
-          }
-        } else {
-          return Curry._2(Stdlib__Format.fprintf(ppf)({
+    const partial_arg = function (param) {
+      if (is_big(param[2])) {
+        if (pe.contents) {
+          Stdlib__Format.fprintf(ppf)({
             TAG: /* Format */ 0,
             _0: {
-              TAG: /* Alpha */ 15,
-              _0: {
+              TAG: /* String_literal */ 11,
+              _0: "...",
+              _1: {
                 TAG: /* Formatting_lit */ 17,
                 _0: {
                   TAG: /* Break */ 0,
@@ -54378,10 +54440,35 @@ function report_error$4(ppf, errs) {
                 _1: /* End_of_format */ 0
               }
             },
-            _1: "%a@ "
-          }), include_err$2, param);
+            _1: "...@ "
+          });
+          pe.contents = false;
+          return;
+        } else {
+          return;
         }
-      }), param);
+      } else {
+        return Curry._2(Stdlib__Format.fprintf(ppf)({
+          TAG: /* Format */ 0,
+          _0: {
+            TAG: /* Alpha */ 15,
+            _0: {
+              TAG: /* Formatting_lit */ 17,
+              _0: {
+                TAG: /* Break */ 0,
+                _0: "@ ",
+                _1: 1,
+                _2: 0
+              },
+              _1: /* End_of_format */ 0
+            }
+          },
+          _1: "%a@ "
+        }), include_err$2, param);
+      }
+    };
+    return function (param) {
+      return Stdlib__List.iter(partial_arg, param);
     };
   };
   Curry._4(Stdlib__Format.fprintf(ppf)({
@@ -58398,13 +58485,14 @@ function extract_columns(pss, qs) {
           tl: /* [] */ 0
         };
       }), rs.hd);
+      const partial_arg = function (r, x) {
+        return {
+          hd: x,
+          tl: r
+        };
+      };
       return Stdlib__List.fold_left((function (param, param$1) {
-        return Stdlib__List.map2((function (r, x) {
-          return {
-            hd: x,
-            tl: r
-          };
-        }), param, param$1);
+        return Stdlib__List.map2(partial_arg, param, param$1);
       }), i, rs.tl);
     }
     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -59885,31 +59973,37 @@ function find_type(env, loc, lid) {
   return r;
 }
 
+function partial_arg$30(lid) {
+  return {
+    TAG: /* Unbound_constructor */ 18,
+    _0: lid
+  };
+}
+
 function find_constructor(param, param$1, param$2) {
-  return find_component(lookup_constructor, (function (lid) {
-    return {
-      TAG: /* Unbound_constructor */ 18,
-      _0: lid
-    };
-  }), param, param$1, param$2);
+  return find_component(lookup_constructor, partial_arg$30, param, param$1, param$2);
+}
+
+function partial_arg$31(lid) {
+  return {
+    TAG: /* Unbound_constructor */ 18,
+    _0: lid
+  };
 }
 
 function find_all_constructors(param, param$1, param$2) {
-  return find_component(lookup_all_constructors$1, (function (lid) {
-    return {
-      TAG: /* Unbound_constructor */ 18,
-      _0: lid
-    };
-  }), param, param$1, param$2);
+  return find_component(lookup_all_constructors$1, partial_arg$31, param, param$1, param$2);
+}
+
+function partial_arg$32(lid) {
+  return {
+    TAG: /* Unbound_label */ 19,
+    _0: lid
+  };
 }
 
 function find_all_labels(param, param$1, param$2) {
-  return find_component(lookup_all_labels$1, (function (lid) {
-    return {
-      TAG: /* Unbound_label */ 19,
-      _0: lid
-    };
-  }), param, param$1, param$2);
+  return find_component(lookup_all_labels$1, partial_arg$32, param, param$1, param$2);
 }
 
 function find_class$1(env, loc, lid) {
@@ -61624,22 +61718,24 @@ function spellcheck(ppf, fold, env, lid) {
 }
 
 function spellcheck_simple(ppf, fold, extr) {
+  const partial_arg = function (f) {
+    return Curry._1(fold, (function (decl, x) {
+      return Curry._2(f, Curry._1(extr, decl), x);
+    }));
+  };
   return function (param, param$1) {
-    return spellcheck(ppf, (function (f) {
-      return Curry._1(fold, (function (decl, x) {
-        return Curry._2(f, Curry._1(extr, decl), x);
-      }));
-    }), param, param$1);
+    return spellcheck(ppf, partial_arg, param, param$1);
   };
 }
 
 function spellcheck$1(ppf, fold) {
+  const partial_arg = function (f) {
+    return Curry._1(fold, (function (s, param, param$1, x) {
+      return Curry._2(f, s, x);
+    }));
+  };
   return function (param, param$1) {
-    return spellcheck(ppf, (function (f) {
-      return Curry._1(fold, (function (s, param, param$1, x) {
-        return Curry._2(f, s, x);
-      }));
-    }), param, param$1);
+    return spellcheck(ppf, partial_arg, param, param$1);
   };
 }
 
@@ -62868,16 +62964,18 @@ function extract_label_names(sexp, env, ty) {
   }
 }
 
+function partial_arg$33(param) {
+  switch (param[0].txt) {
+    case "explicit_arity" :
+    case "ocaml.explicit_arity" :
+      return true;
+    default:
+      return false;
+  }
+}
+
 function explicit_arity(param) {
-  return Stdlib__List.exists((function (param) {
-    switch (param[0].txt) {
-      case "explicit_arity" :
-      case "ocaml.explicit_arity" :
-        return true;
-      default:
-        return false;
-    }
-  }), param);
+  return Stdlib__List.exists(partial_arg$33, param);
 }
 
 function unify_pat_types(loc, env, ty, ty$p) {
@@ -65419,34 +65517,30 @@ function type_pat$1(allow_existentialsOpt, constrs, labels, levOpt, env, sp, exp
   }
 }
 
-function partial_pred(lev, env, expected_ty, constrs, labels, p) {
-  const snap = snapshot();
-  try {
-    reset_pattern(undefined, true);
-    const typed_p = type_pat$1(true, Caml_option.some(constrs), Caml_option.some(labels), lev, {
-      contents: env
-    }, p, expected_ty);
-    backtrack(snap);
-    return typed_p;
-  }
-  catch (exn){
-    backtrack(snap);
-    return;
-  }
-}
-
 function check_partial$1(levOpt, env, expected_ty) {
   const lev = levOpt !== undefined ? levOpt : current_level.contents;
+  const partial_arg = function (param, param$1, param$2) {
+    const snap = snapshot();
+    try {
+      reset_pattern(undefined, true);
+      const typed_p = type_pat$1(true, Caml_option.some(param), Caml_option.some(param$1), lev, {
+        contents: env
+      }, param$2, expected_ty);
+      backtrack(snap);
+      return typed_p;
+    }
+    catch (exn){
+      backtrack(snap);
+      return;
+    }
+  };
   return function (param, param$1) {
-    let pred = function (param, param$1, param$2) {
-      return partial_pred(lev, env, expected_ty, param, param$1, param$2);
-    };
     const first_check = check_partial(param, param$1);
     if (first_check === /* Partial */ 0) {
       return /* Partial */ 0;
     } else {
       return check_partial_param((function (param, param$1, param$2) {
-        return do_check_partial(pred, exhaust_gadt$1, param, param$1, param$2);
+        return do_check_partial(partial_arg, exhaust_gadt$1, param, param$1, param$2);
       }), do_check_fragile_gadt, param, param$1);
     }
   };
@@ -66407,67 +66501,68 @@ function contains_gadt(env, p) {
 }
 
 function check_absent_variant(env) {
-  return function (param) {
-    return iter_pattern((function (pat) {
-      const match = pat.pat_desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return;
-      }
-      if (match.TAG !== /* Tpat_variant */ 5) {
-        return;
-      }
-      const arg = match._1;
-      const s = match._0;
-      const row = row_repr_aux(/* [] */ 0, match._2.contents);
-      if (Stdlib__List.exists((function (param) {
-          if (s === param[0]) {
-            return Caml_obj.caml_notequal(row_field_repr_aux(/* [] */ 0, param[1]), /* Rabsent */ 0);
-          } else {
-            return false;
-          }
-        }), row.row_fields) || !row.row_fixed && !static_row(row)) {
-        return;
-      }
-      const ty_arg = arg !== undefined ? ({
-          hd: type_expr(identity, arg.pat_type),
-          tl: /* [] */ 0
-        }) : /* [] */ 0;
-      const row$p_row_fields = {
-        hd: [
-          s,
-          {
-            TAG: /* Reither */ 1,
-            _0: arg === undefined,
-            _1: ty_arg,
-            _2: true,
-            _3: {
-              contents: undefined
-            }
-          }
-        ],
+  const partial_arg = function (pat) {
+    const match = pat.pat_desc;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      return;
+    }
+    if (match.TAG !== /* Tpat_variant */ 5) {
+      return;
+    }
+    const arg = match._1;
+    const s = match._0;
+    const row = row_repr_aux(/* [] */ 0, match._2.contents);
+    if (Stdlib__List.exists((function (param) {
+        if (s === param[0]) {
+          return Caml_obj.caml_notequal(row_field_repr_aux(/* [] */ 0, param[1]), /* Rabsent */ 0);
+        } else {
+          return false;
+        }
+      }), row.row_fields) || !row.row_fixed && !static_row(row)) {
+      return;
+    }
+    const ty_arg = arg !== undefined ? ({
+        hd: type_expr(identity, arg.pat_type),
         tl: /* [] */ 0
-      };
-      const row$p_row_more = newvar(undefined, undefined);
-      const row$p = {
-        row_fields: row$p_row_fields,
-        row_more: row$p_row_more,
-        row_bound: undefined,
-        row_closed: false,
-        row_fixed: false,
-        row_name: undefined
-      };
-      unify_pat(env, {
-        pat_desc: pat.pat_desc,
-        pat_loc: pat.pat_loc,
-        pat_extra: pat.pat_extra,
-        pat_type: newty2(current_level.contents, {
-          TAG: /* Tvariant */ 8,
-          _0: row$p
-        }),
-        pat_env: pat.pat_env,
-        pat_attributes: pat.pat_attributes
-      }, type_expr(identity, pat.pat_type));
-    }), param);
+      }) : /* [] */ 0;
+    const row$p_row_fields = {
+      hd: [
+        s,
+        {
+          TAG: /* Reither */ 1,
+          _0: arg === undefined,
+          _1: ty_arg,
+          _2: true,
+          _3: {
+            contents: undefined
+          }
+        }
+      ],
+      tl: /* [] */ 0
+    };
+    const row$p_row_more = newvar(undefined, undefined);
+    const row$p = {
+      row_fields: row$p_row_fields,
+      row_more: row$p_row_more,
+      row_bound: undefined,
+      row_closed: false,
+      row_fixed: false,
+      row_name: undefined
+    };
+    unify_pat(env, {
+      pat_desc: pat.pat_desc,
+      pat_loc: pat.pat_loc,
+      pat_extra: pat.pat_extra,
+      pat_type: newty2(current_level.contents, {
+        TAG: /* Tvariant */ 8,
+        _0: row$p
+      }),
+      pat_env: pat.pat_env,
+      pat_attributes: pat.pat_attributes
+    }, type_expr(identity, pat.pat_type));
+  };
+  return function (param) {
+    return iter_pattern(partial_arg, param);
   };
 }
 
@@ -67434,10 +67529,11 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const opath$1 = match$22[1];
       const ty_record = match$22[0];
       const closed = opt_sexp === undefined;
+      const partial_arg = function (param) {
+        return type_label_exp(true, env, loc, ty_record, param);
+      };
       const lbl_exp_list = wrap_disambiguate("This record expression is expected to have", ty_record, (function (param) {
-        return type_label_a_list(undefined, loc, closed, env, (function (param) {
-          return type_label_exp(true, env, loc, ty_record, param);
-        }), opath$1, param);
+        return type_label_a_list(undefined, loc, closed, env, partial_arg, opath$1, param);
       }), lid_sexp_list);
       unify_exp_types(loc, env, ty_record, instance(undefined, env, ty_expected));
       const check_duplicates = function (_param) {
@@ -69068,21 +69164,23 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
   Stdlib__List.iter((function (f) {
     Curry._1(f, undefined);
   }), pattern_force.contents);
+  const partial_arg = function (param) {
+    unify_var(env$2, param.pat_type, newvar(undefined, undefined));
+  };
   Stdlib__List.iter((function (param) {
-    return iter_pattern((function (param) {
-      unify_var(env$2, param.pat_type, newvar(undefined, undefined));
-    }), param);
+    return iter_pattern(partial_arg, param);
   }), patl);
   Stdlib__List.iter((function (pat) {
     unify_pat(env$2, pat, instance(undefined, env$2, ty_arg$1));
   }), patl);
   end_def();
+  const partial_arg$1 = function (param) {
+    iter_generalize$1({
+      contents: /* [] */ 0
+    }, param.pat_type);
+  };
   Stdlib__List.iter((function (param) {
-    return iter_pattern((function (param) {
-      iter_generalize$1({
-        contents: /* [] */ 0
-      }, param.pat_type);
-    }), param);
+    return iter_pattern(partial_arg$1, param);
   }), patl);
   const in_function$1 = Stdlib__List.length(caselist) === 1 ? in_function : undefined;
   const cases = Stdlib__List.map2((function (param, param$1) {
@@ -71264,27 +71362,28 @@ register_error_of_exn(function (err) {
             }), param$1._0);
           case /* Label_missing */ 11 :
             const print_labels = function (ppf) {
-              return function (param) {
-                return Stdlib__List.iter((function (lbl) {
-                  Curry._1(Stdlib__Format.fprintf(ppf)({
-                    TAG: /* Format */ 0,
+              const partial_arg = function (lbl) {
+                Curry._1(Stdlib__Format.fprintf(ppf)({
+                  TAG: /* Format */ 0,
+                  _0: {
+                    TAG: /* Formatting_lit */ 17,
                     _0: {
-                      TAG: /* Formatting_lit */ 17,
-                      _0: {
-                        TAG: /* Break */ 0,
-                        _0: "@ ",
-                        _1: 1,
-                        _2: 0
-                      },
-                      _1: {
-                        TAG: /* String */ 2,
-                        _0: /* No_padding */ 0,
-                        _1: /* End_of_format */ 0
-                      }
+                      TAG: /* Break */ 0,
+                      _0: "@ ",
+                      _1: 1,
+                      _2: 0
                     },
-                    _1: "@ %s"
-                  }), lbl.name);
-                }), param);
+                    _1: {
+                      TAG: /* String */ 2,
+                      _0: /* No_padding */ 0,
+                      _1: /* End_of_format */ 0
+                    }
+                  },
+                  _1: "@ %s"
+                }), lbl.name);
+              };
+              return function (param) {
+                return Stdlib__List.iter(partial_arg, param);
               };
             };
             return Curry._2(Stdlib__Format.fprintf(param)({
@@ -73776,13 +73875,15 @@ function compute_variance_type(env, check, param, decl, tyl) {
   }), params, required);
 }
 
+function partial_arg$34(ty) {
+  return [
+    false,
+    ty
+  ];
+}
+
 function add_false(param) {
-  return Stdlib__List.map((function (ty) {
-    return [
-      false,
-      ty
-    ];
-  }), param);
+  return Stdlib__List.map(partial_arg$34, param);
 }
 
 function constrained(env, vars, ty) {
@@ -74042,29 +74143,31 @@ function init_variance(param) {
   }), param[1].type_params);
 }
 
+function partial_arg$35(param) {
+  switch (param) {
+    case /* Covariant */ 0 :
+      return [
+        true,
+        false,
+        false
+      ];
+    case /* Contravariant */ 1 :
+      return [
+        false,
+        true,
+        false
+      ];
+    case /* Invariant */ 2 :
+      return [
+        false,
+        false,
+        false
+      ];
+  }
+}
+
 function add_injectivity(param) {
-  return Stdlib__List.map((function (param) {
-    switch (param) {
-      case /* Covariant */ 0 :
-        return [
-          true,
-          false,
-          false
-        ];
-      case /* Contravariant */ 1 :
-        return [
-          false,
-          true,
-          false
-        ];
-      case /* Invariant */ 2 :
-        return [
-          false,
-          false,
-          false
-        ];
-    }
-  }), param);
+  return Stdlib__List.map(partial_arg$35, param);
 }
 
 function compute_variance_decls(env, cldecls) {
@@ -78800,10 +78903,11 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
   const pub_meths$p = Stdlib__List.filter((function (param) {
     return Caml_obj.caml_equal(field_kind_repr(param[1]), /* Fpresent */ 0);
   }), get_methods(public_self));
+  const partial_arg = function (param) {
+    return param[0];
+  };
   const names = function (param) {
-    return Stdlib__List.map((function (param) {
-      return param[0];
-    }), param);
+    return Stdlib__List.map(partial_arg, param);
   };
   const l1 = names(priv_meths);
   const l2 = names(pub_meths$p);
@@ -85291,30 +85395,31 @@ function type_structure$1(param, param$1, param$2) {
 }
 
 function normalize_signature(env) {
+  const partial_arg = function (param) {
+    switch (param.TAG) {
+      case /* Sig_value */ 0 :
+        return normalize_type(env, param._1.val_type);
+      case /* Sig_module */ 3 :
+        let _p = param._1.md_type;
+        while (true) {
+          const p = _p;
+          switch (p.TAG) {
+            case /* Mty_signature */ 1 :
+              return normalize_signature(env)(p._0);
+            case /* Mty_functor */ 2 :
+              _p = p._2;
+              continue;
+            case /* Mty_ident */ 0 :
+            case /* Mty_alias */ 3 :
+              return;
+          }
+        };
+      default:
+        return;
+    }
+  };
   return function (param) {
-    return Stdlib__List.iter((function (param) {
-      switch (param.TAG) {
-        case /* Sig_value */ 0 :
-          return normalize_type(env, param._1.val_type);
-        case /* Sig_module */ 3 :
-          let _p = param._1.md_type;
-          while (true) {
-            const p = _p;
-            switch (p.TAG) {
-              case /* Mty_signature */ 1 :
-                return normalize_signature(env)(p._0);
-              case /* Mty_functor */ 2 :
-                _p = p._2;
-                continue;
-              case /* Mty_ident */ 0 :
-              case /* Mty_alias */ 3 :
-                return;
-            }
-          };
-        default:
-          return;
-      }
-    }), param);
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 

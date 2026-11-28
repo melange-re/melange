@@ -65,7 +65,8 @@ const x = u + 6 | 0;
 const u$1 = 7;
 
 function v(param) {
-  return (6 + param | 0) + u$1 | 0;
+  let xx = 6;
+  return (xx + param | 0) + u$1 | 0;
 }
 
 const nil = /* Nil */ 0;

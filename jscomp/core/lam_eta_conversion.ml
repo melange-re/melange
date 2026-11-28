@@ -80,17 +80,17 @@ let transform_under_supply n ap_info fn args =
         | Lvar _
         | Lconst
             ( Const_int _ | Const_char _ | Const_string _ | Const_float _
-            | Const_int64 _ | Const_pointer _ | Const_js_true | Const_js_false
+            | Const_pointer _ | Const_js_true | Const_js_false
             | Const_js_undefined _ )
         | Lprim
             {
               primitive = Pfield (_, Fld_module _);
               args = [ (Lglobal_module _ | Lvar _) ];
               _;
-            }
-        | Lfunction _ ->
+            } ->
             (lam :: acc, bind)
         | _ ->
+            (* Even a pure allocation must happen once to preserve identity. *)
             let v = Ident.create_local L.partial_arg in
             (Lam.var v :: acc, (v, lam) :: bind))
   in

@@ -981,23 +981,24 @@ function reset_table(a) {
 }
 
 function mark_used_indices(tbl) {
-  return function (param) {
-    return Stdlib__List.iter((function (param) {
-      switch (param.TAG) {
-        case /* TSeq */ 0 :
-          return mark_used_indices(tbl)(param._0);
-        case /* TExp */ 1 :
-        case /* TMatch */ 2 :
-          break;
+  const partial_arg = function (param) {
+    switch (param.TAG) {
+      case /* TSeq */ 0 :
+        return mark_used_indices(tbl)(param._0);
+      case /* TExp */ 1 :
+      case /* TMatch */ 2 :
+        break;
+    }
+    Stdlib__List.iter((function (param) {
+      const i = param[1];
+      if (i >= 0) {
+        return Caml_array.set(tbl, i, true);
       }
-      Stdlib__List.iter((function (param) {
-        const i = param[1];
-        if (i >= 0) {
-          return Caml_array.set(tbl, i, true);
-        }
-        
-      }), param._0.marks);
-    }), param);
+      
+    }), param._0.marks);
+  };
+  return function (param) {
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -1024,16 +1025,18 @@ function free_index(tbl_ref, l) {
   return idx;
 }
 
+function partial_arg(param) {
+  switch (param.TAG) {
+    case /* TSeq */ 0 :
+    case /* TExp */ 1 :
+      return true;
+    case /* TMatch */ 2 :
+      return false;
+  }
+}
+
 function remove_matches(param) {
-  return Stdlib__List.filter((function (param) {
-    switch (param.TAG) {
-      case /* TSeq */ 0 :
-      case /* TExp */ 1 :
-        return true;
-      case /* TMatch */ 2 :
-        return false;
-    }
-  }), param);
+  return Stdlib__List.filter(partial_arg, param);
 }
 
 function split_at_match_rec(_l$p, _param) {
