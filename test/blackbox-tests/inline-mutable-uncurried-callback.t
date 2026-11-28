@@ -1,5 +1,4 @@
 An uncurried callback must capture the function passed at registration.
-This currently calls the replacement function and prints 2 instead of 1.
 
   $ . ./setup.sh
   $ cat > dune-project <<'EOF'
@@ -52,8 +51,10 @@ This currently calls the replacement function and prints 2 instead of 1.
   
   let r = original;
   
+  const partial_arg = r;
+  
   const saved = HelperCjs.register(function () {
-    return Curry._1(r, undefined);
+    return Curry._1(partial_arg, undefined);
   });
   
   r = replacement;
@@ -72,6 +73,6 @@ This currently calls the replacement function and prints 2 instead of 1.
   > exports.register = f => f;
   > EOF
   $ node --input-type=module -e 'const { result } = await import(process.argv[1]); console.log(result);' ./_build/default/out/input.js
-  2
+  1
   $ node --input-type=module -e 'const { result } = await import(process.argv[1]); console.log(result);' ./_build/default/out/input.mjs
-  2
+  1
