@@ -24,6 +24,10 @@ Integer and object payloads must survive construction, updates, copies and cycle
   >   r, snapshot
   > let repeated r first last = overwrite {r with other=2} first last
   > let repeated_copy r first last = overwrite (Obj.obj (Obj.dup (Obj.repr r))) first last
+  > type 'a optional = { mutable p : 'a option [@mel.as "__proto__"]; q : int }
+  > let optional () = {p=None;q=1}
+  > let read_optional r = r.p
+  > let write_optional r p = r.p <- p
   > ML
   $ dune build @melange
   $ cat _build/default/out/run.js
@@ -111,6 +115,21 @@ Integer and object payloads must survive construction, updates, copies and cycle
     return overwrite(Caml_obj.caml_obj_dup(r), first, last);
   }
   
+  function optional(param) {
+    return {
+      __proto__: undefined,
+      q: 1
+    };
+  }
+  
+  function read_optional(r) {
+    return r.__proto__;
+  }
+  
+  function write_optional(r, p) {
+    r.__proto__ = p;
+  }
+  
   const constant = {
     __proto__: 5,
     other: 1
@@ -129,6 +148,9 @@ Integer and object payloads must survive construction, updates, copies and cycle
     overwrite,
     repeated,
     repeated_copy,
+    optional,
+    read_optional,
+    write_optional,
   }
   /* No side effect */
   $ node --check _build/default/out/run.js
@@ -198,3 +220,18 @@ Integer and object payloads must survive construction, updates, copies and cycle
   snapshot true source intact true
   getter copy false false true false
   reads 1 array [1,2]
+
+Optional OCaml record fields remain present, including when their value is None.
+
+  $ node <<'JS'
+  > const m = require('./_build/default/out/run.js');
+  > const r = m.optional();
+  > for (const value of [undefined, 5, {tag: 6}, undefined]) {
+  >   m.write_optional(r, value);
+  >   console.log(Object.hasOwn(r, '__proto__'), m.read_optional(r) === value, Object.getPrototypeOf(r) === Object.prototype);
+  > }
+  > JS
+  false false true
+  false false true
+  false true false
+  false false false
