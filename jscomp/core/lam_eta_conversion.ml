@@ -155,11 +155,11 @@ let unsafe_adjust_to_arity =
   let empty_wrapper fn ~ap_info =
     let wrapper, new_fn =
       match fn with
-      | Lam.Lvar _ | Lmutvar _
+      | Lam.Lvar _
       | Lprim
           {
             primitive = Pfield (_, Fld_module _);
-            args = [ (Lglobal_module _ | Lvar _ | Lmutvar _) ];
+            args = [ (Lglobal_module _ | Lvar _) ];
             _;
           } ->
           (None, fn)
@@ -219,11 +219,11 @@ let unsafe_adjust_to_arity =
               in
               let wrapper, new_fn =
                 match fn with
-                | Lvar _ | Lmutvar _
+                | Lvar _
                 | Lprim
                     {
                       primitive = Pfield (_, Fld_module _);
-                      args = [ (Lglobal_module _ | Lvar _ | Lmutvar _) ];
+                      args = [ (Lglobal_module _ | Lvar _) ];
                       _;
                     } ->
                     (None, fn)
@@ -273,11 +273,11 @@ let unsafe_adjust_to_arity =
               in
               let wrapper, new_fn =
                 match fn with
-                | Lvar _ | Lmutvar _
+                | Lvar _
                 | Lprim
                     {
                       primitive = Pfield (_, Fld_module _);
-                      args = [ (Lglobal_module _ | Lvar _ | Lmutvar _) ];
+                      args = [ (Lglobal_module _ | Lvar _) ];
                       _;
                     } ->
                     (None, fn)
