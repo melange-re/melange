@@ -138,7 +138,10 @@ let rec get_arity (meta : Lam_stats.t) (lam : Lam.t) : Lam_arity.t =
                 if x = 0 then
                   match args with
                   | [] -> Lam_arity.info yys tail
-                  | _ :: _ -> take yys args
+                  | _ :: _ ->
+                      (* Curry consumes one argument for a zero-arity function.
+                         It belongs to this call, not the returned function. *)
+                      consume_arity 1 yys args
                 else consume_arity x yys args
             | [] -> if tail then Lam_arity.raise_arity_info else Lam_arity.na
           and consume_arity remaining yys args =

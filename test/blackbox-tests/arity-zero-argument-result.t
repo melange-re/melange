@@ -39,7 +39,7 @@ A zero-argument JavaScript callback consumes one OCaml unit argument; its return
   
   function run(param) {
     const add = Curry._1(factory, undefined);
-    return Curry._2(add, 1, 41);
+    return add(1, 41);
   }
   
   const result = run();
