@@ -31,7 +31,6 @@ All supplied arguments must run even if the first function stage raises.
   
   const Caml_exceptions = require("melange.js/caml_exceptions.js");
   const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-  const Curry = require("melange.js/curry.js");
   
   const Stop = /* @__PURE__ */ Caml_exceptions.create("Melange__Input.Stop");
   
@@ -60,7 +59,8 @@ All supplied arguments must run even if the first function stage raises.
   function run(choose) {
     const f = choose ? first : second;
     try {
-      return Curry._2(f, 1, argument());
+      const apply_arg = argument();
+      return f(1)(apply_arg);
     }
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);

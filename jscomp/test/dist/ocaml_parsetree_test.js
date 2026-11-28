@@ -1172,6 +1172,8 @@ function message(s) {
         }), s._0, s._1);
       case /* Eliminated_optional_arguments */ 31 :
         const sl = s._0;
+        const apply_arg = Stdlib__List.length(sl) === 1 ? "" : "s";
+        const apply_arg$1 = Stdlib__String.concat(", ", sl);
         return Curry._2(Stdlib__Printf.sprintf({
           TAG: /* Format */ 0,
           _0: {
@@ -1192,7 +1194,7 @@ function message(s) {
             }
           },
           _1: "implicit elimination of optional argument%s %s"
-        }), Stdlib__List.length(sl) === 1 ? "" : "s", Stdlib__String.concat(", ", sl));
+        }), apply_arg, apply_arg$1);
       case /* No_cmi_file */ 32 :
         return "no cmi file was found in path for module " + s._0;
       case /* Bad_docstring */ 33 :
@@ -1385,6 +1387,8 @@ function highlight_dumb(ppf, lb, loc) {
     }
     
   }
+  const apply_arg = loc.loc_start.pos_cnum;
+  const apply_arg$1 = loc.loc_end.pos_cnum;
   Curry._2(Stdlib__Format.fprintf(ppf)({
     TAG: /* Format */ 0,
     _0: {
@@ -1417,7 +1421,7 @@ function highlight_dumb(ppf, lb, loc) {
       }
     },
     _1: "Characters %i-%i:@."
-  }), loc.loc_start.pos_cnum, loc.loc_end.pos_cnum);
+  }), apply_arg, apply_arg$1);
   Stdlib__Format.pp_print_string(ppf, "  ");
   let line = 0;
   let pos_at_bol = 0;
@@ -1576,6 +1580,7 @@ function show_filename(file) {
 }
 
 function print_filename(ppf, file) {
+  const apply_arg = show_filename(file);
   Curry._1(Stdlib__Format.fprintf(ppf)({
     TAG: /* Format */ 0,
     _0: {
@@ -1584,7 +1589,7 @@ function print_filename(ppf, file) {
       _1: /* End_of_format */ 0
     },
     _1: "%s"
-  }), show_filename(file));
+  }), apply_arg);
 }
 
 function get_pos_info(pos) {
@@ -1608,108 +1613,108 @@ function print_loc(ppf, loc) {
         tl: /* [] */ 0
       })) {
       return;
-    } else {
-      return Curry._2(Stdlib__Format.fprintf(ppf)({
-        TAG: /* Format */ 0,
-        _0: {
-          TAG: /* String_literal */ 11,
-          _0: "Characters ",
-          _1: {
-            TAG: /* Int */ 4,
-            _0: /* Int_i */ 3,
-            _1: /* No_padding */ 0,
-            _2: /* No_precision */ 0,
-            _3: {
-              TAG: /* Char_literal */ 12,
-              _0: /* '-' */45,
-              _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_i */ 3,
-                _1: /* No_padding */ 0,
-                _2: /* No_precision */ 0,
-                _3: /* End_of_format */ 0
-              }
+    }
+    const apply_arg = loc.loc_start.pos_cnum;
+    const apply_arg$1 = loc.loc_end.pos_cnum;
+    return Curry._2(Stdlib__Format.fprintf(ppf)({
+      TAG: /* Format */ 0,
+      _0: {
+        TAG: /* String_literal */ 11,
+        _0: "Characters ",
+        _1: {
+          TAG: /* Int */ 4,
+          _0: /* Int_i */ 3,
+          _1: /* No_padding */ 0,
+          _2: /* No_precision */ 0,
+          _3: {
+            TAG: /* Char_literal */ 12,
+            _0: /* '-' */45,
+            _1: {
+              TAG: /* Int */ 4,
+              _0: /* Int_i */ 3,
+              _1: /* No_padding */ 0,
+              _2: /* No_precision */ 0,
+              _3: /* End_of_format */ 0
             }
           }
+        }
+      },
+      _1: "Characters %i-%i"
+    }), apply_arg, apply_arg$1);
+  }
+  Curry._5(Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* String */ 2,
+      _0: /* No_padding */ 0,
+      _1: {
+        TAG: /* Formatting_gen */ 18,
+        _0: {
+          TAG: /* Open_tag */ 0,
+          _0: {
+            TAG: /* Format */ 0,
+            _0: {
+              TAG: /* String_literal */ 11,
+              _0: "<loc>",
+              _1: /* End_of_format */ 0
+            },
+            _1: "<loc>"
+          }
         },
-        _1: "Characters %i-%i"
-      }), loc.loc_start.pos_cnum, loc.loc_end.pos_cnum);
-    }
-  } else {
-    Curry._5(Stdlib__Format.fprintf(ppf)({
+        _1: {
+          TAG: /* Alpha */ 15,
+          _0: {
+            TAG: /* String */ 2,
+            _0: /* No_padding */ 0,
+            _1: {
+              TAG: /* Int */ 4,
+              _0: /* Int_i */ 3,
+              _1: /* No_padding */ 0,
+              _2: /* No_precision */ 0,
+              _3: /* End_of_format */ 0
+            }
+          }
+        }
+      }
+    },
+    _1: "%s@{<loc>%a%s%i"
+  }), "File \"", print_filename, file, "\", line ", match[1]);
+  if (startchar$1 >= 0) {
+    Curry._4(Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
       _0: {
         TAG: /* String */ 2,
         _0: /* No_padding */ 0,
         _1: {
-          TAG: /* Formatting_gen */ 18,
-          _0: {
-            TAG: /* Open_tag */ 0,
-            _0: {
-              TAG: /* Format */ 0,
-              _0: {
-                TAG: /* String_literal */ 11,
-                _0: "<loc>",
-                _1: /* End_of_format */ 0
-              },
-              _1: "<loc>"
-            }
-          },
-          _1: {
-            TAG: /* Alpha */ 15,
-            _0: {
-              TAG: /* String */ 2,
-              _0: /* No_padding */ 0,
-              _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_i */ 3,
-                _1: /* No_padding */ 0,
-                _2: /* No_precision */ 0,
-                _3: /* End_of_format */ 0
-              }
+          TAG: /* Int */ 4,
+          _0: /* Int_i */ 3,
+          _1: /* No_padding */ 0,
+          _2: /* No_precision */ 0,
+          _3: {
+            TAG: /* String */ 2,
+            _0: /* No_padding */ 0,
+            _1: {
+              TAG: /* Int */ 4,
+              _0: /* Int_i */ 3,
+              _1: /* No_padding */ 0,
+              _2: /* No_precision */ 0,
+              _3: /* End_of_format */ 0
             }
           }
         }
       },
-      _1: "%s@{<loc>%a%s%i"
-    }), "File \"", print_filename, file, "\", line ", match[1]);
-    if (startchar$1 >= 0) {
-      Curry._4(Stdlib__Format.fprintf(ppf)({
-        TAG: /* Format */ 0,
-        _0: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: {
-            TAG: /* Int */ 4,
-            _0: /* Int_i */ 3,
-            _1: /* No_padding */ 0,
-            _2: /* No_precision */ 0,
-            _3: {
-              TAG: /* String */ 2,
-              _0: /* No_padding */ 0,
-              _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_i */ 3,
-                _1: /* No_padding */ 0,
-                _2: /* No_precision */ 0,
-                _3: /* End_of_format */ 0
-              }
-            }
-          }
-        },
-        _1: "%s%i%s%i"
-      }), ", characters ", startchar$1, "-", endchar);
-    }
-    return Stdlib__Format.fprintf(ppf)({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Formatting_lit */ 17,
-        _0: /* Close_tag */ 1,
-        _1: /* End_of_format */ 0
-      },
-      _1: "@}"
-    });
+      _1: "%s%i%s%i"
+    }), ", characters ", startchar$1, "-", endchar);
   }
+  Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Formatting_lit */ 17,
+      _0: /* Close_tag */ 1,
+      _1: /* End_of_format */ 0
+    },
+    _1: "@}"
+  });
 }
 
 function print$1(ppf, loc) {
@@ -12116,6 +12121,7 @@ function report_error(ppf, c) {
   } else {
     switch (c.TAG) {
       case /* Illegal_character */ 0 :
+        const apply_arg = Stdlib__Char.escaped(c._0);
         return Curry._1(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -12132,7 +12138,7 @@ function report_error(ppf, c) {
             }
           },
           _1: "Illegal character (%s)"
-        }), Stdlib__Char.escaped(c._0));
+        }), apply_arg);
       case /* Illegal_escape */ 1 :
         return Curry._1(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
@@ -12229,6 +12235,8 @@ function report_error(ppf, c) {
           _1: "Illegal semantic version string %s"
         }), c._0);
       case /* Conditional_expr_expected_type */ 7 :
+        const apply_arg$1 = string_of_type_directive(c._0);
+        const apply_arg$2 = string_of_type_directive(c._1);
         return Curry._2(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -12253,7 +12261,7 @@ function report_error(ppf, c) {
             }
           },
           _1: "Conditional expression type mismatch (%s,%s)"
-        }), string_of_type_directive(c._0), string_of_type_directive(c._1));
+        }), apply_arg$1, apply_arg$2);
     }
   }
 }

@@ -373,78 +373,80 @@ const formatter_suites_1 = {
   hd: [
     "fmt_gen",
     (function (param) {
-      return {
-        TAG: /* Eq */ 0,
-        _0: Curry._8(Stdlib__Format.asprintf($caret$caret({
-          TAG: /* Format */ 0,
-          _0: {
-            TAG: /* String */ 2,
-            _0: /* No_padding */ 0,
+      const apply_arg = $caret$caret({
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* String */ 2,
+          _0: /* No_padding */ 0,
+          _1: {
+            TAG: /* Char_literal */ 12,
+            _0: /* ' ' */32,
             _1: {
-              TAG: /* Char_literal */ 12,
-              _0: /* ' ' */32,
+              TAG: /* Int */ 4,
+              _0: /* Int_d */ 0,
               _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_d */ 0,
+                TAG: /* Lit_padding */ 0,
+                _0: /* Zeros */ 2,
+                _1: 3
+              },
+              _2: /* No_precision */ 0,
+              _3: {
+                TAG: /* Char_literal */ 12,
+                _0: /* ' ' */32,
                 _1: {
-                  TAG: /* Lit_padding */ 0,
-                  _0: /* Zeros */ 2,
-                  _1: 3
-                },
-                _2: /* No_precision */ 0,
-                _3: {
-                  TAG: /* Char_literal */ 12,
-                  _0: /* ' ' */32,
-                  _1: {
-                    TAG: /* Scan_get_counter */ 21,
-                    _0: /* Token_counter */ 2,
-                    _1: /* End_of_format */ 0
-                  }
+                  TAG: /* Scan_get_counter */ 21,
+                  _0: /* Token_counter */ 2,
+                  _1: /* End_of_format */ 0
                 }
               }
             }
-          },
-          _1: "%s %03d %L"
-        }, {
-          TAG: /* Format */ 0,
-          _0: {
-            TAG: /* Caml_string */ 3,
-            _0: /* No_padding */ 0,
+          }
+        },
+        _1: "%s %03d %L"
+      }, {
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* Caml_string */ 3,
+          _0: /* No_padding */ 0,
+          _1: {
+            TAG: /* Char_literal */ 12,
+            _0: /* ' ' */32,
             _1: {
-              TAG: /* Char_literal */ 12,
-              _0: /* ' ' */32,
+              TAG: /* Int */ 4,
+              _0: /* Int_d */ 0,
               _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_d */ 0,
+                TAG: /* Lit_padding */ 0,
+                _0: /* Zeros */ 2,
+                _1: 3
+              },
+              _2: /* No_precision */ 0,
+              _3: {
+                TAG: /* Char_literal */ 12,
+                _0: /* ' ' */32,
                 _1: {
-                  TAG: /* Lit_padding */ 0,
-                  _0: /* Zeros */ 2,
-                  _1: 3
-                },
-                _2: /* No_precision */ 0,
-                _3: {
-                  TAG: /* Char_literal */ 12,
-                  _0: /* ' ' */32,
+                  TAG: /* Scan_get_counter */ 21,
+                  _0: /* Token_counter */ 2,
                   _1: {
-                    TAG: /* Scan_get_counter */ 21,
-                    _0: /* Token_counter */ 2,
+                    TAG: /* Char_literal */ 12,
+                    _0: /* ' ' */32,
                     _1: {
-                      TAG: /* Char_literal */ 12,
-                      _0: /* ' ' */32,
-                      _1: {
-                        TAG: /* Alpha */ 15,
-                        _0: /* End_of_format */ 0
-                      }
+                      TAG: /* Alpha */ 15,
+                      _0: /* End_of_format */ 0
                     }
                   }
                 }
               }
             }
-          },
-          _1: "%S %03d %L %a"
-        })), "32", 33, 33, "a", 33, 3, (function (param, param$1) {
-          return Stdlib__Format.pp_print_list(undefined, Stdlib__Format.pp_print_int, param, param$1);
-        }), {
+          }
+        },
+        _1: "%S %03d %L %a"
+      });
+      const apply_arg$1 = function (param, param$1) {
+        return Stdlib__Format.pp_print_list(undefined, Stdlib__Format.pp_print_int, param, param$1);
+      };
+      return {
+        TAG: /* Eq */ 0,
+        _0: Curry._8(Stdlib__Format.asprintf(apply_arg), "32", 33, 33, "a", 33, 3, apply_arg$1, {
           hd: 1,
           tl: {
             hd: 2,
@@ -2384,6 +2386,7 @@ const int64_suites_1 = {
                       hd: [
                         "i64_simple10",
                         (function (param) {
+                          const apply_arg = Stdlib__Int64.max_int;
                           return {
                             TAG: /* Eq */ 0,
                             _0: Curry._1(Stdlib__Format.asprintf({
@@ -2396,7 +2399,7 @@ const int64_suites_1 = {
                                 _3: /* End_of_format */ 0
                               },
                               _1: "%Lx"
-                            }), Stdlib__Int64.max_int),
+                            }), apply_arg),
                             _1: "7fffffffffffffff"
                           };
                         })
@@ -2492,6 +2495,7 @@ const int64_suites_1 = {
                                 hd: [
                                   "i64_simple11",
                                   (function (param) {
+                                    const apply_arg = Stdlib__Int64.max_int;
                                     return {
                                       TAG: /* Eq */ 0,
                                       _0: Curry._1(Stdlib__Format.asprintf({
@@ -2504,7 +2508,7 @@ const int64_suites_1 = {
                                           _3: /* End_of_format */ 0
                                         },
                                         _1: "%LX"
-                                      }), Stdlib__Int64.max_int),
+                                      }), apply_arg),
                                       _1: "7FFFFFFFFFFFFFFF"
                                     };
                                   })
@@ -2513,6 +2517,7 @@ const int64_suites_1 = {
                                   hd: [
                                     "File \"jscomp/test/caml_format_test.ml\", line 215, characters 4-11",
                                     (function (param) {
+                                      const apply_arg = Stdlib__Int64.min_int;
                                       return {
                                         TAG: /* Eq */ 0,
                                         _0: Curry._1(Stdlib__Format.asprintf({
@@ -2525,7 +2530,7 @@ const int64_suites_1 = {
                                             _3: /* End_of_format */ 0
                                           },
                                           _1: "%LX"
-                                        }), Stdlib__Int64.min_int),
+                                        }), apply_arg),
                                         _1: "8000000000000000"
                                       };
                                     })
@@ -2579,6 +2584,7 @@ const int64_suites_1 = {
                                         hd: [
                                           "File \"jscomp/test/caml_format_test.ml\", line 223, characters 4-11",
                                           (function (param) {
+                                            const apply_arg = Caml_int64.add(Stdlib__Int64.min_int, Caml_int64.one);
                                             return {
                                               TAG: /* Eq */ 0,
                                               _0: Curry._1(Stdlib__Format.asprintf({
@@ -2591,7 +2597,7 @@ const int64_suites_1 = {
                                                   _3: /* End_of_format */ 0
                                                 },
                                                 _1: "%Lu"
-                                              }), Caml_int64.add(Stdlib__Int64.min_int, Caml_int64.one)),
+                                              }), apply_arg),
                                               _1: "9223372036854775809"
                                             };
                                           })
@@ -2624,6 +2630,7 @@ const int64_suites_1 = {
                                             hd: [
                                               "i64_simple19",
                                               (function (param) {
+                                                const apply_arg = Stdlib__Int64.min_int;
                                                 return {
                                                   TAG: /* Eq */ 0,
                                                   _0: Curry._1(Stdlib__Format.asprintf({
@@ -2636,7 +2643,7 @@ const int64_suites_1 = {
                                                       _3: /* End_of_format */ 0
                                                     },
                                                     _1: "%Lo"
-                                                  }), Stdlib__Int64.min_int),
+                                                  }), apply_arg),
                                                   _1: "1000000000000000000000"
                                                 };
                                               })
@@ -2645,6 +2652,7 @@ const int64_suites_1 = {
                                               hd: [
                                                 "i64_simple13",
                                                 (function (param) {
+                                                  const apply_arg = Caml_int64.add(Stdlib__Int64.min_int, Caml_int64.one);
                                                   return {
                                                     TAG: /* Eq */ 0,
                                                     _0: Curry._1(Stdlib__Format.asprintf({
@@ -2657,7 +2665,7 @@ const int64_suites_1 = {
                                                         _3: /* End_of_format */ 0
                                                       },
                                                       _1: "%LX"
-                                                    }), Caml_int64.add(Stdlib__Int64.min_int, Caml_int64.one)),
+                                                    }), apply_arg),
                                                     _1: "8000000000000001"
                                                   };
                                                 })

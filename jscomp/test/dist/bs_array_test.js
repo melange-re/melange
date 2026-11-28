@@ -1172,12 +1172,18 @@ function some2(xs, ys) {
   };
 }
 
+function apply_arg(x, y) {
+  return x > y;
+}
+
 eq("File \"jscomp/test/bs_array_test.ml\", line 275, characters 5-12", every2(/* [] */ 0, {
   hd: 1,
   tl: /* [] */ 0
-})(function (x, y) {
+})(apply_arg), true);
+
+function apply_arg$1(x, y) {
   return x > y;
-}), true);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 276, characters 5-12", every2({
   hd: 2,
@@ -1188,9 +1194,11 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 276, characters 5-12", every2({
 }, {
   hd: 1,
   tl: /* [] */ 0
-})(function (x, y) {
+})(apply_arg$1), true);
+
+function apply_arg$2(x, y) {
   return x > y;
-}), true);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 277, characters 5-12", every2({
   hd: 2,
@@ -1198,9 +1206,11 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 277, characters 5-12", every2({
 }, {
   hd: 1,
   tl: /* [] */ 0
-})(function (x, y) {
+})(apply_arg$2), true);
+
+function apply_arg$3(x, y) {
   return x > y;
-}), true);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 278, characters 5-12", every2({
   hd: 2,
@@ -1214,9 +1224,11 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 278, characters 5-12", every2({
     hd: 4,
     tl: /* [] */ 0
   }
-})(function (x, y) {
+})(apply_arg$3), false);
+
+function apply_arg$4(x, y) {
   return x > y;
-}), false);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 279, characters 5-12", every2({
   hd: 2,
@@ -1230,16 +1242,20 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 279, characters 5-12", every2({
     hd: 0,
     tl: /* [] */ 0
   }
-})(function (x, y) {
+})(apply_arg$4), true);
+
+function apply_arg$5(x, y) {
   return x > y;
-}), true);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 280, characters 5-12", some2(/* [] */ 0, {
   hd: 1,
   tl: /* [] */ 0
-})(function (x, y) {
+})(apply_arg$5), false);
+
+function apply_arg$6(x, y) {
   return x > y;
-}), false);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 281, characters 5-12", some2({
   hd: 2,
@@ -1250,9 +1266,11 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 281, characters 5-12", some2({
 }, {
   hd: 1,
   tl: /* [] */ 0
-})(function (x, y) {
+})(apply_arg$6), true);
+
+function apply_arg$7(x, y) {
   return x > y;
-}), true);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 282, characters 5-12", some2({
   hd: 2,
@@ -1266,9 +1284,11 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 282, characters 5-12", some2({
     hd: 4,
     tl: /* [] */ 0
   }
-})(function (x, y) {
+})(apply_arg$7), true);
+
+function apply_arg$8(x, y) {
   return x > y;
-}), true);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 283, characters 5-12", some2({
   hd: 0,
@@ -1282,9 +1302,11 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 283, characters 5-12", some2({
     hd: 4,
     tl: /* [] */ 0
   }
-})(function (x, y) {
+})(apply_arg$8), false);
+
+function apply_arg$9(x, y) {
   return x > y;
-}), false);
+}
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 284, characters 5-12", some2({
   hd: 0,
@@ -1298,9 +1320,7 @@ eq("File \"jscomp/test/bs_array_test.ml\", line 284, characters 5-12", some2({
     hd: 2,
     tl: /* [] */ 0
   }
-})(function (x, y) {
-  return x > y;
-}), true);
+})(apply_arg$9), true);
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 289, characters 5-12", Belt__Belt_Array.concat([], [
   1,

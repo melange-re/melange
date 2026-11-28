@@ -59,17 +59,24 @@ let refine_let ~kind param (arg : Lam.t) (l : Lam.t) : Lam.t =
   (*     let v= subst_lambda (Map_ident.singleton param arg ) l in *)
   (*     Ext_log.err "@[substitution << @]@."; *)
   (* v *)
-  | _, _, Lapply { ap_func = fn; ap_args = [ Lvar w ]; ap_info }
+  | ( _,
+      _,
+      Lapply
+        {
+          ap_func =
+            ( Lvar _
+            | Lprim
+                {
+                  primitive = Pfield (_, Fld_module _);
+                  args = [ Lglobal_module _ ];
+                  _;
+                } ) as fn;
+          ap_args = [ Lvar w ];
+          ap_info;
+        } )
     when Ident.same w param && not (Lam_hit.hit_variable param fn) ->
-      (* does not work for multiple args since
-          evaluation order unspecified, does not apply
-          for [js] in general, since the scope of js ir is loosen
-
-          here we remove the definition of [param]
-          {[ let k = v in (body) k
-          ]}
-          #1667 make sure body does not hit k
-      *)
+      (* Only a stable callee can be evaluated before the argument without
+         observing or reordering its effects. #1667: it must not refer to [param]. *)
       Lam.apply fn [ arg ] ap_info
   | ( (Strict | StrictOpt),
       ( Lvar _ | Lconst _

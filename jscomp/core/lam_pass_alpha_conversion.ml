@@ -40,11 +40,33 @@ let alpha_conversion (meta : Lam_stats.t) (lam : Lam.t) : Lam.t =
             { ap_info with ap_status = App_infer_full }
             fn args
         else
-          let first, rest = List.split_at args x in
-          Lam.apply
-            (Lam.apply (simpl fn) (List.map ~f:simpl first)
-               { ap_info with ap_status = App_infer_full })
-            (List.map ~f:simpl rest) ap_info
+          let fn = simpl fn in
+          let args = List.map ~f:simpl args in
+          let apply fn args =
+            let first, rest = List.split_at args x in
+            Lam.apply
+              (Lam.apply fn first { ap_info with ap_status = App_infer_full })
+              rest ap_info
+          in
+          let stable (arg : Lam.t) =
+            match arg with Lvar _ | Lconst _ -> true | _ -> false
+          in
+          let _, rest = List.split_at args x in
+          if List.for_all rest ~f:stable then apply fn args
+          else
+            (* All supplied arguments must be evaluated before the first call.
+               A later argument can read mutable state, have effects, or raise. *)
+            let args, bindings =
+              List.fold_right (fn :: args) ~init:([], [])
+                ~f:(fun arg (args, bindings) ->
+                  if stable arg then (arg :: args, bindings)
+                  else
+                    let id = Ident.create_local "apply_arg" in
+                    (Lam.var id :: args, (id, arg) :: bindings))
+            in
+            let (fn :: args) = Nonempty_list.of_list_exn args in
+            List.fold_right bindings ~init:(apply fn args)
+              ~f:(fun (id, arg) body -> Lam.let_ Strict id arg body)
   (* TODO refien *)
   and simpl (lam : Lam.t) =
     match lam with

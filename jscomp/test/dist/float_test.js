@@ -195,24 +195,34 @@ function float_greaterequal(x, y) {
 
 const generic_greaterequal = Caml_obj.caml_greaterequal;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 58, characters 5-12", Stdlib.classify_float(3), /* FP_normal */ 0);
+const apply_arg = Stdlib.classify_float(3);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 59, characters 5-12", Caml_float.caml_modf_float(-3.125), [
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 58, characters 5-12", apply_arg, /* FP_normal */ 0);
+
+const apply_arg$1 = Caml_float.caml_modf_float(-3.125);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 59, characters 5-12", apply_arg$1, [
   -0.125,
   -3
 ]);
 
 const match$3 = Caml_float.caml_modf_float(Number.NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 60, characters 5-12", [
-  Number.isNaN(match$3[0]),
-  Number.isNaN(match$3[1])
-], [
+const apply_arg_0 = Number.isNaN(match$3[0]);
+
+const apply_arg_1 = Number.isNaN(match$3[1]);
+
+const apply_arg$2 = [
+  apply_arg_0,
+  apply_arg_1
+];
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 60, characters 5-12", apply_arg$2, [
   true,
   true
 ]);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 63, characters 5-12", Stdlib__Array.map((function (x) {
+const apply_arg$3 = Stdlib__Array.map((function (x) {
   if (x > 0) {
     return 1;
   } else if (x < 0) {
@@ -235,141 +245,275 @@ Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 
     3,
     2
   ]
-])), [
+]));
+
+const apply_arg$4 = [
   -1,
   1,
   1
-]);
+];
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 67, characters 5-12", Caml_float.caml_copysign_float(-3, 0), 3);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 63, characters 5-12", apply_arg$3, apply_arg$4);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 68, characters 5-12", Caml_float.caml_copysign_float(3, 0), 3);
+const apply_arg$5 = Caml_float.caml_copysign_float(-3, 0);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 69, characters 5-12", Math.log10(10), 1);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 67, characters 5-12", apply_arg$5, 3);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 70, characters 5-12", Caml_float.caml_expm1_float(0), 0);
+const apply_arg$6 = Caml_float.caml_copysign_float(3, 0);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 71, characters 5-12", Number("3.0"), 3.0);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 68, characters 5-12", apply_arg$6, 3);
 
-Mt_global.collect_approx(test_id, suites, "File \"jscomp/test/float_test.ml\", line 72, characters 9-16", Caml_float.caml_expm1_float(2), 6.38905609893065);
+const apply_arg$7 = Math.log10(10);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 73, characters 5-12", Caml.caml_float_compare(NaN, NaN), 0);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 69, characters 5-12", apply_arg$7, 1);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 74, characters 5-12", Caml_obj.caml_compare(NaN, NaN), 0);
+const apply_arg$8 = Caml_float.caml_expm1_float(0);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 75, characters 5-12", Caml.caml_float_compare(NaN, Stdlib.neg_infinity), -1);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 70, characters 5-12", apply_arg$8, 0);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 76, characters 5-12", Caml_obj.caml_compare(NaN, Stdlib.neg_infinity), -1);
+const apply_arg$9 = Number("3.0");
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 77, characters 5-12", Caml.caml_float_compare(Stdlib.neg_infinity, NaN), 1);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 71, characters 5-12", apply_arg$9, 3.0);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 78, characters 5-12", Caml_obj.caml_compare(Stdlib.neg_infinity, NaN), 1);
+const apply_arg$10 = Caml_float.caml_expm1_float(2);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 79, characters 5-12", NaN === NaN, false);
+Mt_global.collect_approx(test_id, suites, "File \"jscomp/test/float_test.ml\", line 72, characters 9-16", apply_arg$10, 6.38905609893065);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 80, characters 5-12", Caml_obj.caml_equal(NaN, NaN), false);
+const apply_arg$11 = Caml.caml_float_compare(NaN, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 81, characters 5-12", 4.2 === NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 73, characters 5-12", apply_arg$11, 0);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 82, characters 5-12", Caml_obj.caml_equal(4.2, NaN), false);
+const apply_arg$12 = Caml_obj.caml_compare(NaN, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 83, characters 5-12", NaN === 4.2, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 74, characters 5-12", apply_arg$12, 0);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 84, characters 5-12", Caml_obj.caml_equal(NaN, 4.2), false);
+const apply_arg$13 = Caml.caml_float_compare(NaN, Stdlib.neg_infinity);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 85, characters 5-12", NaN !== NaN, true);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 75, characters 5-12", apply_arg$13, -1);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 86, characters 5-12", Caml_obj.caml_notequal(NaN, NaN), true);
+const apply_arg$14 = Caml_obj.caml_compare(NaN, Stdlib.neg_infinity);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 87, characters 5-12", 4.2 !== NaN, true);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 76, characters 5-12", apply_arg$14, -1);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 88, characters 5-12", Caml_obj.caml_notequal(4.2, NaN), true);
+const apply_arg$15 = Caml.caml_float_compare(Stdlib.neg_infinity, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 89, characters 5-12", NaN !== 4.2, true);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 77, characters 5-12", apply_arg$15, 1);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 90, characters 5-12", Caml_obj.caml_notequal(NaN, 4.2), true);
+const apply_arg$16 = Caml_obj.caml_compare(Stdlib.neg_infinity, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 91, characters 5-12", NaN < NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 78, characters 5-12", apply_arg$16, 1);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 92, characters 5-12", Caml_obj.caml_lessthan(NaN, NaN), false);
+const apply_arg$17 = NaN === NaN;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 93, characters 5-12", 4.2 < NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 79, characters 5-12", apply_arg$17, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 94, characters 5-12", Caml_obj.caml_lessthan(4.2, NaN), false);
+const apply_arg$18 = Caml_obj.caml_equal(NaN, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 95, characters 5-12", NaN < 4.2, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 80, characters 5-12", apply_arg$18, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 96, characters 5-12", Caml_obj.caml_lessthan(NaN, 4.2), false);
+const apply_arg$19 = 4.2 === NaN;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 97, characters 5-12", NaN > NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 81, characters 5-12", apply_arg$19, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 98, characters 5-12", Caml_obj.caml_greaterthan(NaN, NaN), false);
+const apply_arg$20 = Caml_obj.caml_equal(4.2, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 99, characters 5-12", 4.2 > NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 82, characters 5-12", apply_arg$20, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 100, characters 5-12", Caml_obj.caml_greaterthan(4.2, NaN), false);
+const apply_arg$21 = NaN === 4.2;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 101, characters 5-12", NaN > 4.2, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 83, characters 5-12", apply_arg$21, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 102, characters 5-12", Caml_obj.caml_greaterthan(NaN, 4.2), false);
+const apply_arg$22 = Caml_obj.caml_equal(NaN, 4.2);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 103, characters 5-12", NaN <= NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 84, characters 5-12", apply_arg$22, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 104, characters 5-12", Caml_obj.caml_lessequal(NaN, NaN), false);
+const apply_arg$23 = NaN !== NaN;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 105, characters 5-12", 4.2 <= NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 85, characters 5-12", apply_arg$23, true);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 106, characters 5-12", Caml_obj.caml_lessequal(4.2, NaN), false);
+const apply_arg$24 = Caml_obj.caml_notequal(NaN, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 107, characters 5-12", NaN <= 4.2, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 86, characters 5-12", apply_arg$24, true);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 108, characters 5-12", Caml_obj.caml_lessequal(NaN, 4.2), false);
+const apply_arg$25 = 4.2 !== NaN;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 109, characters 5-12", NaN >= NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 87, characters 5-12", apply_arg$25, true);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 110, characters 5-12", Caml_obj.caml_greaterequal(NaN, NaN), false);
+const apply_arg$26 = Caml_obj.caml_notequal(4.2, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 111, characters 5-12", 4.2 >= NaN, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 88, characters 5-12", apply_arg$26, true);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 112, characters 5-12", Caml_obj.caml_greaterequal(4.2, NaN), false);
+const apply_arg$27 = NaN !== 4.2;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 113, characters 5-12", NaN >= 4.2, false);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 89, characters 5-12", apply_arg$27, true);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 114, characters 5-12", Caml_obj.caml_greaterequal(NaN, 4.2), false);
+const apply_arg$28 = Caml_obj.caml_notequal(NaN, 4.2);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 115, characters 5-12", true || !Caml_float.caml_signbit_float(1) && Caml_float.caml_signbit_float(-1) ? -1 : 1, -1);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 90, characters 5-12", apply_arg$28, true);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 116, characters 5-12", false || !Caml_float.caml_signbit_float(-1) && Caml_float.caml_signbit_float(1) ? 1 : -1, -1);
+const apply_arg$29 = NaN < NaN;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 117, characters 5-12", - 1, -1);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 91, characters 5-12", apply_arg$29, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 118, characters 5-12", 1.2 + 1.2, 2.4);
+const apply_arg$30 = Caml_obj.caml_lessthan(NaN, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 119, characters 5-12", 1.2 * 2, 2.4);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 92, characters 5-12", apply_arg$30, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 120, characters 5-12", 2.4 / 2, 1.2);
+const apply_arg$31 = 4.2 < NaN;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 121, characters 5-12", 2.4 % 1.2, 0);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 93, characters 5-12", apply_arg$31, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 122, characters 5-12", 1.2 * 2 + 1, 3.4);
+const apply_arg$32 = Caml_obj.caml_lessthan(4.2, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 123, characters 5-12", Caml_float.caml_copysign_float(1.2, -1), -1.2);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 94, characters 5-12", apply_arg$32, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 124, characters 5-12", Caml_float.caml_signbit_float(-1), true);
+const apply_arg$33 = NaN < 4.2;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 125, characters 5-12", Caml_float.caml_signbit_float(-0), true);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 95, characters 5-12", apply_arg$33, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 126, characters 5-12", Caml_float.caml_signbit_float(Stdlib__Float.nan), false);
+const apply_arg$34 = Caml_obj.caml_lessthan(NaN, 4.2);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 127, characters 5-12", Math.floor(1.2), 1.0);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 96, characters 5-12", apply_arg$34, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 128, characters 5-12", Math.ceil(1.2), 2.0);
+const apply_arg$35 = NaN > NaN;
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 129, characters 5-12", Math.round(1.2), 1.0);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 97, characters 5-12", apply_arg$35, false);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 130, characters 5-12", Math.round(1.6), 2.0);
+const apply_arg$36 = Caml_obj.caml_greaterthan(NaN, NaN);
 
-Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 131, characters 5-12", Math.trunc(1.6), 1.0);
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 98, characters 5-12", apply_arg$36, false);
+
+const apply_arg$37 = 4.2 > NaN;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 99, characters 5-12", apply_arg$37, false);
+
+const apply_arg$38 = Caml_obj.caml_greaterthan(4.2, NaN);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 100, characters 5-12", apply_arg$38, false);
+
+const apply_arg$39 = NaN > 4.2;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 101, characters 5-12", apply_arg$39, false);
+
+const apply_arg$40 = Caml_obj.caml_greaterthan(NaN, 4.2);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 102, characters 5-12", apply_arg$40, false);
+
+const apply_arg$41 = NaN <= NaN;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 103, characters 5-12", apply_arg$41, false);
+
+const apply_arg$42 = Caml_obj.caml_lessequal(NaN, NaN);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 104, characters 5-12", apply_arg$42, false);
+
+const apply_arg$43 = 4.2 <= NaN;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 105, characters 5-12", apply_arg$43, false);
+
+const apply_arg$44 = Caml_obj.caml_lessequal(4.2, NaN);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 106, characters 5-12", apply_arg$44, false);
+
+const apply_arg$45 = NaN <= 4.2;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 107, characters 5-12", apply_arg$45, false);
+
+const apply_arg$46 = Caml_obj.caml_lessequal(NaN, 4.2);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 108, characters 5-12", apply_arg$46, false);
+
+const apply_arg$47 = NaN >= NaN;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 109, characters 5-12", apply_arg$47, false);
+
+const apply_arg$48 = Caml_obj.caml_greaterequal(NaN, NaN);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 110, characters 5-12", apply_arg$48, false);
+
+const apply_arg$49 = 4.2 >= NaN;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 111, characters 5-12", apply_arg$49, false);
+
+const apply_arg$50 = Caml_obj.caml_greaterequal(4.2, NaN);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 112, characters 5-12", apply_arg$50, false);
+
+const apply_arg$51 = NaN >= 4.2;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 113, characters 5-12", apply_arg$51, false);
+
+const apply_arg$52 = Caml_obj.caml_greaterequal(NaN, 4.2);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 114, characters 5-12", apply_arg$52, false);
+
+const apply_arg$53 = true || !Caml_float.caml_signbit_float(1) && Caml_float.caml_signbit_float(-1) ? -1 : 1;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 115, characters 5-12", apply_arg$53, -1);
+
+const apply_arg$54 = false || !Caml_float.caml_signbit_float(-1) && Caml_float.caml_signbit_float(1) ? 1 : -1;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 116, characters 5-12", apply_arg$54, -1);
+
+const apply_arg$55 = - 1;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 117, characters 5-12", apply_arg$55, -1);
+
+const apply_arg$56 = 1.2 + 1.2;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 118, characters 5-12", apply_arg$56, 2.4);
+
+const apply_arg$57 = 1.2 * 2;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 119, characters 5-12", apply_arg$57, 2.4);
+
+const apply_arg$58 = 2.4 / 2;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 120, characters 5-12", apply_arg$58, 1.2);
+
+const apply_arg$59 = 2.4 % 1.2;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 121, characters 5-12", apply_arg$59, 0);
+
+const apply_arg$60 = 1.2 * 2 + 1;
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 122, characters 5-12", apply_arg$60, 3.4);
+
+const apply_arg$61 = Caml_float.caml_copysign_float(1.2, -1);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 123, characters 5-12", apply_arg$61, -1.2);
+
+const apply_arg$62 = Caml_float.caml_signbit_float(-1);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 124, characters 5-12", apply_arg$62, true);
+
+const apply_arg$63 = Caml_float.caml_signbit_float(-0);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 125, characters 5-12", apply_arg$63, true);
+
+const apply_arg$64 = Caml_float.caml_signbit_float(Stdlib__Float.nan);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 126, characters 5-12", apply_arg$64, false);
+
+const apply_arg$65 = Math.floor(1.2);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 127, characters 5-12", apply_arg$65, 1.0);
+
+const apply_arg$66 = Math.ceil(1.2);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 128, characters 5-12", apply_arg$66, 2.0);
+
+const apply_arg$67 = Math.round(1.2);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 129, characters 5-12", apply_arg$67, 1.0);
+
+const apply_arg$68 = Math.round(1.6);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 130, characters 5-12", apply_arg$68, 2.0);
+
+const apply_arg$69 = Math.trunc(1.6);
+
+Mt_global.collect_eq(test_id, suites, "File \"jscomp/test/float_test.ml\", line 131, characters 5-12", apply_arg$69, 1.0);
 
 const match$4 = Caml_float.caml_modf_float(32.3);
 

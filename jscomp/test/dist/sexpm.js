@@ -138,27 +138,27 @@ function to_buf(b, t) {
     }
   }
   const s = t.VAL;
-  if (_must_escape(s)) {
-    return Curry._1(Stdlib__Printf.bprintf(b, {
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Char_literal */ 12,
-        _0: /* '"' */34,
-        _1: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: {
-            TAG: /* Char_literal */ 12,
-            _0: /* '"' */34,
-            _1: /* End_of_format */ 0
-          }
-        }
-      },
-      _1: "\"%s\""
-    }), Stdlib__String.escaped(s));
-  } else {
+  if (!_must_escape(s)) {
     return Stdlib__Buffer.add_string(b, s);
   }
+  const apply_arg = Stdlib__String.escaped(s);
+  Curry._1(Stdlib__Printf.bprintf(b, {
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Char_literal */ 12,
+      _0: /* '"' */34,
+      _1: {
+        TAG: /* String */ 2,
+        _0: /* No_padding */ 0,
+        _1: {
+          TAG: /* Char_literal */ 12,
+          _0: /* '"' */34,
+          _1: /* End_of_format */ 0
+        }
+      }
+    },
+    _1: "\"%s\""
+  }), apply_arg);
 }
 
 function to_string(t) {
@@ -270,27 +270,27 @@ function print(fmt, t) {
     }
   }
   const s = t.VAL;
-  if (_must_escape(s)) {
-    return Curry._1(Stdlib__Format.fprintf(fmt)({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Char_literal */ 12,
-        _0: /* '"' */34,
-        _1: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: {
-            TAG: /* Char_literal */ 12,
-            _0: /* '"' */34,
-            _1: /* End_of_format */ 0
-          }
-        }
-      },
-      _1: "\"%s\""
-    }), Stdlib__String.escaped(s));
-  } else {
+  if (!_must_escape(s)) {
     return Stdlib__Format.pp_print_string(fmt, s);
   }
+  const apply_arg = Stdlib__String.escaped(s);
+  Curry._1(Stdlib__Format.fprintf(fmt)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Char_literal */ 12,
+      _0: /* '"' */34,
+      _1: {
+        TAG: /* String */ 2,
+        _0: /* No_padding */ 0,
+        _1: {
+          TAG: /* Char_literal */ 12,
+          _0: /* '"' */34,
+          _1: /* End_of_format */ 0
+        }
+      }
+    },
+    _1: "\"%s\""
+  }), apply_arg);
 }
 
 function print_noindent(fmt, t) {
@@ -329,27 +329,27 @@ function print_noindent(fmt, t) {
     }
   }
   const s = t.VAL;
-  if (_must_escape(s)) {
-    return Curry._1(Stdlib__Format.fprintf(fmt)({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Char_literal */ 12,
-        _0: /* '"' */34,
-        _1: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: {
-            TAG: /* Char_literal */ 12,
-            _0: /* '"' */34,
-            _1: /* End_of_format */ 0
-          }
-        }
-      },
-      _1: "\"%s\""
-    }), Stdlib__String.escaped(s));
-  } else {
+  if (!_must_escape(s)) {
     return Stdlib__Format.pp_print_string(fmt, s);
   }
+  const apply_arg = Stdlib__String.escaped(s);
+  Curry._1(Stdlib__Format.fprintf(fmt)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Char_literal */ 12,
+      _0: /* '"' */34,
+      _1: {
+        TAG: /* String */ 2,
+        _0: /* No_padding */ 0,
+        _1: {
+          TAG: /* Char_literal */ 12,
+          _0: /* '"' */34,
+          _1: /* End_of_format */ 0
+        }
+      }
+    },
+    _1: "\"%s\""
+  }), apply_arg);
 }
 
 function to_chan(oc, t) {
@@ -455,6 +455,8 @@ function _get(t) {
 
 function _error(t, msg) {
   const b = Stdlib__Buffer.create(32);
+  const apply_arg = t.line;
+  const apply_arg$1 = t.col;
   Curry._2(Stdlib__Printf.bprintf(b, {
     TAG: /* Format */ 0,
     _0: {
@@ -483,7 +485,7 @@ function _error(t, msg) {
       }
     },
     _1: "at %d, %d: "
-  }), t.line, t.col);
+  }), apply_arg, apply_arg$1);
   return Stdlib__Printf.kbprintf((function (b) {
     const msg$p = Stdlib__Buffer.contents(b);
     return {
@@ -1068,6 +1070,8 @@ function MakeDecode(funarg) {
   };
   const _error = function (t, msg) {
     const b = Stdlib__Buffer.create(32);
+    const apply_arg = t.line;
+    const apply_arg$1 = t.col;
     Curry._2(Stdlib__Printf.bprintf(b, {
       TAG: /* Format */ 0,
       _0: {
@@ -1096,7 +1100,7 @@ function MakeDecode(funarg) {
         }
       },
       _1: "at %d, %d: "
-    }), t.line, t.col);
+    }), apply_arg, apply_arg$1);
     return Stdlib__Printf.kbprintf((function (b) {
       const msg$p = Stdlib__Buffer.contents(b);
       return Curry._1(funarg.$$return, {

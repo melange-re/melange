@@ -262,6 +262,7 @@ function apply_until(f, _param) {
 }
 
 function string_of_string_list(l) {
+  const apply_arg = Stdlib__String.concat(",", l);
   return Curry._1(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -278,7 +279,7 @@ function string_of_string_list(l) {
       }
     },
     _1: "[%s]"
-  }), Stdlib__String.concat(",", l));
+  }), apply_arg);
 }
 
 function string_fold_lefti(f, e0, s) {
@@ -324,6 +325,7 @@ function line(param) {
 }
 
 function to_string(param) {
+  const apply_arg = option_default("", param.file_name);
   return Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -350,7 +352,7 @@ function to_string(param) {
       }
     },
     _1: "File %s, line %i:\n"
-  }), option_default("", param.file_name), param.line);
+  }), apply_arg, param.line);
 }
 
 function string_of_programmatic_error(e) {
@@ -459,6 +461,7 @@ function prepare_error(e) {
       }), match$1.field_name, match$1.previous_field_name, match$1.message_name);
     case /* Invalid_default_value */ 2 :
       const match$2 = e._0;
+      const apply_arg = option_default("", match$2.field_name);
       return Curry._2(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -483,9 +486,10 @@ function prepare_error(e) {
           }
         },
         _1: "invalid default value for field name:%s (info: %s)"
-      }), option_default("", match$2.field_name), match$2.info);
+      }), apply_arg, match$2.info);
     case /* Unsupported_field_type */ 3 :
       const match$3 = e._0;
+      const apply_arg$1 = option_default("", match$3.field_name);
       return Curry._3(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -514,8 +518,9 @@ function prepare_error(e) {
           }
         },
         _1: "unsupported field type for field name:%s with type:%s in bakend: %s"
-      }), option_default("", match$3.field_name), match$3.field_type, match$3.backend_name);
+      }), apply_arg$1, match$3.field_type, match$3.backend_name);
     case /* Programatic_error */ 4 :
+      const apply_arg$2 = string_of_programmatic_error(e._0);
       return Curry._1(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -528,8 +533,9 @@ function prepare_error(e) {
           }
         },
         _1: "programmatic error: %s"
-      }), string_of_programmatic_error(e._0));
+      }), apply_arg$2);
     case /* Invalid_import_qualifier */ 5 :
+      const apply_arg$3 = to_string(e._0);
       return Curry._1(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -542,7 +548,7 @@ function prepare_error(e) {
           }
         },
         _1: "%sInvalid import qualified, only 'public' supported"
-      }), to_string(e._0));
+      }), apply_arg$3);
     case /* Invalid_file_name */ 6 :
       return Curry._1(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
@@ -594,6 +600,7 @@ function prepare_error(e) {
         _1: "Invalid packed option for field: %s"
       }), e._0);
     case /* Missing_semicolon_for_enum_value */ 9 :
+      const apply_arg$4 = to_string(e._1);
       return Curry._2(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -610,8 +617,9 @@ function prepare_error(e) {
           }
         },
         _1: "%sMissing semicolon for enum value: %s"
-      }), to_string(e._1), e._0);
+      }), apply_arg$4, e._0);
     case /* Invalid_enum_specification */ 10 :
+      const apply_arg$5 = to_string(e._1);
       return Curry._2(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -628,8 +636,9 @@ function prepare_error(e) {
           }
         },
         _1: "%sMissing enum specification (<identifier> = <id>;) for enum value: %s"
-      }), to_string(e._1), e._0);
+      }), apply_arg$5, e._0);
     case /* Invalid_mutable_option */ 11 :
+      const apply_arg$6 = option_default("", e._0);
       return Curry._1(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -642,8 +651,9 @@ function prepare_error(e) {
           }
         },
         _1: "Invalid mutable option for field %s"
-      }), option_default("", e._0));
+      }), apply_arg$6);
     case /* Missing_one_of_name */ 12 :
+      const apply_arg$7 = to_string(e._0);
       return Curry._1(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -656,8 +666,9 @@ function prepare_error(e) {
           }
         },
         _1: "%sMissing oneof name"
-      }), to_string(e._0));
+      }), apply_arg$7);
     case /* Invalid_field_label */ 13 :
+      const apply_arg$8 = to_string(e._0);
       return Curry._1(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -670,8 +681,9 @@ function prepare_error(e) {
           }
         },
         _1: "%sInvalid field label. [required|repeated|optional] expected"
-      }), to_string(e._0));
+      }), apply_arg$8);
     case /* Missing_field_label */ 14 :
+      const apply_arg$9 = to_string(e._0);
       return Curry._1(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
@@ -684,7 +696,7 @@ function prepare_error(e) {
           }
         },
         _1: "%sMissing field label. [required|repeated|optional] expected"
-      }), to_string(e._0));
+      }), apply_arg$9);
     case /* Parsing_error */ 15 :
       return Curry._3(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
@@ -1814,6 +1826,7 @@ function lexer(lexbuf) {
       case 20 :
         return /* EOF */ 25;
       case 21 :
+        const apply_arg = Stdlib__Lexing.lexeme(lexbuf);
         const s$1 = Curry._1(Stdlib__Printf.sprintf({
           TAG: /* Format */ 0,
           _0: {
@@ -1826,7 +1839,7 @@ function lexer(lexbuf) {
             }
           },
           _1: "Unknown character found %s"
-        }), Stdlib__Lexing.lexeme(lexbuf));
+        }), apply_arg);
         throw new Caml_js_exceptions.MelangeError("Failure", {
             MEL_EXN_ID: "Failure",
             _1: s$1
@@ -1902,6 +1915,8 @@ function string_of_record_field_type(param) {
     case /* Rft_associative_field */ 3 :
       const match$1 = param._0;
       if (match$1[0] === /* At_list */ 0) {
+        const apply_arg = string_of_basic_type(match$1[2][0]);
+        const apply_arg$1 = string_of_field_type(match$1[3][0]);
         return Curry._3(Stdlib__Printf.sprintf({
           TAG: /* Format */ 0,
           _0: {
@@ -1930,38 +1945,39 @@ function string_of_record_field_type(param) {
             }
           },
           _1: "(%s * %s) %s"
-        }), string_of_basic_type(match$1[2][0]), string_of_field_type(match$1[3][0]), "list");
-      } else {
-        return Curry._3(Stdlib__Printf.sprintf({
-          TAG: /* Format */ 0,
-          _0: {
-            TAG: /* Char_literal */ 12,
-            _0: /* '(' */40,
+        }), apply_arg, apply_arg$1, "list");
+      }
+      const apply_arg$2 = string_of_basic_type(match$1[2][0]);
+      const apply_arg$3 = string_of_field_type(match$1[3][0]);
+      return Curry._3(Stdlib__Printf.sprintf({
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* Char_literal */ 12,
+          _0: /* '(' */40,
+          _1: {
+            TAG: /* String */ 2,
+            _0: /* No_padding */ 0,
             _1: {
-              TAG: /* String */ 2,
-              _0: /* No_padding */ 0,
+              TAG: /* String_literal */ 11,
+              _0: ", ",
               _1: {
-                TAG: /* String_literal */ 11,
-                _0: ", ",
+                TAG: /* String */ 2,
+                _0: /* No_padding */ 0,
                 _1: {
-                  TAG: /* String */ 2,
-                  _0: /* No_padding */ 0,
+                  TAG: /* String_literal */ 11,
+                  _0: ") ",
                   _1: {
-                    TAG: /* String_literal */ 11,
-                    _0: ") ",
-                    _1: {
-                      TAG: /* String */ 2,
-                      _0: /* No_padding */ 0,
-                      _1: /* End_of_format */ 0
-                    }
+                    TAG: /* String */ 2,
+                    _0: /* No_padding */ 0,
+                    _1: /* End_of_format */ 0
                   }
                 }
               }
             }
-          },
-          _1: "(%s, %s) %s"
-        }), string_of_basic_type(match$1[2][0]), string_of_field_type(match$1[3][0]), "Hashtbl.t");
-      }
+          }
+        },
+        _1: "(%s, %s) %s"
+      }), apply_arg$2, apply_arg$3, "Hashtbl.t");
     case /* Rft_variant_field */ 4 :
       return param._0.v_name;
   }
@@ -2384,23 +2400,7 @@ function gen_decode_record(and_, param, sc) {
       _1: "| Some (%i, pk) -> raise ("
     }), encoding_number));
     scope(sc, (function (sc) {
-      line$1(sc, Curry._1(Stdlib__Printf.sprintf({
-        TAG: /* Format */ 0,
-        _0: {
-          TAG: /* String_literal */ 11,
-          _0: "Protobuf.Decoder.Failure (Protobuf.Decoder.Unexpected_payload (",
-          _1: {
-            TAG: /* String */ 2,
-            _0: /* No_padding */ 0,
-            _1: {
-              TAG: /* String_literal */ 11,
-              _0: ", pk))",
-              _1: /* End_of_format */ 0
-            }
-          }
-        },
-        _1: "Protobuf.Decoder.Failure (Protobuf.Decoder.Unexpected_payload (%s, pk))"
-      }), Curry._2(Stdlib__Printf.sprintf({
+      const apply_arg = Curry._2(Stdlib__Printf.sprintf({
         TAG: /* Format */ 0,
         _0: {
           TAG: /* String_literal */ 11,
@@ -2426,11 +2426,29 @@ function gen_decode_record(and_, param, sc) {
           }
         },
         _1: "\"Message(%s), field(%i)\""
-      }), r_name, encoding_number)));
+      }), r_name, encoding_number);
+      line$1(sc, Curry._1(Stdlib__Printf.sprintf({
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* String_literal */ 11,
+          _0: "Protobuf.Decoder.Failure (Protobuf.Decoder.Unexpected_payload (",
+          _1: {
+            TAG: /* String */ 2,
+            _0: /* No_padding */ 0,
+            _1: {
+              TAG: /* String_literal */ 11,
+              _0: ", pk))",
+              _1: /* End_of_format */ 0
+            }
+          }
+        },
+        _1: "Protobuf.Decoder.Failure (Protobuf.Decoder.Unexpected_payload (%s, pk))"
+      }), apply_arg));
     }));
     line$1(sc, ")");
   };
   const mutable_record_name = r_name + "_mutable";
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -2451,7 +2469,7 @@ function gen_decode_record(and_, param, sc) {
       }
     },
     _1: "%s decode_%s d ="
-  }), let_decl_of_and(and_), r_name));
+  }), apply_arg, r_name));
   scope(sc, (function (sc) {
     line$1(sc, Curry._1(Stdlib__Printf.sprintf({
       TAG: /* Format */ 0,
@@ -2513,6 +2531,7 @@ function gen_decode_record(and_, param, sc) {
             const pk = param$1[2];
             const field_type = param$1[0];
             return process_field_common(sc, param$1[1], string_of_payload_kind(Caml_option.some(), pk, false), (function (sc) {
+              const apply_arg = decode_field_f(field_type, pk);
               line$1(sc, Curry._2(Stdlib__Printf.sprintf({
                 TAG: /* Format */ 0,
                 _0: {
@@ -2537,13 +2556,14 @@ function gen_decode_record(and_, param, sc) {
                   }
                 },
                 _1: "v.%s <- %s;"
-              }), rf_label, decode_field_f(field_type, pk)));
+              }), rf_label, apply_arg));
             }));
           case /* Rft_optional */ 1 :
             let param$2 = rf_field_type._0;
             const pk$1 = param$2[2];
             const field_type$1 = param$2[0];
             return process_field_common(sc, param$2[1], string_of_payload_kind(Caml_option.some(), pk$1, false), (function (sc) {
+              const apply_arg = decode_field_f(field_type$1, pk$1);
               line$1(sc, Curry._2(Stdlib__Printf.sprintf({
                 TAG: /* Format */ 0,
                 _0: {
@@ -2568,7 +2588,7 @@ function gen_decode_record(and_, param, sc) {
                   }
                 },
                 _1: "v.%s <- Some (%s);"
-              }), rf_label, decode_field_f(field_type$1, pk$1)));
+              }), rf_label, apply_arg));
             }));
           case /* Rft_repeated_field */ 2 :
             let param$3 = rf_field_type._0;
@@ -2579,6 +2599,7 @@ function gen_decode_record(and_, param, sc) {
             if (param$3[0] === /* Rt_list */ 0) {
               if (is_packed) {
                 return process_field_common(sc, encoding_number, "Bytes", (function (sc) {
+                  const apply_arg = decode_field_f(field_type$2, pk$2);
                   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
                     TAG: /* Format */ 0,
                     _0: {
@@ -2603,10 +2624,11 @@ function gen_decode_record(and_, param, sc) {
                       }
                     },
                     _1: "v.%s <- Pbrt.Decoder.packed_fold (fun l d -> (%s)::l) [] d;"
-                  }), rf_label, decode_field_f(field_type$2, pk$2)));
+                  }), rf_label, apply_arg));
                 }));
               } else {
                 return process_field_common(sc, encoding_number, string_of_payload_kind(Caml_option.some(), pk$2, false), (function (sc) {
+                  const apply_arg = decode_field_f(field_type$2, pk$2);
                   line$1(sc, Curry._3(Stdlib__Printf.sprintf({
                     TAG: /* Format */ 0,
                     _0: {
@@ -2639,13 +2661,14 @@ function gen_decode_record(and_, param, sc) {
                       }
                     },
                     _1: "v.%s <- (%s) :: v.%s;"
-                  }), rf_label, decode_field_f(field_type$2, pk$2), rf_label));
+                  }), rf_label, apply_arg, rf_label));
                 }));
               }
             } else if (is_packed) {
               return process_field_common(sc, encoding_number, "Bytes", (function (sc) {
                 line$1(sc, "Pbrt.Decoder.packed_fold (fun () d -> ");
                 scope(sc, (function (sc) {
+                  const apply_arg = decode_field_f(field_type$2, pk$2);
                   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
                     TAG: /* Format */ 0,
                     _0: {
@@ -2670,12 +2693,13 @@ function gen_decode_record(and_, param, sc) {
                       }
                     },
                     _1: "Pbrt.Repeated_field.add (%s) v.%s;"
-                  }), decode_field_f(field_type$2, pk$2), rf_label));
+                  }), apply_arg, rf_label));
                 }));
                 line$1(sc, ") () d;");
               }));
             } else {
               return process_field_common(sc, encoding_number, string_of_payload_kind(Caml_option.some(), pk$2, false), (function (sc) {
+                const apply_arg = decode_field_f(field_type$2, pk$2);
                 line$1(sc, Curry._2(Stdlib__Printf.sprintf({
                   TAG: /* Format */ 0,
                   _0: {
@@ -2700,7 +2724,7 @@ function gen_decode_record(and_, param, sc) {
                     }
                   },
                   _1: "Pbrt.Repeated_field.add (%s) v.%s; "
-                }), decode_field_f(field_type$2, pk$2), rf_label));
+                }), apply_arg, rf_label));
               }));
             }
           case /* Rft_associative_field */ 3 :
@@ -2819,8 +2843,9 @@ function gen_decode_record(and_, param, sc) {
               const vc_field_type = param.vc_field_type;
               const vc_constructor = param.vc_constructor;
               process_field_common(sc, param.vc_encoding_number, string_of_payload_kind(Caml_option.some(), pk, false), (function (sc) {
-                if (!/* tag */ (typeof vc_field_type !== "object" && typeof vc_field_type !== "function")) {
-                  return line$1(sc, Curry._3(Stdlib__Printf.sprintf({
+                if (/* tag */ typeof vc_field_type !== "object" && typeof vc_field_type !== "function") {
+                  line$1(sc, "Pbrt.Decoder.empty_nested d;");
+                  return line$1(sc, Curry._2(Stdlib__Printf.sprintf({
                     TAG: /* Format */ 0,
                     _0: {
                       TAG: /* String_literal */ 11,
@@ -2835,27 +2860,19 @@ function gen_decode_record(and_, param, sc) {
                             TAG: /* String */ 2,
                             _0: /* No_padding */ 0,
                             _1: {
-                              TAG: /* String_literal */ 11,
-                              _0: " (",
-                              _1: {
-                                TAG: /* String */ 2,
-                                _0: /* No_padding */ 0,
-                                _1: {
-                                  TAG: /* String_literal */ 11,
-                                  _0: ");",
-                                  _1: /* End_of_format */ 0
-                                }
-                              }
+                              TAG: /* Char_literal */ 12,
+                              _0: /* ';' */59,
+                              _1: /* End_of_format */ 0
                             }
                           }
                         }
                       }
                     },
-                    _1: "v.%s <- %s (%s);"
-                  }), rf_label, vc_constructor, decode_field_f(vc_field_type._0, pk)));
+                    _1: "v.%s <- %s;"
+                  }), rf_label, vc_constructor));
                 }
-                line$1(sc, "Pbrt.Decoder.empty_nested d;");
-                line$1(sc, Curry._2(Stdlib__Printf.sprintf({
+                const apply_arg = decode_field_f(vc_field_type._0, pk);
+                line$1(sc, Curry._3(Stdlib__Printf.sprintf({
                   TAG: /* Format */ 0,
                   _0: {
                     TAG: /* String_literal */ 11,
@@ -2870,16 +2887,24 @@ function gen_decode_record(and_, param, sc) {
                           TAG: /* String */ 2,
                           _0: /* No_padding */ 0,
                           _1: {
-                            TAG: /* Char_literal */ 12,
-                            _0: /* ';' */59,
-                            _1: /* End_of_format */ 0
+                            TAG: /* String_literal */ 11,
+                            _0: " (",
+                            _1: {
+                              TAG: /* String */ 2,
+                              _0: /* No_padding */ 0,
+                              _1: {
+                                TAG: /* String_literal */ 11,
+                                _0: ");",
+                                _1: /* End_of_format */ 0
+                              }
+                            }
                           }
                         }
                       }
                     }
                   },
-                  _1: "v.%s <- %s;"
-                }), rf_label, vc_constructor));
+                  _1: "v.%s <- %s (%s);"
+                }), rf_label, vc_constructor, apply_arg));
               }));
             }), param$5.v_constructors);
         }
@@ -2912,6 +2937,7 @@ function gen_decode_record(and_, param, sc) {
 function gen_decode_variant(and_, param, sc) {
   const v_constructors = param.v_constructors;
   const v_name = param.v_name;
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -2932,7 +2958,7 @@ function gen_decode_variant(and_, param, sc) {
       }
     },
     _1: "%s decode_%s d = "
-  }), let_decl_of_and(and_), v_name));
+  }), apply_arg, v_name));
   scope(sc, (function (sc) {
     line$1(sc, Stdlib__Printf.sprintf({
       TAG: /* Format */ 0,
@@ -2995,43 +3021,43 @@ function gen_decode_variant(and_, param, sc) {
               },
               _1: "| Some (%i, _) -> (Pbrt.Decoder.empty_nested d ; %s)"
             }), vc_encoding_number, vc_constructor));
-          } else {
-            return line$1(sc, Curry._3(Stdlib__Printf.sprintf({
-              TAG: /* Format */ 0,
-              _0: {
-                TAG: /* String_literal */ 11,
-                _0: "| Some (",
-                _1: {
-                  TAG: /* Int */ 4,
-                  _0: /* Int_i */ 3,
-                  _1: /* No_padding */ 0,
-                  _2: /* No_precision */ 0,
-                  _3: {
-                    TAG: /* String_literal */ 11,
-                    _0: ", _) -> ",
+          }
+          const apply_arg = decode_field_f(vc_field_type._0, ctor.vc_payload_kind);
+          line$1(sc, Curry._3(Stdlib__Printf.sprintf({
+            TAG: /* Format */ 0,
+            _0: {
+              TAG: /* String_literal */ 11,
+              _0: "| Some (",
+              _1: {
+                TAG: /* Int */ 4,
+                _0: /* Int_i */ 3,
+                _1: /* No_padding */ 0,
+                _2: /* No_precision */ 0,
+                _3: {
+                  TAG: /* String_literal */ 11,
+                  _0: ", _) -> ",
+                  _1: {
+                    TAG: /* String */ 2,
+                    _0: /* No_padding */ 0,
                     _1: {
-                      TAG: /* String */ 2,
-                      _0: /* No_padding */ 0,
+                      TAG: /* String_literal */ 11,
+                      _0: " (",
                       _1: {
-                        TAG: /* String_literal */ 11,
-                        _0: " (",
+                        TAG: /* String */ 2,
+                        _0: /* No_padding */ 0,
                         _1: {
-                          TAG: /* String */ 2,
-                          _0: /* No_padding */ 0,
-                          _1: {
-                            TAG: /* Char_literal */ 12,
-                            _0: /* ')' */41,
-                            _1: /* End_of_format */ 0
-                          }
+                          TAG: /* Char_literal */ 12,
+                          _0: /* ')' */41,
+                          _1: /* End_of_format */ 0
                         }
                       }
                     }
                   }
                 }
-              },
-              _1: "| Some (%i, _) -> %s (%s)"
-            }), vc_encoding_number, vc_constructor, decode_field_f(vc_field_type._0, ctor.vc_payload_kind)));
-          }
+              }
+            },
+            _1: "| Some (%i, _) -> %s (%s)"
+          }), vc_encoding_number, vc_constructor, apply_arg));
         }), v_constructors);
         line$1(sc, "| Some (n, payload_kind) -> (");
         line$1(sc, "  Pbrt.Decoder.skip d payload_kind; ");
@@ -3049,6 +3075,7 @@ function gen_decode_variant(and_, param, sc) {
 function gen_decode_const_variant(and_, param, sc) {
   const cv_constructors = param.cv_constructors;
   const cv_name = param.cv_name;
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -3069,7 +3096,7 @@ function gen_decode_const_variant(and_, param, sc) {
       }
     },
     _1: "%s decode_%s d = "
-  }), let_decl_of_and(and_), cv_name));
+  }), apply_arg, cv_name));
   scope(sc, (function (sc) {
     line$1(sc, "match Pbrt.Decoder.int_as_varint d with");
     Stdlib__List.iter((function (param) {
@@ -3268,6 +3295,7 @@ function gen_pp_field(field_type) {
   if (!/* tag */ (typeof field_type !== "object" && typeof field_type !== "function") && field_type.TAG !== /* Ft_basic_type */ 0) {
     return function_name_of_user_defined("pp", field_type._0);
   }
+  const apply_arg = string_of_field_type(field_type);
   return Curry._1(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -3280,7 +3308,7 @@ function gen_pp_field(field_type) {
       }
     },
     _1: "Pbrt.Pp.pp_%s"
-  }), string_of_field_type(field_type));
+  }), apply_arg);
 }
 
 function gen_pp_record(and_, param, sc) {
@@ -3303,6 +3331,7 @@ function gen_pp_record(and_, param, sc) {
     },
     _1: "gen_pp, record_name: %s\n"
   }), r_name);
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._3(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -3331,7 +3360,7 @@ function gen_pp_record(and_, param, sc) {
       }
     },
     _1: "%s pp_%s fmt (v:%s) = "
-  }), let_decl_of_and(and_), r_name, r_name));
+  }), apply_arg, r_name, r_name));
   scope(sc, (function (sc) {
     line$1(sc, "let pp_i fmt () =");
     scope(sc, (function (sc) {
@@ -3554,6 +3583,7 @@ function gen_pp_record(and_, param, sc) {
               _1: "Pbrt.Pp.pp_record_field \"%s\" (Pbrt.Pp.%s %s %s) fmt %s;"
             }), rf_label, pp_runtime_function, pp_key, pp_value, var_name));
           case /* Rft_variant_field */ 4 :
+            const apply_arg = "pp_" + rf_field_type._0.v_name;
             return line$1(sc, Curry._3(Stdlib__Printf.sprintf({
               TAG: /* Format */ 0,
               _0: {
@@ -3586,7 +3616,7 @@ function gen_pp_record(and_, param, sc) {
                 }
               },
               _1: "Pbrt.Pp.pp_record_field \"%s\" %s fmt %s;"
-            }), rf_label, "pp_" + rf_field_type._0.v_name, var_name));
+            }), rf_label, apply_arg, var_name));
         }
       }), r_fields);
       line$1(sc, "Format.pp_close_box fmt ()");
@@ -3599,6 +3629,7 @@ function gen_pp_record(and_, param, sc) {
 function gen_pp_variant(and_, param, sc) {
   const v_constructors = param.v_constructors;
   const v_name = param.v_name;
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._3(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -3627,7 +3658,7 @@ function gen_pp_variant(and_, param, sc) {
       }
     },
     _1: "%s pp_%s fmt (v:%s) ="
-  }), let_decl_of_and(and_), v_name, v_name));
+  }), apply_arg, v_name, v_name));
   scope(sc, (function (sc) {
     line$1(sc, "match v with");
     Stdlib__List.iter((function (param) {
@@ -3728,6 +3759,7 @@ function gen_pp_variant(and_, param, sc) {
 function gen_pp_const_variant(and_, param, sc) {
   const cv_constructors = param.cv_constructors;
   const cv_name = param.cv_name;
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._3(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -3756,7 +3788,7 @@ function gen_pp_const_variant(and_, param, sc) {
       }
     },
     _1: "%s pp_%s fmt (v:%s) ="
-  }), let_decl_of_and(and_), cv_name, cv_name));
+  }), apply_arg, cv_name, cv_name));
   scope(sc, (function (sc) {
     line$1(sc, "match v with");
     Stdlib__List.iter((function (param) {
@@ -4082,27 +4114,27 @@ function eq_value(param) {
 }
 
 function string_of_option(f, x) {
-  if (x !== undefined) {
-    return Curry._1(Stdlib__Printf.sprintf({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* String_literal */ 11,
-        _0: "Some(",
-        _1: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: {
-            TAG: /* Char_literal */ 12,
-            _0: /* ')' */41,
-            _1: /* End_of_format */ 0
-          }
-        }
-      },
-      _1: "Some(%s)"
-    }), Curry._1(f, Caml_option.valFromOption(x)));
-  } else {
+  if (x === undefined) {
     return "None";
   }
+  const apply_arg = Curry._1(f, Caml_option.valFromOption(x));
+  return Curry._1(Stdlib__Printf.sprintf({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* String_literal */ 11,
+      _0: "Some(",
+      _1: {
+        TAG: /* String */ 2,
+        _0: /* No_padding */ 0,
+        _1: {
+          TAG: /* Char_literal */ 12,
+          _0: /* ')' */41,
+          _1: /* End_of_format */ 0
+        }
+      }
+    },
+    _1: "Some(%s)"
+  }), apply_arg);
 }
 
 function reset(g) {
@@ -4117,6 +4149,7 @@ function reset(g) {
 }
 
 function strong_connect(g, sccs, stack, index, v) {
+  const apply_arg = v.core.id;
   Curry._2(log({
     TAG: /* Format */ 0,
     _0: {
@@ -4145,7 +4178,7 @@ function strong_connect(g, sccs, stack, index, v) {
       }
     },
     _1: "[Graph] processing v [%i], index: %i\n"
-  }), v.core.id, index);
+  }), apply_arg, index);
   v.index = index;
   v.lowlink = index;
   const stack$1 = {
@@ -4158,6 +4191,10 @@ function strong_connect(g, sccs, stack, index, v) {
     const stack = param[1];
     const sccs = param[0];
     const w = find(id, g);
+    const apply_arg = w.core.id;
+    const apply_arg$1 = string_of_option((function (prim) {
+      return String(prim);
+    }), w.index);
     Curry._2(log({
       TAG: /* Format */ 0,
       _0: {
@@ -4184,9 +4221,7 @@ function strong_connect(g, sccs, stack, index, v) {
         }
       },
       _1: "[Graph] sub w [%i], w.index: %s\n"
-    }), w.core.id, string_of_option((function (prim) {
-      return String(prim);
-    }), w.index));
+    }), apply_arg, apply_arg$1);
     const match = w.index;
     if (match !== undefined) {
       if (w.on_stack) {
@@ -4219,6 +4254,13 @@ function strong_connect(g, sccs, stack, index, v) {
   const index$1 = match[2];
   const stack$2 = match[1];
   const sccs$1 = match[0];
+  const apply_arg$1 = v.core.id;
+  const apply_arg$2 = string_of_option((function (prim) {
+    return String(prim);
+  }), v.lowlink);
+  const apply_arg$3 = string_of_option((function (prim) {
+    return String(prim);
+  }), v.index);
   Curry._3(log({
     TAG: /* Format */ 0,
     _0: {
@@ -4253,11 +4295,10 @@ function strong_connect(g, sccs, stack, index, v) {
       }
     },
     _1: "[Graph] after sub for v [%i], lowlink: %s, index: %s\n"
-  }), v.core.id, string_of_option((function (prim) {
-    return String(prim);
-  }), v.lowlink), string_of_option((function (prim) {
-    return String(prim);
-  }), v.index));
+  }), apply_arg$1, apply_arg$2, apply_arg$3);
+  const apply_arg$4 = "[" + (Stdlib__String.concat(";", Stdlib__List.map((function (param) {
+    return String(param.core.id);
+  }), stack$2)) + "]");
   Curry._1(log({
     TAG: /* Format */ 0,
     _0: {
@@ -4274,9 +4315,7 @@ function strong_connect(g, sccs, stack, index, v) {
       }
     },
     _1: "[Graph]   -> stack : %s\n"
-  }), "[" + (Stdlib__String.concat(";", Stdlib__List.map((function (param) {
-    return String(param.core.id);
-  }), stack$2)) + "]"));
+  }), apply_arg$4);
   if (!eq_value([
       v.lowlink,
       v.index
@@ -4414,6 +4453,7 @@ function type_of_id(all_types, id) {
 }
 
 function string_of_unresolved(param) {
+  const apply_arg = string_of_string_list(param.scope);
   return Curry._3(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -4446,7 +4486,7 @@ function string_of_unresolved(param) {
       }
     },
     _1: "unresolved:{scope %s, type_name: %s, from_root: %b}"
-  }), string_of_string_list(param.scope), param.type_name, param.from_root);
+  }), apply_arg, param.type_name, param.from_root);
 }
 
 function scope_of_package(s) {
@@ -4990,6 +5030,7 @@ function compile_message_p2(types, param, message) {
     const type_name = unresolved.type_name;
     endline("[pbtt] " + string_of_unresolved(unresolved));
     const search_scopes$1 = search_scopes(unresolved.scope, unresolved.from_root);
+    const apply_arg = string_of_string_list(message_scope);
     Curry._1(log({
       TAG: /* Format */ 0,
       _0: {
@@ -5006,8 +5047,9 @@ function compile_message_p2(types, param, message) {
         }
       },
       _1: "[pbtt] message scope: %s\n"
-    }), string_of_string_list(message_scope));
+    }), apply_arg);
     Stdlib__List.iteri((function (i, scope) {
+      const apply_arg = string_of_string_list(scope);
       Curry._2(log({
         TAG: /* Format */ 0,
         _0: {
@@ -5038,7 +5080,7 @@ function compile_message_p2(types, param, message) {
           }
         },
         _1: "[pbtt] search_scope[%2i] : %s\n"
-      }), i, string_of_string_list(scope));
+      }), i, apply_arg);
     }), search_scopes$1);
     const id = apply_until((function (scope) {
       const types$1 = find_all_types_in_field_scope(types, scope);
@@ -5268,6 +5310,7 @@ function gen_type_record(mutable_, and_, param, sc) {
     }
   };
   const r_name$1 = mutable_$1 ? r_name + "_mutable" : r_name;
+  const apply_arg = type_decl_of_and(and_);
   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -5288,7 +5331,7 @@ function gen_type_record(mutable_, and_, param, sc) {
       }
     },
     _1: "%s %s = {"
-  }), type_decl_of_and(and_), r_name$1));
+  }), apply_arg, r_name$1));
   scope(sc, (function (sc) {
     Stdlib__List.iter((function (param) {
       const rf_field_type = param.rf_field_type;
@@ -5326,6 +5369,7 @@ function gen_type_record(mutable_, and_, param, sc) {
 
 function gen_type_variant(and_, variant, sc) {
   const v_constructors = variant.v_constructors;
+  const apply_arg = type_decl_of_and(and_);
   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -5346,7 +5390,7 @@ function gen_type_variant(and_, variant, sc) {
       }
     },
     _1: "%s %s ="
-  }), type_decl_of_and(and_), variant.v_name));
+  }), apply_arg, variant.v_name));
   scope(sc, (function (sc) {
     Stdlib__List.iter((function (param) {
       const vc_field_type = param.vc_field_type;
@@ -5394,6 +5438,7 @@ function gen_type_variant(and_, variant, sc) {
 
 function gen_type_const_variant(and_, param, sc) {
   const cv_constructors = param.cv_constructors;
+  const apply_arg = type_decl_of_and(and_);
   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -5414,7 +5459,7 @@ function gen_type_const_variant(and_, param, sc) {
       }
     },
     _1: "%s %s ="
-  }), type_decl_of_and(and_), param.cv_name));
+  }), apply_arg, param.cv_name));
   scope(sc, (function (sc) {
     Stdlib__List.iter((function (param) {
       line$1(sc, Curry._1(Stdlib__Printf.sprintf({
@@ -5482,6 +5527,7 @@ const Codegen_type = {
 function gen_encode_field_key(sc, number, pk, is_packed) {
   const s = string_of_payload_kind(undefined, pk, is_packed);
   const s$1 = Caml_bytes.bytes_to_string(Stdlib__Bytes.lowercase_ascii(Caml_bytes.bytes_of_string(s)));
+  const apply_arg = Caml_bytes.bytes_to_string(Stdlib__Bytes.capitalize_ascii(Caml_bytes.bytes_of_string(s$1)));
   line$1(sc, Curry._2(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -5508,7 +5554,7 @@ function gen_encode_field_key(sc, number, pk, is_packed) {
       }
     },
     _1: "Pbrt.Encoder.key (%i, Pbrt.%s) encoder; "
-  }), number, Caml_bytes.bytes_to_string(Stdlib__Bytes.capitalize_ascii(Caml_bytes.bytes_of_string(s$1)))));
+  }), number, apply_arg));
 }
 
 function encode_basic_type(bt, pk) {
@@ -5629,6 +5675,7 @@ function gen_encode_record(and_, param, sc) {
     },
     _1: "gen_encode_record record_name: %s\n"
   }), r_name);
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._3(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -5657,7 +5704,7 @@ function gen_encode_record(and_, param, sc) {
       }
     },
     _1: "%s encode_%s (v:%s) encoder = "
-  }), let_decl_of_and(and_), r_name, r_name));
+  }), apply_arg, r_name, r_name));
   scope(sc, (function (sc) {
     Stdlib__List.iter((function (record_field) {
       const rf_field_type = record_field.rf_field_type;
@@ -5834,6 +5881,7 @@ function gen_encode_record(and_, param, sc) {
           const match$5 = match$3[2];
           const key_pk = match$5[1];
           const encoding_number$2 = match$3[1];
+          const apply_arg = encode_basic_type(match$5[0], key_pk);
           line$1(sc, Curry._1(Stdlib__Printf.sprintf({
             TAG: /* Format */ 0,
             _0: {
@@ -5850,7 +5898,7 @@ function gen_encode_record(and_, param, sc) {
               }
             },
             _1: "let encode_key = %s in"
-          }), encode_basic_type(match$5[0], key_pk)));
+          }), apply_arg));
           line$1(sc, "let encode_value = (fun x encoder ->");
           scope(sc, (function (sc) {
             gen_encode_field_type(undefined, sc, "x", -1, value_pk, false, value_type);
@@ -5863,6 +5911,8 @@ function gen_encode_record(and_, param, sc) {
           }
           scope(sc, (function (sc) {
             gen_encode_field_key(sc, encoding_number$2, /* Pk_bytes */ 2, false);
+            const apply_arg = string_of_payload_kind(Caml_option.some(), key_pk, false);
+            const apply_arg$1 = string_of_payload_kind(Caml_option.some(), value_pk, false);
             line$1(sc, Curry._2(Stdlib__Printf.sprintf({
               TAG: /* Format */ 0,
               _0: {
@@ -5887,7 +5937,7 @@ function gen_encode_record(and_, param, sc) {
                 }
               },
               _1: "let map_entry = (k, Pbrt.%s), (v, Pbrt.%s) in"
-            }), string_of_payload_kind(Caml_option.some(), key_pk, false), string_of_payload_kind(Caml_option.some(), value_pk, false)));
+            }), apply_arg, apply_arg$1));
             line$1(sc, "Pbrt.Encoder.map_entry ~encode_key ~encode_value map_entry encoder");
           }));
           return line$1(sc, Curry._1(Stdlib__Printf.sprintf({
@@ -5991,6 +6041,7 @@ function gen_encode_record(and_, param, sc) {
 function gen_encode_variant(and_, variant, sc) {
   const v_constructors = variant.v_constructors;
   const v_name = variant.v_name;
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._3(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -6019,7 +6070,7 @@ function gen_encode_variant(and_, variant, sc) {
       }
     },
     _1: "%s encode_%s (v:%s) encoder = "
-  }), let_decl_of_and(and_), v_name, v_name));
+  }), apply_arg, v_name, v_name));
   scope(sc, (function (sc) {
     line$1(sc, "match v with");
     Stdlib__List.iter((function (param) {
@@ -6080,6 +6131,7 @@ function gen_encode_variant(and_, variant, sc) {
 function gen_encode_const_variant(and_, param, sc) {
   const cv_constructors = param.cv_constructors;
   const cv_name = param.cv_name;
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._3(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -6108,7 +6160,7 @@ function gen_encode_const_variant(and_, param, sc) {
       }
     },
     _1: "%s encode_%s (v:%s) encoder ="
-  }), let_decl_of_and(and_), cv_name, cv_name));
+  }), apply_arg, cv_name, cv_name));
   scope(sc, (function (sc) {
     line$1(sc, "match v with");
     Stdlib__List.iter((function (param) {
@@ -6434,7 +6486,9 @@ function record_field_default_info(record_field) {
     case /* Rft_optional */ 1 :
       const match$1 = rf_field_type._0;
       const default_value$1 = match$1[3];
-      default_value = default_value$1 !== undefined ? Curry._1(Stdlib__Printf.sprintf({
+      if (default_value$1 !== undefined) {
+        const apply_arg = dfvft(match$1[0], default_value$1);
+        default_value = Curry._1(Stdlib__Printf.sprintf({
           TAG: /* Format */ 0,
           _0: {
             TAG: /* String_literal */ 11,
@@ -6450,11 +6504,18 @@ function record_field_default_info(record_field) {
             }
           },
           _1: "Some (%s)"
-        }), dfvft(match$1[0], default_value$1)) : "None";
+        }), apply_arg);
+      } else {
+        default_value = "None";
+      }
       break;
     case /* Rft_repeated_field */ 2 :
       const match$2 = rf_field_type._0;
-      default_value = match$2[0] === /* Rt_list */ 0 ? "[]" : Curry._1(Stdlib__Printf.sprintf({
+      if (match$2[0] === /* Rt_list */ 0) {
+        default_value = "[]";
+      } else {
+        const apply_arg$1 = dfvft(match$2[1], undefined);
+        default_value = Curry._1(Stdlib__Printf.sprintf({
           TAG: /* Format */ 0,
           _0: {
             TAG: /* String_literal */ 11,
@@ -6470,7 +6531,8 @@ function record_field_default_info(record_field) {
             }
           },
           _1: "Pbrt.Repeated_field.make (%s)"
-        }), dfvft(match$2[1], undefined));
+        }), apply_arg$1);
+      }
       break;
     case /* Rft_associative_field */ 3 :
       default_value = rf_field_type._0[0] === /* At_list */ 0 ? "[]" : "Hashtbl.create 128";
@@ -6481,7 +6543,11 @@ function record_field_default_info(record_field) {
         const match$3 = v_constructors.hd;
         const vc_field_type = match$3.vc_field_type;
         const vc_constructor = match$3.vc_constructor;
-        default_value = /* tag */ typeof vc_field_type !== "object" && typeof vc_field_type !== "function" ? vc_constructor : Curry._2(Stdlib__Printf.sprintf({
+        if (/* tag */ typeof vc_field_type !== "object" && typeof vc_field_type !== "function") {
+          default_value = vc_constructor;
+        } else {
+          const apply_arg$2 = dfvft(vc_field_type._0, undefined);
+          default_value = Curry._2(Stdlib__Printf.sprintf({
             TAG: /* Format */ 0,
             _0: {
               TAG: /* String */ 2,
@@ -6501,7 +6567,8 @@ function record_field_default_info(record_field) {
               }
             },
             _1: "%s (%s)"
-          }), vc_constructor, dfvft(vc_field_type._0, undefined));
+          }), vc_constructor, apply_arg$2);
+        }
       } else {
         throw new Caml_js_exceptions.MelangeError("Assert_failure", {
             MEL_EXN_ID: "Assert_failure",
@@ -6526,6 +6593,7 @@ function gen_default_record(mutable_, and_, param, sc) {
   const fields_default_info = Stdlib__List.map(record_field_default_info, param.r_fields);
   if (mutable_ !== undefined) {
     const rn = r_name + "_mutable";
+    const apply_arg = let_decl_of_and(and_);
     line$1(sc, Curry._3(Stdlib__Printf.sprintf({
       TAG: /* Format */ 0,
       _0: {
@@ -6554,7 +6622,7 @@ function gen_default_record(mutable_, and_, param, sc) {
         }
       },
       _1: "%s default_%s () : %s = {"
-    }), let_decl_of_and(and_), rn, rn));
+    }), apply_arg, rn, rn));
     scope(sc, (function (sc) {
       Stdlib__List.iter((function (param) {
         line$1(sc, Curry._2(Stdlib__Printf.sprintf({
@@ -6581,6 +6649,7 @@ function gen_default_record(mutable_, and_, param, sc) {
       }), fields_default_info);
     }));
   } else {
+    const apply_arg$1 = let_decl_of_and(and_);
     line$1(sc, Curry._2(Stdlib__Printf.sprintf({
       TAG: /* Format */ 0,
       _0: {
@@ -6601,7 +6670,7 @@ function gen_default_record(mutable_, and_, param, sc) {
         }
       },
       _1: "%s default_%s "
-    }), let_decl_of_and(and_), r_name));
+    }), apply_arg$1, r_name));
     scope(sc, (function (sc) {
       Stdlib__List.iter((function (param) {
         const fname = param[0];
@@ -6794,6 +6863,7 @@ function gen_default_const_variant(and_, param, sc) {
         _1: "programmatic TODO error"
       });
   }
+  const apply_arg = let_decl_of_and(and_);
   line$1(sc, Curry._4(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -6830,7 +6900,7 @@ function gen_default_const_variant(and_, param, sc) {
       }
     },
     _1: "%s default_%s () = (%s:%s)"
-  }), let_decl_of_and(and_), cv_name, first_constructor_name, cv_name));
+  }), apply_arg, cv_name, first_constructor_name, cv_name));
 }
 
 function gen_struct$4(and_, t, sc) {
@@ -7832,6 +7902,7 @@ function compile(proto_definition) {
   const sc$1 = {
     items: /* [] */ 0
   };
+  const apply_arg = Curry._1(Stdlib__Filename.basename, proto_file_name);
   line$1(sc$1, Curry._1(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -7848,7 +7919,7 @@ function compile(proto_definition) {
       }
     },
     _1: "(** %s Generated Types and Encoding *)"
-  }), Curry._1(Stdlib__Filename.basename, proto_file_name)));
+  }), apply_arg));
   gen(all_ocaml_types, sc$1, Stdlib__List.map((function (m) {
     return [
       m.gen_sig,

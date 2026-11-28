@@ -70,10 +70,11 @@ function c1_init($$class) {
             CamlinternalOO.init_class($$class);
             object_tables$1.key = env_init;
           }
-          return Curry._1(object_tables$1.key, [
+          const envs = [
             env$1[0],
             env$1[1]
-          ]);
+          ];
+          return Curry._1(object_tables$1.key, envs);
         }),
         h,
         (function (self$2) {
@@ -88,10 +89,11 @@ function c1_init($$class) {
       CamlinternalOO.init_class($$class);
       object_tables.key = env_init;
     }
-    return Curry._1(object_tables.key, [
+    const envs = [
       b,
       self$1
-    ]);
+    ];
+    return Curry._1(object_tables.key, envs);
   }));
   return function (env, self) {
     return CamlinternalOO.create_object_opt(self, $$class);

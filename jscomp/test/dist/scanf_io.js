@@ -67,6 +67,15 @@ function get_lines(fname) {
   };
   try {
     while (!Stdlib__Scanf.Scanning.end_of_input(ib)) {
+      const apply_arg = function (x, y) {
+        l.contents = {
+          hd: [
+            x,
+            y
+          ],
+          tl: l.contents
+        };
+      };
       Curry._1(Stdlib__Scanf.bscanf(ib, {
         TAG: /* Format */ 0,
         _0: {
@@ -91,15 +100,7 @@ function get_lines(fname) {
           }
         },
         _1: " %S -> %S; "
-      }), (function (x, y) {
-        l.contents = {
-          hd: [
-            x,
-            y
-          ],
-          tl: l.contents
-        };
-      }));
+      }), apply_arg);
     };
     return Stdlib__List.rev(l.contents);
   }

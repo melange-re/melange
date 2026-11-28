@@ -265,6 +265,9 @@ eq("File \"jscomp/test/format_test.ml\", line 115, characters 5-12", Curry._1(St
 }), 7.875), "0X1.F8P+2");
 
 function scan_float(loc, s, expect) {
+  const apply_arg = function (result) {
+    eq(loc, result, expect);
+  };
   Curry._1(Stdlib__Scanf.sscanf(s, {
     TAG: /* Format */ 0,
     _0: {
@@ -278,9 +281,7 @@ function scan_float(loc, s, expect) {
       _3: /* End_of_format */ 0
     },
     _1: "%h"
-  }), (function (result) {
-    eq(loc, result, expect);
-  }));
+  }), apply_arg);
 }
 
 scan_float("File \"jscomp/test/format_test.ml\", line 120, characters 13-20", "0x3f.p1", 126);
