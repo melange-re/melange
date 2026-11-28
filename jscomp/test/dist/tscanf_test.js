@@ -3262,67 +3262,77 @@ function scan_float(ib) {
   });
 }
 
+function partial_arg$7(ib) {
+  return Stdlib__Scanf.bscanf(ib, {
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Int */ 4,
+      _0: /* Int_i */ 3,
+      _1: /* No_padding */ 0,
+      _2: /* No_precision */ 0,
+      _3: /* End_of_format */ 0
+    },
+    _1: "%i"
+  });
+}
+
 function scan_int_list$8(param) {
-  return scan_list$4((function (ib) {
-    return Stdlib__Scanf.bscanf(ib, {
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Int */ 4,
-        _0: /* Int_i */ 3,
-        _1: /* No_padding */ 0,
-        _2: /* No_precision */ 0,
-        _3: /* End_of_format */ 0
-      },
-      _1: "%i"
-    });
-  }), param);
+  return scan_list$4(partial_arg$7, param);
+}
+
+function partial_arg$8(ib) {
+  return Stdlib__Scanf.bscanf(ib, {
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Caml_string */ 3,
+      _0: /* No_padding */ 0,
+      _1: /* End_of_format */ 0
+    },
+    _1: "%S"
+  });
 }
 
 function scan_string_list$2(param) {
-  return scan_list$4((function (ib) {
-    return Stdlib__Scanf.bscanf(ib, {
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Caml_string */ 3,
-        _0: /* No_padding */ 0,
-        _1: /* End_of_format */ 0
-      },
-      _1: "%S"
-    });
-  }), param);
+  return scan_list$4(partial_arg$8, param);
+}
+
+function partial_arg$9(ib) {
+  return Stdlib__Scanf.bscanf(ib, {
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Bool */ 9,
+      _0: /* No_padding */ 0,
+      _1: /* End_of_format */ 0
+    },
+    _1: "%B"
+  });
 }
 
 function scan_bool_list(param) {
-  return scan_list$4((function (ib) {
-    return Stdlib__Scanf.bscanf(ib, {
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Bool */ 9,
-        _0: /* No_padding */ 0,
-        _1: /* End_of_format */ 0
-      },
-      _1: "%B"
-    });
-  }), param);
+  return scan_list$4(partial_arg$9, param);
+}
+
+function partial_arg$10(ib) {
+  return Stdlib__Scanf.bscanf(ib, {
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Caml_char */ 1,
+      _0: /* End_of_format */ 0
+    },
+    _1: "%C"
+  });
 }
 
 function scan_char_list(param) {
-  return scan_list$4((function (ib) {
-    return Stdlib__Scanf.bscanf(ib, {
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Caml_char */ 1,
-        _0: /* End_of_format */ 0
-      },
-      _1: "%C"
-    });
-  }), param);
+  return scan_list$4(partial_arg$10, param);
+}
+
+function partial_arg$11(ib, k) {
+  return Curry._1(k, scan_list$4(scan_float, ib));
 }
 
 function scan_float_list_list(param) {
-  return scan_list$4((function (ib, k) {
-    return Curry._1(k, scan_list$4(scan_float, ib));
-  }), param);
+  return scan_list$4(partial_arg$11, param);
 }
 
 function test340(param) {
@@ -3514,10 +3524,11 @@ function make_read_elem(fmt, f, ib) {
 }
 
 function scan_List(fmt) {
+  const partial_arg = function (param, param$1) {
+    return Curry._1(Stdlib__Scanf.bscanf(param$1, fmt), param);
+  };
   return function (param) {
-    return read_list((function (param, param$1) {
-      return Curry._1(Stdlib__Scanf.bscanf(param$1, fmt), param);
-    }), param);
+    return read_list(partial_arg, param);
   };
 }
 

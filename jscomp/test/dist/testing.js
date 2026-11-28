@@ -128,18 +128,20 @@ function test_raises_exc_p(pred, f, x) {
 }
 
 function test_raises_some_exc(f) {
+  const partial_arg = function (param) {
+    return true;
+  };
   return function (param) {
-    return test_raises_exc_p((function (param) {
-      return true;
-    }), f, param);
+    return test_raises_exc_p(partial_arg, f, param);
   };
 }
 
 function test_raises_this_exc(exc) {
+  const partial_arg = function (x) {
+    return Caml_obj.caml_equal(x, exc);
+  };
   return function (param, param$1) {
-    return test_raises_exc_p((function (x) {
-      return Caml_obj.caml_equal(x, exc);
-    }), param, param$1);
+    return test_raises_exc_p(partial_arg, param, param$1);
   };
 }
 

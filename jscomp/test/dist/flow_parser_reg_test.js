@@ -5752,13 +5752,14 @@ function error_at(env, param) {
 }
 
 function comment_list(env) {
+  const partial_arg = function (c) {
+    env.comments.contents = {
+      hd: c,
+      tl: env.comments.contents
+    };
+  };
   return function (param) {
-    return Stdlib__List.iter((function (c) {
-      env.comments.contents = {
-        hd: c,
-        tl: env.comments.contents
-      };
-    }), param);
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -5864,10 +5865,11 @@ function with_error_callback(error_callback, env) {
 }
 
 function error_list(env) {
+  const partial_arg = function (param) {
+    return error_at(env, param);
+  };
   return function (param) {
-    return Stdlib__List.iter((function (param) {
-      return error_at(env, param);
-    }), param);
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -6098,13 +6100,14 @@ function error_unexpected(env) {
 }
 
 function error_on_decorators(env) {
+  const partial_arg = function (decorator) {
+    error_at(env, [
+      decorator[0],
+      /* UnsupportedDecorator */ 57
+    ]);
+  };
   return function (param) {
-    return Stdlib__List.iter((function (decorator) {
-      error_at(env, [
-        decorator[0],
-        /* UnsupportedDecorator */ 57
-      ]);
-    }), param);
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -7979,16 +7982,20 @@ function wrap(f, env) {
   return ret;
 }
 
+function partial_arg(param) {
+  return type_parameter_declaration(true, param);
+}
+
 function type_parameter_declaration_with_defaults(param) {
-  return wrap((function (param) {
-    return type_parameter_declaration(true, param);
-  }), param);
+  return wrap(partial_arg, param);
+}
+
+function partial_arg$1(param) {
+  return type_parameter_declaration(false, param);
 }
 
 function type_parameter_declaration$1(param) {
-  return wrap((function (param) {
-    return type_parameter_declaration(false, param);
-  }), param);
+  return wrap(partial_arg$1, param);
 }
 
 function _object$1(allow_staticOpt, env) {

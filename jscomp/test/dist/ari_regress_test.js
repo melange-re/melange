@@ -3,7 +3,11 @@
 
 const Mt = require("./mt.js");
 
-const g = 7;
+function partial_arg(prim0, prim1) {
+  return prim0 + prim1 | 0;
+}
+
+const g = partial_arg(3, 4);
 
 const h = {
   contents: 0
@@ -21,10 +25,10 @@ const u = 8;
 
 const x = u + 6 | 0;
 
-const partial_arg = g1(3, 4);
+const partial_arg$1 = g1(3, 4);
 
 function v(param) {
-  return partial_arg(6, param);
+  return partial_arg$1(6, param);
 }
 
 const suites_0 = [
@@ -82,4 +86,4 @@ const suites = {
 };
 
 Mt.from_pair_suites("Ari_regress_test", suites);
-/* partial_arg Not a pure module */
+/* g Not a pure module */

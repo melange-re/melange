@@ -4091,19 +4091,20 @@ function raise_errorf(locOpt, subOpt, if_highlightOpt) {
   const loc = locOpt !== undefined ? locOpt : none;
   const sub = subOpt !== undefined ? subOpt : /* [] */ 0;
   const if_highlight = if_highlightOpt !== undefined ? if_highlightOpt : "";
-  const partial_arg = print_phanton_error_prefix;
+  const partial_arg = function (msg) {
+    throw new Caml_js_exceptions.MelangeError($$Error, {
+        MEL_EXN_ID: $$Error,
+        _1: {
+          loc,
+          msg,
+          sub,
+          if_highlight
+        }
+      });
+  };
+  const partial_arg$1 = print_phanton_error_prefix;
   return function (param) {
-    return pp_ksprintf(partial_arg, (function (msg) {
-      throw new Caml_js_exceptions.MelangeError($$Error, {
-          MEL_EXN_ID: $$Error,
-          _1: {
-            loc,
-            msg,
-            sub,
-            if_highlight
-          }
-        });
-    }), param);
+    return pp_ksprintf(partial_arg$1, partial_arg, param);
   };
 }
 

@@ -33,7 +33,6 @@ observe the same callback or boxed int64 value on repeated calls.
   'use strict';
   
   const Caml_int64 = require("melange.js/caml_int64.js");
-  const Curry = require("melange.js/curry.js");
   
   function callbacks(choose) {
     const select = choose ? (function (a, param) {
@@ -41,15 +40,18 @@ observe the same callback or boxed int64 value on repeated calls.
       }) : (function (param, b) {
         return b;
       });
-    const pending = Curry._1(select, (function (x) {
+    const partial_arg = function (x) {
       return x + 1 | 0;
-    }));
+    };
+    const pending = function (param) {
+      return select(partial_arg, param);
+    };
     const fallback = function (x) {
       return x - 1 | 0;
     };
     return [
-      Curry._1(pending, fallback),
-      Curry._1(pending, fallback)
+      pending(fallback),
+      pending(fallback)
     ];
   }
   
@@ -59,13 +61,16 @@ observe the same callback or boxed int64 value on repeated calls.
       }) : (function (param, b) {
         return b;
       });
-    const pending = Curry._1(select, [
+    const partial_arg = [
       0,
       42
-    ]);
+    ];
+    const pending = function (param) {
+      return select(partial_arg, param);
+    };
     return [
-      Curry._1(pending, Caml_int64.zero),
-      Curry._1(pending, Caml_int64.zero)
+      pending(Caml_int64.zero),
+      pending(Caml_int64.zero)
     ];
   }
   
