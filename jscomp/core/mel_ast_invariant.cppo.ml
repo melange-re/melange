@@ -167,3 +167,58 @@ let emit_external_warnings_on_structure, emit_external_warnings_on_signature =
   in
   emit_external_warnings.structure emit_external_warnings,
   emit_external_warnings.signature emit_external_warnings
+
+let check_typed_structure, check_typed_signature =
+  let rec is_function env ty =
+    match Types.get_desc (Ctype.expand_head env ty) with
+    | Tarrow _ -> true
+    | Tpoly (ty, _) -> is_function env ty
+    | Tconstr (Path.Pdot (Path.Pdot (Path.Pident id, "Fn"), name), _, _)
+      when Ident.same id (Ident.create_persistent "Js") ->
+        String.starts_with ~prefix:"arity" name
+    | _ -> false
+  in
+  let check ~env ~typ ~loc attrs =
+    List.iter attrs ~f:(fun (attr : Parsetree.attribute) ->
+        match attr with
+        | { attr_name = { txt = "mel.internal.ffi"; _ };
+            attr_payload = PStr [{ pstr_desc = Pstr_eval
+              ({ pexp_desc = Pexp_constant const; _ }, _); _ }]; _ } ->
+          (match
+#if OCAML_VERSION >= (5,3,0)
+             const.pconst_desc
+#else
+             const
+#endif
+           with
+           | Pconst_string (s, _, _) ->
+             (match Melange_ffi.External_ffi_types.from_string s with
+              | Ffi_mel ((Params [] | Param_number 0), _,
+                         (Js_new _ | Js_module_as_class _))
+                when is_function env typ ->
+                Location.raise_errorf ~loc
+                  "`[@@mel.new]' requires explicit argument types for a function-valued external"
+              | _ -> ())
+           | _ -> ())
+        | _ -> ())
+  in
+  let super = Tast_iterator.default_iterator in
+  let iterator =
+    { super with
+#if OCAML_VERSION >= (5,6,0)
+      primitive_description = (fun self p ->
+          (match p.prim_kind with
+           | Tprim_decl (ty, _) ->
+             check ~env:ty.ctyp_env ~typ:p.prim_val.val_type
+               ~loc:p.prim_loc p.prim_attributes
+           | Tprim_alias _ -> ());
+          super.primitive_description self p)
+#else
+      value_description = (fun self v ->
+          check ~env:v.val_desc.ctyp_env ~typ:v.val_val.val_type
+            ~loc:v.val_loc v.val_attributes;
+          super.value_description self v)
+#endif
+    }
+  in
+  iterator.structure iterator, iterator.signature iterator

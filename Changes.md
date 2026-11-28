@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: reject function aliases in constructor externals after type expansion,
+  while preserving zero-argument constructor values with abstract result types
+  ([#2072](https://github.com/melange-re/melange/pull/2072),
+  [#2284](https://github.com/melange-re/melange/pull/2284)).
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
