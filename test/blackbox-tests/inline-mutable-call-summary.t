@@ -35,19 +35,13 @@ the reassigned function, including when its initializer wraps a primitive.
   const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
   const Curry = require("melange.js/curry.js");
   
-  const X = {
-    flag: true
-  };
-  
   function r(x, y) {
     return x - y | 0;
   }
   
-  if (X.flag) {
-    r = (function (x, y) {
-      return x + y | 0;
-    });
-  }
+  r = (function (x, y) {
+    return x + y | 0;
+  });
   
   const f = r;
   
@@ -55,7 +49,7 @@ the reassigned function, including when its initializer wraps a primitive.
     f
   };
   
-  const result = Curry._2(M.f, 40, 2);
+  const result = Curry._2(f, 40, 2);
   
   if (result !== 42) {
     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -72,6 +66,6 @@ the reassigned function, including when its initializer wraps a primitive.
     M,
     result,
   }
-  /* M Not a pure module */
+  /*  Not a pure module */
   $ node _build/default/out/input.js
   $ node _build/default/out/input.mjs
