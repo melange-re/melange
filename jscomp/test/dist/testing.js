@@ -36,6 +36,7 @@ function print_test_number(param) {
 
 function print_failure_test_fail(param) {
   all_tests_ok.contents = false;
+  const apply_arg = test_num.contents;
   Stdlib.print_string(Curry._1(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -54,11 +55,12 @@ function print_failure_test_fail(param) {
       }
     },
     _1: "\n********* Failure Test number %i incorrectly failed ***********\n"
-  }), test_num.contents));
+  }), apply_arg));
 }
 
 function print_failure_test_succeed(param) {
   all_tests_ok.contents = false;
+  const apply_arg = test_num.contents;
   Stdlib.print_string(Curry._1(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {
@@ -77,7 +79,7 @@ function print_failure_test_succeed(param) {
       }
     },
     _1: "\n********* Failure Test number %i failed to fail ***********\n"
-  }), test_num.contents));
+  }), apply_arg));
 }
 
 function test(b) {
@@ -85,6 +87,7 @@ function test(b) {
   print_test_number();
   if (!b) {
     all_tests_ok.contents = false;
+    const apply_arg = test_num.contents;
     return Stdlib.print_string(Curry._1(Stdlib__Printf.sprintf({
       TAG: /* Format */ 0,
       _0: {
@@ -103,7 +106,7 @@ function test(b) {
         }
       },
       _1: "\n********* Test number %i failed ***********\n"
-    }), test_num.contents));
+    }), apply_arg));
   }
   
 }

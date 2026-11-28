@@ -279,6 +279,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                 }
               }
             });
+            const apply_arg = Stdlib__Fun.id;
             eq(/* 'A' */65, Curry._1(Stdlib__Scanf.sscanf("'\\o101'", {
               TAG: /* Format */ 0,
               _0: {
@@ -286,7 +287,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                 _0: /* End_of_format */ 0
               },
               _1: "%C"
-            }), Stdlib__Fun.id));
+            }), apply_arg));
+            const apply_arg$1 = Stdlib__Fun.id;
             eq(/* ' ' */32, Curry._1(Stdlib__Scanf.sscanf("'\\ '", {
               TAG: /* Format */ 0,
               _0: {
@@ -294,7 +296,13 @@ Mt.from_suites("Stdlib_56_updates_test", {
                 _0: /* End_of_format */ 0
               },
               _1: "%C"
-            }), Stdlib__Fun.id));
+            }), apply_arg$1));
+            const apply_arg$2 = function (s, n) {
+              return [
+                s,
+                n
+              ];
+            };
             eq([
               "AB",
               1
@@ -316,12 +324,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                 }
               },
               _1: "%S %d"
-            }), (function (s, n) {
-              return [
-                s,
-                n
-              ];
-            })));
+            }), apply_arg$2));
           })
         ],
         tl: {
@@ -387,6 +390,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                 }
               });
               fails(function (param) {
+                const apply_arg = Stdlib__Fun.id;
                 return Curry._1(Stdlib__Scanf.sscanf("'\\u{41}'", {
                   TAG: /* Format */ 0,
                   _0: {
@@ -394,7 +398,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                     _0: /* End_of_format */ 0
                   },
                   _1: "%C"
-                }), Stdlib__Fun.id);
+                }), apply_arg);
               });
             })
           ],
@@ -428,6 +432,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       ]
                     });
                 };
+                const apply_arg = Stdlib__Fun.id;
                 eq("{", Curry._1(Stdlib__Scanf.sscanf("\"\\123\"", {
                   TAG: /* Format */ 0,
                   _0: {
@@ -440,7 +445,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                     _1: /* End_of_format */ 0
                   },
                   _1: "%6S"
-                }), Stdlib__Fun.id));
+                }), apply_arg));
+                const apply_arg$1 = Stdlib__Fun.id;
                 eq("A", Curry._1(Stdlib__Scanf.sscanf("\"\\o101\"", {
                   TAG: /* Format */ 0,
                   _0: {
@@ -453,7 +459,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                     _1: /* End_of_format */ 0
                   },
                   _1: "%7S"
-                }), Stdlib__Fun.id));
+                }), apply_arg$1));
+                const apply_arg$2 = Stdlib__Fun.id;
                 eq("A", Curry._1(Stdlib__Scanf.sscanf("\"\\x41\"", {
                   TAG: /* Format */ 0,
                   _0: {
@@ -466,7 +473,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                     _1: /* End_of_format */ 0
                   },
                   _1: "%6S"
-                }), Stdlib__Fun.id));
+                }), apply_arg$2));
+                const apply_arg$3 = Stdlib__Fun.id;
                 eq("A", Curry._1(Stdlib__Scanf.sscanf("\"\\u{41}\"", {
                   TAG: /* Format */ 0,
                   _0: {
@@ -479,8 +487,9 @@ Mt.from_suites("Stdlib_56_updates_test", {
                     _1: /* End_of_format */ 0
                   },
                   _1: "%8S"
-                }), Stdlib__Fun.id));
+                }), apply_arg$3));
                 fails(function (param) {
+                  const apply_arg = Stdlib__Fun.id;
                   return Curry._1(Stdlib__Scanf.sscanf("\"\\123abc\"", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -493,9 +502,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%3S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg);
                 });
                 fails(function (param) {
+                  const apply_arg = Stdlib__Fun.id;
                   return Curry._1(Stdlib__Scanf.sscanf("\"\\123\"", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -508,9 +518,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%5S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg);
                 });
                 fails(function (param) {
+                  const apply_arg = Stdlib__Fun.id;
                   return Curry._1(Stdlib__Scanf.sscanf("\"\\o101\"", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -523,9 +534,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%5S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg);
                 });
                 fails(function (param) {
+                  const apply_arg = Stdlib__Fun.id;
                   return Curry._1(Stdlib__Scanf.sscanf("\"\\x41\"", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -538,9 +550,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%4S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg);
                 });
                 fails(function (param) {
+                  const apply_arg = Stdlib__Fun.id;
                   return Curry._1(Stdlib__Scanf.sscanf("\"\\u{41}\"", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -553,9 +566,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%7S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg);
                 });
                 fails(function (param) {
+                  const apply_arg = Stdlib__Fun.id;
                   return Curry._1(Stdlib__Scanf.sscanf("\"\\u{41}\"", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -568,9 +582,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%6S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg);
                 });
                 fails(function (param) {
+                  const apply_arg = Stdlib__Fun.id;
                   return Curry._1(Stdlib__Scanf.sscanf("\"\\u{41}\"", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -583,10 +598,12 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%5S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg);
                 });
                 fails(function (param) {
-                  return Curry._1(Stdlib__Scanf.sscanf("\"\\u{" + (Caml_bytes.bytes_to_string(Stdlib__Bytes.make(100, /* '0' */48)) + "41}\""), {
+                  const apply_arg = "\"\\u{" + (Caml_bytes.bytes_to_string(Stdlib__Bytes.make(100, /* '0' */48)) + "41}\"");
+                  const apply_arg$1 = Stdlib__Fun.id;
+                  return Curry._1(Stdlib__Scanf.sscanf(apply_arg, {
                     TAG: /* Format */ 0,
                     _0: {
                       TAG: /* Caml_string */ 3,
@@ -598,8 +615,9 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _1: /* End_of_format */ 0
                     },
                     _1: "%5S"
-                  }), Stdlib__Fun.id);
+                  }), apply_arg$1);
                 });
+                const apply_arg$4 = Stdlib__Fun.id;
                 eq(/* 'a' */97, Curry._1(Stdlib__Scanf.sscanf("'a'", {
                   TAG: /* Format */ 0,
                   _0: {
@@ -607,7 +625,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                     _0: /* End_of_format */ 0
                   },
                   _1: "%C"
-                }), Stdlib__Fun.id));
+                }), apply_arg$4));
+                const apply_arg$5 = Stdlib__Fun.id;
                 eq(/* 'A' */65, Curry._1(Stdlib__Scanf.sscanf("'\\x41'", {
                   TAG: /* Format */ 0,
                   _0: {
@@ -615,7 +634,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                     _0: /* End_of_format */ 0
                   },
                   _1: "%C"
-                }), Stdlib__Fun.id));
+                }), apply_arg$5));
               })
             ],
             tl: {
@@ -648,6 +667,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                         ]
                       });
                   };
+                  const apply_arg = Stdlib__Fun.id;
                   eq(1, Curry._1(Stdlib__Scanf.sscanf("+1234", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -662,7 +682,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _3: /* End_of_format */ 0
                     },
                     _1: "%2d"
-                  }), Stdlib__Fun.id));
+                  }), apply_arg));
+                  const apply_arg$1 = Stdlib__Fun.id;
                   eq(-1, Curry._1(Stdlib__Scanf.sscanf("-1234", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -677,7 +698,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _3: /* End_of_format */ 0
                     },
                     _1: "%2i"
-                  }), Stdlib__Fun.id));
+                  }), apply_arg$1));
+                  const apply_arg$2 = Stdlib__Fun.id;
                   eq(0.1, Curry._1(Stdlib__Scanf.sscanf("1e-1", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -695,7 +717,8 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _3: /* End_of_format */ 0
                     },
                     _1: "%4f"
-                  }), Stdlib__Fun.id));
+                  }), apply_arg$2));
+                  const apply_arg$3 = Stdlib__Fun.id;
                   eq(0, Curry._1(Stdlib__Scanf.sscanf("0123", {
                     TAG: /* Format */ 0,
                     _0: {
@@ -710,8 +733,9 @@ Mt.from_suites("Stdlib_56_updates_test", {
                       _3: /* End_of_format */ 0
                     },
                     _1: "%1i"
-                  }), Stdlib__Fun.id));
+                  }), apply_arg$3));
                   fails(function (param) {
+                    const apply_arg = Stdlib__Fun.id;
                     return Curry._1(Stdlib__Scanf.sscanf("+1234", {
                       TAG: /* Format */ 0,
                       _0: {
@@ -726,9 +750,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                         _3: /* End_of_format */ 0
                       },
                       _1: "%0d"
-                    }), Stdlib__Fun.id);
+                    }), apply_arg);
                   });
                   fails(function (param) {
+                    const apply_arg = Stdlib__Fun.id;
                     return Curry._1(Stdlib__Scanf.sscanf("-1234", {
                       TAG: /* Format */ 0,
                       _0: {
@@ -743,9 +768,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                         _3: /* End_of_format */ 0
                       },
                       _1: "%0i"
-                    }), Stdlib__Fun.id);
+                    }), apply_arg);
                   });
                   fails(function (param) {
+                    const apply_arg = Stdlib__Fun.id;
                     return Curry._1(Stdlib__Scanf.sscanf("-1.5", {
                       TAG: /* Format */ 0,
                       _0: {
@@ -763,9 +789,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                         _3: /* End_of_format */ 0
                       },
                       _1: "%0f"
-                    }), Stdlib__Fun.id);
+                    }), apply_arg);
                   });
                   fails(function (param) {
+                    const apply_arg = Stdlib__Fun.id;
                     return Curry._1(Stdlib__Scanf.sscanf("1e-1", {
                       TAG: /* Format */ 0,
                       _0: {
@@ -783,9 +810,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                         _3: /* End_of_format */ 0
                       },
                       _1: "%2f"
-                    }), Stdlib__Fun.id);
+                    }), apply_arg);
                   });
                   fails(function (param) {
+                    const apply_arg = Stdlib__Fun.id;
                     return Curry._1(Stdlib__Scanf.sscanf("0123", {
                       TAG: /* Format */ 0,
                       _0: {
@@ -800,9 +828,10 @@ Mt.from_suites("Stdlib_56_updates_test", {
                         _3: /* End_of_format */ 0
                       },
                       _1: "%0i"
-                    }), Stdlib__Fun.id);
+                    }), apply_arg);
                   });
                   fails(function (param) {
+                    const apply_arg = Stdlib__Fun.id;
                     return Curry._1(Stdlib__Scanf.sscanf("\"abc\"", {
                       TAG: /* Format */ 0,
                       _0: {
@@ -815,7 +844,7 @@ Mt.from_suites("Stdlib_56_updates_test", {
                         _1: /* End_of_format */ 0
                       },
                       _1: "%0S"
-                    }), Stdlib__Fun.id);
+                    }), apply_arg);
                   });
                 })
               ],

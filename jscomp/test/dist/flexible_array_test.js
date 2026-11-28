@@ -232,6 +232,7 @@ function pp(fmt, s) {
     v = v + (", " + String(get(s, i)));
   }
   v = v + "]";
+  const apply_arg = v;
   Curry._1(Stdlib__Format.fprintf(fmt)({
     TAG: /* Format */ 0,
     _0: {
@@ -240,7 +241,7 @@ function pp(fmt, s) {
       _1: /* End_of_format */ 0
     },
     _1: "%s"
-  }), v);
+  }), apply_arg);
 }
 
 function filter_from(i, p, s) {

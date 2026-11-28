@@ -513,6 +513,7 @@ function test(argv) {
   };
   if (Caml_obj.caml_notequal(result, reference)) {
     const f = function (x, y) {
+      const apply_arg = x === y ? /* '=' */61 : /* '#' */35;
       Curry._3(Stdlib__Printf.printf({
         TAG: /* Format */ 0,
         _0: {
@@ -551,7 +552,7 @@ function test(argv) {
           }
         },
         _1: "%20s %c %-20s\n%!"
-      }), x, x === y ? /* '=' */61 : /* '#' */35, y);
+      }), x, apply_arg, y);
     };
     Stdlib__List.iter2(f, result, reference);
   }

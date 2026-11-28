@@ -22,52 +22,16 @@ function eq(f, param) {
 }
 
 function scan_rest(ib, accu) {
-  return Curry._1(Stdlib__Scanf.bscanf(ib, {
-    TAG: /* Format */ 0,
-    _0: {
-      TAG: /* Scan_char_set */ 20,
-      _0: undefined,
-      _1: "\0\0\0\0\0\0\0\0\0\0\0 \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-      _2: /* End_of_format */ 0
-    },
-    _1: "%[]]"
-  }), (function (param) {
+  const apply_arg = function (param) {
     if (param === "]") {
       return accu;
     } else {
-      return Curry._1(Stdlib__Scanf.bscanf(ib, {
-        TAG: /* Format */ 0,
-        _0: {
-          TAG: /* Char_literal */ 12,
-          _0: /* ' ' */32,
-          _1: {
-            TAG: /* Int */ 4,
-            _0: /* Int_i */ 3,
-            _1: /* No_padding */ 0,
-            _2: /* No_precision */ 0,
-            _3: {
-              TAG: /* Char_literal */ 12,
-              _0: /* ' ' */32,
-              _1: /* End_of_format */ 0
-            }
-          }
-        },
-        _1: " %i "
-      }), (function (i) {
+      const apply_arg$1 = function (i) {
         let accu$1 = {
           hd: i,
           tl: accu
         };
-        return Curry._1(Stdlib__Scanf.bscanf(ib, {
-          TAG: /* Format */ 0,
-          _0: {
-            TAG: /* Scan_char_set */ 20,
-            _0: 1,
-            _1: "\0\0\0\0\0\0\0\b\0\0\0 \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
-            _2: /* End_of_format */ 0
-          },
-          _1: "%1[];]"
-        }), (function (param) {
+        const apply_arg$2 = function (param) {
           switch (param) {
             case ";" :
               return scan_rest(ib, accu$1);
@@ -88,10 +52,49 @@ function scan_rest(ib, accu) {
                   _1: s
                 });
           }
-        }));
-      }));
+        };
+        return Curry._1(Stdlib__Scanf.bscanf(ib, {
+          TAG: /* Format */ 0,
+          _0: {
+            TAG: /* Scan_char_set */ 20,
+            _0: 1,
+            _1: "\0\0\0\0\0\0\0\b\0\0\0 \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            _2: /* End_of_format */ 0
+          },
+          _1: "%1[];]"
+        }), apply_arg$2);
+      };
+      return Curry._1(Stdlib__Scanf.bscanf(ib, {
+        TAG: /* Format */ 0,
+        _0: {
+          TAG: /* Char_literal */ 12,
+          _0: /* ' ' */32,
+          _1: {
+            TAG: /* Int */ 4,
+            _0: /* Int_i */ 3,
+            _1: /* No_padding */ 0,
+            _2: /* No_precision */ 0,
+            _3: {
+              TAG: /* Char_literal */ 12,
+              _0: /* ' ' */32,
+              _1: /* End_of_format */ 0
+            }
+          }
+        },
+        _1: " %i "
+      }), apply_arg$1);
     }
-  }));
+  };
+  return Curry._1(Stdlib__Scanf.bscanf(ib, {
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Scan_char_set */ 20,
+      _0: undefined,
+      _1: "\0\0\0\0\0\0\0\0\0\0\0 \0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+      _2: /* End_of_format */ 0
+    },
+    _1: "%[]]"
+  }), apply_arg);
 }
 
 function scan_int_list(ib) {

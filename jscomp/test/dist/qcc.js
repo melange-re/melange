@@ -1605,6 +1605,7 @@ function top(_param) {
       patch(true, retl.contents, opos.contents);
       out(51651);
       if (dbg.contents) {
+        const apply_arg = symstr(f$1);
         Curry._1(Stdlib__Printf.eprintf({
           TAG: /* Format */ 0,
           _0: {
@@ -1621,7 +1622,7 @@ function top(_param) {
             }
           },
           _1: "done with function %s\n"
-        }), symstr(f$1));
+        }), apply_arg);
       }
       _param = undefined;
       continue;
@@ -1926,6 +1927,7 @@ function main(param) {
         }), s._1);
       case /* Sym */ 3 :
         const i = s._0;
+        const apply_arg = symstr(i);
         return Curry._2(Stdlib__Printf.printf({
           TAG: /* Format */ 0,
           _0: {
@@ -1952,7 +1954,7 @@ function main(param) {
             }
           },
           _1: "Symbol '%s' (%d)\n"
-        }), symstr(i), i);
+        }), apply_arg, i);
     }
   };
   const f = Caml_sys.caml_sys_argv().length < 2 ? "-blk" : Caml_array.get(Caml_sys.caml_sys_argv(), 1);

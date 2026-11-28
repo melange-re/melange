@@ -4124,14 +4124,7 @@ Mt.from_suites("Stdlib_56_test", {
                                         const pp_dynarray = function (param, param$1) {
                                           return Stdlib__Format.pp_print_dynarray(partial_arg$1, Stdlib__Format.pp_print_int, param, param$1);
                                         };
-                                        eq("1;2;3", Curry._2(Stdlib__Format.asprintf({
-                                          TAG: /* Format */ 0,
-                                          _0: {
-                                            TAG: /* Alpha */ 15,
-                                            _0: /* End_of_format */ 0
-                                          },
-                                          _1: "%a"
-                                        }), pp_iarray, Stdlib__Array.of_list({
+                                        const apply_arg = Stdlib__Array.of_list({
                                           hd: 1,
                                           tl: {
                                             hd: 2,
@@ -4140,15 +4133,7 @@ Mt.from_suites("Stdlib_56_test", {
                                               tl: /* [] */ 0
                                             }
                                           }
-                                        })));
-                                        eq("", Curry._2(Stdlib__Format.asprintf({
-                                          TAG: /* Format */ 0,
-                                          _0: {
-                                            TAG: /* Alpha */ 15,
-                                            _0: /* End_of_format */ 0
-                                          },
-                                          _1: "%a"
-                                        }), pp_iarray, Stdlib__Array.of_list(/* [] */ 0)));
+                                        });
                                         eq("1;2;3", Curry._2(Stdlib__Format.asprintf({
                                           TAG: /* Format */ 0,
                                           _0: {
@@ -4156,7 +4141,17 @@ Mt.from_suites("Stdlib_56_test", {
                                             _0: /* End_of_format */ 0
                                           },
                                           _1: "%a"
-                                        }), pp_dynarray, Stdlib__Dynarray.of_list({
+                                        }), pp_iarray, apply_arg));
+                                        const apply_arg$1 = Stdlib__Array.of_list(/* [] */ 0);
+                                        eq("", Curry._2(Stdlib__Format.asprintf({
+                                          TAG: /* Format */ 0,
+                                          _0: {
+                                            TAG: /* Alpha */ 15,
+                                            _0: /* End_of_format */ 0
+                                          },
+                                          _1: "%a"
+                                        }), pp_iarray, apply_arg$1));
+                                        const apply_arg$2 = Stdlib__Dynarray.of_list({
                                           hd: 1,
                                           tl: {
                                             hd: 2,
@@ -4165,7 +4160,16 @@ Mt.from_suites("Stdlib_56_test", {
                                               tl: /* [] */ 0
                                             }
                                           }
-                                        })));
+                                        });
+                                        eq("1;2;3", Curry._2(Stdlib__Format.asprintf({
+                                          TAG: /* Format */ 0,
+                                          _0: {
+                                            TAG: /* Alpha */ 15,
+                                            _0: /* End_of_format */ 0
+                                          },
+                                          _1: "%a"
+                                        }), pp_dynarray, apply_arg$2));
+                                        const apply_arg$3 = Stdlib__Dynarray.create();
                                         eq("", Curry._2(Stdlib__Format.asprintf({
                                           TAG: /* Format */ 0,
                                           _0: {
@@ -4173,7 +4177,7 @@ Mt.from_suites("Stdlib_56_test", {
                                             _0: /* End_of_format */ 0
                                           },
                                           _1: "%a"
-                                        }), pp_dynarray, Stdlib__Dynarray.create()));
+                                        }), pp_dynarray, apply_arg$3));
                                       })
                                     ],
                                     tl: /* [] */ 0

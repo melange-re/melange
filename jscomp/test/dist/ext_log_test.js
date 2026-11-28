@@ -14,7 +14,8 @@ function $caret$caret(param, param$1) {
 }
 
 function err(str, f) {
-  return Curry._1(Stdlib__Format.fprintf(Stdlib__Format.err_formatter)($caret$caret({
+  const apply_arg = Stdlib__Format.err_formatter;
+  const apply_arg$1 = $caret$caret({
     TAG: /* Format */ 0,
     _0: {
       TAG: /* String */ 2,
@@ -34,25 +35,12 @@ function err(str, f) {
       _1: /* End_of_format */ 0
     },
     _1: "@."
-  }))), str);
+  }));
+  return Curry._1(Stdlib__Format.fprintf(apply_arg)(apply_arg$1), str);
 }
 
 function ierr(b, str, f) {
-  if (b) {
-    return Curry._1(Stdlib__Format.fprintf(Stdlib__Format.err_formatter)($caret$caret({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* String */ 2,
-        _0: /* No_padding */ 0,
-        _1: {
-          TAG: /* Char_literal */ 12,
-          _0: /* ' ' */32,
-          _1: /* End_of_format */ 0
-        }
-      },
-      _1: "%s "
-    }, f)), str);
-  } else {
+  if (!b) {
     return Curry._1(Stdlib__Format.ifprintf(Stdlib__Format.err_formatter, $caret$caret({
       TAG: /* Format */ 0,
       _0: {
@@ -67,10 +55,26 @@ function ierr(b, str, f) {
       _1: "%s "
     }, f)), str);
   }
+  const apply_arg = Stdlib__Format.err_formatter;
+  const apply_arg$1 = $caret$caret({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* String */ 2,
+      _0: /* No_padding */ 0,
+      _1: {
+        TAG: /* Char_literal */ 12,
+        _0: /* ' ' */32,
+        _1: /* End_of_format */ 0
+      }
+    },
+    _1: "%s "
+  }, f);
+  return Curry._1(Stdlib__Format.fprintf(apply_arg)(apply_arg$1), str);
 }
 
 function warn(str, f) {
-  return Curry._1(Stdlib__Format.fprintf(Stdlib__Format.err_formatter)($caret$caret({
+  const apply_arg = Stdlib__Format.err_formatter;
+  const apply_arg$1 = $caret$caret({
     TAG: /* Format */ 0,
     _0: {
       TAG: /* String_literal */ 11,
@@ -94,29 +98,12 @@ function warn(str, f) {
       _1: /* End_of_format */ 0
     },
     _1: "@."
-  }))), str);
+  }));
+  return Curry._1(Stdlib__Format.fprintf(apply_arg)(apply_arg$1), str);
 }
 
 function iwarn(b, str, f) {
-  if (b) {
-    return Curry._1(Stdlib__Format.fprintf(Stdlib__Format.err_formatter)($caret$caret({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* String_literal */ 11,
-        _0: "WARN: ",
-        _1: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: {
-            TAG: /* Char_literal */ 12,
-            _0: /* ' ' */32,
-            _1: /* End_of_format */ 0
-          }
-        }
-      },
-      _1: "WARN: %s "
-    }, f)), str);
-  } else {
+  if (!b) {
     return Curry._1(Stdlib__Format.ifprintf(Stdlib__Format.err_formatter, $caret$caret({
       TAG: /* Format */ 0,
       _0: {
@@ -135,10 +122,30 @@ function iwarn(b, str, f) {
       _1: "WARN: %s "
     }, f)), str);
   }
+  const apply_arg = Stdlib__Format.err_formatter;
+  const apply_arg$1 = $caret$caret({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* String_literal */ 11,
+      _0: "WARN: ",
+      _1: {
+        TAG: /* String */ 2,
+        _0: /* No_padding */ 0,
+        _1: {
+          TAG: /* Char_literal */ 12,
+          _0: /* ' ' */32,
+          _1: /* End_of_format */ 0
+        }
+      }
+    },
+    _1: "WARN: %s "
+  }, f);
+  return Curry._1(Stdlib__Format.fprintf(apply_arg)(apply_arg$1), str);
 }
 
 function info(str, f) {
-  return Curry._1(Stdlib__Format.fprintf(Stdlib__Format.err_formatter)($caret$caret({
+  const apply_arg = Stdlib__Format.err_formatter;
+  const apply_arg$1 = $caret$caret({
     TAG: /* Format */ 0,
     _0: {
       TAG: /* String_literal */ 11,
@@ -154,11 +161,34 @@ function info(str, f) {
       }
     },
     _1: "INFO: %s "
-  }, f)), str);
+  }, f);
+  return Curry._1(Stdlib__Format.fprintf(apply_arg)(apply_arg$1), str);
 }
 
 function iinfo(b, str, f) {
-  return Curry._1(Stdlib__Format.fprintf(Stdlib__Format.err_formatter)($caret$caret({
+  if (b) {
+    const apply_arg = Stdlib__Format.err_formatter;
+    const apply_arg$1 = $caret$caret({
+      TAG: /* Format */ 0,
+      _0: {
+        TAG: /* String_literal */ 11,
+        _0: "INFO: ",
+        _1: {
+          TAG: /* String */ 2,
+          _0: /* No_padding */ 0,
+          _1: {
+            TAG: /* Char_literal */ 12,
+            _0: /* ' ' */32,
+            _1: /* End_of_format */ 0
+          }
+        }
+      },
+      _1: "INFO: %s "
+    }, f);
+    return Curry._1(Stdlib__Format.fprintf(apply_arg)(apply_arg$1), str);
+  }
+  const apply_arg$2 = Stdlib__Format.err_formatter;
+  const apply_arg$3 = $caret$caret({
     TAG: /* Format */ 0,
     _0: {
       TAG: /* String_literal */ 11,
@@ -174,7 +204,8 @@ function iinfo(b, str, f) {
       }
     },
     _1: "INFO: %s "
-  }, f)), str);
+  }, f);
+  return Curry._1(Stdlib__Format.fprintf(apply_arg$2)(apply_arg$3), str);
 }
 
 module.exports = {

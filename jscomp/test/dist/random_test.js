@@ -35,7 +35,15 @@ function approx(f) {
   };
 }
 
-Mt_global.collect_neq(id, suites, "File \"jscomp/test/random_test.ml\", line 12, characters 6-13", (Stdlib__Random.self_init(), Stdlib__Random.$$int(10000)), (Stdlib__Random.self_init(), Stdlib__Random.$$int(1000)));
+Stdlib__Random.self_init();
+
+const apply_arg = Stdlib__Random.$$int(10000);
+
+Stdlib__Random.self_init();
+
+const apply_arg$1 = Stdlib__Random.$$int(1000);
+
+Mt_global.collect_neq(id, suites, "File \"jscomp/test/random_test.ml\", line 12, characters 6-13", apply_arg, apply_arg$1);
 
 Stdlib__Random.init(0);
 
@@ -45,7 +53,7 @@ for (let i = 0; i <= 9; ++i) {
   Caml_array.set(v, i, Stdlib__Random.bool());
 }
 
-Mt_global.collect_eq(id, suites, "File \"jscomp/test/random_test.ml\", line 26, characters 5-12", v, [
+const apply_arg$2 = [
   true,
   true,
   true,
@@ -56,7 +64,9 @@ Mt_global.collect_eq(id, suites, "File \"jscomp/test/random_test.ml\", line 26, 
   true,
   true,
   false
-]);
+];
+
+Mt_global.collect_eq(id, suites, "File \"jscomp/test/random_test.ml\", line 26, characters 5-12", v, apply_arg$2);
 
 const f = Stdlib__Random.int64(Stdlib__Int64.max_int);
 
