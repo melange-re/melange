@@ -77,7 +77,7 @@ let transform_under_supply n ap_info fn args =
     List.fold_right (fn :: args) ~init:([], [])
       ~f:(fun (lam : Lam.t) (acc, bind) ->
         match lam with
-        | Lvar _ | Lmutvar _
+        | Lvar _
         | Lconst
             ( Const_int _ | Const_char _ | Const_string _ | Const_float _
             | Const_int64 _ | Const_pointer _ | Const_js_true | Const_js_false
