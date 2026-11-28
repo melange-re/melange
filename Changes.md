@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- ppx: reject optional `__proto__` fields in `jsProperties` constructors,
+  whose omitted fields otherwise read or mutate the inherited prototype
+  ([#2080](https://github.com/melange-re/melange/pull/2080)).
+
 - compiler/runtime: preserve `__proto__` as an own data property in record
   construction, recursive initialization and copies
   ([#2080](https://github.com/melange-re/melange/pull/2080),

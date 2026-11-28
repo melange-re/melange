@@ -92,6 +92,10 @@ let derive_js_constructor =
               let is_optional =
                 Ast_attributes.has_mel_optional pld_attributes
               in
+              if is_optional && String.equal newLabel.txt "__proto__" then
+                Location.raise_errorf ~loc:pld_loc
+                  "jsProperties cannot omit an optional `__proto__` field; use \
+                   a regular option-valued field instead";
               let maker =
                 match is_optional with
                 | true ->
