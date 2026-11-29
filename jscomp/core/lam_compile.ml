@@ -75,12 +75,19 @@ let apply_with_arity =
     | len -> (
         match arity with
         | x :: rest ->
+            let info =
+              if x = 0 then
+                (* Consuming an OCaml argument does not change the callee's
+                   runtime arity. Keep unary forwarding wrappers intact. *)
+                { Js_call_info.arity = Full; call_info = Call_na }
+              else Js_call_info.ml_full_call
+            in
             let x = if x = 0 then 1 else x in
             (* Relax when x = 0 *)
             if len >= x then
               let first_part, continue = List.split_at args x in
               apply_with_arity
-                (E.call ~info:Js_call_info.ml_full_call fn first_part)
+                (E.call ~info fn first_part)
                 rest continue (len - x)
             else if
               (* GPR #1423 *)
