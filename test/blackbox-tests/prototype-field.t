@@ -28,6 +28,14 @@ Integer and object payloads must survive construction, updates, copies and cycle
   > let optional () = {p=None;q=1}
   > let read_optional r = r.p
   > let write_optional r p = r.p <- p
+  > type self = { next : self; p : self [@mel.as "__proto__"] }
+  > let self () = let rec n = {next=n;p=n} in n
+  > let cycle_none () = let rec n : int option node = {next=n;p=None} in n
+  > type inline = Inline of {next:inline; p:int [@mel.as "__proto__"]} | Empty
+  > let inline_constant () = let rec n = Inline {next=n;p=4} in n
+  > let inline_computed () = let rec n = Inline {next=n;p=id 5} in n
+  > type tagged = First of {next:tagged} | Second of int [@@mel.tag "__proto__"]
+  > let tagged () = let rec n = First {next=n} in n
   > ML
   $ dune build @melange
   $ cat _build/default/out/run.js
@@ -130,6 +138,46 @@ Integer and object payloads must survive construction, updates, copies and cycle
     r.__proto__ = p;
   }
   
+  function self(param) {
+    let n = {};
+    n.next = n;
+    n.__proto__ = n;
+    return n;
+  }
+  
+  function cycle_none(param) {
+    let n = {};
+    n.next = n;
+    n.__proto__ = undefined;
+    return n;
+  }
+  
+  function inline_constant(param) {
+    let n = {};
+    n.next = n;
+    n.__proto__ = 4;
+    return n;
+  }
+  
+  function inline_computed(param) {
+    let n = {};
+    Caml_obj.update_dummy(n, {
+      TAG: /* Inline */ 0,
+      next: n,
+      __proto__: id(5)
+    });
+    return n;
+  }
+  
+  function tagged(param) {
+    let n = {};
+    Caml_obj.update_dummy(n, {
+      __proto__: /* First */ 0,
+      next: n
+    });
+    return n;
+  }
+  
   const constant = {
     __proto__: 5,
     other: 1
@@ -151,6 +199,11 @@ Integer and object payloads must survive construction, updates, copies and cycle
     optional,
     read_optional,
     write_optional,
+    self,
+    cycle_none,
+    inline_constant,
+    inline_computed,
+    tagged,
   }
   /* No side effect */
   $ node --check _build/default/out/run.js
@@ -186,6 +239,13 @@ Integer and object payloads must survive construction, updates, copies and cycle
   >   check(name, copy, last);
   >   console.log('snapshot', snapshot === first, 'source intact', base.__proto__ === before);
   > }
+  > for (const [name, value] of [['self',null], ['cycle_none',undefined], ['inline_constant',4], ['inline_computed',5], ['tagged',0]]) {
+  >   try {
+  >     const r = m[name]();
+  >     check(name, r, name === 'self' ? r : value);
+  >     console.log('cycle intact', r.next === r);
+  >   } catch(e) { console.log(name, e.name); }
+  > }
   > let reads = 0;
   > const getter = {get ['__proto__']() {reads++; return 7}, other:1};
   > check('getter copy', m.duplicate(getter), 7);
@@ -218,6 +278,15 @@ Integer and object payloads must survive construction, updates, copies and cycle
   snapshot true source intact true
   repeated_copy false true false false
   snapshot true source intact true
+  self TypeError
+  cycle_none false false true false
+  cycle intact true
+  inline_constant false false true false
+  cycle intact true
+  inline_computed false false true false
+  cycle intact true
+  tagged false false true false
+  cycle intact true
   getter copy false false true false
   reads 1 array [1,2]
 
