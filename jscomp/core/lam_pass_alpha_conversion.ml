@@ -28,17 +28,22 @@ let alpha_conversion (meta : Lam_stats.t) (lam : Lam.t) : Lam.t =
   let rec populateApplyInfo (args_arity : int list) (len : int) (fn : Lam.t)
       (args : Lam.t list) ap_info : Lam.t =
     match args_arity with
-    | 0 :: _ | [] -> Lam.apply (simpl fn) (List.map ~f:simpl args) ap_info
+    | [] -> Lam.apply (simpl fn) (List.map ~f:simpl args) ap_info
+    | 0 :: _ when len <= 1 ->
+        Lam.apply (simpl fn) (List.map ~f:simpl args) ap_info
     | x :: rest_arities ->
-        if x = len then
-          Lam.apply (simpl fn) (List.map ~f:simpl args)
-            { ap_info with ap_status = App_infer_full }
+        let x, stage_info =
+          if x = 0 then
+            (* Curry consumes one OCaml argument at a zero-arity stage. Keep
+               that adapter, then normalize applications of its result. *)
+            (1, { ap_info with ap_status = App_na })
+          else (x, { ap_info with ap_status = App_infer_full })
+        in
+        if x = len then Lam.apply (simpl fn) (List.map ~f:simpl args) stage_info
         else if x > len then
           let fn = simpl fn in
           let args = List.map ~f:simpl args in
-          Lam_eta_conversion.transform_under_supply (x - len)
-            { ap_info with ap_status = App_infer_full }
-            fn args
+          Lam_eta_conversion.transform_under_supply (x - len) stage_info fn args
         else
           let fn = simpl fn in
           let args = List.map ~f:simpl args in
@@ -47,7 +52,7 @@ let alpha_conversion (meta : Lam_stats.t) (lam : Lam.t) : Lam.t =
             (* Normalize every known stage: a runtime Curry partial application
                can have a different arity from the remaining parameters. *)
             populateApplyInfo rest_arities (len - x)
-              (Lam.apply fn first { ap_info with ap_status = App_infer_full })
+              (Lam.apply fn first stage_info)
               rest ap_info
           in
           let stable (arg : Lam.t) =

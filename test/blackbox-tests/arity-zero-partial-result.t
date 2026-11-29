@@ -44,8 +44,10 @@ Partially applying the result of a zero-arity callback must preserve the remaini
   }
   
   function run(param) {
-    const partial = Curry._2(factory, undefined, 1);
-    return Curry._2(partial, 2, 3);
+    const partial_arg = Curry._1(factory, undefined);
+    let param$1 = 2;
+    let param$2 = 3;
+    return partial_arg(1, param$1, param$2);
   }
   
   const value = run();
