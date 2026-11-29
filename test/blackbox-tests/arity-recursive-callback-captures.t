@@ -10,6 +10,7 @@ Saved partial callbacks must retain their arguments when recursion swaps callbac
   >  (target out)
   >  (emit_stdlib false)
   >  (compile_flags :standard --mel-no-cross-module-opt)
+  >  (libraries melange.js)
   >  (module_systems (commonjs js) (esm mjs)))
   > EOF
   $ cat > input.ml <<'EOF'
