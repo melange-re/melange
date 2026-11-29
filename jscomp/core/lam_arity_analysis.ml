@@ -79,11 +79,12 @@ let external_field_path (lam : Lam.t) :
    We will keep iterating such environment
    If not found, we will return [NA]
 *)
-let rec get_arity (meta : Lam_stats.t) (lam : Lam.t) : Lam_arity.t =
+let rec get_arity_with arity_of_var (meta : Lam_stats.t) (lam : Lam.t) :
+    Lam_arity.t =
   match lam with
   | Lvar v | Lmutvar v -> arity_of_var meta v
   | Lconst _ -> Lam_arity.non_function_arity_info
-  | Llet (_, _, _, l) | Lmutlet (_, _, l) -> get_arity meta l
+  | Llet (_, _, _, l) | Lmutlet (_, _, l) -> get_arity_with arity_of_var meta l
   | Lprim { primitive = Pfield (m, _); args = [ owner ]; _ } as lam -> (
       match external_field_path lam with
       | Some (id, dynamic_import, name, path) -> (
@@ -95,7 +96,7 @@ let rec get_arity (meta : Lam_stats.t) (lam : Lam.t) : Lam_arity.t =
       | None -> (
           match field_element meta owner m with
           | Lam_id_kind.Element.Function arity -> arity
-          | SimpleForm lam -> get_arity meta lam
+          | SimpleForm lam -> get_arity_with arity_of_var meta lam
           | NA | ImmutableBlock _ -> Lam_arity.na))
   (* TODO: all information except Pccall is complete, we could
      get more arity information
@@ -122,10 +123,10 @@ let rec get_arity (meta : Lam_stats.t) (lam : Lam.t) : Lam_arity.t =
       it seems true that primitive is always fully applied, however,
       it can return a function
   *)
-  | Lletrec (_, body) -> get_arity meta body
+  | Lletrec (_, body) -> get_arity_with arity_of_var meta body
   | Lapply { ap_func = app; ap_args = args; _ } -> (
       (* detect functor application *)
-      let fn = get_arity meta app in
+      let fn = get_arity_with arity_of_var meta app in
       match fn with
       | Arity_na -> Lam_arity.na
       | Arity_info (xs, tail) ->
@@ -156,7 +157,8 @@ let rec get_arity (meta : Lam_stats.t) (lam : Lam.t) : Lam_arity.t =
                 else consume_arity remaining yys args
           in
           take xs args)
-  | Lfunction { arity; body; _ } -> Lam_arity.merge arity (get_arity meta body)
+  | Lfunction { arity; body; _ } ->
+      Lam_arity.merge arity (get_arity_with arity_of_var meta body)
   | Lswitch
       ( _,
         {
@@ -167,60 +169,108 @@ let rec get_arity (meta : Lam_stats.t) (lam : Lam.t) : Lam_arity.t =
           sw_consts_full = _;
           _;
         } ) ->
-      all_switch_lambdas meta sw_failaction sw_consts sw_blocks
-  | Lstringswitch (_, sw, d) -> all_case_lambdas meta d sw
+      all_switch_lambdas_with arity_of_var meta sw_failaction sw_consts
+        sw_blocks
+  | Lstringswitch (_, sw, d) -> all_case_lambdas_with arity_of_var meta d sw
   | Lstaticcatch (body, _, handler) ->
-      merge_lambda_arity meta (get_arity meta body) handler
-  | Ltrywith (l1, _, l2) -> merge_lambda_arity meta (get_arity meta l1) l2
-  | Lifthenelse (_, l2, l3) -> merge_lambda_arity meta (get_arity meta l2) l3
-  | Lsequence (_, l2) -> get_arity meta l2
+      merge_lambda_arity_with arity_of_var meta
+        (get_arity_with arity_of_var meta body)
+        handler
+  | Ltrywith (l1, _, l2) ->
+      merge_lambda_arity_with arity_of_var meta
+        (get_arity_with arity_of_var meta l1)
+        l2
+  | Lifthenelse (_, l2, l3) ->
+      merge_lambda_arity_with arity_of_var meta
+        (get_arity_with arity_of_var meta l2)
+        l3
+  | Lsequence (_, l2) -> get_arity_with arity_of_var meta l2
   | Lstaticraise _ (* since it will not be in tail position *) | Lsend _
   | Lifused _ ->
       Lam_arity.na
   | Lwhile _ | Lfor _ | Lassign _ -> Lam_arity.non_function_arity_info
 
-and merge_lambda_arity meta (acc : Lam_arity.t) lam =
+and merge_lambda_arity_with arity_of_var meta (acc : Lam_arity.t) lam =
   match acc with
   | Arity_na -> Lam_arity.na
   | Arity_info (xxxs, tail) -> (
-      match get_arity meta lam with
+      match get_arity_with arity_of_var meta lam with
       | Arity_na -> Lam_arity.na
       | Arity_info (yyys, tail2) -> Lam_arity.merge_arities xxxs yyys tail tail2
       )
 
-and merge_case_lambdas :
-    'a. Lam_stats.t -> Lam_arity.t -> ('a * Lam.t) list -> Lam_arity.t =
- fun meta acc cases ->
+and merge_case_lambdas_with :
+    'a.
+    (Lam_stats.t -> Ident.t -> Lam_arity.t) ->
+    Lam_stats.t ->
+    Lam_arity.t ->
+    ('a * Lam.t) list ->
+    Lam_arity.t =
+ fun arity_of_var meta acc cases ->
   match (acc, cases) with
   | Arity_na, _ -> Lam_arity.na
   | _, [] -> acc
   | _, (_, lam) :: cases ->
-      merge_case_lambdas meta (merge_lambda_arity meta acc lam) cases
+      merge_case_lambdas_with arity_of_var meta
+        (merge_lambda_arity_with arity_of_var meta acc lam)
+        cases
 
-and all_case_lambdas :
-    'a. Lam_stats.t -> Lam.t option -> ('a * Lam.t) list -> Lam_arity.t =
- fun meta first cases ->
+and all_case_lambdas_with :
+    'a.
+    (Lam_stats.t -> Ident.t -> Lam_arity.t) ->
+    Lam_stats.t ->
+    Lam.t option ->
+    ('a * Lam.t) list ->
+    Lam_arity.t =
+ fun arity_of_var meta first cases ->
   match first with
-  | Some lam -> merge_case_lambdas meta (get_arity meta lam) cases
+  | Some lam ->
+      merge_case_lambdas_with arity_of_var meta
+        (get_arity_with arity_of_var meta lam)
+        cases
   | None -> (
       match cases with
       | [] -> Lam_arity.na
-      | (_, lam) :: cases -> merge_case_lambdas meta (get_arity meta lam) cases)
+      | (_, lam) :: cases ->
+          merge_case_lambdas_with arity_of_var meta
+            (get_arity_with arity_of_var meta lam)
+            cases)
 
-and all_switch_lambdas meta failaction consts blocks =
+and all_switch_lambdas_with arity_of_var meta failaction consts blocks =
   match failaction with
   | Some lam ->
-      merge_case_lambdas meta
-        (merge_case_lambdas meta (get_arity meta lam) consts)
+      merge_case_lambdas_with arity_of_var meta
+        (merge_case_lambdas_with arity_of_var meta
+           (get_arity_with arity_of_var meta lam)
+           consts)
         blocks
   | None -> (
       match consts with
       | (_, lam) :: consts ->
-          merge_case_lambdas meta
-            (merge_case_lambdas meta (get_arity meta lam) consts)
+          merge_case_lambdas_with arity_of_var meta
+            (merge_case_lambdas_with arity_of_var meta
+               (get_arity_with arity_of_var meta lam)
+               consts)
             blocks
       | [] -> (
           match blocks with
           | [] -> Lam_arity.na
           | (_, lam) :: blocks ->
-              merge_case_lambdas meta (get_arity meta lam) blocks))
+              merge_case_lambdas_with arity_of_var meta
+                (get_arity_with arity_of_var meta lam)
+                blocks))
+
+let get_arity = get_arity_with arity_of_var
+let merge_lambda_arity = merge_lambda_arity_with arity_of_var
+
+let get_arity_with_dependencies meta lam =
+  let dependencies = ref Ident.Set.empty in
+  let lookup meta id =
+    let arity = arity_of_var meta id in
+    (match arity with
+    | Arity_na -> dependencies := Ident.Set.add id !dependencies
+    | Arity_info _ -> ());
+    arity
+  in
+  let arity = get_arity_with lookup meta lam in
+  (arity, !dependencies)

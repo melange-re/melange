@@ -26,6 +26,15 @@ open Import
 
 type call_sites = Escaped | Arguments of (Ident.t * Lam.t list) list
 
+type inference = {
+  param : Ident.t;
+  first : Lam.t;
+  args : Lam.t list;
+  mutable queued : bool;
+  mutable resolved : bool;
+  mutable dependencies : Ident.Set.t;
+}
+
 let infer =
   let parameter_arguments (meta : Lam_stats.t) (lam : Lam.t) =
     let usages = Ident.Hashtbl.create 17 in
@@ -86,22 +95,74 @@ let infer =
                 | first :: rest -> (param, first, rest) :: acc)
         | Escaped -> acc)
   in
-  let rec resolve (meta : Lam_stats.t) xs =
-    let rest =
-      List.fold_left xs ~init:[] ~f:(fun rest ((param, first, args) as entry) ->
-          match
-            List.fold_left args
-              ~init:(Lam_arity_analysis.get_arity meta first)
-              ~f:(Lam_arity_analysis.merge_lambda_arity meta)
-          with
-          | Arity_na -> entry :: rest
-          | Arity_info ([], _) -> rest
-          | Arity_info (_ :: _, _) as arity ->
-              Ident.Hashtbl.replace meta.ident_tbl ~key:param
-                ~data:(Parameter arity);
-              rest)
+  let resolve (meta : Lam_stats.t) xs =
+    let pending = Stdlib.Queue.create () in
+    let dependents = Ident.Hashtbl.create 17 in
+    let enqueue entry =
+      if not (entry.resolved || entry.queued) then (
+        entry.queued <- true;
+        Stdlib.Queue.add entry pending)
     in
-    if not (List.same_length rest xs) then resolve meta rest
+    List.iter xs ~f:(fun (param, first, args) ->
+        enqueue
+          {
+            param;
+            first;
+            args;
+            queued = false;
+            resolved = false;
+            dependencies = Ident.Set.empty;
+          });
+    while not (Stdlib.Queue.is_empty pending) do
+      let entry = Stdlib.Queue.take pending in
+      entry.queued <- false;
+      if not entry.resolved then
+        let dependencies = ref Ident.Set.empty in
+        let get_arity arg =
+          let arity, unknown =
+            Lam_arity_analysis.get_arity_with_dependencies meta arg
+          in
+          dependencies := Ident.Set.union unknown !dependencies;
+          arity
+        in
+        let arity =
+          List.fold_left entry.args ~init:(get_arity entry.first)
+            ~f:(fun (arity : Lam_arity.t) arg ->
+              match arity with
+              | Arity_na -> arity
+              | Arity_info (xs, tail) -> (
+                  match get_arity arg with
+                  | Arity_na -> Lam_arity.na
+                  | Arity_info (ys, tail2) ->
+                      Lam_arity.merge_arities xs ys tail tail2))
+        in
+        match arity with
+        | Arity_na ->
+            (* Retry only when an unknown arity that this query read changes.
+               Register each dependency once, even if another one wakes us. *)
+            Ident.Set.iter
+              ~f:(fun id ->
+                if not (Ident.Set.mem id entry.dependencies) then (
+                  entry.dependencies <- Ident.Set.add id entry.dependencies;
+                  let waiting =
+                    match Ident.Hashtbl.find_opt dependents id with
+                    | Some waiting -> waiting
+                    | None -> []
+                  in
+                  Ident.Hashtbl.replace dependents ~key:id
+                    ~data:(entry :: waiting)))
+              !dependencies
+        | Arity_info ([], _) -> entry.resolved <- true
+        | Arity_info (_ :: _, _) -> (
+            entry.resolved <- true;
+            Ident.Hashtbl.replace meta.ident_tbl ~key:entry.param
+              ~data:(Parameter arity);
+            match Ident.Hashtbl.find_opt dependents entry.param with
+            | None -> ()
+            | Some waiting ->
+                Ident.Hashtbl.remove dependents entry.param;
+                List.iter waiting ~f:enqueue)
+    done
   in
   fun (meta : Lam_stats.t) (lam : Lam.t) ->
     resolve meta (parameter_arguments meta lam)
