@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- compiler: preserve shared case bodies when folding constant switches
+  ([#2308](https://github.com/melange-re/melange/pull/2308)).
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),

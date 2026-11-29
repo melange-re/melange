@@ -51,9 +51,13 @@ Constant switches must follow grouped cases to the body that assigns their resul
   
   let x$1;
   
+  x$1 = "range";
+  
   console.log(x$1, x$1);
   
   let x$2;
+  
+  x$2 = "range";
   
   console.log(x$2, x$2);
   
@@ -64,6 +68,8 @@ Constant switches must follow grouped cases to the body that assigns their resul
   console.log(x$3, x$3);
   
   let x$4;
+  
+  x$4 = "or";
   
   console.log(x$4, x$4);
   
@@ -87,10 +93,10 @@ Constant switches must follow grouped cases to the body that assigns their resul
   $ node --check run.js
   $ node run.js
   a a
-  undefined undefined
-  undefined undefined
   range range
-  undefined undefined
+  range range
+  range range
+  or or
   or or
   other other
 
