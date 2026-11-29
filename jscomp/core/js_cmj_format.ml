@@ -198,6 +198,11 @@ let find_unit_file_exn unit_name =
   let file = Artifact_extension.append_extension unit_name Cmj in
   Misc.find_in_path_normalized (Load_path.get_path_list ()) file
 
+let unit_available unit_name =
+  match find_unit_file_exn unit_name with
+  | _ -> true
+  | exception Not_found -> false
+
 let load_unit_exn unit_name =
   match find_unit_file_exn unit_name with
   | filename -> { cmj_table = from_file_exn filename }
