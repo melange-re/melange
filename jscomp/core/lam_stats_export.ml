@@ -79,7 +79,9 @@ let values_of_export =
   in
   let summarize meta lambda =
     let call_summary =
-      Lam_call_summary.of_lambda lambda ~find_ident:(find_ident_summary meta)
+      Lam_call_summary.of_lambda lambda
+        ~arity_of:(Lam_arity_analysis.get_arity meta)
+        ~find_ident:(find_ident_summary meta)
         ~find_external:Lam_compile_env.resolve_external_call_summary
     in
     if Lam_call_summary.is_relocatable call_summary then call_summary
