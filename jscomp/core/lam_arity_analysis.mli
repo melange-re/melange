@@ -24,6 +24,12 @@
 
 (** Utilities for lambda analysis *)
 
+open Import
+
 val external_field_path : Lam.t -> (Ident.t * bool * string * int list) option
 val get_arity : Lam_stats.t -> Lam.t -> Lam_arity.t
 val merge_lambda_arity : Lam_stats.t -> Lam_arity.t -> Lam.t -> Lam_arity.t
+
+val get_arity_with_dependencies :
+  Lam_stats.t -> Lam.t -> Lam_arity.t * Ident.Set.t
+(** Also return the identifiers whose unknown arities were consulted. *)
