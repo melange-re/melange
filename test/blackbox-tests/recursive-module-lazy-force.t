@@ -73,6 +73,6 @@ Forcing an uninitialized recursive lazy must raise before printing "after force"
   }
   /*  Not a pure module */
   $ node _build/default/out/input.js
-  after force
+  Undefined_recursive_module
   $ node _build/default/out/input.mjs
-  after force
+  Undefined_recursive_module
