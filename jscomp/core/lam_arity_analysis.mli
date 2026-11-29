@@ -28,6 +28,10 @@ open Import
 
 val external_field_path : Lam.t -> (Ident.t * bool * string * int list) option
 val get_arity : Lam_stats.t -> Lam.t -> Lam_arity.t
+
+val apply_arity : Lam_arity.t -> int -> Lam_arity.t
+(** Result arity after supplying the given number of arguments. *)
+
 val merge_lambda_arity : Lam_stats.t -> Lam_arity.t -> Lam.t -> Lam_arity.t
 
 val get_arity_with_dependencies :
