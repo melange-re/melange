@@ -29,7 +29,7 @@ let alpha_conversion (meta : Lam_stats.t) (lam : Lam.t) : Lam.t =
       (args : Lam.t list) ap_info : Lam.t =
     match args_arity with
     | 0 :: _ | [] -> Lam.apply (simpl fn) (List.map ~f:simpl args) ap_info
-    | x :: _ ->
+    | x :: rest_arities ->
         if x = len then
           Lam.apply (simpl fn) (List.map ~f:simpl args)
             { ap_info with ap_status = App_infer_full }
@@ -44,7 +44,9 @@ let alpha_conversion (meta : Lam_stats.t) (lam : Lam.t) : Lam.t =
           let args = List.map ~f:simpl args in
           let apply fn args =
             let first, rest = List.split_at args x in
-            Lam.apply
+            (* Normalize every known stage: a runtime Curry partial application
+               can have a different arity from the remaining parameters. *)
+            populateApplyInfo rest_arities (len - x)
               (Lam.apply fn first { ap_info with ap_status = App_infer_full })
               rest ap_info
           in
