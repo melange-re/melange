@@ -77,7 +77,9 @@ Reconstructing a recursive module must copy its current fields.
           "value"
         ]]
     });
-    const partial_arg = B;
+    const partial_arg = {
+      value: B.value
+    };
     const read = function (param) {
       return reader(partial_arg, param);
     };
@@ -122,13 +124,15 @@ Reconstructing a recursive module must copy its current fields.
   /* No side effect */
 
 Native OCaml returns [-1,42]: the saved lazy retains its initialization exception.
-The current compiler instead reloads the initialized field and returns [42,42].
 
   $ cat > check.mjs <<'EOF'
+  > import assert from 'node:assert/strict';
   > const { run } = await import(process.argv[2]);
-  > console.log(JSON.stringify(run(false)));
+  > const result = run(false);
+  > assert.deepEqual(result, [-1, 42]);
+  > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [42,42]
+  [-1,42]
   $ node check.mjs ./_build/default/out/input.mjs
-  [42,42]
+  [-1,42]
