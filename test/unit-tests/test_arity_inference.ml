@@ -1,6 +1,6 @@
 open Melangelib
 
-let measure count =
+let measure ?(shared = false) ?(opaque = false) count =
   let loc = Debuginfo.Scoped_location.Loc_unknown in
   let function_ params body =
     Lambda.lfunction ~kind:Curried
@@ -20,11 +20,14 @@ let measure count =
       }
   in
   let names = Array.init count ~f:(fun _ -> Ident.create_local "next") in
+  let sink = Ident.create_local "sink" in
+  let sink_param = Ident.create_local "fn" in
   let seed =
     function_
       [ Ident.create_local "x"; Ident.create_local "y" ]
       Lambda.lambda_unit
   in
+  let seed = if opaque then Lambda.Lprim (Popaque, [ seed ], loc) else seed in
   let body = ref (apply (Lambda.Lvar names.(0)) [ seed ]) in
   for i = 0 to count - 1 do
     let param = Ident.create_local "fn" in
@@ -33,9 +36,24 @@ let measure count =
         apply (Lambda.Lvar param) [ Lambda.lambda_unit; Lambda.lambda_unit ]
       else apply (Lambda.Lvar names.(i + 1)) [ Lambda.Lvar param ]
     in
+    let call =
+      if shared then
+        Lambda.Lsequence (apply (Lambda.Lvar sink) [ Lambda.Lvar param ], call)
+      else call
+    in
     body :=
       Lambda.Llet (Strict, Pgenval, names.(i), function_ [ param ] call, !body)
   done;
+  if shared then
+    body :=
+      Lambda.Llet
+        ( Strict,
+          Pgenval,
+          sink,
+          function_ [ sink_param ]
+            (apply (Lambda.Lvar sink_param)
+               [ Lambda.lambda_unit; Lambda.lambda_unit ]),
+          !body );
   let input =
     Lambda.Lsequence
       ( !body,
@@ -66,4 +84,18 @@ let helper_chain_allocations () =
     Alcotest.failf "quadrupling the helper chain allocated %.0f -> %.0f bytes"
       small large
 
-let suite = [ ("helper chain allocations", `Quick, helper_chain_allocations) ]
+let shared_argument_allocations () =
+  (* Every helper calls the same sink. Revealing the seed's arity must not
+     repeatedly rescan the sink's other arguments as the chain is inferred.
+     The opaque control compiles the same graph without inferring the seed. *)
+  let unknown = measure ~shared:true ~opaque:true 2048 in
+  let known = measure ~shared:true 2048 in
+  if known > unknown *. 1.5 then
+    Alcotest.failf "revealing the callback arity allocated %.0f -> %.0f bytes"
+      unknown known
+
+let suite =
+  [
+    ("helper chain allocations", `Quick, helper_chain_allocations);
+    ("shared argument allocations", `Quick, shared_argument_allocations);
+  ]
