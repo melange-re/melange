@@ -453,6 +453,8 @@ are delayed. Its placeholder must exist before that prefix executes.
     return 10;
   }
   
+  let b = {};
+  
   let a = {};
   
   let _tmp = {};
@@ -465,15 +467,13 @@ are delayed. Its placeholder must exist before that prefix executes.
     value: tick()
   });
   
-  function b_f(param) {
-    return b;
-  }
-  
-  const b = {
+  Caml_obj.update_dummy(b, {
     next: undefined,
-    f: b_f,
+    f: (function (param) {
+      return b;
+    }),
     value: 1
-  };
+  });
   
   Caml_obj.update_dummy(a, {
     next: undefined,
@@ -484,6 +484,7 @@ are delayed. Its placeholder must exist before that prefix executes.
   });
   
   function local(param) {
+    let b = {};
     let a = {};
     let _tmp = {};
     Caml_obj.update_dummy(_tmp, {
@@ -493,14 +494,13 @@ are delayed. Its placeholder must exist before that prefix executes.
       }),
       value: tick()
     });
-    const b_f = function (param) {
-      return b;
-    };
-    const b = {
+    Caml_obj.update_dummy(b, {
       next: undefined,
-      f: b_f,
+      f: (function (param) {
+        return b;
+      }),
       value: 3
-    };
+    });
     Caml_obj.update_dummy(a, {
       next: undefined,
       f: (function (param) {
