@@ -142,22 +142,29 @@ Integer and object payloads must survive construction, updates, copies and cycle
   
   function self(param) {
     let n = {};
-    n.next = n;
-    n.__proto__ = n;
+    Caml_obj.update_dummy(n, {
+      next: n,
+      ["__proto__"]: n
+    });
     return n;
   }
   
   function cycle_none(param) {
     let n = {};
-    n.next = n;
-    n.__proto__ = undefined;
+    Caml_obj.update_dummy(n, {
+      next: n,
+      ["__proto__"]: undefined
+    });
     return n;
   }
   
   function inline_constant(param) {
     let n = {};
-    n.next = n;
-    n.__proto__ = 4;
+    Caml_obj.update_dummy(n, {
+      TAG: /* Inline */ 0,
+      next: n,
+      ["__proto__"]: 4
+    });
     return n;
   }
   
@@ -166,7 +173,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
     Caml_obj.update_dummy(n, {
       TAG: /* Inline */ 0,
       next: n,
-      __proto__: id(5)
+      ["__proto__"]: id(5)
     });
     return n;
   }
@@ -174,7 +181,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
   function tagged(param) {
     let n = {};
     Caml_obj.update_dummy(n, {
-      __proto__: /* First */ 0,
+      ["__proto__"]: /* First */ 0,
       next: n
     });
     return n;
@@ -280,14 +287,15 @@ Integer and object payloads must survive construction, updates, copies and cycle
   snapshot true source intact true
   repeated_copy true true true true
   snapshot true source intact true
-  self TypeError
-  cycle_none false false true false
+  self true true true true
   cycle intact true
-  inline_constant false false true false
+  cycle_none true true true true
   cycle intact true
-  inline_computed false false true false
+  inline_constant true true true true
   cycle intact true
-  tagged false false true false
+  inline_computed true true true true
+  cycle intact true
+  tagged true true true true
   cycle intact true
   getter copy true true true true
   reads 1 array [1,2]
