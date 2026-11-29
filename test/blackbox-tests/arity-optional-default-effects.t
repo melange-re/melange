@@ -10,6 +10,7 @@ Optional defaults and effects must run once when a labeled partial call is creat
   >  (target out)
   >  (emit_stdlib false)
   >  (compile_flags :standard --mel-no-cross-module-opt)
+  >  (libraries melange.js)
   >  (module_systems (commonjs js) (esm mjs)))
   > EOF
   $ cat > input.ml <<'EOF'
