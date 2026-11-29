@@ -17,4 +17,5 @@ let () =
       ("ppx locations", Test_ppx_locations.suite);
       ("lambda arity", Test_lambda_arity.suite);
       ("arity inference", Test_arity_inference.suite);
+      ("branch arity inference", Test_branch_arity_inference.suite);
     ]
