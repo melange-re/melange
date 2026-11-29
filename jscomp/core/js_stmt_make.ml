@@ -112,6 +112,21 @@ let make_switch ?comment ?declaration resolution =
             [ declare_variable ?comment ~kind did; { statement_desc; comment } ]
       | None -> { statement_desc; comment })
 
+let find_switch_case matches clauses ~default =
+  let rec continuation = function
+    | [] -> Option.value default ~default:[]
+    | (_, ({ switch_body = []; should_break = false; _ } : J.case_clause))
+      :: rest ->
+        continuation rest
+    | (_, clause) :: _ -> clause.switch_body
+  in
+  let rec find = function
+    | [] -> default
+    | (key, _) :: rest as clauses ->
+        if matches key then Some (continuation clauses) else find rest
+  in
+  match find clauses with Some body -> body | None -> assert false
+
 let int_switch ?(comment : string option)
     ?(declaration : (J.property * Ident.t) option) ?(default : J.block option)
     (e : J.expression) (clauses : (int * J.case_clause) list) : t =
@@ -119,15 +134,7 @@ let int_switch ?(comment : string option)
     match e.expression_desc with
     | Number (Int { i; _ }) ->
         let continuation =
-          match
-            List.find_map
-              ~f:(fun (switch_case, (x : J.case_clause)) ->
-                if switch_case = Int32.to_int i then Some x.switch_body
-                else None)
-              clauses
-          with
-          | Some case -> case
-          | None -> ( match default with Some x -> x | None -> assert false)
+          find_switch_case (( = ) (Int32.to_int i)) clauses ~default
         in
         Resolved_switch continuation
     | _ -> Dynamic_switch (J.Int_switch { expr = e; clauses; default })
@@ -141,17 +148,11 @@ let string_switch ?(comment : string option)
     match e.expression_desc with
     | Str txt | Unicode txt ->
         let continuation =
-          match
-            List.find_map
-              ~f:(fun (switch_case, (x : J.case_clause)) ->
-                match switch_case with
-                | Lambda.String s ->
-                    if s = txt then Some x.switch_body else None
-                | Bool _ | Null | Undefined | Int _ -> None)
-              clauses
-          with
-          | Some case -> case
-          | None -> ( match default with Some x -> x | None -> assert false)
+          find_switch_case
+            (function
+              | Lambda.String s -> s = txt
+              | Bool _ | Null | Undefined | Int _ -> false)
+            clauses ~default
         in
         Resolved_switch continuation
     | _ -> Dynamic_switch (String_switch { expr = e; clauses; default })
