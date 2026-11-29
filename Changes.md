@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: retain calls when inlining would introduce dependencies unavailable
+  on the caller's module search path
+  ([#2309](https://github.com/melange-re/melange/pull/2309)).
+
 - compiler: eliminate unused updates of freshly constructed large records
   while preserving calls that compute field values
   ([#2048](https://github.com/melange-re/melange/pull/2048),
