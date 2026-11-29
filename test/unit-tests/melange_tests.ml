@@ -18,4 +18,5 @@ let () =
       ("lambda arity", Test_lambda_arity.suite);
       ("arity inference", Test_arity_inference.suite);
       ("branch arity inference", Test_branch_arity_inference.suite);
+      ("returned branch arity", Test_returned_branch_arity.suite);
     ]
