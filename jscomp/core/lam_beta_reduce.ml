@@ -132,6 +132,14 @@ end
 
 let of_list2 ks vs = List.combine ks vs |> List.to_seq |> Ident.Hashtbl.of_seq
 
+let can_duplicate_argument = function
+  (* These constants allocate JavaScript objects when emitted. *)
+  | Lam.Lconst
+      (Const_block _ | Const_float_array _ | Const_int64 _ | Const_some _) ->
+      false
+  | Lconst _ | Lvar _ -> true
+  | _ -> false
+
 (*
      A naive beta reduce would break the invariants of the optmization.
 
@@ -163,7 +171,7 @@ let propagate_beta_reduce (meta : Lam_stats.t) (params : Ident.t list)
         List.fold_left2
           ~f:(fun (rest_bindings, acc) old_param (arg : Lam.t) ->
             match arg with
-            | Lconst _ | Lvar _ -> (rest_bindings, arg :: acc)
+            | arg when can_duplicate_argument arg -> (rest_bindings, arg :: acc)
             | _ ->
                 let p = Ident.rename old_param in
                 ((p, arg) :: rest_bindings, Lam.var p :: acc))
@@ -201,9 +209,9 @@ let propagate_beta_reduce_with_map (meta : Lam_stats.t)
   | None ->
       let rest_bindings, rev_new_params =
         List.fold_left2
-          ~f:(fun (rest_bindings, acc) old_param arg ->
+          ~f:(fun (rest_bindings, acc) old_param (arg : Lam.t) ->
             match arg with
-            | Lam.Lconst _ | Lvar _ -> (rest_bindings, arg :: acc)
+            | arg when can_duplicate_argument arg -> (rest_bindings, arg :: acc)
             | Lglobal_module _ ->
                 let p = Ident.rename old_param in
                 ((p, arg) :: rest_bindings, Lam.var p :: acc)
