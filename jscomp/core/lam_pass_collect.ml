@@ -64,7 +64,9 @@ let collect_info =
     | _ | (exception Not_found) -> Lam_call_summary.Unknown
   in
   let summarize meta lam =
-    Lam_call_summary.of_lambda lam ~find_ident:(find_ident meta)
+    Lam_call_summary.of_lambda lam
+      ~arity_of:(Lam_arity_analysis.get_arity meta)
+      ~find_ident:(find_ident meta)
       ~find_external:Lam_compile_env.resolve_external_call_summary
   in
   let rec collect_bind (meta : Lam_stats.t) rec_flag (ident : Ident.t)
