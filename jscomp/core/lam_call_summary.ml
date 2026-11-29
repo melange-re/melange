@@ -40,6 +40,14 @@ let params_matching_arity =
   in
   fun (params : Ident.t list) (args : Lam.t list) -> loop 0 params args
 
+let external_summary_at_arity expected = function
+  | Direct_external { arity; _ }
+    when Lam_arity.get_first_arity arity <> Some expected ->
+      (* Bypassing a wrapper with a different arity can run the callee's
+         effects while the wrapper is still only partially applied. *)
+      Unknown
+  | summary -> summary
+
 let rec of_lambda ~find_ident ~find_external lam =
   match lam with
   | Lam.Lvar ident | Lam.Lmutvar ident -> find_ident ident
@@ -79,8 +87,10 @@ and of_eta_wrapper ~find_ident ~find_external params body =
           } ->
           let arity = Lam_arity.info [ matching_arity ] false in
           find_external ~dynamic_import id name ~arity:(Some arity)
+          |> external_summary_at_arity matching_arity
       | Lam.Lapply { ap_func; _ } -> (
           match of_lambda ~find_ident ~find_external ap_func with
-          | (Direct_primitive _ | Direct_external _) as summary -> summary
+          | (Direct_primitive _ | Direct_external _) as summary ->
+              external_summary_at_arity matching_arity summary
           | Unknown -> Unknown)
       | _ -> Unknown)
