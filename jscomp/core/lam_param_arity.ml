@@ -28,11 +28,13 @@ type call_sites = Escaped | Arguments of (Ident.t * Lam.t list) list
 
 type inference = {
   param : Ident.t;
-  mutable arguments : argument list;
+  mutable arguments : query list;
   mutable pending : int;
   mutable unknown : int;
   mutable resolved : bool;
 }
+
+and query = Argument of argument | Branches of query list
 
 and argument = {
   entry : inference;
@@ -111,44 +113,71 @@ let infer =
         argument.entry.pending <- argument.entry.pending + 1;
         Stdlib.Queue.add argument pending)
     in
+    let rec query entry lam =
+      let branch lambdas = Branches (List.map lambdas ~f:(query entry)) in
+      let cases default lambdas =
+        match default with
+        | None -> branch lambdas
+        | Some lam -> branch (lam :: lambdas)
+      in
+      match Lam.result_expression lam with
+      | Lifthenelse (_, first, second)
+      | Lstaticcatch (first, _, second)
+      | Ltrywith (first, _, second) ->
+          branch [ first; second ]
+      | Lswitch (_, { sw_failaction; sw_consts; sw_blocks; _ })
+        when sw_failaction <> None || sw_consts <> [] || sw_blocks <> [] ->
+          cases sw_failaction
+            (List.map (List.append sw_consts sw_blocks) ~f:snd)
+      | Lstringswitch (_, branches, default)
+        when default <> None || branches <> [] ->
+          cases default (List.map branches ~f:snd)
+      | lam ->
+          let argument =
+            {
+              entry;
+              lam;
+              arity = Lam_arity.na;
+              queued = false;
+              dependencies = Ident.Set.empty;
+            }
+          in
+          entry.unknown <- entry.unknown + 1;
+          enqueue argument;
+          Argument argument
+    in
+    let rec arity = function
+      | Argument argument -> argument.arity
+      | Branches [] -> Lam_arity.na
+      | Branches (first :: rest) ->
+          List.fold_left rest ~init:(arity first)
+            ~f:(fun (acc : Lam_arity.t) branch ->
+              match (acc, arity branch) with
+              | Arity_info (xs, tail), Arity_info (ys, tail2) ->
+                  Lam_arity.merge_arities xs ys tail tail2
+              | _ -> Lam_arity.na)
+    in
     List.iter xs ~f:(fun (param, first, args) ->
-        let args = first :: args in
         let entry =
-          {
-            param;
-            arguments = [];
-            pending = 0;
-            unknown = List.length args;
-            resolved = false;
-          }
+          { param; arguments = []; pending = 0; unknown = 0; resolved = false }
         in
-        entry.arguments <-
-          List.map args ~f:(fun lam ->
-              let argument =
-                {
-                  entry;
-                  lam;
-                  arity = Lam_arity.na;
-                  queued = false;
-                  dependencies = Ident.Set.empty;
-                }
-              in
-              enqueue argument;
-              argument));
+        (* Track branch results independently, preserving their merge grouping.
+           Learning one arity must not rescan already known switch branches. *)
+        entry.arguments <- List.map (first :: args) ~f:(query entry));
     while not (Stdlib.Queue.is_empty pending) do
       let argument = Stdlib.Queue.take pending in
       argument.queued <- false;
       let entry = argument.entry in
       entry.pending <- entry.pending - 1;
       if not entry.resolved then (
-        let arity, dependencies =
+        let inferred, dependencies =
           Lam_arity_analysis.get_arity_with_dependencies meta argument.lam
         in
-        (match (argument.arity, arity) with
+        (match (argument.arity, inferred) with
         | Arity_na, Arity_info _ -> entry.unknown <- entry.unknown - 1
         | Arity_info _, Arity_na -> entry.unknown <- entry.unknown + 1
         | _ -> ());
-        argument.arity <- arity;
+        argument.arity <- inferred;
         (* A dependency change invalidates only this argument, not all calls
            of the same parameter. Track dependencies of known prefixes too:
            their result arities can become more precise while others wait. *)
@@ -167,17 +196,7 @@ let infer =
         (* Merge once, after every argument is known and all queued updates
            for this parameter have run. This also avoids using stale prefixes. *)
         if entry.unknown = 0 && entry.pending = 0 then (
-          let arity =
-            match entry.arguments with
-            | [] -> assert false
-            | first :: rest ->
-                List.fold_left rest ~init:first.arity
-                  ~f:(fun (arity : Lam_arity.t) argument ->
-                    match (arity, argument.arity) with
-                    | Arity_info (xs, tail), Arity_info (ys, tail2) ->
-                        Lam_arity.merge_arities xs ys tail tail2
-                    | _ -> Lam_arity.na)
-          in
+          let arity = arity (Branches entry.arguments) in
           entry.resolved <- true;
           match arity with
           | Arity_na | Arity_info ([], _) -> ()
