@@ -15,4 +15,5 @@ let () =
       ("scc", Test_scc.suite);
       ("io", Test_io.suite);
       ("ppx locations", Test_ppx_locations.suite);
+      ("lambda arity", Test_lambda_arity.suite);
     ]
