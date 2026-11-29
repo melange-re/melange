@@ -77,61 +77,53 @@ Inlined arguments must retain their object identity, including across JavaScript
       x: 1,
       y: 2
     };
+    const x = {
+      x: 1,
+      y: 2
+    };
     const copy = {
       x: 1,
       y: 3
     };
-    const a = {
+    const x$1 = {
       x: 1,
       y: 2
     };
     console.log([
-      ({
-        x: 1,
-        y: 2
-      }) === ({
-        x: 1,
-        y: 2
-      }),
+      x$1 === x$1,
       named === named,
       opaque(named)
     ]);
+    const x$2 = {
+      x: 1,
+      y: 2
+    };
+    const x$3 = Caml_option.some(undefined);
+    const x$4 = [
+      0,
+      42
+    ];
     console.log([
-      (remember({
-        x: 1,
-        y: 2
-      }), seen({
-        x: 1,
-        y: 2
-      })),
-      (remember(Caml_option.some(undefined)), seen(Caml_option.some(undefined))),
-      (remember([
-        0,
-        42
-      ]), seen([
-        0,
-        42
-      ]))
+      (remember(x$2), seen(x$2)),
+      (remember(x$3), seen(x$3)),
+      (remember(x$4), seen(x$4))
     ]);
     console.log([
-      a === ({
-        x: 1,
-        y: 2
-      }),
-      a === copy,
+      x === x,
+      x === copy,
       3
     ]);
-    const x = [
+    const x$5 = [
       1,
       2
     ];
-    const x$1 = {
+    const x$6 = {
       mx: 1,
       my: 2
     };
     console.log([
-      x === x,
-      x$1 === x$1
+      x$5 === x$5,
+      x$6 === x$6
     ]);
     const calls = {
       contents: 0
@@ -141,11 +133,11 @@ Inlined arguments must retain their object identity, including across JavaScript
       return 1;
     };
     const x_x = tick();
-    const x$2 = {
+    const x$7 = {
       x: x_x,
       y: 2
     };
-    const result = x$2 === x$2;
+    const result = x$7 === x$7;
     console.log([
       result,
       calls.contents
@@ -183,9 +175,9 @@ Inlined arguments must retain their object identity, including across JavaScript
   > globalThis.seen = value => saved === value;
   > require('./_build/default/output/run.js').run();
   > EOF
-  [ false, true, true ]
-  [ false, false, false ]
-  [ false, false, 3 ]
+  [ true, true, true ]
+  [ true, true, true ]
+  [ true, false, 3 ]
   [ true, true ]
   [ true, 1 ]
   argument
