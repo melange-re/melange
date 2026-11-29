@@ -74,6 +74,23 @@ let external_field_path (lam : Lam.t) :
   in
   aux [] lam
 
+let apply_arity (arity : Lam_arity.t) nargs =
+  match arity with
+  | Arity_na -> Lam_arity.na
+  | Arity_info (arities, tail) ->
+      let rec take arities nargs =
+        match arities with
+        | 0 :: rest when nargs = 0 -> Lam_arity.info rest tail
+        | first :: rest ->
+            (* Curry consumes one OCaml argument at a zero-arity stage. *)
+            let first = if first = 0 then 1 else first in
+            if nargs < first then Lam_arity.info ((first - nargs) :: rest) tail
+            else if nargs = first then Lam_arity.info rest tail
+            else take rest (nargs - first)
+        | [] -> if tail then Lam_arity.raise_arity_info else Lam_arity.na
+      in
+      take arities nargs
+
 (* we need record all aliases -- since not all aliases are eliminated,
    mostly are toplevel bindings
    We will keep iterating such environment
@@ -124,39 +141,10 @@ let rec get_arity_with arity_of_var (meta : Lam_stats.t) (lam : Lam.t) :
       it can return a function
   *)
   | Lletrec (_, body) -> get_arity_with arity_of_var meta body
-  | Lapply { ap_func = app; ap_args = args; _ } -> (
-      (* detect functor application *)
-      let fn = get_arity_with arity_of_var meta app in
-      match fn with
-      | Arity_na -> Lam_arity.na
-      | Arity_info (xs, tail) ->
-          (* Actually, you can not have truly deministic arities
-             for example [fun x -> x ]
-          *)
-          let rec take (arities : _ list) args =
-            match arities with
-            | x :: yys ->
-                if x = 0 then
-                  match args with
-                  | [] -> Lam_arity.info yys tail
-                  | _ :: _ ->
-                      (* Curry consumes one argument for a zero-arity function.
-                         It belongs to this call, not the returned function. *)
-                      consume_arity 1 yys args
-                else consume_arity x yys args
-            | [] -> if tail then Lam_arity.raise_arity_info else Lam_arity.na
-          and consume_arity remaining yys args =
-            match args with
-            | [] -> Lam_arity.info (remaining :: yys) tail
-            | _ :: args ->
-                let remaining = remaining - 1 in
-                if remaining = 0 then
-                  match args with
-                  | [] -> Lam_arity.info yys tail
-                  | _ :: _ -> take yys args
-                else consume_arity remaining yys args
-          in
-          take xs args)
+  | Lapply { ap_func; ap_args; _ } ->
+      apply_arity
+        (get_arity_with arity_of_var meta ap_func)
+        (List.length ap_args)
   | Lfunction { arity; body; _ } ->
       Lam_arity.merge arity (get_arity_with arity_of_var meta body)
   | Lswitch

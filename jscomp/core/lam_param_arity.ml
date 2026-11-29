@@ -28,21 +28,25 @@ type call_sites = Escaped | Arguments of (Ident.t * Lam.t list) list
 
 type inference = {
   param : Ident.t;
-  mutable arguments : query list;
+  mutable root : query option;
   mutable pending : int;
-  mutable unknown : int;
   mutable resolved : bool;
 }
 
-and query = Argument of argument | Branches of query list
-
-and argument = {
+and query = {
   entry : inference;
-  lam : Lam.t;
+  kind : query_kind;
+  mutable parent : query option;
   mutable arity : Lam_arity.t;
   mutable queued : bool;
   mutable dependencies : Ident.Set.t;
 }
+
+and query_kind =
+  | Expression of Lam.t
+  | Merge of query * query
+  | Application of query * int
+  | Function of int * query
 
 let infer =
   let parameter_arguments (meta : Lam_stats.t) (lam : Lam.t) =
@@ -107,107 +111,125 @@ let infer =
   let resolve (meta : Lam_stats.t) xs =
     let pending = Stdlib.Queue.create () in
     let dependents = Ident.Hashtbl.create 17 in
-    let enqueue argument =
-      if not (argument.entry.resolved || argument.queued) then (
-        argument.queued <- true;
-        argument.entry.pending <- argument.entry.pending + 1;
-        Stdlib.Queue.add argument pending)
+    let enqueue query =
+      if not (query.entry.resolved || query.queued) then (
+        query.queued <- true;
+        query.entry.pending <- query.entry.pending + 1;
+        Stdlib.Queue.add query pending)
+    in
+    let make entry kind =
+      let query =
+        {
+          entry;
+          kind;
+          parent = None;
+          arity = Lam_arity.na;
+          queued = false;
+          dependencies = Ident.Set.empty;
+        }
+      in
+      let attach child = child.parent <- Some query in
+      (match kind with
+      | Expression _ -> ()
+      | Application (callee, _) | Function (_, callee) -> attach callee
+      | Merge (first, second) ->
+          attach first;
+          attach second);
+      enqueue query;
+      query
+    in
+    let merge entry first rest =
+      List.fold_left rest ~init:first ~f:(fun first second ->
+          make entry (Merge (first, second)))
     in
     let rec query entry lam =
-      let branch lambdas = Branches (List.map lambdas ~f:(query entry)) in
+      let branches lambdas =
+        match List.map lambdas ~f:(query entry) with
+        | [] -> make entry (Expression lam)
+        | first :: rest -> merge entry first rest
+      in
       let cases default lambdas =
-        match default with
-        | None -> branch lambdas
-        | Some lam -> branch (lam :: lambdas)
+        branches
+          (match default with None -> lambdas | Some lam -> lam :: lambdas)
       in
       match Lam.result_expression lam with
+      | Lapply { ap_func; ap_args; _ } ->
+          make entry (Application (query entry ap_func, List.length ap_args))
+      | Lfunction { arity; body; _ } ->
+          make entry (Function (arity, query entry body))
       | Lifthenelse (_, first, second)
       | Lstaticcatch (first, _, second)
       | Ltrywith (first, _, second) ->
-          branch [ first; second ]
-      | Lswitch (_, { sw_failaction; sw_consts; sw_blocks; _ })
-        when sw_failaction <> None || sw_consts <> [] || sw_blocks <> [] ->
+          branches [ first; second ]
+      | Lswitch (_, { sw_failaction; sw_consts; sw_blocks; _ }) ->
           cases sw_failaction
             (List.map (List.append sw_consts sw_blocks) ~f:snd)
-      | Lstringswitch (_, branches, default)
-        when default <> None || branches <> [] ->
+      | Lstringswitch (_, branches, default) ->
           cases default (List.map branches ~f:snd)
-      | lam ->
-          let argument =
-            {
-              entry;
-              lam;
-              arity = Lam_arity.na;
-              queued = false;
-              dependencies = Ident.Set.empty;
-            }
-          in
-          entry.unknown <- entry.unknown + 1;
-          enqueue argument;
-          Argument argument
+      | lam -> make entry (Expression lam)
     in
-    let rec arity = function
-      | Argument argument -> argument.arity
-      | Branches [] -> Lam_arity.na
-      | Branches (first :: rest) ->
-          List.fold_left rest ~init:(arity first)
-            ~f:(fun (acc : Lam_arity.t) branch ->
-              match (acc, arity branch) with
+    List.iter xs ~f:(fun (param, first, args) ->
+        let entry = { param; root = None; pending = 0; resolved = false } in
+        let first = query entry first in
+        let rest = List.map args ~f:(query entry) in
+        entry.root <- Some (merge entry first rest));
+    while not (Stdlib.Queue.is_empty pending) do
+      let query = Stdlib.Queue.take pending in
+      query.queued <- false;
+      let entry = query.entry in
+      entry.pending <- entry.pending - 1;
+      if not entry.resolved then (
+        let arity =
+          match query.kind with
+          | Expression lam ->
+              let arity, dependencies =
+                Lam_arity_analysis.get_arity_with_dependencies meta lam
+              in
+              Ident.Set.iter
+                ~f:(fun id ->
+                  if not (Ident.Set.mem id query.dependencies) then (
+                    query.dependencies <- Ident.Set.add id query.dependencies;
+                    let waiting =
+                      match Ident.Hashtbl.find_opt dependents id with
+                      | Some waiting -> waiting
+                      | None -> []
+                    in
+                    Ident.Hashtbl.replace dependents ~key:id
+                      ~data:(query :: waiting)))
+                dependencies;
+              arity
+          | Application (callee, nargs) ->
+              Lam_arity_analysis.apply_arity callee.arity nargs
+          | Function (arity, body) -> Lam_arity.merge arity body.arity
+          | Merge (first, second) -> (
+              match (first.arity, second.arity) with
               | Arity_info (xs, tail), Arity_info (ys, tail2) ->
                   Lam_arity.merge_arities xs ys tail tail2
               | _ -> Lam_arity.na)
-    in
-    List.iter xs ~f:(fun (param, first, args) ->
-        let entry =
-          { param; arguments = []; pending = 0; unknown = 0; resolved = false }
         in
-        (* Track branch results independently, preserving their merge grouping.
-           Learning one arity must not rescan already known switch branches. *)
-        entry.arguments <- List.map (first :: args) ~f:(query entry));
-    while not (Stdlib.Queue.is_empty pending) do
-      let argument = Stdlib.Queue.take pending in
-      argument.queued <- false;
-      let entry = argument.entry in
-      entry.pending <- entry.pending - 1;
-      if not entry.resolved then (
-        let inferred, dependencies =
-          Lam_arity_analysis.get_arity_with_dependencies meta argument.lam
-        in
-        (match (argument.arity, inferred) with
-        | Arity_na, Arity_info _ -> entry.unknown <- entry.unknown - 1
-        | Arity_info _, Arity_na -> entry.unknown <- entry.unknown + 1
-        | _ -> ());
-        argument.arity <- inferred;
-        (* A dependency change invalidates only this argument, not all calls
-           of the same parameter. Track dependencies of known prefixes too:
-           their result arities can become more precise while others wait. *)
-        Ident.Set.iter
-          ~f:(fun id ->
-            if not (Ident.Set.mem id argument.dependencies) then (
-              argument.dependencies <- Ident.Set.add id argument.dependencies;
-              let waiting =
-                match Ident.Hashtbl.find_opt dependents id with
-                | Some waiting -> waiting
-                | None -> []
-              in
-              Ident.Hashtbl.replace dependents ~key:id
-                ~data:(argument :: waiting)))
-          dependencies;
-        (* Merge once, after every argument is known and all queued updates
-           for this parameter have run. This also avoids using stale prefixes. *)
-        if entry.unknown = 0 && entry.pending = 0 then (
-          let arity = arity (Branches entry.arguments) in
-          entry.resolved <- true;
-          match arity with
-          | Arity_na | Arity_info ([], _) -> ()
+        (* Recompute only parents whose inputs changed. Binary merges preserve
+           branch grouping and stop propagation when a common prefix is stable. *)
+        if arity <> query.arity then (
+          query.arity <- arity;
+          Option.iter query.parent ~f:enqueue);
+        (* A known callee prefix need not imply a known application result.
+           Resolve from the root only after all queued refinements have run. *)
+        if entry.pending = 0 then
+          let root =
+            match entry.root with Some root -> root | None -> assert false
+          in
+          match root.arity with
+          | Arity_na -> ()
+          | Arity_info ([], _) -> entry.resolved <- true
           | Arity_info (_ :: _, _) -> (
+              entry.resolved <- true;
               Ident.Hashtbl.replace meta.ident_tbl ~key:entry.param
-                ~data:(Parameter arity);
+                ~data:(Parameter root.arity);
               match Ident.Hashtbl.find_opt dependents entry.param with
               | None -> ()
               | Some waiting ->
                   Ident.Hashtbl.remove dependents entry.param;
-                  List.iter waiting ~f:enqueue)))
+                  List.iter waiting ~f:enqueue))
     done
   in
   fun (meta : Lam_stats.t) (lam : Lam.t) ->
