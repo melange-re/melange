@@ -103,3 +103,4 @@ type load_error = Missing_cmj of string | Cannot_load_cmj of exn
 
 val load_unit_exn : string -> cmj_load_info
 val load_unit : string -> (cmj_load_info, load_error) result
+val unit_available : string -> bool

@@ -47,6 +47,52 @@ let external_id_tbl : external_id_info Ident.Hashtbl.t = Ident.Hashtbl.create 31
 let missing_cmj_warnings : unit Lam_module_ident.Hashtbl.t =
   Lam_module_ident.Hashtbl.create 7
 
+let available_units : bool String.Hashtbl.t = String.Hashtbl.create 17
+
+let unit_available id =
+  if not (Ident.global id) then true
+  else
+    let name = Ident.name id in
+    match String.Hashtbl.find available_units name with
+    | available -> available
+    | exception Not_found ->
+        let available = Js_cmj_format.unit_available name in
+        String.Hashtbl.add available_units ~key:name ~data:available;
+        available
+
+let restrict_inline_dependencies ({ cmj_table } : Js_cmj_format.cmj_load_info) =
+  let rec has_missing_dependency = function
+    | Lam.Lglobal_module { id; _ } -> not (unit_available id)
+    | lam -> Lam_iter.exists lam ~f:has_missing_dependency
+  in
+  let restrict_summary = function
+    | Lam_call_summary.Direct_external { id; _ } when not (unit_available id) ->
+        Lam_call_summary.Unknown
+    | summary -> summary
+  in
+  let rec restrict_nested = function
+    | Js_cmj_format.Call_summary summary ->
+        Js_cmj_format.Call_summary (restrict_summary summary)
+    | Call_summary_submodule summaries ->
+        Call_summary_submodule (Array.map summaries ~f:restrict_nested)
+  in
+  let values =
+    Array.map cmj_table.values
+      ~f:(fun (value : Js_cmj_format.keyed_cmj_value) ->
+        let persistent_closed_lambda =
+          match value.persistent_closed_lambda with
+          | Some (body, _) when has_missing_dependency body -> None
+          | body -> body
+        in
+        {
+          value with
+          persistent_closed_lambda;
+          call_summary = restrict_summary value.call_summary;
+          nested_call_summary = restrict_nested value.nested_call_summary;
+        })
+  in
+  { Js_cmj_format.cmj_table = { cmj_table with values } }
+
 (* For each compilation we need reset to make it re-entrant *)
 let reset () =
   Translmod.reset ();
@@ -55,6 +101,7 @@ let reset () =
      In the payground, it seems we need reset more states *)
   Lam_module_ident.Hashtbl.clear cached_tbl;
   Lam_module_ident.Hashtbl.clear missing_cmj_warnings;
+  String.Hashtbl.clear available_units;
   Ident.Hashtbl.clear external_id_tbl
 
 let register_external_id id module_name =
@@ -102,7 +149,10 @@ let query_external_id_info ~dynamic_import (module_id : Ident.t) name =
   | Some (External _) -> assert false
   | None -> (
       match Js_cmj_format.load_unit (Ident.name module_id) with
-      | Ok ({ cmj_table; _ } as cmj_load_info) ->
+      | Ok cmj_load_info ->
+          let ({ Js_cmj_format.cmj_table } as cmj_load_info) =
+            restrict_inline_dependencies cmj_load_info
+          in
           Lam_module_ident.Hashtbl.replace cached_tbl ~key:oid
             ~data:(Ml { cmj_load_info; id = module_id });
           Some (Js_cmj_format.query_by_name cmj_table name)
@@ -127,8 +177,8 @@ let external_id_is_relative id =
   | { is_relative } -> Some is_relative
   | exception Not_found -> None
 
-let resolve_external_call_summary ~dynamic_import ident name
-    ~arity:direct_arity =
+let resolve_external_call_summary ~dynamic_import ident name ~arity:direct_arity
+    =
   let direct_external arity ~relocatable =
     Lam_call_summary.Direct_external
       { dynamic_import; id = ident; name; arity; relocatable }
@@ -161,9 +211,7 @@ let rec lambda_is_relocatable (lam : Lam.t) =
   | Lprim { primitive; _ } when not (Lam_primitive.is_relocatable primitive) ->
       false
   | _ ->
-      not
-        (Lam_iter.exists lam ~f:(fun lam ->
-             not (lambda_is_relocatable lam)))
+      not (Lam_iter.exists lam ~f:(fun lam -> not (lambda_is_relocatable lam)))
 
 let get_dependency_info_from_cmj (module_id : Lam_module_ident.t) :
     Js_packages_info.t * Js_packages_info.file_case =
@@ -180,6 +228,7 @@ let get_dependency_info_from_cmj (module_id : Lam_module_ident.t) :
         | Ml ->
             let cmj_load_info =
               Js_cmj_format.load_unit_exn (Lam_module_ident.name module_id)
+              |> restrict_inline_dependencies
             in
             Lam_module_ident.Hashtbl.replace cached_tbl ~key:module_id
               ~data:(Ml { cmj_load_info; id = module_id.id });
