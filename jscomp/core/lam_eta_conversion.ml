@@ -180,10 +180,12 @@ let unsafe_adjust_to_arity =
       { Lam.ap_loc = loc; ap_inlined = Default_inline; ap_status = App_na }
     in
     match (from, fn) with
-    | (Some 0, _ | None, Lfunction { arity = 0; _ }) when to_ > 0 ->
-        (* Curry treats a zero-argument JavaScript function as consuming one
-           OCaml argument. Keep the runtime adapter for this case. *)
-        transform_under_supply to_ ap_info fn []
+    | Some 0, _ | None, Lfunction { arity = 0; _ } ->
+        (* Curry consumes one OCaml argument even at runtime arity zero. A
+           zero-argument callback must supply unit rather than forward any
+           extra JavaScript arguments to default or rest parameters. *)
+        if to_ = 0 then empty_wrapper fn ~ap_info
+        else transform_under_supply to_ ap_info fn []
     | Some from, _ | None, Lfunction { arity = from; _ } -> (
         if from = to_ then fn
         else if to_ = 0 then
