@@ -42,17 +42,19 @@ An imported call summary must preserve the forwarding wrapper's arity.
     return Melange__Provider.staged(a)(b);
   }
   
-  const pending = Melange__Provider.staged(10);
+  function pending(param) {
+    return Melange__Provider.staged(10)(param);
+  }
   
   const before = Melange__Provider.effects.contents;
   
   Melange__Provider.state.contents = 100;
   
-  const first = pending(20);
+  const first = Melange__Provider.staged(10)(20);
   
   Melange__Provider.state.contents = 200;
   
-  const second = pending(20);
+  const second = Melange__Provider.staged(10)(20);
   
   const result = [
     before,
@@ -69,15 +71,17 @@ An imported call summary must preserve the forwarding wrapper's arity.
     second,
     result,
   }
-  /* pending Not a pure module */
+  /*  Not a pure module */
 
 Creating the partial call should have no effects; each later call should use the new state.
 
   $ cat > check.mjs <<'EOF'
+  > import assert from 'node:assert/strict';
   > const { result } = await import(process.argv[2]);
+  > assert.deepEqual(result, [0, 130, 230, 2]);
   > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [1,31,31,1]
+  [0,130,230,2]
   $ node check.mjs ./_build/default/out/input.mjs
-  [1,31,31,1]
+  [0,130,230,2]
