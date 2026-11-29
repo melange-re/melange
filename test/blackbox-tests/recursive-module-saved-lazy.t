@@ -146,10 +146,13 @@ Saved recursive lazy callbacks must retain cached exceptions and share successfu
 Native OCaml returns [[42,42,1],[-1,42,1]]: an exception cached before initialization survives.
 
   $ cat > check.mjs <<'EOF'
+  > import assert from 'node:assert/strict';
   > const { run } = await import(process.argv[2]);
-  > console.log(JSON.stringify([run(false), run(true)]));
+  > const result = [run(false), run(true)];
+  > assert.deepEqual(result, [[42, 42, 1], [-1, 42, 1]]);
+  > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [[42,42,1],[42,42,1]]
+  [[42,42,1],[-1,42,1]]
   $ node check.mjs ./_build/default/out/input.mjs
-  [[42,42,1],[42,42,1]]
+  [[42,42,1],[-1,42,1]]
