@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: retain calls when inlining would introduce dependencies unavailable
+  on the caller's module search path
+  ([#2309](https://github.com/melange-re/melange/pull/2309)).
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
