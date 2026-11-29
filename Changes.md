@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- compiler: preserve object identity of allocating constant arguments during inlining
+  ([#2307](https://github.com/melange-re/melange/pull/2307)).
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
