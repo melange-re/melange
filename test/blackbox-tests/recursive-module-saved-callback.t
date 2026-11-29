@@ -96,11 +96,12 @@ A callback saved during recursive module initialization must forward after initi
 The saved callback should use the initialized binary function; native OCaml returns 30.
 
   $ cat > check.mjs <<'EOF'
+  > import assert from 'node:assert/strict';
   > const { run } = await import(process.argv[2]);
-  > try { console.log(run()); }
-  > catch (error) { console.log(error.message); }
+  > assert.equal(run(), 30);
+  > console.log(run());
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  Undefined_recursive_module
+  30
   $ node check.mjs ./_build/default/out/input.mjs
-  Undefined_recursive_module
+  30
