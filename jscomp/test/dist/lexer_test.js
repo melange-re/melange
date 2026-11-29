@@ -30,8 +30,10 @@ function get_tokens(lex, str) {
   };
 }
 
+const partial_arg = Arith_lexer.lexeme;
+
 function f(param) {
-  return get_tokens(Arith_lexer.lexeme, param);
+  return get_tokens(partial_arg, param);
 }
 
 function from_tokens(lst) {
@@ -55,7 +57,7 @@ const lexer_suites_0 = [
   (function (param) {
     return {
       TAG: /* Eq */ 0,
-      _0: get_tokens(Arith_lexer.lexeme, "x + 3 + 4 + y"),
+      _0: f("x + 3 + 4 + y"),
       _1: {
         hd: {
           TAG: /* IDENT */ 1,

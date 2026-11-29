@@ -14604,10 +14604,11 @@ function module_item(env) {
             case /* VariableDeclaration */ 19 :
               names = Stdlib__List.fold_left((function (names, param) {
                 const id = param[1].id;
-                return Stdlib__List.fold_left(fold, names, {
+                let param$1 = {
                   hd: id,
                   tl: /* [] */ 0
-                });
+                };
+                return Stdlib__List.fold_left(fold, names, param$1);
               }), /* [] */ 0, match$8._0.declarations);
               break;
             case /* ClassDeclaration */ 20 :

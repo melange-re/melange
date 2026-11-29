@@ -44,7 +44,7 @@ eq("File \"jscomp/test/a_filename_test.ml\", line 10, characters 5-12", [
   "/a/tmp.txt/subdir/file.txt"
 ]);
 
-eq("File \"jscomp/test/a_filename_test.ml\", line 22, characters 5-12", Ext_filename_test.node_relative_path(true, {
+eq("File \"jscomp/test/a_filename_test.ml\", line 22, characters 5-12", test({
   NAME: "File",
   VAL: "./a/b.c"
 }, {
@@ -52,7 +52,7 @@ eq("File \"jscomp/test/a_filename_test.ml\", line 22, characters 5-12", Ext_file
   VAL: "./a/u/g.c"
 }), "./u/g.c");
 
-eq("File \"jscomp/test/a_filename_test.ml\", line 27, characters 5-12", Ext_filename_test.node_relative_path(true, {
+eq("File \"jscomp/test/a_filename_test.ml\", line 27, characters 5-12", test({
   NAME: "File",
   VAL: "./a/b.c"
 }, {
@@ -60,7 +60,7 @@ eq("File \"jscomp/test/a_filename_test.ml\", line 27, characters 5-12", Ext_file
   VAL: "xxxghsoghos/ghsoghso/node_modules/buckle-stdlib/list.js"
 }), "buckle-stdlib/list.js");
 
-eq("File \"jscomp/test/a_filename_test.ml\", line 33, characters 5-12", Ext_filename_test.node_relative_path(true, {
+eq("File \"jscomp/test/a_filename_test.ml\", line 33, characters 5-12", test({
   NAME: "File",
   VAL: "./a/b.c"
 }, {
@@ -68,7 +68,7 @@ eq("File \"jscomp/test/a_filename_test.ml\", line 33, characters 5-12", Ext_file
   VAL: "xxxghsoghos/ghsoghso/node_modules//buckle-stdlib/list.js"
 }), "buckle-stdlib/list.js");
 
-eq("File \"jscomp/test/a_filename_test.ml\", line 39, characters 5-12", Ext_filename_test.node_relative_path(true, {
+eq("File \"jscomp/test/a_filename_test.ml\", line 39, characters 5-12", test({
   NAME: "File",
   VAL: "./a/b.c"
 }, {
@@ -76,7 +76,7 @@ eq("File \"jscomp/test/a_filename_test.ml\", line 39, characters 5-12", Ext_file
   VAL: "xxxghsoghos/ghsoghso/node_modules/./buckle-stdlib/list.js"
 }), "buckle-stdlib/list.js");
 
-eq("File \"jscomp/test/a_filename_test.ml\", line 45, characters 5-12", Ext_filename_test.node_relative_path(true, {
+eq("File \"jscomp/test/a_filename_test.ml\", line 45, characters 5-12", test({
   NAME: "File",
   VAL: "./a/c.js"
 }, {
@@ -84,7 +84,7 @@ eq("File \"jscomp/test/a_filename_test.ml\", line 45, characters 5-12", Ext_file
   VAL: "./a/b"
 }), "./b");
 
-eq("File \"jscomp/test/a_filename_test.ml\", line 50, characters 5-12", Ext_filename_test.node_relative_path(true, {
+eq("File \"jscomp/test/a_filename_test.ml\", line 50, characters 5-12", test({
   NAME: "File",
   VAL: "./a/c"
 }, {
@@ -92,7 +92,7 @@ eq("File \"jscomp/test/a_filename_test.ml\", line 50, characters 5-12", Ext_file
   VAL: "./a/b.js"
 }), "./b.js");
 
-eq("File \"jscomp/test/a_filename_test.ml\", line 55, characters 5-12", Ext_filename_test.node_relative_path(true, {
+eq("File \"jscomp/test/a_filename_test.ml\", line 55, characters 5-12", test({
   NAME: "Dir",
   VAL: "./a/"
 }, {
