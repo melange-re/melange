@@ -56,7 +56,12 @@ let init_mod (loc : string * int * int) (shape : shape) =
           if fn == forward then undef_module () else fn arg
         in
         set_field struct_ idx (Obj.repr forward)
-    | Lazy -> set_field struct_ idx (Obj.magic (lazy (undef_module ())))
+    | Lazy ->
+        let value = Obj.repr (lazy (undef_module ())) in
+        (* CamlinternalLazy resolves this on the placeholder's first force. *)
+        set_field value "LAZY_FORWARD"
+          (Obj.repr (fun[@u] () -> get_field struct_ idx));
+        set_field struct_ idx value
     | Class ->
         set_field struct_ idx
           (Obj.magic (*ref {!CamlinternalOO.dummy_class loc} *)
@@ -82,8 +87,8 @@ let init_mod (loc : string * int * int) (shape : shape) =
 let update_mod (shape : shape) (o : Obj.t) (n : Obj.t) : unit =
   let rec aux (shape : shape) o n parent i =
     match shape with
-    | Function -> set_field parent i n
-    | Lazy | Class -> Caml_obj.update_dummy o n
+    | Function | Lazy -> set_field parent i n
+    | Class -> Caml_obj.update_dummy o n
     | Module comps ->
         for i = 0 to Array.length comps - 1 do
           let shape, name = comps.(i) in
