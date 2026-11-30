@@ -64,7 +64,18 @@ let field_flatten_get (tbl : Lam_id_kind.t Ident.Hashtbl.t) ~f v i
   | ImmutableBlock arr -> (
       match arr.(i) with
       | NA | Function _ | ImmutableBlock _ -> f ()
-      | SimpleForm l -> l
+      | SimpleForm
+          (( Lvar _ | Lconst _
+           | Lprim
+               {
+                 primitive = Pfield (_, Fld_module _);
+                 args = [ Lglobal_module _ ];
+                 _;
+               } ) as l) ->
+          l
+      (* A copied module field is a snapshot. Recursive initialization can
+         replace the original field before this block is read. *)
+      | SimpleForm _ -> f ()
       | exception _ -> f ())
   | Constant (Const_block (_, _, ls)) -> (
       match List.nth ls i with exception Failure _ -> f () | x -> Lam.const x)
