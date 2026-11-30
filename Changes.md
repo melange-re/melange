@@ -127,9 +127,12 @@ Unreleased
   and callee expressions of uncurried calls
   ([#2156](https://github.com/melange-re/melange/pull/2156),
   [#2157](https://github.com/melange-re/melange/pull/2157))
-- compiler: emit direct calls in more cases where function arity is known
+- compiler: use Lambda analysis to infer function and callback arities and emit
+  direct calls in more cases
+  ([#2191](https://github.com/melange-re/melange/pull/2191))
 - compiler: inline cross-module functor applications with closed arguments,
   including calls to functions from argument modules
+  ([#2191](https://github.com/melange-re/melange/pull/2191))
 
 
 7.0.1-55 2026-07-12
