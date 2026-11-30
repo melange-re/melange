@@ -647,7 +647,7 @@ let prim ~primitive:(prim : Lam_primitive.t) ~args ~loc : t =
                 Lprim
                   {
                     primitive = Pfield (pos, Fld_module { name = f1 });
-                    args = [ (Lglobal_module { id = v1; _ } | Lvar v1) ];
+                    args = [ Lglobal_module { id = v1; _ } ];
                     _;
                   }
                 :: args ) ->
@@ -660,14 +660,17 @@ let prim ~primitive:(prim : Lam_primitive.t) ~args ~loc : t =
               Lprim
                 {
                   primitive = Pfield (pos, Fld_module { name = f1 });
-                  args = [ ((Lglobal_module { id = v1; _ } | Lvar v1) as lam) ];
+                  args = [ (Lglobal_module { id = v1; _ } as lam) ];
                   _;
                 }
               :: args1 ) ->
               if pos = 0 && field1 = f1 && aux rest args1 v1 1 then lam
               else default ()
           | _ -> default ()
-          (* In this level, include is already expanded, so that
+          (* Only global modules have stable fields here. A local module can
+             be a recursive placeholder whose fields are replaced during
+             initialization; rebuilding it must preserve the copied values.
+             In this level, include is already expanded, so that
              {[
                { x0 : y0 ; x1 : y1 }
              ]}
