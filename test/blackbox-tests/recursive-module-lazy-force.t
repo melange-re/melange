@@ -122,10 +122,12 @@ Forcing an uninitialized recursive module's lazy callback must raise immediately
 The exception should prevent the effect after Lazy.force; native OCaml returns [1,0].
 
   $ cat > check.mjs <<'EOF'
+  > import assert from 'node:assert/strict';
   > const { result } = await import(process.argv[2]);
+  > assert.deepEqual(result, [1, 0]);
   > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [1,1]
+  [1,0]
   $ node check.mjs ./_build/default/out/input.mjs
-  [1,1]
+  [1,0]
