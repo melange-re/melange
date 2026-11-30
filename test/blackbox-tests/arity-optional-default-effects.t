@@ -77,7 +77,7 @@ Optional defaults and effects must run once when a labeled partial call is creat
         const n = _n;
         if (n === 0) {
           return function (param, param$1) {
-            return Curry._3(f, param, param$1, 20);
+            return Curry._1(f(param, param$1), 20);
           };
         }
         _n = n - 1 | 0;

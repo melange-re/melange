@@ -70,7 +70,7 @@ Saved partial callbacks must retain their arguments when recursion swaps callbac
         }
         const pending = Curry._1(f, state.contents);
         const next = function (param) {
-          return Curry._1(saved, undefined) + Curry._1(pending, 10) | 0;
+          return saved() + Curry._1(pending, 10) | 0;
         };
         state.contents = state.contents + 1 | 0;
         _saved = next;
