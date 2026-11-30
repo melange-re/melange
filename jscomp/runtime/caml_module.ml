@@ -50,7 +50,12 @@ let init_mod (loc : string * int * int) (shape : shape) =
   let undef_module _ = raise (Undefined_recursive_module loc) in
   let rec loop (shape : shape) (struct_ : Obj.t) idx =
     match shape with
-    | Function -> set_field struct_ idx (Obj.magic undef_module)
+    | Function ->
+        let rec forward arg =
+          let fn : _ -> _ = Obj.obj (get_field struct_ idx) in
+          if fn == forward then undef_module () else fn arg
+        in
+        set_field struct_ idx (Obj.repr forward)
     | Lazy -> set_field struct_ idx (Obj.magic (lazy (undef_module ())))
     | Class ->
         set_field struct_ idx
