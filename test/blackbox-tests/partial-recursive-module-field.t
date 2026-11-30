@@ -75,8 +75,9 @@ Partial applications must capture recursive module fields before initialization 
           "value"
         ]]
     });
+    const partial_arg = B.value;
     const read = function (param) {
-      return force(B.value, param);
+      return force(partial_arg, param);
     };
     Caml_module.update_mod({
       TAG: /* Module */ 0,
@@ -84,7 +85,7 @@ Partial applications must capture recursive module fields before initialization 
           /* Function */ 0,
           "read"
         ]]
-    }, A, (force(B.value, undefined), {
+    }, A, (Curry._1(read, undefined), {
       read
     }));
     const value = {
@@ -121,10 +122,13 @@ Partial applications must capture recursive module fields before initialization 
 Native OCaml returns [-1,42]: the saved lazy retains its initialization exception.
 
   $ cat > check.mjs <<'EOF'
+  > import assert from 'node:assert/strict';
   > const { run } = await import(process.argv[2]);
-  > console.log(JSON.stringify(run(false)));
+  > const result = run(false);
+  > assert.deepEqual(result, [-1, 42]);
+  > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [42,42]
+  [-1,42]
   $ node check.mjs ./_build/default/out/input.mjs
-  [42,42]
+  [-1,42]

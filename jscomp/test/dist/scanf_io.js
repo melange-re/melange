@@ -61,7 +61,7 @@ function write_tscanf_data_file(fname, lines) {
 }
 
 function get_lines(fname) {
-  const ib = Stdlib__Scanf.Scanning.from_file(fname);
+  const ib = Curry._1(Stdlib__Scanf.Scanning.from_file, fname);
   const l = {
     contents: /* [] */ 0
   };
@@ -199,7 +199,7 @@ function add_digest_ib(ob, ib) {
 }
 
 function digest_file(fname) {
-  const ib = Stdlib__Scanf.Scanning.from_file(fname);
+  const ib = Curry._1(Stdlib__Scanf.Scanning.from_file, fname);
   const ob = Stdlib__Buffer.create(42);
   add_digest_ib(ob, ib);
   return Stdlib__Buffer.contents(ob);

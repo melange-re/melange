@@ -3516,10 +3516,11 @@ Mt.from_suites("Stdlib_56_test", {
                           }
                         }
                       }, Stdlib__List.of_seq(Stdlib__Seq.take(3, repeated)));
+                      const partial_arg = Stdlib__Seq.empty;
                       eq(/* [] */ 0, Stdlib__List.of_seq(function (param) {
-                        return Stdlib__Seq.cycle(Stdlib__Seq.empty, param);
+                        return Stdlib__Seq.cycle(partial_arg, param);
                       }));
-                      const partial_arg = Stdlib__List.to_seq({
+                      const partial_arg$1 = Stdlib__List.to_seq({
                         hd: 1,
                         tl: {
                           hd: 2,
@@ -3542,7 +3543,7 @@ Mt.from_suites("Stdlib_56_test", {
                           }
                         }
                       }, Stdlib__List.of_seq(Stdlib__Seq.take(5, (function (param) {
-                        return Stdlib__Seq.cycle(partial_arg, param);
+                        return Stdlib__Seq.cycle(partial_arg$1, param);
                       }))));
                       const calls = {
                         contents: 0
@@ -3603,8 +3604,10 @@ Mt.from_suites("Stdlib_56_test", {
                           }
                         }, range(Stdlib.min_int, Stdlib.min_int + 2 | 0));
                         eq(/* [] */ 0, range(Stdlib.max_int, Stdlib.min_int));
+                        const partial_arg = Stdlib.max_int;
+                        const partial_arg$1 = Stdlib.max_int;
                         const endpoint = function (param) {
-                          return Stdlib__Seq.ints_in_range(Stdlib.max_int, Stdlib.max_int, param);
+                          return Stdlib__Seq.ints_in_range(partial_arg$1, partial_arg, param);
                         };
                         eq({
                           hd: Stdlib.max_int,
@@ -4117,13 +4120,15 @@ Mt.from_suites("Stdlib_56_test", {
                                         const pp_sep = function (ppf, param) {
                                           Stdlib__Format.pp_print_string(ppf, ";");
                                         };
-                                        const partial_arg = pp_sep;
-                                        const pp_iarray = function (param, param$1) {
-                                          return Stdlib__Format.pp_print_iarray(partial_arg, Stdlib__Format.pp_print_int, param, param$1);
-                                        };
+                                        const partial_arg = Stdlib__Format.pp_print_int;
                                         const partial_arg$1 = pp_sep;
+                                        const pp_iarray = function (param, param$1) {
+                                          return Stdlib__Format.pp_print_iarray(partial_arg$1, partial_arg, param, param$1);
+                                        };
+                                        const partial_arg$2 = Stdlib__Format.pp_print_int;
+                                        const partial_arg$3 = pp_sep;
                                         const pp_dynarray = function (param, param$1) {
-                                          return Stdlib__Format.pp_print_dynarray(partial_arg$1, Stdlib__Format.pp_print_int, param, param$1);
+                                          return Stdlib__Format.pp_print_dynarray(partial_arg$3, partial_arg$2, param, param$1);
                                         };
                                         eq("1;2;3", Curry._2(Stdlib__Format.asprintf({
                                           TAG: /* Format */ 0,

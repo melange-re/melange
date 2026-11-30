@@ -29,8 +29,10 @@ const P = Caml_module.init_mod([
     ]]
 });
 
+const partial_arg = P.print;
+
 function print(a) {
-  Stdlib__Array.iter(P.print, a);
+  Stdlib__Array.iter(partial_arg, a);
 }
 
 Caml_module.update_mod({

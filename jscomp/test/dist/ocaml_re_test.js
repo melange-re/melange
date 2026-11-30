@@ -1083,7 +1083,7 @@ function split_at_match_rec(_l$p, _param) {
         case /* TMatch */ 2 :
           return [
             Stdlib__List.rev(l$p),
-            remove_matches(param.tl)
+            Curry._1(remove_matches, param.tl)
           ];
       }
     } else {
@@ -1260,7 +1260,7 @@ function delta_1(marks, c, next_cat, prev_cat, x, rem) {
         }
       }), y$p$1);
       const match = marks$p !== undefined ? [
-          remove_matches(y$p$1),
+          Curry._1(remove_matches, y$p$1),
           marks$p
         ] : [
           y$p$1,
@@ -1376,10 +1376,10 @@ function delta_seq(c, next_cat, prev_cat, kind, y, z, rem) {
     return tseq(kind, y, z, rem);
   }
   if (kind === "Longest") {
-    return tseq(kind, remove_matches(y), z, delta_1(marks, c, next_cat, prev_cat, z, rem));
+    return tseq(kind, Curry._1(remove_matches, y), z, delta_1(marks, c, next_cat, prev_cat, z, rem));
   }
   if (kind !== "First") {
-    return delta_1(marks, c, next_cat, prev_cat, z, tseq(kind, remove_matches(y), z, rem));
+    return delta_1(marks, c, next_cat, prev_cat, z, tseq(kind, Curry._1(remove_matches, y), z, rem));
   }
   const match = split_at_match_rec(/* [] */ 0, y);
   return tseq(kind, match[0], z, delta_1(marks, c, next_cat, prev_cat, z, tseq(kind, match[1], z, rem)));

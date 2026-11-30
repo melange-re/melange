@@ -28670,8 +28670,8 @@ function merge_row_fields(fi1, fi2) {
   let _r1 = /* [] */ 0;
   let _r2 = /* [] */ 0;
   let _pairs = /* [] */ 0;
-  let _fi1 = sort_row_fields(fi1);
-  let _fi2 = sort_row_fields(fi2);
+  let _fi1 = Curry._1(sort_row_fields, fi1);
+  let _fi2 = Curry._1(sort_row_fields, fi2);
   while (true) {
     const fi2$1 = _fi2;
     const fi1$1 = _fi1;
@@ -31311,7 +31311,7 @@ function get_univar_family(univar_pairs, univars) {
     if (cl2 && Stdlib__List.exists((function (param) {
         return Curry._2(mem$3, repr(param[0]), s);
       }), param[0])) {
-      return add_univars(s, cl2);
+      return Curry._2(add_univars, s, cl2);
     } else {
       return s;
     }
@@ -31395,7 +31395,7 @@ function univars_escape(env, univar_pairs, vl, ty) {
 function enter_poly(env, univar_pairs, t1, tl1, t2, tl2, f) {
   const old_univars = univar_pairs.contents;
   const known_univars = Stdlib__List.fold_left((function (s, param) {
-    return add_univars(s, param[0]);
+    return Curry._2(add_univars, s, param[0]);
   }), /* Empty */ 0, old_univars);
   const tl1$1 = Stdlib__List.map(repr, tl1);
   const tl2$1 = Stdlib__List.map(repr, tl2);
@@ -36913,7 +36913,7 @@ function match_class_declarations(env, patt_params, patt_type, subj_params, subj
         };
       }), param, param$1);
     };
-    return match_class_types(false, env, clty_params(patt_params, patt_type), clty_params(subj_params, subj_type));
+    return match_class_types(false, env, Curry._2(clty_params, patt_params, patt_type), Curry._2(clty_params, subj_params, subj_type));
   }
   catch (raw_r){
     const r = Caml_js_exceptions.internalToOCamlException(raw_r);
@@ -46863,7 +46863,7 @@ function tree_of_class_declaration(id, cl, rs) {
     TAG: /* Osig_class */ 0,
     _0: vir_flag,
     _1: id.name,
-    _2: Stdlib__List.map2(tree_of_class_param, params, class_variance(cl.cty_variance)),
+    _2: Stdlib__List.map2(tree_of_class_param, params, Curry._1(class_variance, cl.cty_variance)),
     _3: tree_of_class_type(true, params, cl.cty_type),
     _4: tree_of_rec(rs)
   };
@@ -46901,7 +46901,7 @@ function tree_of_cltype_declaration(id, cl, rs) {
     TAG: /* Osig_class_type */ 1,
     _0: virt,
     _1: id.name,
-    _2: Stdlib__List.map2(tree_of_class_param, params, class_variance(cl.clty_variance)),
+    _2: Stdlib__List.map2(tree_of_class_param, params, Curry._1(class_variance, cl.clty_variance)),
     _3: tree_of_class_type(true, params, cl.clty_type),
     _4: tree_of_rec(rs)
   };
@@ -64945,7 +64945,7 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
             };
           }
         } else {
-          sargs = spl$1.TAG === /* Ppat_tuple */ 4 && (constr.cstr_arity > 1 || explicit_arity(sp.ppat_attributes)) ? spl$1._0 : ({
+          sargs = spl$1.TAG === /* Ppat_tuple */ 4 && (constr.cstr_arity > 1 || Curry._1(explicit_arity, sp.ppat_attributes)) ? spl$1._0 : ({
               hd: sarg,
               tl: /* [] */ 0
             });
@@ -67140,7 +67140,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       let sargs$1;
       if (sarg !== undefined) {
         const sel = sarg.pexp_desc;
-        sargs$1 = sel.TAG === /* Pexp_tuple */ 8 && (constr.cstr_arity > 1 || explicit_arity(attrs)) ? sel._0 : ({
+        sargs$1 = sel.TAG === /* Pexp_tuple */ 8 && (constr.cstr_arity > 1 || Curry._1(explicit_arity, attrs)) ? sel._0 : ({
             hd: sarg,
             tl: /* [] */ 0
           });
@@ -73370,8 +73370,9 @@ function check_well_founded(env, loc, path, to_check, ty) {
       throw raw_exn$1;
     }
   };
+  const partial_arg = /* Empty */ 0;
   wrap_trace_gadt_instances(env, (function (param) {
-    return check(ty, /* Empty */ 0, param);
+    return check(ty, partial_arg, param);
   }), ty);
 }
 
@@ -73566,8 +73567,9 @@ function compute_variance(env, visited, vari, ty) {
           catch (raw_exn){
             const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
             if (exn.MEL_EXN_ID === Stdlib.Not_found) {
+              const partial_arg = Types_Variance.may_inv;
               return Stdlib__List.iter((function (param) {
-                return compute_variance_rec(Types_Variance.may_inv, param);
+                return compute_variance_rec(partial_arg, param);
               }), tl$1);
             }
             throw raw_exn;
@@ -73850,7 +73852,7 @@ function compute_variance_gadt(env, check, rloc, decl, param) {
       type_newtype_level: decl.type_newtype_level,
       type_loc: decl.type_loc,
       type_attributes: decl.type_attributes
-    }, add_false(tl));
+    }, Curry._1(add_false, tl));
   }
   const match = repr(ret_type_opt);
   const match$1 = match.desc;
@@ -73911,7 +73913,7 @@ function compute_variance_gadt(env, check, rloc, decl, param) {
       type_newtype_level: decl.type_newtype_level,
       type_loc: decl.type_loc,
       type_attributes: decl.type_attributes
-    }, add_false(tl));
+    }, Curry._1(add_false, tl));
   }
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
@@ -73970,7 +73972,7 @@ function compute_variance_decl(env, check, decl, rloc) {
   if (Stdlib__List.for_all((function (c) {
       return c.cd_res === undefined;
     }), tll$1)) {
-    return compute_variance_type(env, check, rloc, decl, Stdlib.$at(mn, add_false(Stdlib__List.flatten(Stdlib__List.map((function (c) {
+    return compute_variance_type(env, check, rloc, decl, Stdlib.$at(mn, Curry._1(add_false, Stdlib__List.flatten(Stdlib__List.map((function (c) {
       return c.cd_args;
     }), tll$1)))));
   }
@@ -73993,8 +73995,9 @@ function compute_variance_decl(env, check, decl, rloc) {
     return compute_variance_gadt(env, check, rloc, decl, param);
   }), tll$2);
   if (match) {
+    const partial_arg = Types_Variance.union;
     const varl = Stdlib__List.fold_left((function (param, param$1) {
-      return Stdlib__List.map2(Types_Variance.union, param, param$1);
+      return Stdlib__List.map2(partial_arg, param, param$1);
     }), match.hd, match.tl);
     return Stdlib__List.map((function (v) {
       if (Types_Variance.mem(/* Pos */ 4)(v) && Types_Variance.mem(/* Neg */ 5)(v)) {
@@ -74052,8 +74055,9 @@ function compute_variance_fixpoint(env, decls, required, _variances) {
         return compute_variance_decl(new_env, false, decl, param);
       };
     }), new_decls, required);
+    const partial_arg = Types_Variance.union;
     const new_variances$1 = Stdlib__List.map2((function (param, param$1) {
-      return Stdlib__List.map2(Types_Variance.union, param, param$1);
+      return Stdlib__List.map2(partial_arg, param, param$1);
     }), new_variances, variances);
     if (Caml_obj.caml_notequal(new_variances$1, variances)) {
       _variances = new_variances$1;
@@ -74120,7 +74124,7 @@ function compute_variance_decls(env, cldecls) {
       },
       {
         hd: [
-          add_injectivity(variance),
+          Curry._1(add_injectivity, variance),
           ci.ci_loc
         ],
         tl: param$1[1]
@@ -74892,7 +74896,7 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
   }), sdecl_list$1, decls);
   const required = Stdlib__List.map((function (sdecl) {
     return [
-      add_injectivity(Stdlib__List.map((function (prim) {
+      Curry._1(add_injectivity, Stdlib__List.map((function (prim) {
         return prim[1];
       }), sdecl.ptype_params)),
       sdecl.ptype_loc
@@ -75209,7 +75213,7 @@ function transl_type_extension(check_open, env, loc, styext) {
         } else {
           return false;
         }
-      }), type_variance, add_injectivity(Stdlib__List.map((function (prim) {
+      }), type_variance, Curry._1(add_injectivity, Stdlib__List.map((function (prim) {
         return prim[1];
       }), styext.ptyext_params))) ? /* [] */ 0 : ({
           hd: /* Variance */ 5,
@@ -75530,7 +75534,7 @@ function transl_with_constraint(env, id, row_path, orig_decl, sdecl) {
   const decl_type_private = decl$1.type_private;
   const decl_type_manifest = decl$1.type_manifest;
   const decl_type_variance = compute_variance_decl(env, false, decl$1, [
-    add_injectivity(Stdlib__List.map((function (prim) {
+    Curry._1(add_injectivity, Stdlib__List.map((function (prim) {
       return prim[1];
     }), sdecl.ptype_params)),
     sdecl.ptype_loc
@@ -78842,8 +78846,8 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
       return param[0];
     }), param);
   };
-  const l1 = names(priv_meths);
-  const l2 = names(pub_meths$p);
+  const l1 = Curry._1(names, priv_meths);
+  const l2 = Curry._1(names, pub_meths$p);
   const added = Stdlib__List.filter((function (x) {
     return Stdlib__List.mem(x, l1);
   }), l2);

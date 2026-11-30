@@ -373,6 +373,7 @@ const formatter_suites_1 = {
   hd: [
     "fmt_gen",
     (function (param) {
+      const partial_arg = Stdlib__Format.pp_print_int;
       return {
         TAG: /* Eq */ 0,
         _0: Curry._8(Stdlib__Format.asprintf($caret$caret({
@@ -443,7 +444,7 @@ const formatter_suites_1 = {
           },
           _1: "%S %03d %L %a"
         })), "32", 33, 33, "a", 33, 3, (function (param, param$1) {
-          return Stdlib__Format.pp_print_list(undefined, Stdlib__Format.pp_print_int, param, param$1);
+          return Stdlib__Format.pp_print_list(undefined, partial_arg, param, param$1);
         }), {
           hd: 1,
           tl: {
