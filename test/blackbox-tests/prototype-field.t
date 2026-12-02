@@ -47,21 +47,21 @@ Integer and object payloads must survive construction, updates, copies and cycle
   
   function make(p) {
     return {
-      __proto__: p,
+      ["__proto__"]: p,
       other: 1
     };
   }
   
   function update(r, p) {
     return {
-      __proto__: p,
+      ["__proto__"]: p,
       other: r.other
     };
   }
   
   function preserve(r) {
     return {
-      __proto__: r.__proto__,
+      ["__proto__"]: r.__proto__,
       other: 2
     };
   }
@@ -70,8 +70,10 @@ Integer and object payloads must survive construction, updates, copies and cycle
   
   function cycle(p) {
     let n = {};
-    n.next = n;
-    n.__proto__ = p;
+    Caml_obj.update_dummy(n, {
+      next: n,
+      ["__proto__"]: p
+    });
     return n;
   }
   
@@ -88,7 +90,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
       tmp = r.__proto__;
     }
     return {
-      __proto__: tmp,
+      ["__proto__"]: tmp,
       other: r.other
     };
   }
@@ -97,7 +99,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
     let n = {};
     Caml_obj.update_dummy(n, {
       next: n,
-      __proto__: id(p)
+      ["__proto__"]: id(p)
     });
     return n;
   }
@@ -114,7 +116,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
   
   function repeated(r, first, last) {
     return overwrite({
-      __proto__: r.__proto__,
+      ["__proto__"]: r.__proto__,
       other: 2
     }, first, last);
   }
@@ -125,7 +127,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
   
   function optional(param) {
     return {
-      __proto__: undefined,
+      ["__proto__"]: undefined,
       q: 1
     };
   }
@@ -140,22 +142,29 @@ Integer and object payloads must survive construction, updates, copies and cycle
   
   function self(param) {
     let n = {};
-    n.next = n;
-    n.__proto__ = n;
+    Caml_obj.update_dummy(n, {
+      next: n,
+      ["__proto__"]: n
+    });
     return n;
   }
   
   function cycle_none(param) {
     let n = {};
-    n.next = n;
-    n.__proto__ = undefined;
+    Caml_obj.update_dummy(n, {
+      next: n,
+      ["__proto__"]: undefined
+    });
     return n;
   }
   
   function inline_constant(param) {
     let n = {};
-    n.next = n;
-    n.__proto__ = 4;
+    Caml_obj.update_dummy(n, {
+      TAG: /* Inline */ 0,
+      next: n,
+      ["__proto__"]: 4
+    });
     return n;
   }
   
@@ -164,7 +173,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
     Caml_obj.update_dummy(n, {
       TAG: /* Inline */ 0,
       next: n,
-      __proto__: id(5)
+      ["__proto__"]: id(5)
     });
     return n;
   }
@@ -172,14 +181,14 @@ Integer and object payloads must survive construction, updates, copies and cycle
   function tagged(param) {
     let n = {};
     Caml_obj.update_dummy(n, {
-      __proto__: /* First */ 0,
+      ["__proto__"]: /* First */ 0,
       next: n
     });
     return n;
   }
   
   const constant = {
-    __proto__: 5,
+    ["__proto__"]: 5,
     other: 1
   };
   
@@ -251,43 +260,44 @@ Integer and object payloads must survive construction, updates, copies and cycle
   > check('getter copy', m.duplicate(getter), 7);
   > console.log('reads', reads, 'array', JSON.stringify(m.duplicate([1,2])));
   > JS
-  constant false false true false
-  make false false true false
-  update false false true false
-  try false false true false
-  catch false false true false
+  constant true true true true
+  make true true true true
+  update true true true true
+  try true true true true
+  catch true true true true
   calls 2
-  preserve false false true false
-  duplicate false false true false
-  cycle false false true false
-  cycle intact true next
-  backpatched false false true false
-  cycle intact true next
-  make false true false false
-  update false true false false
-  try false true false false
-  catch false true false false
+  preserve true true true true
+  duplicate true true true true
+  cycle true true true true
+  cycle intact true next,__proto__
+  backpatched true true true true
+  cycle intact true next,__proto__
+  make true true true true
+  update true true true true
+  try true true true true
+  catch true true true true
   calls 2
-  preserve false true false false
-  duplicate false true false false
-  cycle false true false false
-  cycle intact true next
-  backpatched false false true false
-  cycle intact true next,marker
-  repeated false true false false
+  preserve true true true true
+  duplicate true true true true
+  cycle true true true true
+  cycle intact true next,__proto__
+  backpatched true true true true
+  cycle intact true next,__proto__
+  repeated true true true true
   snapshot true source intact true
-  repeated_copy false true false false
+  repeated_copy true true true true
   snapshot true source intact true
-  self TypeError
-  cycle_none false false true false
+  self true true true true
   cycle intact true
-  inline_constant false false true false
+  cycle_none true true true true
   cycle intact true
-  inline_computed false false true false
+  inline_constant true true true true
   cycle intact true
-  tagged false false true false
+  inline_computed true true true true
   cycle intact true
-  getter copy false false true false
+  tagged true true true true
+  cycle intact true
+  getter copy true true true true
   reads 1 array [1,2]
 
 Optional OCaml record fields remain present, including when their value is None.
@@ -300,10 +310,10 @@ Optional OCaml record fields remain present, including when their value is None.
   >   console.log(Object.hasOwn(r, '__proto__'), m.read_optional(r) === value, Object.getPrototypeOf(r) === Object.prototype);
   > }
   > JS
-  false false true
-  false false true
-  false true false
-  false false false
+  true true true
+  true true true
+  true true true
+  true true true
 
 Omitting __proto__ through jsProperties cannot preserve ordinary field semantics.
 The missing field must not read Object.prototype or invoke its inherited setter.
@@ -318,31 +328,11 @@ The missing field must not read Object.prototype or invoke its inherited setter.
   > let write r p = pSet r p
   > ML
   $ if melc -ppx melppx -alert -unprocessed -o _build/default/out/optional.js optional.ml; then cat _build/default/out/optional.js; fi
-  // Generated by Melange
-  'use strict';
-  
-  const Caml_option = require("melange.js/caml_option.js");
-  
-  function make(param) {
-    return {
-      q: 1
-    };
-  }
-  
-  function read(r) {
-    return Caml_option.undefined_to_opt(r.__proto__);
-  }
-  
-  function write(r, p) {
-    r.__proto__ = p;
-  }
-  
-  module.exports = {
-    make,
-    read,
-    write,
-  }
-  /* No side effect */
+  File "optional.ml", line 2, characters 2-63:
+  2 |   mutable p : int option [@mel.optional] [@mel.as "__proto__"];
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: jsProperties cannot omit an optional `__proto__` field; use a regular
+         option-valued field instead
   $ if test -f _build/default/out/optional.js; then node <<'JS'
   > const m = require('./_build/default/out/optional.js');
   > const r = m.make();
@@ -351,8 +341,6 @@ The missing field must not read Object.prototype or invoke its inherited setter.
   > console.log('written', Object.hasOwn(r, '__proto__'), m.read(r) === 5, Object.getPrototypeOf(r) === Object.prototype);
   > JS
   > fi
-  missing false false
-  written false false true
 
 An explicit field alias must be used verbatim by the derived constructor.
 Without mel.optional, passing None must create the ordinary option-valued field.
@@ -371,7 +359,7 @@ Without mel.optional, passing None must create the ordinary option-valued field.
   
   function make(param) {
     return {
-      __proto: undefined,
+      ["__proto__"]: undefined,
       q: 1
     };
   }
@@ -397,8 +385,8 @@ Without mel.optional, passing None must create the ordinary option-valued field.
   > m.write(r, 5);
   > console.log('some', Object.hasOwn(r, '__proto__'), m.read(r) === 5, Object.getPrototypeOf(r) === Object.prototype);
   > JS
-  none false false
-  some false false true
+  none true true
+  some true true true
 
 Extensible inline records must preserve their own property during backpatching.
 
@@ -422,7 +410,7 @@ Extensible inline records must preserve their own property during backpatching.
     Caml_obj.update_dummy(n, {
       MEL_EXN_ID: $$Node,
       next: n,
-      __proto__: p
+      ["__proto__"]: p
     });
     return n;
   }
@@ -438,4 +426,4 @@ Extensible inline records must preserve their own property during backpatching.
   > const n = make(7);
   > console.log(n.next === n, Object.hasOwn(n, "__proto__"), n.__proto__ === 7, Object.getPrototypeOf(n) === Object.prototype);
   > JS
-  true false false true
+  true true true true
