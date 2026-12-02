@@ -704,12 +704,37 @@ module Mapper = struct
                 match inline_literal pvb_expr with
                 | Some (pval_type, ffi) ->
                     succeed attr pvb_attributes;
-                    {
-                      str with
-                      pstr_desc =
-                        Pstr_primitive
-                          (pval_ffi ~pval_name ~pval_type ~pval_loc:pvb_loc ffi);
-                    }
+                    let primitive =
+                      {
+                        str with
+                        pstr_desc =
+                          Pstr_primitive
+                            (pval_ffi ~pval_name ~pval_type ~pval_loc:pvb_loc ffi);
+                      }
+                    in
+                    (match pvb_constraint with
+                    | None -> primitive
+                    | Some _ ->
+                        (* Check the original constraint before exposing the
+                           constant primitive. The check emits no JavaScript. *)
+                        let loc = pvb_loc in
+                        let check =
+                          Ast_helper.Str.value ~loc Nonrecursive
+                            [
+                              {
+                                pvb_pat = Ast_helper.Pat.any ~loc ();
+                                pvb_expr;
+                                pvb_loc;
+                                pvb_attributes = [];
+                                pvb_constraint =
+                                  Option.map ~f:self#value_constraint
+                                    pvb_constraint;
+                              };
+                            ]
+                        in
+                        Ast_helper.Str.include_ ~loc
+                          (Ast_helper.Incl.mk ~loc
+                            (Ast_helper.Mod.structure ~loc [ check; primitive ])))
                 | None -> value_item ())
             | None -> value_item ())
         | Pstr_value (r, vbs) ->

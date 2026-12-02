@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: check inline constants against their declared types and preserve
+  type annotations and coercions on inlined bindings
+  ([#2329](https://github.com/melange-re/melange/pull/2329)).
+
 - compiler: reject function aliases in constructor externals after type expansion,
   while preserving zero-argument constructor values with abstract result types
   ([#2072](https://github.com/melange-re/melange/pull/2072),
