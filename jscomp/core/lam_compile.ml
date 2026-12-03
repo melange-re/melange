@@ -531,7 +531,8 @@ and compile_recursive_let :
           | _ -> Lam_iter.exists arg ~f:reads_recursive_binding
         in
         match block_tag Ident.Map.empty arg with
-        | Some tag_info when reads_recursive_binding arg ->
+        | Some tag_info
+          when reads_recursive_binding arg || has_eager_reference () ->
             (* Effects and local bindings before a block do not remove its
                need for a placeholder. Allocate before evaluating them. *)
             compile_into_dummy cxt id tag_info arg
