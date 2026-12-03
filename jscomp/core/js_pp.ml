@@ -218,42 +218,35 @@ let flush t () = flush t
 
 module Scope = struct
   type entry = { stamps : int Int.Map.t; next : int }
-  type t = entry String.Map.t
+  type t = { names : entry String.Map.t; raw_names : String.Set.t }
 
-  (* -- "name" --> int map -- stamp --> index suffix *)
-  let empty : t = String.Map.empty
+  let empty = { names = String.Map.empty; raw_names = String.Set.empty }
+  let reserve_raw raw_names = { empty with raw_names }
 
-  let add_ident ~mangled:name (stamp : int) (cxt : t) : int * t =
-    match String.Map.find_opt name cxt with
+  let add_ident ~generated ~mangled:name stamp cxt =
+    let entry =
+      match String.Map.find_opt name cxt.names with
+      | Some entry -> entry
+      | None -> { stamps = Int.Map.empty; next = 0 }
+    in
+    match Int.Map.find_opt stamp entry.stamps with
+    | Some i -> (i, cxt)
     | None ->
-        ( 0,
-          String.Map.add ~key:name
-            ~data:
-              {
-                stamps = Int.Map.add ~key:stamp ~data:0 Int.Map.empty;
-                next = 1;
-              }
-            cxt )
-    | Some entry -> (
-        match Int.Map.find_opt stamp entry.stamps with
-        | None ->
-            let rec available i =
-              (* A raw global can already have the spelling of a generated
-                 suffix, for example [i_finish$1]. *)
-              if String.Map.mem (name ^ "$" ^ string_of_int i) cxt then
-                available (i + 1)
-              else i
-            in
-            let v = available entry.next in
-            ( v,
-              String.Map.add ~key:name
-                ~data:
-                  {
-                    stamps = Int.Map.add ~key:stamp ~data:v entry.stamps;
-                    next = v + 1;
-                  }
-                cxt )
-        | Some i -> (i, cxt))
+        let rec available i =
+          let candidate =
+            if i = 0 then name else name ^ "$" ^ string_of_int i
+          in
+          if
+            (i <> 0 && String.Map.mem candidate cxt.names)
+            || ((generated || i <> 0) && String.Set.mem candidate cxt.raw_names)
+          then available (i + 1)
+          else i
+        in
+        let i = available entry.next in
+        let entry =
+          { stamps = Int.Map.add ~key:stamp ~data:i entry.stamps; next = i + 1 }
+        in
+        (i, { cxt with names = String.Map.add ~key:name ~data:entry cxt.names })
 
   (*
    same as {!Js_dump.ident} except it generates a string instead of doing the printing
@@ -290,7 +283,10 @@ module Scope = struct
     match Ident.Mangled.of_ident id with
     | Reserved name -> (name, cxt)
     | Mangled name ->
-        let i, new_cxt = add_ident ~mangled:name (Ident.stamp id) cxt in
+        let i, new_cxt =
+          add_ident ~generated:(Ident.is_generated id) ~mangled:name
+            (Ident.stamp id) cxt
+        in
         ((if i == 0 then name else name ^ "$" ^ string_of_int i), new_cxt)
 
   let ident (cxt : t) f (id : Ident.t) : t =
@@ -310,17 +306,24 @@ module Scope = struct
 
   let merge (cxt : t) (set : Ident.Set.t) =
     Ident.Set.fold set ~init:cxt ~f:(fun ident acc ->
-        snd (add_ident ~mangled:(scope_name ident) (Ident.stamp ident) acc))
+        snd
+          (add_ident ~generated:(Ident.is_generated ident)
+             ~mangled:(scope_name ident) (Ident.stamp ident) acc))
 
   (* Assume that all idents are already in [scope]
      so both [param/0] and [param/1] are in idents, we don't need
      update twice,  once is enough *)
   let sub_scope (scope : t) (idents : Ident.Set.t) : t =
-    Ident.Set.fold idents ~init:empty ~f:(fun id acc ->
+    Ident.Set.fold idents ~init:{ empty with raw_names = scope.raw_names }
+      ~f:(fun id acc ->
         let mangled = scope_name id in
-        match String.Map.find_opt mangled scope with
+        match String.Map.find_opt mangled scope.names with
         | None -> assert false
         | Some entry ->
-            if String.Map.mem mangled acc then acc
-            else String.Map.add ~key:mangled ~data:entry acc)
+            if String.Map.mem mangled acc.names then acc
+            else
+              {
+                acc with
+                names = String.Map.add ~key:mangled ~data:entry acc.names;
+              })
 end

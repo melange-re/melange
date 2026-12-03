@@ -52,8 +52,8 @@ The source binding y must remain accessible to raw code as well.
   
   function bound(param) {
     let count = 0;
-    for (let i = 0, i_finish = (i_finish()
-      ); i <= i_finish; ++i) {
+    for (let i = 0, i_finish$1 = (i_finish()
+      ); i <= i_finish$1; ++i) {
       count = count + 1 | 0;
     }
     return count;
@@ -61,7 +61,7 @@ The source binding y must remain accessible to raw code as well.
   
   function body(n) {
     let count = 0;
-    for (let j = 0, j_finish = n; j <= j_finish; ++j) {
+    for (let j = 0, j_finish$1 = n; j <= j_finish$1; ++j) {
       count = count + (j_finish()
       ) | 0;
     }
@@ -70,8 +70,8 @@ The source binding y must remain accessible to raw code as well.
   
   function global_read(param) {
     let count = 0;
-    for (let g = 0, g_finish = (g_finish()
-      ); g <= g_finish; ++g) {
+    for (let g = 0, g_finish$1 = (g_finish()
+      ); g <= g_finish$1; ++g) {
       count = count + 1 | 0;
     }
     return count;
@@ -79,8 +79,8 @@ The source binding y must remain accessible to raw code as well.
   
   function imported(param) {
     let count = 0;
-    for (let n = 0, n_finish = (n_finish()
-      ); n <= n_finish; ++n) {
+    for (let n = 0, n_finish$1 = (n_finish()
+      ); n <= n_finish$1; ++n) {
       count = count + 1 | 0;
     }
     return count;
@@ -97,7 +97,7 @@ The source binding y must remain accessible to raw code as well.
   
   function opaque(param) {
     let count = 0;
-    for (let n = 0, n_finish = Raw_lib.opaque(); n <= n_finish; ++n) {
+    for (let n = 0, n_finish$1 = Raw_lib.opaque(); n <= n_finish$1; ++n) {
       count = count + 1 | 0;
     }
     return count;
@@ -119,10 +119,10 @@ The source binding y must remain accessible to raw code as well.
   > for (const name of ['bound','body','global_read','imported','opaque']) {try {console.log(name,m[name](2));}catch(e){console.log(name,e.name);}}
   > console.log('source',...m.source(3));
   > JS
-  bound ReferenceError
-  body TypeError
-  global_read ReferenceError
-  imported ReferenceError
+  bound 3
+  body 3
+  global_read 3
+  imported 3
   opaque 3
   source 4 4
 
@@ -157,8 +157,8 @@ must avoid raw names, while ordinary source parameters keep their spelling.
   
   function escaped(param) {
     let n = 0;
-    for (let i = 0, i_finish = (\u0069_finish()
-      ); i <= i_finish; ++i) {
+    for (let i = 0, i_finish$2 = (\u0069_finish()
+      ); i <= i_finish$2; ++i) {
       n = n + 1 | 0;
     }
     return n;
@@ -166,8 +166,8 @@ must avoid raw names, while ordinary source parameters keep their spelling.
   
   function codepoint(param) {
     let n = 0;
-    for (let i = 0, i_finish = (\u{69}_finish()
-      ); i <= i_finish; ++i) {
+    for (let i = 0, i_finish$2 = (\u{69}_finish()
+      ); i <= i_finish$2; ++i) {
       n = n + 1 | 0;
     }
     return n;
@@ -175,8 +175,8 @@ must avoid raw names, while ordinary source parameters keep their spelling.
   
   function suffixed(param) {
     let n = 0;
-    for (let i = 0, i_finish = (i_finish() + i_finish$1() - 2
-      ); i <= i_finish; ++i) {
+    for (let i = 0, i_finish$2 = (i_finish() + i_finish$1() - 2
+      ); i <= i_finish$2; ++i) {
       n = n + 1 | 0;
     }
     return n;
@@ -184,8 +184,8 @@ must avoid raw names, while ordinary source parameters keep their spelling.
   
   function unicode(param) {
     let n = 0;
-    for (let i = 0, i_finish = (π()
-      ); i <= i_finish; ++i) {
+    for (let i = 0, i_finish$2 = (π()
+      ); i <= i_finish$2; ++i) {
       n = n + 1 | 0;
     }
     return n;
@@ -200,27 +200,27 @@ must avoid raw names, while ordinary source parameters keep their spelling.
   }
   
   function temporary(x) {
-    let tmp;
+    let tmp$1;
     switch (x) {
       case 0 :
-        tmp = 1;
+        tmp$1 = 1;
         break;
       case 1 :
-        tmp = 3;
+        tmp$1 = 3;
         break;
       case 2 :
-        tmp = 5;
+        tmp$1 = 5;
         break;
       case 3 :
-        tmp = 7;
+        tmp$1 = 7;
         break;
       case 4 :
-        tmp = 9;
+        tmp$1 = 9;
         break;
       default:
-        tmp = 11;
+        tmp$1 = 11;
     }
-    return tmp + (tmp()
+    return tmp$1 + (tmp()
     ) | 0;
   }
   
@@ -250,10 +250,10 @@ must avoid raw names, while ordinary source parameters keep their spelling.
   > }
   > console.log('source parameter',...m.source(3));
   > JS
-  escaped ReferenceError
-  codepoint ReferenceError
-  suffixed ReferenceError
+  escaped 3
+  codepoint 3
+  suffixed 3
   unicode 3
-  temporary TypeError
+  temporary 45
   literal 3
   source parameter 3 4

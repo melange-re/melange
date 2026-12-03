@@ -2,8 +2,10 @@ Unreleased
 ----------
 
 - compiler: prevent local bindings and generated loop temporaries from
-  shadowing JavaScript globals, including dotted paths and suffixed names
-  ([#2242](https://github.com/melange-re/melange/pull/2242)).
+  shadowing JavaScript globals and raw-code identifiers, including escaped
+  names, dotted paths and suffixed names
+  ([#2242](https://github.com/melange-re/melange/pull/2242),
+  [#2248](https://github.com/melange-re/melange/pull/2248)).
 
 - compiler: evaluate nonconstant for-loop bounds once before iteration,
   preserving snapshots of mutable references and foreign bindings
