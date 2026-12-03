@@ -18,7 +18,9 @@ Each pair below should agree; main incorrectly uses structural equality.
   
   const Caml_obj = require("melange.js/caml_obj.js");
   
-  const same = Caml_obj.caml_equal;
+  function same(a, b) {
+    return Caml_obj.caml_compare(a, b) === 0;
+  }
   
   function different(a, b) {
     return Caml_obj.caml_compare(a, b) !== 0;
@@ -41,10 +43,10 @@ Each pair below should agree; main incorrectly uses structural equality.
   >   ['negative', -1, -1], ['string', 'x', 'x'], ['bool', true, false]
   > ]) console.log(name, m.same(a,b), m.runtime(a,b) === 0, m.different(a,b), m.runtime(a,b) !== 0);
   > JS
-  NaN false true false false
-  record NaN false true false false
-  array NaN false true false false
-  nested NaN false true false false
+  NaN true true false false
+  record NaN true true false false
+  array NaN true true false false
+  nested NaN true true false false
   record true true false false
   array false false true true
   negative true true false false
@@ -76,7 +78,7 @@ Primitive comparisons and signed constants must keep their existing folding.
   
   function ops(a, b) {
     return [
-      Caml_obj.caml_equal(a, b),
+      Caml_obj.caml_compare(a, b) === 0,
       Caml_obj.caml_compare(a, b) !== 0,
       Caml_obj.caml_compare(a, b) < 0,
       Caml_obj.caml_compare(a, b) > 0,
@@ -177,8 +179,8 @@ Primitive comparisons and signed constants must keep their existing folding.
   array order 010101 010101
   none 100011 100011
   nested options 100011 100011
-  some NaN 000011 100011
-  NaN 000011 100011
+  some NaN 100011 100011
+  NaN 100011 100011
   NaN/1 011010 011010
   1/NaN 010101 010101
   floats 011010 011010
