@@ -60,6 +60,33 @@ let extract_file_comments (x : J.deps_program) =
   let comments, new_block = extract_block_comments [] x.program.block in
   (comments, { x with program = { x.program with block = new_block } })
 
+let initial_scope (x : J.program) =
+  let names = ref String.Set.empty in
+  let seen = ref String.Set.empty in
+  let super = Js_record_iter.super in
+  let collect =
+    {
+      super with
+      expression =
+        (fun self e ->
+          match e.J.expression_desc with
+          | Raw_js_code { code; code_info } ->
+              let code =
+                match code_info with
+                | Exp _ -> "(" ^ code ^ "\n)"
+                | Stmt _ -> code
+              in
+              if not (String.Set.mem code !seen) then (
+                seen := String.Set.add code !seen;
+                names :=
+                  String.Set.union !names
+                    (Melange_ffi.Js_raw_identifiers.collect code))
+          | _ -> super.expression self e);
+    }
+  in
+  collect.block collect x.block;
+  Js_pp.Scope.reserve_raw !names
+
 let program ~output_dir ~package_info ~output_info f cxt (x : J.program) =
   P.at_least_two_lines f;
   let cxt =
@@ -71,7 +98,7 @@ let program ~output_dir ~package_info ~output_info f cxt (x : J.program) =
 let dump_program ~output_dir ~package_info ~output_info (x : J.program) oc =
   ignore
     (program ~output_dir ~package_info ~output_info (P.from_fd oc)
-       Js_pp.Scope.empty x)
+       (initial_scope x) x)
 
 let modules ~output_dir ~package_info ~output_info (x : J.deps_program) =
   List.filter_map x.modules ~f:(fun (x : Lam_module_ident.t) ->
@@ -94,14 +121,14 @@ let node_program ~output_dir ~package_info ~output_info f (x : J.deps_program) =
   P.string f L.strict_directive;
   P.newline f;
   let cxt =
-    Js_dump_import_export.requires Js_pp.Scope.empty f
+    Js_dump_import_export.requires (initial_scope x.program) f
       (modules ~package_info ~output_info ~output_dir x)
   in
   program ~output_dir ~package_info ~output_info f cxt x.program
 
 let es6_program ~package_info ~output_info ~output_dir f (x : J.deps_program) =
   let cxt =
-    Js_dump_import_export.imports Js_pp.Scope.empty f
+    Js_dump_import_export.imports (initial_scope x.program) f
       (modules ~package_info ~output_info ~output_dir x)
   in
   let () = P.at_least_two_lines f in

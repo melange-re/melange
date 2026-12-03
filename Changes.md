@@ -2,8 +2,10 @@ Unreleased
 ----------
 
 - compiler: prevent local bindings and generated loop temporaries from
-  shadowing JavaScript globals, including dotted paths and suffixed names
-  ([#2242](https://github.com/melange-re/melange/pull/2242)).
+  shadowing JavaScript globals and raw-code identifiers, including escaped
+  names, dotted paths and suffixed names
+  ([#2242](https://github.com/melange-re/melange/pull/2242),
+  [#2248](https://github.com/melange-re/melange/pull/2248)).
 
 - compiler: normalize integer remainder to signed int32, avoiding negative
   zero in `int` and `Int32` results while preserving float remainder
