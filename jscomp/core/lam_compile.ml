@@ -330,7 +330,7 @@ and compile_recursive_let :
     (id : Ident.t)
     (arg : Lam.t)
   ->
-    let has_eager_reference =
+    let has_eager_reference () =
       List.exists all_bindings ~f:(fun (other_id, other_arg) ->
           (not (Ident.same other_id id))
           && hit_variable_outside_functions id other_arg)
@@ -396,7 +396,7 @@ and compile_recursive_let :
             ~no_effects:(lazy (Lam_analysis.no_side_effects arg)),
           [] )
     | Lprim { primitive = Pmakeblock (_, _, _); args; _ }
-      when args_either_function_or_const args && not has_eager_reference ->
+      when args_either_function_or_const args && not (has_eager_reference ()) ->
         (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
         (* case of lazy blocks, treat it as usual *)
     | Lprim
@@ -480,16 +480,46 @@ and compile_recursive_let :
                fun _-> print_endline "hey"; v ()
          ]}
       *)
-        let rec block_tag : Lam.t -> Lam.Tag_info.t option = function
+        let rec block_tag copies (lam : Lam.t) =
+          match lam with
+          | Llet (_, copy, Lprim { primitive = Pduprecord _; _ }, body) ->
+              block_tag (Ident.Map.add ~key:copy ~data:None copies) body
+          | Llet (_, alias, Lvar source, body) when Ident.Map.mem source copies
+            ->
+              block_tag
+                (Ident.Map.add ~key:alias
+                   ~data:(Ident.Map.find source copies)
+                   copies)
+                body
+          | Lsequence
+              ( Lprim
+                  {
+                    primitive = Psetfield (index, Fld_record_set name);
+                    args = [ Lvar copy; _ ];
+                    _;
+                  },
+                body )
+            when Ident.Map.mem copy copies && name <> string_of_int index ->
+              (* A field whose runtime name differs from its array position
+                 proves this is an object record. Pduprecord itself does not
+                 retain the complete layout, so do not guess for numeric fields. *)
+              block_tag
+                (Ident.Map.add ~key:copy
+                   ~data:(Some (Lam.Tag_info.Blk_module [])) copies)
+                body
           | Lsequence (_, body)
           | Llet (_, _, _, body)
           | Lmutlet (_, _, body)
           | Lletrec (_, body)
           | Lprim { primitive = Psome_not_nest; args = [ body ]; _ } ->
-              block_tag body
+              block_tag copies body
           | Lprim { primitive = Pmakeblock (_, tag_info, _); _ }
           | Lconst (Const_block (_, tag_info, _)) ->
               Some tag_info
+          | Lvar id -> (
+              match Ident.Map.find_opt id copies with
+              | Some tag -> tag
+              | None -> None)
           | _ -> None
         in
         let rec reads_recursive_binding (arg : Lam.t) =
@@ -500,7 +530,7 @@ and compile_recursive_let :
               Ident.Set.mem id recursive_ids || reads_recursive_binding rhs
           | _ -> Lam_iter.exists arg ~f:reads_recursive_binding
         in
-        match block_tag arg with
+        match block_tag Ident.Map.empty arg with
         | Some tag_info when reads_recursive_binding arg ->
             (* Effects and local bindings before a block do not remove its
                need for a placeholder. Allocate before evaluating them. *)
