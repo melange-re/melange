@@ -78,7 +78,7 @@ Primitive comparisons and signed constants must keep their existing folding.
   
   function ops(a, b) {
     return [
-      Caml_obj.caml_equal(a, b),
+      Caml_obj.caml_compare(a, b) === 0,
       Caml_obj.caml_compare(a, b) !== 0,
       Caml_obj.caml_compare(a, b) < 0,
       Caml_obj.caml_compare(a, b) > 0,
@@ -179,8 +179,8 @@ Primitive comparisons and signed constants must keep their existing folding.
   array order 010101 010101
   none 100011 100011
   nested options 100011 100011
-  some NaN 000011 100011
-  NaN 000011 100011
+  some NaN 100011 100011
+  NaN 100011 100011
   NaN/1 011010 011010
   1/NaN 010101 010101
   floats 011010 011010
