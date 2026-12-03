@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: backpatch recursive object-record updates after copying their source,
+  preserving local and module-level cycles
+  ([#2171](https://github.com/melange-re/melange/pull/2171),
+  [#2175](https://github.com/melange-re/melange/pull/2175)).
+
 - compiler: evaluate nonconstant for-loop bounds once before iteration,
   preserving snapshots of mutable references and foreign bindings
   ([#2218](https://github.com/melange-re/melange/pull/2218),
