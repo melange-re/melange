@@ -163,7 +163,6 @@ function $great$great$eq(e, f) {
 }
 
 function map_opt(f, l) {
-  const f$1 = Curry.__1(f);
   let _acc = /* [] */ 0;
   let _l = l;
   while (true) {
@@ -172,7 +171,7 @@ function map_opt(f, l) {
     if (!l$1) {
       return Stdlib__List.rev(acc);
     }
-    const y = f$1(l$1.hd);
+    const y = Curry._1(f, l$1.hd);
     if (y === undefined) {
       return;
     }
@@ -187,19 +186,17 @@ function map_opt(f, l) {
 
 function list_any(f, e) {
   if (e.NAME === "List") {
-    let l = e.VAL;
-    const f$1 = Curry.__1(f);
-    let _l = l;
+    let _l = e.VAL;
     while (true) {
-      const l$1 = _l;
-      if (!l$1) {
+      const l = _l;
+      if (!l) {
         return;
       }
-      const res = f$1(l$1.hd);
+      const res = Curry._1(f, l.hd);
       if (res !== undefined) {
         return res;
       }
-      _l = l$1.tl;
+      _l = l.tl;
       continue;
     };
   }
@@ -208,24 +205,21 @@ function list_any(f, e) {
 
 function list_all(f, e) {
   if (e.NAME === "List") {
-    let acc = /* [] */ 0;
-    let l = e.VAL;
-    const f$1 = Curry.__1(f);
-    let _acc = acc;
-    let _l = l;
+    let _acc = /* [] */ 0;
+    let _l = e.VAL;
     while (true) {
-      const l$1 = _l;
-      const acc$1 = _acc;
-      if (!l$1) {
-        return Stdlib__List.rev(acc$1);
+      const l = _l;
+      const acc = _acc;
+      if (!l) {
+        return Stdlib__List.rev(acc);
       }
-      const tl = l$1.tl;
-      const y = f$1(l$1.hd);
+      const tl = l.tl;
+      const y = Curry._1(f, l.hd);
       if (y !== undefined) {
         _l = tl;
         _acc = {
           hd: Caml_option.valFromOption(y),
-          tl: acc$1
+          tl: acc
         };
         continue;
       }

@@ -1,8 +1,9 @@
 Unreleased
 ----------
 
-- compiler: normalize unknown callbacks once before repeated calls in loops
-  and recursive functions ([#2332](https://github.com/melange-re/melange/pull/2332))
+- compiler: normalize fresh callbacks passed at known local call sites before
+  their repeated use in loops and recursive functions
+  ([#2332](https://github.com/melange-re/melange/pull/2332))
 
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads

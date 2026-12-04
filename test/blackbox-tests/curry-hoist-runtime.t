@@ -77,26 +77,22 @@ saved partial applications, and mixed application arities.
   const Curry = require("melange.js/curry.js");
   
   function loop(f, n) {
-    const f$1 = Curry.__2(f);
     let acc = 0;
     for (let i = 1, i_finish = n; i <= i_finish; ++i) {
-      acc = f$1(acc, i);
+      acc = Curry._2(f, acc, i);
     }
     return acc;
   }
   
-  function fold(f, acc, param) {
-    const f$1 = Curry.__2(f);
-    let _acc = acc;
-    let _param = param;
+  function fold(f, _acc, _param) {
     while (true) {
-      const param$1 = _param;
-      const acc$1 = _acc;
-      if (!param$1) {
-        return acc$1;
+      const param = _param;
+      const acc = _acc;
+      if (!param) {
+        return acc;
       }
-      _param = param$1.tl;
-      _acc = f$1(acc$1, param$1.hd);
+      _param = param.tl;
+      _acc = Curry._2(f, acc, param.hd);
       continue;
     };
   }
@@ -118,22 +114,19 @@ saved partial applications, and mixed application arities.
     };
   }
   
-  function capture(f, n, saved) {
-    const f$1 = Curry.__1(f);
-    let _n = n;
-    let _saved = saved;
+  function capture(f, _n, _saved) {
     while (true) {
-      const saved$1 = _saved;
-      const n$1 = _n;
-      if (n$1 === 0) {
-        return saved$1;
+      const saved = _saved;
+      const n = _n;
+      if (n === 0) {
+        return saved;
       }
-      const pending = f$1(n$1);
+      const pending = Curry._1(f, n);
       const next = function (param) {
-        return Curry._1(saved$1, undefined) + Curry._1(pending, 10) | 0;
+        return Curry._1(saved, undefined) + Curry._1(pending, 10) | 0;
       };
       _saved = next;
-      _n = n$1 - 1 | 0;
+      _n = n - 1 | 0;
       continue;
     };
   }
@@ -148,9 +141,8 @@ saved partial applications, and mixed application arities.
   }
   
   function retry(f) {
-    const f$1 = Curry.__2(f);
     while (true) {
-      if (f$1(0, 0)) {
+      if (Curry._2(f, 0, 0)) {
         return;
       }
       continue;

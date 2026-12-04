@@ -22,6 +22,8 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. *)
 
-val hoist_curry : Lam.t -> Lam.t
+open Import
+
+val hoist_curry : export_idents:Ident.Set.t -> Lam.t -> Lam.t
 (** Must run after the last [alpha_conversion], so that every [App_na] call
     really has an unknown arity *)
