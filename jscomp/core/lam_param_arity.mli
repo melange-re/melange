@@ -22,4 +22,9 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. *)
 
+open Import
+
 val infer : Lam_stats.t -> Lam.t -> unit
+
+val local_parameter_arguments :
+  export_idents:Ident.Set.t -> Lam.t -> (Ident.t * Lam.t Nonempty_list.t) list
