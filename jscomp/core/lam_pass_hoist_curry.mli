@@ -25,5 +25,3 @@
 open Import
 
 val hoist_curry : export_idents:Ident.Set.t -> Lam.t -> Lam.t
-(** Must run after the last [alpha_conversion], so that every [App_na] call
-    really has an unknown arity *)
