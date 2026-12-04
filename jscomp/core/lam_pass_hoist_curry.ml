@@ -29,7 +29,7 @@ type call_position = Outside_loop | Inside_loop | Tail_inside_loop
 type usage =
   | Unused
   | Called of { arity : int; position : call_position }
-  | Escapes
+  | Blocked
 
 let hoist_curry ~export_idents lam =
   let stable_params =
@@ -60,47 +60,49 @@ let hoist_curry ~export_idents lam =
         else stable)
   in
   let normalization_plan ~binding_name params body =
-    let candidates =
+    match
       List.filter params ~f:(fun param -> Ident.Set.mem param stable_params)
-    in
-    match candidates with
+    with
     | [] -> None
-    | _ :: _ ->
+    | (_ :: _ as candidates) ->
         let self_name =
           match binding_name with
           | Some name when Lam_hit.hit_variable name body -> Some name
           | None | Some _ -> None
         in
-        let exception Self_escaped in
+        let exception Unsupported_self_use in
         let usages = Ident.Hashtbl.create 7 in
         List.iter candidates ~f:(fun param ->
             Ident.Hashtbl.replace usages ~key:param ~data:Unused);
-        let is_self_name id =
-          match self_name with Some name -> Ident.same id name | None -> false
-        in
+        let is_self_name id = Option.exists (Ident.same id) self_name in
         let outermost =
           match self_name with Some _ -> Tail_inside_loop | None -> Outside_loop
         in
-        let escape id =
-          if Ident.Hashtbl.mem usages id then
-            Ident.Hashtbl.replace usages ~key:id ~data:Escapes
+        let block id =
+          match Ident.Hashtbl.find_default usages id ~default:Blocked with
+          | Blocked -> ()
+          | Unused | Called _ ->
+              Ident.Hashtbl.replace usages ~key:id ~data:Blocked
         in
         let record_call id position args =
-          match Ident.Hashtbl.find_opt usages id with
-          | None | Some Escapes -> ()
-          | Some previous ->
+          match Ident.Hashtbl.find_default usages id ~default:Blocked with
+          | Blocked -> ()
+          | Unused ->
               let arity = List.length args in
-              match previous with
-              | Called call when call.arity = arity -> (
-                  match (call.position, position) with
-                  | Outside_loop, Outside_loop -> ()
-                  | _ ->
-                      Ident.Hashtbl.replace usages ~key:id
-                        ~data:(Called { arity; position = Inside_loop }))
-              | Unused when arity <= Js_runtime_modules.curry_max_arity ->
+              Ident.Hashtbl.replace usages ~key:id
+                ~data:
+                  (if arity <= Js_runtime_modules.curry_max_arity then
+                     Called { arity; position }
+                   else Blocked)
+          | Called { arity; position = previous }
+            when List.compare_length_with args ~len:arity = 0 -> (
+              match (previous, position) with
+              | Outside_loop, Outside_loop | Inside_loop, _ -> ()
+              | _ ->
                   Ident.Hashtbl.replace usages ~key:id
-                    ~data:(Called { arity; position })
-              | Unused | Called _ | Escapes -> escape id
+                    ~data:(Called { arity; position = Inside_loop }))
+          | Called _ ->
+              Ident.Hashtbl.replace usages ~key:id ~data:Blocked
         in
         let rec visit position (lam : Lam.t) =
           let visit_operand child =
@@ -110,8 +112,8 @@ let hoist_curry ~export_idents lam =
           in
           match lam with
           | Lvar id ->
-              if is_self_name id then raise_notrace Self_escaped;
-              escape id
+              if is_self_name id then raise_notrace Unsupported_self_use;
+              block id
           | Lapply
               {
                 ap_func =
@@ -119,26 +121,24 @@ let hoist_curry ~export_idents lam =
                     { ap_func = Lvar id; ap_info = { ap_status = App_na; _ }; _ };
                 ap_info = { ap_status = App_na; _ };
                 _;
-              }
-            when Ident.Hashtbl.mem usages id ->
-              escape id;
+              } ->
+              block id;
               Lam_iter.iter lam ~f:visit_operand
+          | Lapply { ap_func = Lvar id; ap_args; _ } when is_self_name id ->
+              if not (List.same_length params ap_args) then
+                raise_notrace Unsupported_self_use;
+              List.iter2 params ap_args ~f:(fun param (arg : Lam.t) ->
+                  match arg with
+                  | Lvar id when Ident.same id param -> ()
+                  | _ ->
+                      block param;
+                      visit_operand arg)
           | Lapply { ap_func = Lvar id; ap_args; ap_info } ->
-              if is_self_name id then (
-                if not (List.same_length ap_args params) then
-                  raise_notrace Self_escaped;
-                List.iter2 ap_args params ~f:(fun (arg : Lam.t) param ->
-                    match arg with
-                    | Lvar arg when Ident.same arg param -> ()
-                    | arg ->
-                        escape param;
-                        visit_operand arg))
-              else (
-                (match (ap_info.ap_status, ap_args) with
-                | App_na, _ :: _ :: _ -> record_call id position ap_args
-                | App_na, ([] | [ _ ]) | App_uncurry, _ -> escape id
-                | App_infer_full, _ -> ());
-                List.iter ap_args ~f:visit_operand)
+              (match (ap_info.ap_status, ap_args) with
+              | App_na, _ :: _ :: _ -> record_call id position ap_args
+              | App_na, ([] | [ _ ]) | App_uncurry, _ -> block id
+              | App_infer_full, _ -> ());
+              List.iter ap_args ~f:visit_operand
           | Lwhile _ -> Lam_iter.iter lam ~f:(visit Inside_loop)
           | Lfor (_, start, finish, _, body) ->
               visit_operand start;
@@ -182,15 +182,20 @@ let hoist_curry ~export_idents lam =
               Lam_iter.iter lam ~f:visit_operand
         in
         match visit outermost body with
-        | exception Self_escaped -> None
+        | exception Unsupported_self_use -> None
         | () ->
-            List.filter_map candidates ~f:(fun param ->
-                match Ident.Hashtbl.find usages param with
-                | Called { arity; position = Inside_loop } -> Some (param, arity)
-                | Called { position = Outside_loop | Tail_inside_loop; _ }
-                | Unused | Escapes -> None)
-            |> Nonempty_list.of_list
-            |> Option.map ~f:(fun callbacks -> (self_name, callbacks))
+            let adapters =
+              List.fold_right candidates ~init:Ident.Map.empty
+                ~f:(fun param adapters ->
+                  match Ident.Hashtbl.find usages param with
+                  | Called { arity; position = Inside_loop } ->
+                      Ident.Map.add adapters ~key:param
+                        ~data:(arity, Ident.rename param)
+                  | Called { position = Outside_loop | Tail_inside_loop; _ }
+                  | Unused | Blocked -> adapters)
+            in
+            if Ident.Map.is_empty adapters then None
+            else Some (self_name, adapters)
   in
   let rec transform (lam : Lam.t) : Lam.t =
     match lam with
@@ -204,47 +209,40 @@ let hoist_curry ~export_idents lam =
     let body =
       match normalization_plan ~binding_name params body with
       | None -> transform body
-      | Some (self_name, callbacks) ->
-          let replacements, adapters =
-            List.fold_right (Nonempty_list.to_list callbacks)
-              ~init:(Ident.Map.empty, [])
-              ~f:(fun (param, arity) (replacements, adapters) ->
-                let replacement = Ident.rename param in
-                ( Ident.Map.add replacements ~key:param ~data:replacement,
-                  (param, arity, replacement) :: adapters ))
-          in
-          let rec rewrite ~recursive_worker (lam : Lam.t) =
-            match lam with
-            | Lapply { ap_func = Lvar id; ap_args; ap_info } -> (
-                let apply callee args =
-                  Lam.apply (Lam.var callee) args
-                    { ap_info with ap_status = App_infer_full }
-                in
-                match (ap_info.ap_status, recursive_worker) with
-                | _, Some (name, worker) when Ident.same id name ->
-                    apply worker
-                      (List.fold_right2 params ap_args ~init:[]
-                         ~f:(fun param arg args ->
-                           if Ident.Map.mem param replacements then args
-                           else rewrite ~recursive_worker arg :: args))
-                | App_na, _ -> (
-                    match Ident.Map.find_opt id replacements with
-                    | Some replacement ->
-                        apply replacement
-                          (List.map ap_args ~f:(rewrite ~recursive_worker))
-                    | None -> Lam.inner_map lam (rewrite ~recursive_worker))
-                | (App_infer_full | App_uncurry), _ ->
-                    Lam.inner_map lam (rewrite ~recursive_worker))
-            | _ -> Lam.inner_map lam (rewrite ~recursive_worker)
+      | Some (self_name, adapters) ->
+          let rewrite ~recursive_worker body =
+            let rec visit (lam : Lam.t) =
+              match lam with
+              | Lapply { ap_func = Lvar id; ap_args; ap_info } -> (
+                  let apply callee args =
+                    Lam.apply (Lam.var callee) args
+                      { ap_info with ap_status = App_infer_full }
+                  in
+                  match (recursive_worker, ap_info.ap_status) with
+                  | Some (name, worker), _ when Ident.same id name ->
+                      apply worker
+                        (List.fold_right2 params ap_args ~init:[]
+                           ~f:(fun param arg args ->
+                             if Ident.Map.mem param adapters then args
+                             else visit arg :: args))
+                  | _, App_na -> (
+                      match Ident.Map.find_opt id adapters with
+                      | Some (_, replacement) ->
+                          apply replacement (List.map ap_args ~f:visit)
+                      | None -> Lam.inner_map lam visit)
+                  | _, (App_infer_full | App_uncurry) -> Lam.inner_map lam visit)
+              | _ -> Lam.inner_map lam visit
+            in
+            visit body |> transform
           in
           let body =
             match self_name with
-            | None -> transform (rewrite ~recursive_worker:None body)
+            | None -> rewrite ~recursive_worker:None body
             | Some name ->
                 let worker = Ident.rename name in
                 let kept =
                   List.filter params ~f:(fun param ->
-                      not (Ident.Map.mem param replacements))
+                      not (Ident.Map.mem param adapters))
                 in
                 let subst, worker_params =
                   List.fold_left_map kept ~init:Ident.Map.empty
@@ -256,7 +254,6 @@ let hoist_curry ~export_idents lam =
                 let worker_body =
                   Lam_subst.subst subst body
                   |> rewrite ~recursive_worker:(Some (name, worker))
-                  |> transform
                 in
                 let worker_fn =
                   Lam.function_ ~attr ~arity:(List.length worker_params)
@@ -270,12 +267,14 @@ let hoist_curry ~export_idents lam =
                        ap_status = App_infer_full;
                      })
           in
-          List.fold_right adapters ~init:body
-            ~f:(fun (param, arity, replacement) body ->
-              Lam.let_ StrictOpt replacement
-                (Lam_eta_conversion.unsafe_adjust_to_arity ~loc:Location.none
-                   ~to_:arity (Lam.var param))
-                body)
+          List.fold_right params ~init:body ~f:(fun param body ->
+              match Ident.Map.find_opt param adapters with
+              | None -> body
+              | Some (arity, replacement) ->
+                  Lam.let_ StrictOpt replacement
+                    (Lam_eta_conversion.unsafe_adjust_to_arity ~loc:Location.none
+                       ~to_:arity (Lam.var param))
+                    body)
     in
     Lam.function_ ~attr ~arity ~params ~body
   in
