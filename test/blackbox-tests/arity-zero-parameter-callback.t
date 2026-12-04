@@ -38,14 +38,11 @@ A zero-argument JavaScript function consumes one OCaml unit argument when adapti
   );
   
   function run(count) {
-    const f = Curry.__1(callback);
     let _n = count;
     while (true) {
       const n = _n;
       if (n === 0) {
-        return callCallback(function (param, param$1) {
-          return Curry._1(f(param), param$1);
-        });
+        return callCallback(Curry.__2(callback));
       }
       _n = n - 1 | 0;
       continue;

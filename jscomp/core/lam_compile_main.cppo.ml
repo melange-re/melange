@@ -179,7 +179,7 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
     |> _d "alpha_conversion"
     |>  Lam_pass_alpha_conversion.alpha_conversion meta
     |> _d "hoist_curry"
-    |> Lam_pass_hoist_curry.hoist_curry
+    |> Lam_pass_hoist_curry.hoist_curry ~export_idents:export_ident_sets
     |> _d  "before-simplify_lets"
     (* we should investigate a better way to put different passes : )*)
     |> Lam_pass_lets_dce.simplify_lets
