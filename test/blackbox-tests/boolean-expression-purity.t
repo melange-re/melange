@@ -9,6 +9,7 @@ Pure negations and conditionals should fold the array length; effectful operands
   > let pure_cond p = Array.length [|if p then 11 else 22|]
   > let effect_not () = Array.length [|not (tick ())|]
   > let effect_cond p = Array.length [|if p then (ignore (tick ()); 11) else 22|]
+  > let getter (o : < flag : bool > Js.t) = Array.length [|not o##flag|]
   > ML
   $ dune build @melange
   $ cat _build/default/out/run.js
@@ -32,22 +33,30 @@ Pure negations and conditionals should fold the array length; effectful operands
     return [p ? (tick(), 11) : 22].length;
   }
   
+  function getter(o) {
+    return [!o.flag].length;
+  }
+  
   module.exports = {
     pure_not,
     pure_cond,
     effect_not,
     effect_cond,
+    getter,
   }
   /* No side effect */
   $ node <<'JS'
   > const m = require('./_build/default/out/run.js');
   > global.tick = () => { console.log('tick'); return true; };
   > console.log(m.pure_not(true), m.pure_cond(false));
+  > console.log(m.getter({get flag() { console.log("getter"); return true; }}));
   > console.log(m.effect_not(), m.effect_cond(true), m.effect_cond(false));
   > global.tick = () => { throw new Error('tick'); };
   > try { m.effect_cond(true); } catch (e) { console.log(e.message); }
   > JS
   1 1
+  getter
+  1
   tick
   tick
   1 1 1
