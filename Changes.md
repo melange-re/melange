@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- PPX: reject invalid global FFI names and scope paths with located errors.
+  Module and receiver properties accept arbitrary names
+  ([#2208](https://github.com/melange-re/melange/pull/2208),
+  [#2210](https://github.com/melange-re/melange/pull/2210)).
+
 - PPX: report located errors for out-of-range `[@@mel.inline]` integers in
   implementations and interfaces instead of crashing
   ([#2204](https://github.com/melange-re/melange/pull/2204),

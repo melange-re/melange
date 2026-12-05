@@ -936,44 +936,6 @@ module From_attributes = struct
   }
 
   let check_ffi =
-    let valid_js_char =
-      let a =
-        Array.init 256 ~f:(fun i ->
-            let c = Char.chr i in
-            (c >= 'a' && c <= 'z')
-            || (c >= 'A' && c <= 'Z')
-            || (c >= '0' && c <= '9')
-            || c = '_' || c = '$')
-      in
-      fun c -> Array.unsafe_get a (Char.code c)
-    in
-    let valid_first_js_char =
-      let a =
-        Array.init 256 ~f:(fun i ->
-            let c = Char.chr i in
-            (c >= 'a' && c <= 'z')
-            || (c >= 'A' && c <= 'Z')
-            || c = '_' || c = '$')
-      in
-      fun c -> Array.unsafe_get a (Char.code c)
-    in
-    (* Approximation could be improved *)
-    let valid_ident (s : string) =
-      let len = String.length s in
-      len > 0
-      && valid_js_char s.[0]
-      && valid_first_js_char s.[0]
-      &&
-      let module E = struct
-        exception E
-      end in
-      try
-        for i = 1 to len - 1 do
-          if not (valid_js_char (String.unsafe_get s i)) then raise E.E
-        done;
-        true
-      with E.E -> false
-    in
     let check_external_module_name ~loc x =
       match x with
       | { External_ffi_types.External_module_name.bundle = ""; _ }
@@ -984,19 +946,71 @@ module From_attributes = struct
     let is_package_relative_path (x : string) =
       String.starts_with x ~prefix:"./" || String.starts_with x ~prefix:"../"
     in
-    let valid_global_name ~loc txt =
-      if not (valid_ident txt) then
-        let v = String.split_by txt ~keep_empty:true ~f:(Char.equal '.') in
-        List.iter
-          ~f:(fun s ->
-            if not (valid_ident s) then
-              Location.raise_errorf ~loc
-                "%S isn't a valid JavaScript identifier" txt)
-          v
+    let check_global_name ~loc scope next =
+      let scope =
+        if scope = "import" && next = "meta" then "import.meta" else scope
+      in
+      let open Js_parser in
+      let valid_identifier name =
+        (not (String.contains name '\\'))
+        && Parser_flow.string_is_valid_identifier_name name
+      in
+      let rec valid_root = function
+        | Flow_ast.Expression.Identifier (_, { name; _ }) ->
+            valid_identifier name
+            && not
+                 (Parser_env.is_reserved name
+                 || Parser_env.is_strict_reserved name
+                 || Parser_env.is_contextually_reserved name)
+        | This _ | NullLiteral _ | BooleanLiteral _ -> true
+        | MetaProperty
+            {
+              meta = _, { name = "import"; _ };
+              property = _, { name = "meta"; _ };
+              _;
+            } ->
+            true
+        | Member
+            {
+              _object = _, obj;
+              property = PropertyIdentifier (_, { name; _ });
+              _;
+            } ->
+            valid_identifier name && valid_root obj
+        | _ -> false
+      in
+      let valid =
+        try
+          (* Keep dotted paths and Unicode identifiers, but not arbitrary JS
+             expressions. Property names in later scopes are quoted by the
+             backend and do not need this check. *)
+          List.for_all
+            (String.split_on_char ~sep:'.' scope)
+            ~f:Parser_flow.string_is_valid_identifier_name
+          &&
+          let (_, expr), _ = Parser_flow.jsx_pragma_expression scope None in
+          valid_root expr
+        with Parse_error.Error _ | Flow_sedlexing.MalFormed -> false
+      in
+      if not valid then
+        Location.raise_errorf ~loc "Invalid JavaScript global name %S" scope
     in
     fun ~loc ffi : bool ->
       let xrelative = ref false in
       let upgrade bool = if not !xrelative then xrelative := bool in
+      (match ffi with
+      | External_ffi_types.External_spec.Js_var
+          { external_module_name = None; scopes; name }
+      | Js_call { external_module_name = None; scopes; name; _ }
+      | Js_new { external_module_name = None; scopes; name; _ } ->
+          let scope, next =
+            match scopes with
+            | [] -> (name, "")
+            | scope :: rest ->
+                (scope, match rest with [] -> name | property :: _ -> property)
+          in
+          check_global_name ~loc scope next
+      | _ -> ());
       (match ffi with
       | External_ffi_types.External_spec.Js_var
           { name; external_module_name; _ } ->
@@ -1004,8 +1018,7 @@ module From_attributes = struct
           Option.iter
             ~f:(fun (name : External_ffi_types.External_module_name.t) ->
               upgrade (is_package_relative_path name.bundle))
-            external_module_name;
-          valid_global_name ~loc name
+            external_module_name
       | Js_send _ | Js_set _ | Js_get _ ->
           (* see https://github.com/rescript-lang/rescript-compiler/issues/2583 *)
           ()
@@ -1025,8 +1038,7 @@ module From_attributes = struct
             external_module_name;
           Option.iter
             ~f:(fun name -> check_external_module_name ~loc name)
-            external_module_name;
-          valid_global_name ~loc name);
+            external_module_name);
       !xrelative
 
   let check_return_wrapper ~loc ~is_uncurried
