@@ -1,9 +1,8 @@
 Unreleased
 ----------
 
-- PPX: reject invalid global `[@@mel.scope]` paths with a located error instead
-  of emitting malformed JavaScript or unintended expressions. Module and
-  receiver scopes continue to accept arbitrary property names
+- PPX: reject invalid global FFI names and scope paths with located errors.
+  Module and receiver properties accept arbitrary names
   ([#2208](https://github.com/melange-re/melange/pull/2208),
   [#2210](https://github.com/melange-re/melange/pull/2210)).
 
