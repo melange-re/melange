@@ -15,13 +15,13 @@ Both loops must parse, call tick once and print their iteration values.
   
   
   function up(param) {
-    for (let i = tick(), 0; i <= 1; ++i) {
+    for (let i = (tick(), 0); i <= 1; ++i) {
       console.log(i);
     }
   }
   
   function down(param) {
-    for (let i = tick(), 1; i >= 0; --i) {
+    for (let i = (tick(), 1); i >= 0; --i) {
       console.log(i);
     }
   }
@@ -39,4 +39,9 @@ Both loops must parse, call tick once and print their iteration values.
   >   m.down();
   > } catch (e) { if (!(e instanceof SyntaxError)) throw e; console.log(e.name); }
   > JS
-  SyntaxError
+  tick
+  0
+  1
+  tick
+  1
+  0
