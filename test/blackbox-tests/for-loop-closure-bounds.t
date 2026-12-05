@@ -18,7 +18,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   
   
   function up(param) {
-    let i = bound(0);
+    const i_start = bound(0);
     let tmp;
     try {
       tmp = bound(2);
@@ -26,7 +26,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
     catch (exn){
       tmp = 0;
     }
-    for (let i_finish = tmp; i <= i_finish; ++i) {
+    for (let i = i_start, i_finish = tmp; i <= i_finish; ++i) {
       save(function (param) {
         return i;
       });
@@ -34,7 +34,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   }
   
   function down(param) {
-    let i = bound(2);
+    const i_start = bound(2);
     let tmp;
     try {
       tmp = bound(0);
@@ -42,7 +42,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
     catch (exn){
       tmp = 2;
     }
-    for (let i_finish = tmp; i >= i_finish; --i) {
+    for (let i = i_start, i_finish = tmp; i >= i_finish; --i) {
       save(function (param) {
         return i;
       });
@@ -66,7 +66,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   > JS
   bound 0
   bound 2
-  [ 3, 3, 3 ]
+  [ 0, 1, 2 ]
   bound 2
   bound 0
-  [ -1, -1, -1 ]
+  [ 2, 1, 0 ]
