@@ -403,13 +403,18 @@ All snapshot pairs should be ["a","b"], including the ordinary-call controls.
   }
   /* No side effect */
   $ cat > check.cjs <<'ML'
-  > const i=require('./run.js'), n=require('./control.js'), w=require('./nested.js');
-  > for (const k of Object.keys(i)) {
-  >  const args=k.startsWith('early')?[]:k.includes('module')?[3,{x:'a'}]:k.startsWith('caller')?[1]:[3,'a'];
-  >  try { console.log(k, JSON.stringify(i[k](...args)), JSON.stringify(n[k](...args))); }
-  >  catch(e){console.log(k,e.name,e.message)}
+  > const inline = require('./run.js'), control = require('./control.js');
+  > const nested = require('./nested.js');
+  > for (const name of Object.keys(inline)) {
+  >   const args = name.startsWith('early') ? []
+  >     : name.includes('module') ? [3, {x: 'a'}]
+  >     : name.startsWith('caller') ? [1] : [3, 'a'];
+  >   console.log(name, JSON.stringify(inline[name](...args)),
+  >     JSON.stringify(control[name](...args)));
   > }
-  > for (const k of Object.keys(w)) try{console.log('nested',k,JSON.stringify(w[k](3,'a')))}catch(e){console.log('nested',k,e.name,e.message)}
+  > for (const name of Object.keys(nested)) {
+  >   console.log('nested', name, JSON.stringify(nested[name](3, 'a')));
+  > }
   > ML
   $ for file in inline plain wrapper run control nested; do node --check "$file.js"; done
   $ node check.cjs
