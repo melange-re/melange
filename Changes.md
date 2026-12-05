@@ -1,7 +1,7 @@
 Unreleased
 ----------
 
-- compiler: backpatch recursive object-record updates after copying their source,
+- compiler: backpatch recursive object-record updates and nested option wrappers,
   preserving local and module-level cycles
   ([#2171](https://github.com/melange-re/melange/pull/2171),
   [#2175](https://github.com/melange-re/melange/pull/2175)).
