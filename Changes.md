@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: retain operand effects and exceptions when simplifying `typeof`
+  of arrays and lengths
+  ([#2245](https://github.com/melange-re/melange/pull/2245)).
+
 - compiler: rename local assignment targets during cross-module inlining and
   preserve copied mutable bindings and reads
   ([#2261](https://github.com/melange-re/melange/pull/2261),
