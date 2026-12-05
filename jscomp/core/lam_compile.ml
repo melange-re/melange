@@ -480,17 +480,31 @@ and compile_recursive_let :
                fun _-> print_endline "hey"; v ()
          ]}
       *)
+        let rec constant_block_tag = function
+          | Lam.Constant.Const_block (_, tag_info, _) -> Some tag_info
+          | Const_some inner -> constant_block_tag inner
+          | _ -> None
+        in
+        let rec copy_source (lam : Lam.t) =
+          match lam with
+          | Lvar id -> Some id
+          | Lprim { primitive = Psome | Psome_not_nest; args = [ body ]; _ } ->
+              copy_source body
+          | _ -> None
+        in
         let rec block_tag copies (lam : Lam.t) =
           match lam with
           | Llet (_, copy, Lprim { primitive = Pduprecord _; _ }, body) ->
               block_tag (Ident.Map.add ~key:copy ~data:None copies) body
-          | Llet (_, alias, Lvar source, body) when Ident.Map.mem source copies
-            ->
-              block_tag
-                (Ident.Map.add ~key:alias
-                   ~data:(Ident.Map.find source copies)
-                   copies)
-                body
+          | Llet (_, alias, rhs, body) -> (
+              match copy_source rhs with
+              | Some source when Ident.Map.mem source copies ->
+                  block_tag
+                    (Ident.Map.add ~key:alias
+                       ~data:(Ident.Map.find source copies)
+                       copies)
+                    body
+              | Some _ | None -> block_tag copies body)
           | Lsequence
               ( Lprim
                   {
@@ -508,14 +522,13 @@ and compile_recursive_let :
                    ~data:(Some (Lam.Tag_info.Blk_module [])) copies)
                 body
           | Lsequence (_, body)
-          | Llet (_, _, _, body)
           | Lmutlet (_, _, body)
           | Lletrec (_, body)
-          | Lprim { primitive = Psome_not_nest; args = [ body ]; _ } ->
+          | Lprim { primitive = Psome | Psome_not_nest; args = [ body ]; _ } ->
               block_tag copies body
-          | Lprim { primitive = Pmakeblock (_, tag_info, _); _ }
-          | Lconst (Const_block (_, tag_info, _)) ->
+          | Lprim { primitive = Pmakeblock (_, tag_info, _); _ } ->
               Some tag_info
+          | Lconst constant -> constant_block_tag constant
           | Lvar id -> (
               match Ident.Map.find_opt id copies with
               | Some tag -> tag
