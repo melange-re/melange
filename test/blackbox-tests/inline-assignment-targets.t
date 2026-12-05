@@ -51,9 +51,13 @@ Both calls should return 14, and the constant calls should return [12, 4].
   
   r$1 = r$1 + 1 | 0;
   
+  const constants_0 = r;
+  
+  const constants_1 = r$1;
+  
   const constants = [
-    r,
-    r$1
+    constants_0,
+    constants_1
   ];
   
   function control(x, y) {
