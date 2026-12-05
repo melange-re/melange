@@ -76,11 +76,12 @@ All snapshot pairs should be ["a","b"], including the ordinary-call controls.
   
   function early_tuple(param) {
     let s = "a";
+    const t_0 = s;
     for (let _for = 0; _for <= 3; ++_for) {
       s = "b";
     }
     return [
-      s,
+      t_0,
       s
     ];
   }
@@ -123,11 +124,12 @@ All snapshot pairs should be ["a","b"], including the ordinary-call controls.
   
   function late_tuple(n, x) {
     let s = x;
+    const t_0 = s;
     for (let _for = 0, _for_finish = n; _for <= _for_finish; ++_for) {
       s = "b";
     }
     return [
-      s,
+      t_0,
       s
     ];
   }
@@ -351,11 +353,12 @@ All snapshot pairs should be ["a","b"], including the ordinary-call controls.
   
   function late_tuple(n, x) {
     let s = x;
+    const t_0 = s;
     for (let _for = 0, _for_finish = n; _for <= _for_finish; ++_for) {
       s = "b";
     }
     return [
-      s,
+      t_0,
       s
     ];
   }
@@ -374,11 +377,12 @@ All snapshot pairs should be ["a","b"], including the ordinary-call controls.
   
   function early_tuple(param) {
     let s = "a";
+    const t_0 = s;
     for (let _for = 0; _for <= 3; ++_for) {
       s = "b";
     }
     return [
-      s,
+      t_0,
       s
     ];
   }
@@ -418,20 +422,20 @@ All snapshot pairs should be ["a","b"], including the ordinary-call controls.
   > ML
   $ for file in inline plain wrapper run control nested; do node --check "$file.js"; done
   $ node check.cjs
-  early_tuple ["b","b"] ["b","b"]
+  early_tuple ["a","b"] ["a","b"]
   early_option ["a","b"] ["a","b"]
   early_module_tuple ["a","b"] ["a","b"]
   early_module_once ["a","b"] ["a","b"]
-  late_tuple ["b","b"] ["b","b"]
+  late_tuple ["a","b"] ["a","b"]
   late_option ["a","b"] ["a","b"]
   late_module_tuple ["a","b"] ["a","b"]
   late_module_once ["a","b"] ["a","b"]
   caller_value [[1,1],2] [[1,1],2]
   caller_option [[1,1],2] [[1,1],2]
   caller_tuple [[1,1],2] [[1,1],2]
-  nested late_tuple ["b","b"]
+  nested late_tuple ["a","b"]
   nested late_option ["a","b"]
-  nested early_tuple ["b","b"]
+  nested early_tuple ["a","b"]
   nested early_option ["a","b"]
   $ cat > native.ml <<'ML'
   > let () =
