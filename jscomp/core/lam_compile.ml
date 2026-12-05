@@ -252,6 +252,7 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
 *)
 and compile_recursive_let :
     all_bindings:(Ident.t * Lam.t) list ->
+    recursive_ids:Ident.Set.t ->
     Lam_compile_context.t ->
     Ident.t ->
     Lam.t ->
@@ -324,11 +325,12 @@ and compile_recursive_let :
     | Lifused (_id, expr) -> hit_variable_outside_functions id expr
   in
   fun ~all_bindings
+    ~recursive_ids
     (cxt : Lam_compile_context.t)
     (id : Ident.t)
     (arg : Lam.t)
   ->
-    let has_eager_reference =
+    let has_eager_reference () =
       List.exists all_bindings ~f:(fun (other_id, other_arg) ->
           (not (Ident.same other_id id))
           && hit_variable_outside_functions id other_arg)
@@ -394,7 +396,7 @@ and compile_recursive_let :
             ~no_effects:(lazy (Lam_analysis.no_side_effects arg)),
           [] )
     | Lprim { primitive = Pmakeblock (_, _, _); args; _ }
-      when args_either_function_or_const args && not has_eager_reference ->
+      when args_either_function_or_const args && not (has_eager_reference ()) ->
         (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
         (* case of lazy blocks, treat it as usual *)
     | Lprim
@@ -450,30 +452,13 @@ and compile_recursive_let :
                         | _ -> assert false)))
                  ls),
           [] )
-    | Lprim { primitive = Pmakeblock (_, tag_info, _); _ } -> (
+    | Lprim { primitive = Pmakeblock (_, tag_info, _); _ } ->
         (* Lconst should not appear here if we do [scc]
          optimization, since it's faked recursive value,
          however it would affect scope issues, we have to declare it first
       *)
-        match
-          compile_lambda { cxt with continuation = NeedValue Not_tail } arg
-        with
-        | { block = b; value = Some v; _ } ->
-            (* TODO: check recursive value ..
-              could be improved for simple cases
-          *)
-            ( Js_output.make
-                (List.append b
-                   [
-                     S.exp
-                       (E.runtime_call
-                          ~module_name:Js_runtime_modules.obj_runtime
-                          ~fn_name:"update_dummy"
-                          [ E.var id; v ]);
-                   ]),
-              [ S.define_variable ~kind:Variable id (E.dummy_obj tag_info) ] )
-        | _ -> assert false)
-    | _ ->
+        compile_into_dummy cxt id tag_info arg
+    | _ -> (
         (* pathological case:
           fail to capture taill call?
          {[ let rec a =
@@ -495,16 +480,103 @@ and compile_recursive_let :
                fun _-> print_endline "hey"; v ()
          ]}
       *)
-        (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
+        let rec constant_block_tag = function
+          | Lam.Constant.Const_block (_, tag_info, _) -> Some tag_info
+          | Const_some inner -> constant_block_tag inner
+          | _ -> None
+        in
+        let rec copy_source (lam : Lam.t) =
+          match lam with
+          | Lvar id -> Some id
+          | Lprim { primitive = Psome | Psome_not_nest; args = [ body ]; _ } ->
+              copy_source body
+          | _ -> None
+        in
+        let rec block_tag copies (lam : Lam.t) =
+          match lam with
+          | Llet (_, copy, Lprim { primitive = Pduprecord _; _ }, body) ->
+              block_tag (Ident.Map.add ~key:copy ~data:None copies) body
+          | Llet (_, alias, rhs, body) -> (
+              match copy_source rhs with
+              | Some source when Ident.Map.mem source copies ->
+                  block_tag
+                    (Ident.Map.add ~key:alias
+                       ~data:(Ident.Map.find source copies)
+                       copies)
+                    body
+              | Some _ | None -> block_tag copies body)
+          | Lsequence
+              ( Lprim
+                  {
+                    primitive = Psetfield (index, Fld_record_set name);
+                    args = [ Lvar copy; _ ];
+                    _;
+                  },
+                body )
+            when Ident.Map.mem copy copies && name <> string_of_int index ->
+              (* A field whose runtime name differs from its array position
+                 proves this is an object record. Pduprecord itself does not
+                 retain the complete layout, so do not guess for numeric fields. *)
+              block_tag
+                (Ident.Map.add ~key:copy
+                   ~data:(Some (Lam.Tag_info.Blk_module [])) copies)
+                body
+          | Lsequence (_, body)
+          | Lmutlet (_, _, body)
+          | Lletrec (_, body)
+          | Lprim { primitive = Psome | Psome_not_nest; args = [ body ]; _ } ->
+              block_tag copies body
+          | Lprim { primitive = Pmakeblock (_, tag_info, _); _ } ->
+              Some tag_info
+          | Lconst constant -> constant_block_tag constant
+          | Lvar id -> (
+              match Ident.Map.find_opt id copies with
+              | Some tag -> tag
+              | None -> None)
+          | _ -> None
+        in
+        let rec reads_recursive_binding (arg : Lam.t) =
+          match arg with
+          | Lfunction _ -> false
+          | Lvar id | Lmutvar id -> Ident.Set.mem id recursive_ids
+          | Lassign (id, rhs) ->
+              Ident.Set.mem id recursive_ids || reads_recursive_binding rhs
+          | _ -> Lam_iter.exists arg ~f:reads_recursive_binding
+        in
+        match block_tag Ident.Map.empty arg with
+        | Some tag_info
+          when reads_recursive_binding arg || has_eager_reference () ->
+            (* Effects and local bindings before a block do not remove its
+               need for a placeholder. Allocate before evaluating them. *)
+            compile_into_dummy cxt id tag_info arg
+        | _ ->
+            ( compile_lambda { cxt with continuation = Declare (Alias, id) } arg,
+              [] ))
+
+and compile_into_dummy cxt id tag_info arg =
+  match compile_lambda { cxt with continuation = NeedValue Not_tail } arg with
+  | { block; value = Some value; _ } ->
+      ( Js_output.make
+          (block
+          @ [
+              S.exp
+                (E.runtime_call ~module_name:Js_runtime_modules.obj_runtime
+                   ~fn_name:"update_dummy"
+                   [ E.var id; value ]);
+            ]),
+        [ S.define_variable ~kind:Variable id (E.dummy_obj tag_info) ] )
+  | _ -> assert false
 
 and compile_recursive_lets_aux cxt (id_args : Lam_scc.bindings) : Js_output.t =
   (* #1716 *)
   let output_code, ids =
     let id_args = Nonempty_list.to_list id_args in
+    let recursive_ids = Ident.Set.of_list (List.map id_args ~f:fst) in
     List.fold_right id_args ~init:(Js_output.dummy, [])
       ~f:(fun (ident, arg) (acc, ids) ->
         let code, declare_ids =
-          compile_recursive_let ~all_bindings:id_args cxt ident arg
+          compile_recursive_let ~all_bindings:id_args ~recursive_ids cxt ident
+            arg
         in
         (Js_output.append_output code acc, List.append declare_ids ids))
   in
