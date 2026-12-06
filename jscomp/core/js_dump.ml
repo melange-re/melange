@@ -674,10 +674,7 @@ and expression_desc cxt ~(level : int) x : cxt =
       | Exp exp_info ->
           let raw_paren =
             match exp_info with
-            | Js_literal _ ->
-                (* Comments can consume the surrounding syntax, including a
-                   return or a closing parenthesis. Be conservative about '/'. *)
-                String.contains s '/'
+            | Js_literal { has_comments; _ } -> has_comments
             | Js_function _ | Js_exp_unknown ->
                 not (raw_snippet_exp_simple_enough s)
           in
@@ -1038,7 +1035,7 @@ and statement_desc top cxt (s : J.statement_desc) : cxt =
       | Raw_js_code { code; code_info = Stmt Js_stmt_comment } ->
           string cxt code;
           cxt
-      | Raw_js_code { code_info = Exp (Js_literal { comment }); _ } ->
+      | Raw_js_code { code_info = Exp (Js_literal { comment; _ }); _ } ->
           (match comment with
           (* The %raw is just a comment *)
           | Some s -> string cxt s

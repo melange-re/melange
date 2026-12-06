@@ -23,7 +23,10 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. *)
 
 module Arg_cst : sig
-  type t = Int of int | Str of string | Js_literal of string
+  type t =
+    | Int of int
+    | Str of string
+    | Js_literal of { code : string; has_comments : bool }
 
   val equal : t -> t -> bool
 end

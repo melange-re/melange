@@ -106,4 +106,5 @@ let translate_arg_cst (cst : Melange_ffi.External_arg_spec.Arg_cst.t) =
   match cst with
   | Int i -> E.int (Int32.of_int i)
   | Str i -> E.str i
-  | Js_literal s -> E.raw_js_code (Exp (Js_literal { comment = None })) s
+  | Js_literal { code; has_comments } ->
+      E.raw_js_code (Exp (Js_literal { comment = None; has_comments })) code

@@ -22,11 +22,9 @@ A trailing comment must neither hide the addition (expect 2) nor break a call (e
     ) + 1 | 0;
   }
   
-  const url = ("http://example.com"
-  );
+  const url = "http://example.com";
   
-  const regexp = (/\/\//
-  );
+  const regexp = /\/\//;
   
   module.exports = {
     silent,
