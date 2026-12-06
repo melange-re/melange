@@ -91,7 +91,7 @@ All cases should return 3, except the nested loop, which should return 9.
   
   function local_start(param) {
     let count = 0;
-    let j = j_start();
+    const j_start$1 = j_start();
     let tmp;
     try {
       tmp = j_finish();
@@ -99,7 +99,7 @@ All cases should return 3, except the nested loop, which should return 9.
     catch (exn){
       tmp = 0;
     }
-    for (let j_finish$1 = tmp; j <= j_finish$1; ++j) {
+    for (let j = j_start$1, j_finish$1 = tmp; j <= j_finish$1; ++j) {
       count = count + 1 | 0;
     }
     return count;

@@ -4,10 +4,11 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
   $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > run.ml <<'ML'
+  > [%%mel.raw "function i_start() { return bound(0); }"]
   > external bound : int -> int = "bound"
   > external save : (unit -> int) -> unit = "save"
   > let up () =
-  >   for i = bound 0 to (try bound 2 with _ -> 0) do save (fun () -> i) done
+  >   for i = ([%mel.raw "i_start()"] : int) to (try bound 2 with _ -> 0) do save (fun () -> i) done
   > let down () =
   >   for i = bound 2 downto (try bound 0 with _ -> 2) do save (fun () -> i) done
   > ML
@@ -17,8 +18,12 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   'use strict';
   
   
+  function i_start() { return bound(0); }
+  ;
+  
   function up(param) {
-    let i = bound(0);
+    const i_start$1 = (i_start()
+    );
     let tmp;
     try {
       tmp = bound(2);
@@ -26,7 +31,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
     catch (exn){
       tmp = 0;
     }
-    for (let i_finish = tmp; i <= i_finish; ++i) {
+    for (let i = i_start$1, i_finish = tmp; i <= i_finish; ++i) {
       save(function (param) {
         return i;
       });
@@ -34,7 +39,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   }
   
   function down(param) {
-    let i = bound(2);
+    const i_start$1 = bound(2);
     let tmp;
     try {
       tmp = bound(0);
@@ -42,7 +47,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
     catch (exn){
       tmp = 2;
     }
-    for (let i_finish = tmp; i >= i_finish; --i) {
+    for (let i = i_start$1, i_finish = tmp; i >= i_finish; --i) {
       save(function (param) {
         return i;
       });
@@ -53,7 +58,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
     up,
     down,
   }
-  /* No side effect */
+  /*  Not a pure module */
   $ node <<'JS'
   > const m = require('./_build/default/out/run.js');
   > global.bound = x => { console.log('bound', x); return x; };
@@ -66,7 +71,7 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   > JS
   bound 0
   bound 2
-  [ 3, 3, 3 ]
+  [ 0, 1, 2 ]
   bound 2
   bound 0
-  [ -1, -1, -1 ]
+  [ 2, 1, 0 ]
