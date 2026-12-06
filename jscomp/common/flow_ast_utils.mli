@@ -23,7 +23,12 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. *)
 
 type check_errors = Dont_check | Check of { delimiter : string option }
-type 'a parse_result = { prog : 'a; error : Js_parser.Parse_error.t option }
+
+type 'a parse_result = {
+  prog : 'a;
+  error : Js_parser.Parse_error.t option;
+  has_comments : bool;
+}
 
 val parse_expression :
   loc:Location.t ->

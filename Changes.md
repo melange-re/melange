@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: protect raw JavaScript literals containing comments from
+  consuming surrounding generated syntax
+  ([#2220](https://github.com/melange-re/melange/pull/2220),
+  [#2224](https://github.com/melange-re/melange/pull/2224))
+
 - compiler: parenthesize `typeof` results used as JavaScript property or
   method receivers
   ([#2219](https://github.com/melange-re/melange/pull/2219),

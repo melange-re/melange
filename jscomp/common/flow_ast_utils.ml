@@ -49,7 +49,12 @@ let check_flow_errors =
         Some first_error
 
 type check_errors = Dont_check | Check of { delimiter : string option }
-type 'a parse_result = { prog : 'a; error : Js_parser.Parse_error.t option }
+
+type 'a parse_result = {
+  prog : 'a;
+  error : Js_parser.Parse_error.t option;
+  has_comments : bool;
+}
 
 let parse_generic : type a.
     loc:Location.t ->
@@ -67,12 +72,13 @@ let parse_generic : type a.
       match env with None -> Parser_env.init_env None str | Some env -> env
     in
     let (_, prog), errors = Parser_flow.do_parse env parser false in
+    let has_comments = Parser_env.comments env <> [] in
     match check_errors with
-    | Dont_check -> { prog; error = None }
+    | Dont_check -> { prog; error = None; has_comments }
     | Check { delimiter } ->
         let offset = flow_deli_offset delimiter in
         let error = check_flow_errors ~loc ~offset errors in
-        { prog; error }
+        { prog; error; has_comments }
 
 let parse_expression =
   let with_eof parser env =
