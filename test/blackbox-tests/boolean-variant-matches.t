@@ -17,28 +17,16 @@ Boolean variant matches should become comparisons, preserving the effectful scru
   
   
   function is_open(param) {
-    if (param === /* Open */ 0) {
-      return true;
-    } else {
-      return false;
-    }
+    return param === /* Open */ 0;
   }
   
   function is_closed(param) {
-    if (param === /* Open */ 0) {
-      return false;
-    } else {
-      return true;
-    }
+    return param !== /* Open */ 0;
   }
   
   function effectful(param) {
     const match = next();
-    if (match === /* Open */ 0) {
-      return true;
-    } else {
-      return false;
-    }
+    return match === /* Open */ 0;
   }
   
   module.exports = {

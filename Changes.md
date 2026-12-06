@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: simplify Boolean-returning variant matches to equality comparisons
+  ([#2070](https://github.com/melange-re/melange/pull/2070),
+  [#2075](https://github.com/melange-re/melange/pull/2075))
+
 - compiler: allow cross-module inlining of closed exception handlers
   ([#2135](https://github.com/melange-re/melange/pull/2135),
   [#2136](https://github.com/melange-re/melange/pull/2136))
