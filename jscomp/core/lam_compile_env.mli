@@ -63,6 +63,10 @@ val add_js_module :
    pay attention to for those modules are actually used or not
 *)
 
+val register_inline_constant_module : Ident.t -> unit
+(** Retain initialization metadata for constants whose defining unit has an
+    implementation. Interface-only constant declarations remain usable. *)
+
 val query_external_id_info :
   dynamic_import:bool ->
   Ident.t ->

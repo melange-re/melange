@@ -223,7 +223,7 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
           Lambda_simplif.simplify_lambda program.code
           |> print_if_pipe ppf Clflags.dump_rawlambda Printlambda.lambda
         in
-        Lam_compile_main.compile ~package_info outputprefix lambda
+        Lam_compile_main.compile ~typedtree ~package_info outputprefix lambda
       in
       if not !Js_config.cmj_only then
         Lam_compile_main.lambda_as_module ~package_info js_program outputprefix
