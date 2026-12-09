@@ -8,6 +8,8 @@ Unreleased
 - compiler: preserve effects in raw JavaScript computed property keys
   ([#2339](https://github.com/melange-re/melange/pull/2339),
   [#2344](https://github.com/melange-re/melange/pull/2344))
+- compiler: preserve payload effects when folding option presence checks
+  ([#2340](https://github.com/melange-re/melange/pull/2340))
 
 - compiler: preserve recursive forwarders until their callees are initialized
   ([#2338](https://github.com/melange-re/melange/pull/2338),
