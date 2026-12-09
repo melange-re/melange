@@ -53,7 +53,16 @@ let classify_exp ~has_comments =
           elements
     | _ -> false
   and is_literal_kv = function
-    | Flow_ast.Expression.Object.Property (_, Init { value = _, value; _ }) ->
+    | Flow_ast.Expression.Object.Property
+        ( _,
+          Init
+            {
+              key =
+                ( StringLiteral _ | NumberLiteral _ | BigIntLiteral _
+                | Identifier _ );
+              value = _, value;
+              _;
+            } ) ->
         is_obj_literal value
     | _ -> false
   in
