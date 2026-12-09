@@ -53,6 +53,8 @@ let compile_group (meta : Lam_stats.t) (x : Lam_group.t) : Js_output.t =
     Lam_compile.compile_lambda 
       { continuation = Declare (kind, id)
       ; jmp_table = Lam_compile_context.empty_handler_map
+      ; in_value_attempt = false
+      ; not_values = lazy (Lam_compile_context.Lambda_table.create 16)
       ; meta
       }
       lam
@@ -61,6 +63,8 @@ let compile_group (meta : Lam_stats.t) (x : Lam_group.t) : Js_output.t =
     Lam_compile.compile_recursive_lets
       { continuation = EffectCall Not_tail
       ; jmp_table = Lam_compile_context.empty_handler_map
+      ; in_value_attempt = false
+      ; not_values = lazy (Lam_compile_context.Lambda_table.create 16)
       ; meta
       }
       id_lams
@@ -68,6 +72,8 @@ let compile_group (meta : Lam_stats.t) (x : Lam_group.t) : Js_output.t =
     Lam_compile.compile_lambda 
       { continuation = EffectCall Not_tail
       ; jmp_table = Lam_compile_context.empty_handler_map
+      ; in_value_attempt = false
+      ; not_values = lazy (Lam_compile_context.Lambda_table.create 16)
       ; meta
       }
       lam

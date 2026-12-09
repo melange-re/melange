@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: avoid repeated speculative compilation of nested conditionals,
+  preventing exponential and cubic allocation growth
+  ([#2347](https://github.com/melange-re/melange/pull/2347))
+
 - compiler: keep for-loop variables scoped to each iteration when evaluating
   bounds requires statements, preserving closure captures
   ([#2244](https://github.com/melange-re/melange/pull/2244),
