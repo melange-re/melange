@@ -59,12 +59,20 @@ type continuation =
 
 type jmp_table = value Int.Map.t
 
+module Lambda_table : Hashtbl.S with type key = Lam.t
+
 val continuation_is_return : continuation -> bool
 
 type t = {
   mutable continuation : continuation;
   jmp_table : jmp_table;
   meta : Lam_stats.t;
+  in_value_attempt : bool;
+      (** A speculative branch compilation must stop when it needs statements.
+          Function bodies start a new attempt context. *)
+  not_values : tail_type Lambda_table.t Lazy.t;
+      (** Failed attempts, keyed by Lambda identity and tail context. Shared
+          within one compilation group and allocated only on first failure. *)
 }
 
 val empty_handler_map : jmp_table

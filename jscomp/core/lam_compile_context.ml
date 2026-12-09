@@ -59,6 +59,13 @@ type continuation =
 
 type jmp_table = value HandlerMap.t
 
+module Lambda_table = Hashtbl.Make (struct
+  type t = Lam.t
+
+  let equal = ( == )
+  let hash = Hashtbl.hash
+end)
+
 let continuation_is_return (x : continuation) =
   match x with
   | EffectCall (Maybe_tail_is_return _) | NeedValue (Maybe_tail_is_return _) ->
@@ -69,6 +76,8 @@ type t = {
   mutable continuation : continuation;
   jmp_table : jmp_table;
   meta : Lam_stats.t;
+  in_value_attempt : bool;
+  not_values : tail_type Lambda_table.t Lazy.t;
 }
 
 let empty_handler_map = HandlerMap.empty

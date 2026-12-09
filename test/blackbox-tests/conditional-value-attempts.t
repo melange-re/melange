@@ -192,4 +192,4 @@ The threshold allows linear growth, startup costs and different OCaml versions.
   > console.log('allocation growth below 4x:', allocations(14) < 4 * allocations(7));
   > JS
   $ node growth.js
-  allocation growth below 4x: false
+  allocation growth below 4x: true

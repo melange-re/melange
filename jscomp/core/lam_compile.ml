@@ -26,6 +26,24 @@ open Import
 module E = Js_exp_make
 module S = Js_stmt_make
 
+exception Not_a_value
+
+let same_tail (a : Lam_compile_context.tail_type)
+    (b : Lam_compile_context.tail_type) =
+  match (a, b) with
+  | Not_tail, Not_tail
+  | Maybe_tail_is_return Tail_in_try, Maybe_tail_is_return Tail_in_try ->
+      true
+  | ( Maybe_tail_is_return (Tail_with_name a),
+      Maybe_tail_is_return (Tail_with_name b) ) -> (
+      a.in_staticcatch = b.in_staticcatch
+      &&
+      match (a.label, b.label) with
+      | None, None -> true
+      | Some a, Some b -> a == b
+      | _ -> false)
+  | _ -> false
+
 let append_args xs ys =
   match xs with
   | [] -> ys
@@ -365,6 +383,7 @@ and compile_recursive_let :
                      (Tail_with_name
                         { label = Some ret; in_staticcatch = false }));
               jmp_table = Lam_compile_context.empty_handler_map;
+              in_value_attempt = false;
             }
             body
         in
@@ -1402,8 +1421,42 @@ and compile_send (meth_kind : Lam_compat.meth_kind) (met : Lam.t) (obj : Lam.t)
           cont3 nobj (fun aobj ->
               E.public_method_call name aobj label (Int32.of_int cache) args))
 
+(* Try a branch for a ternary once per tail context. A nested conditional that
+   needs statements aborts the enclosing attempt before building its fallback. *)
+and compile_branch_as_value (cxt : Lam_compile_context.t) (branch : Lam.t) =
+  let tail =
+    match cxt.continuation with
+    | NeedValue tail -> tail
+    | EffectCall _ | Declare _ | Assign _ -> assert false
+  in
+  let not_a_value () =
+    if cxt.in_value_attempt then raise_notrace Not_a_value else Js_output.dummy
+  in
+  let failed () =
+    Lam_compile_context.Lambda_table.add
+      (Lazy.force cxt.not_values)
+      ~key:branch ~data:tail;
+    not_a_value ()
+  in
+  if
+    Lazy.is_val cxt.not_values
+    && List.exists ~f:(same_tail tail)
+         (Lam_compile_context.Lambda_table.find_all
+            (Lazy.force cxt.not_values)
+            branch)
+  then not_a_value ()
+  else
+    match compile_lambda { cxt with in_value_attempt = true } branch with
+    | { block = []; value = Some _; _ } as output -> output
+    | _ -> failed ()
+    | exception Not_a_value -> failed ()
+
 and compile_ifthenelse (predicate : Lam.t) (t_branch : Lam.t) (f_branch : Lam.t)
     (lambda_cxt : Lam_compile_context.t) =
+  (match lambda_cxt.continuation with
+  | (Declare _ | Assign _) when lambda_cxt.in_value_attempt ->
+      raise_notrace Not_a_value
+  | _ -> ());
   match
     compile_lambda
       { lambda_cxt with continuation = NeedValue Not_tail }
@@ -1414,8 +1467,8 @@ and compile_ifthenelse (predicate : Lam.t) (t_branch : Lam.t) (f_branch : Lam.t)
       match lambda_cxt.continuation with
       | NeedValue _ -> (
           match
-            ( compile_lambda lambda_cxt t_branch,
-              compile_lambda lambda_cxt f_branch )
+            ( compile_branch_as_value lambda_cxt t_branch,
+              compile_branch_as_value lambda_cxt f_branch )
           with
           | ( { block = []; value = Some out1; _ },
               { block = []; value = Some out2; _ } ) ->
@@ -1445,8 +1498,8 @@ and compile_ifthenelse (predicate : Lam.t) (t_branch : Lam.t) (f_branch : Lam.t)
             { lambda_cxt with continuation = NeedValue Not_tail }
           in
           match
-            ( compile_lambda declare_cxt t_branch,
-              compile_lambda declare_cxt f_branch )
+            ( compile_branch_as_value declare_cxt t_branch,
+              compile_branch_as_value declare_cxt f_branch )
           with
           | ( { block = []; value = Some out1; _ },
               { block = []; value = Some out2; _ } ) ->
@@ -1482,8 +1535,8 @@ and compile_ifthenelse (predicate : Lam.t) (t_branch : Lam.t) (f_branch : Lam.t)
           in
           match
             ( should_return,
-              compile_lambda context1 t_branch,
-              compile_lambda context1 f_branch )
+              compile_branch_as_value context1 t_branch,
+              compile_branch_as_value context1 f_branch )
           with
           (* see PR#83 *)
           | ( Not_tail,
@@ -1898,6 +1951,7 @@ and compile_prim (prim_info : Lam.prim_info)
                               (Tail_with_name
                                  { label = None; in_staticcatch = false }));
                        jmp_table = Lam_compile_context.empty_handler_map;
+                       in_value_attempt = false;
                      }
                      body)))
       | _ -> assert false)
@@ -2037,6 +2091,7 @@ and compile_lambda (lambda_cxt : Lam_compile_context.t) (cur_lam : Lam.t) :
                           (Tail_with_name
                              { label = None; in_staticcatch = false }));
                    jmp_table = Lam_compile_context.empty_handler_map;
+                   in_value_attempt = false;
                  }
                  body)))
   | Lapply appinfo -> compile_apply appinfo lambda_cxt
