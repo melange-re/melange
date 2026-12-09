@@ -107,7 +107,43 @@ let _d s lam =
 
 (* Actually simplify_lets is kind of global optimization since it requires you
    to know whether it's used or not *)
-let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
+let inline_constant_modules (structure : Typedtree.structure) =
+  let modules = ref Ident.Set.empty in
+  let is_inline_constant (primitive : Primitive.description) =
+    List.exists primitive.prim_attrs ~f:(fun attribute ->
+      match attribute with
+      | { Parsetree.attr_name = { txt = "mel.internal.ffi"; _ };
+          attr_payload = PStr [{ pstr_desc = Pstr_eval
+            ({ pexp_desc = Pexp_constant constant; _ }, _); _ }]; _ } ->
+          (match
+#if OCAML_VERSION >= (5,3,0)
+             constant.pconst_desc
+#else
+             constant
+#endif
+           with
+           | Pconst_string (value, _, _) ->
+               (match Melange_ffi.External_ffi_types.from_string value with
+                | Ffi_inline_const _ -> true
+                | _ -> false)
+           | _ -> false)
+      | _ -> false)
+  in
+  let iterator = { Tast_iterator.default_iterator with
+    expr = (fun self expression ->
+      (match expression.Typedtree.exp_desc with
+       | Texp_ident (path, _, { val_kind = Val_prim primitive; _ })
+         when is_inline_constant primitive ->
+           let id = Path.head
+             (Env.normalize_value_path (Some expression.exp_loc) expression.exp_env path) in
+           if Ident.global id then modules := Ident.Set.add id !modules
+       | _ -> ());
+      Tast_iterator.default_iterator.expr self expression)
+  } in
+  iterator.structure iterator structure;
+  !modules
+
+let compile ?typedtree ~package_info (output_prefix: string) (lam: Lambda.lambda) =
   let _j =
     Js_pass_debug.dump
       ~output_dir:(Filename.dirname output_prefix)
@@ -128,6 +164,11 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
     Lam_compile_env.reset ();
   in
   let lam, may_required_modules = Lam_convert.convert export_ident_sets lam in
+  (* Inline constants are primitives, so their defining units have already
+     disappeared from Lambda. Retain them as candidates for the purity check. *)
+  Option.iter typedtree ~f:(fun structure ->
+    Ident.Set.iter (inline_constant_modules structure)
+      ~f:Lam_compile_env.register_inline_constant_module);
 
   let lam = _d "initial"  lam in
   let lam  = Lam_pass_deep_flatten.deep_flatten lam in

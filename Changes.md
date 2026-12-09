@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- compiler: retain module initialization for inline constants
+  ([#2341](https://github.com/melange-re/melange/pull/2341))
+
 - compiler: keep for-loop variables scoped to each iteration when evaluating
   bounds requires statements, preserving closure captures
   ([#2244](https://github.com/melange-re/melange/pull/2244),

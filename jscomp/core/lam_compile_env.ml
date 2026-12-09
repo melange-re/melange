@@ -94,6 +94,18 @@ let add_js_module
       register_external_id module_id module_name;
       module_id
 
+let register_inline_constant_module id =
+  let oid = Lam_module_ident.of_ml id ~dynamic_import:false in
+  if not (Lam_module_ident.Hashtbl.mem cached_tbl oid) then
+    match Js_cmj_format.load_unit (Ident.name id) with
+    | Ok cmj_load_info ->
+        Lam_module_ident.Hashtbl.add cached_tbl ~key:oid
+          ~data:(Ml { id; cmj_load_info })
+    | Error (Js_cmj_format.Missing_cmj _) ->
+        (* Constants can also be declared in interface-only modules. *)
+        ()
+    | Error (Js_cmj_format.Cannot_load_cmj exn) -> raise exn
+
 let query_external_id_info ~dynamic_import (module_id : Ident.t) name =
   let oid = Lam_module_ident.of_ml ~dynamic_import module_id in
   match Lam_module_ident.Hashtbl.find_opt cached_tbl oid with
@@ -127,8 +139,8 @@ let external_id_is_relative id =
   | { is_relative } -> Some is_relative
   | exception Not_found -> None
 
-let resolve_external_call_summary ~dynamic_import ident name
-    ~arity:direct_arity =
+let resolve_external_call_summary ~dynamic_import ident name ~arity:direct_arity
+    =
   let direct_external arity ~relocatable =
     Lam_call_summary.Direct_external
       { dynamic_import; id = ident; name; arity; relocatable }
@@ -140,12 +152,12 @@ let resolve_external_call_summary ~dynamic_import ident name
       | None -> Lam_call_summary.Unknown)
   | None -> (
       match query_external_id_info ~dynamic_import ident name with
-      | Some { arity; call_summary; _ } -> (
+      | Some { arity; call_summary; _ } ->
           if not (Lam_call_summary.is_unknown call_summary) then call_summary
           else
             let arity = Js_cmj_format.call_arity arity in
             if Lam_arity.first_arity_na arity then Lam_call_summary.Unknown
-            else direct_external arity ~relocatable:true)
+            else direct_external arity ~relocatable:true
       | None -> Lam_call_summary.Unknown)
 
 let is_relative_external_id id =
@@ -160,9 +172,7 @@ let rec lambda_is_relocatable (lam : Lam.t) =
   | Lprim { primitive; _ } when not (Lam_primitive.is_relocatable primitive) ->
       false
   | _ ->
-      not
-        (Lam_iter.exists lam ~f:(fun lam ->
-             not (lambda_is_relocatable lam)))
+      not (Lam_iter.exists lam ~f:(fun lam -> not (lambda_is_relocatable lam)))
 
 let get_dependency_info_from_cmj (module_id : Lam_module_ident.t) :
     Js_packages_info.t * Js_packages_info.file_case =

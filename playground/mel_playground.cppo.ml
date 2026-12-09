@@ -232,6 +232,7 @@ let compile =
               }
             (Js_pp.from_buffer buffer)
             (Lam_compile_main.compile
+            ~typedtree:(fst typed_tree)
             ~package_info:Js_packages_info.empty
             "" lam)
         in

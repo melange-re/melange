@@ -284,7 +284,7 @@
  (targets lam_compile_main.ml)
  (deps lam_compile_main.cppo.ml)
  (action
-  (run cppo %{env:CPPO_FLAGS=} %{deps} -o %{targets})))
+  (run cppo -V OCAML:%{ocaml_version} %{env:CPPO_FLAGS=} %{deps} -o %{targets})))
 
 (rule
  (targets js_record_iter.ml)
