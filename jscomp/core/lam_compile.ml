@@ -26,6 +26,38 @@ open Import
 module E = Js_exp_make
 module S = Js_stmt_make
 
+(* Eta reduction would read the callee while initializing this binding. Keep
+   the wrapper when that member of the recursive group is not initialized. *)
+let keep_recursive_forwarder uninitialized (body : J.block) =
+  match body with
+  | [
+   ({
+      statement_desc =
+        Return
+          ({
+             expression_desc =
+               Call ({ expr = { expression_desc = Var (Id id); _ }; _ } as call);
+             _;
+           } as value);
+      _;
+    } as statement);
+  ]
+    when Ident.Set.mem id uninitialized ->
+      [
+        {
+          statement with
+          statement_desc =
+            Return
+              {
+                value with
+                expression_desc =
+                  Call
+                    { call with info = { call.info with call_info = Call_na } };
+              };
+        };
+      ]
+  | _ -> body
+
 let append_args xs ys =
   match xs with
   | [] -> ys
@@ -257,6 +289,7 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
 *)
 and compile_recursive_let :
     all_bindings:(Ident.t * Lam.t) list ->
+    uninitialized:Ident.Set.t ->
     Lam_compile_context.t ->
     Ident.t ->
     Lam.t ->
@@ -329,6 +362,7 @@ and compile_recursive_let :
     | Lifused (_id, expr) -> hit_variable_outside_functions id expr
   in
   fun ~all_bindings
+    ~uninitialized
     (cxt : Lam_compile_context.t)
     (id : Ident.t)
     (arg : Lam.t)
@@ -391,7 +425,9 @@ and compile_recursive_let :
               ]
           else
             (* TODO:  save computation of length several times *)
-            E.ocaml_fun params ~return_unit (Js_output.output_as_block output)
+            E.ocaml_fun params ~return_unit
+              (keep_recursive_forwarder uninitialized
+                 (Js_output.output_as_block output))
         in
         ( Js_output.output_of_expression
             (Declare (Alias, id))
@@ -504,14 +540,18 @@ and compile_recursive_let :
 
 and compile_recursive_lets_aux cxt (id_args : Lam_scc.bindings) : Js_output.t =
   (* #1716 *)
-  let output_code, ids =
+  let output_code, ids, _ =
     let id_args = Nonempty_list.to_list id_args in
-    List.fold_right id_args ~init:(Js_output.dummy, [])
-      ~f:(fun (ident, arg) (acc, ids) ->
+    List.fold_right id_args ~init:(Js_output.dummy, [], Ident.Set.empty)
+      ~f:(fun (ident, arg) (acc, ids, uninitialized) ->
+        let uninitialized = Ident.Set.add ident uninitialized in
         let code, declare_ids =
-          compile_recursive_let ~all_bindings:id_args cxt ident arg
+          compile_recursive_let ~all_bindings:id_args ~uninitialized cxt ident
+            arg
         in
-        (Js_output.append_output code acc, List.append declare_ids ids))
+        ( Js_output.append_output code acc,
+          List.append declare_ids ids,
+          uninitialized ))
   in
   match ids with
   | [] -> output_code

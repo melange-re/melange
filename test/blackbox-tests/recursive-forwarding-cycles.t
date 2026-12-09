@@ -22,24 +22,33 @@ Recursive forwarding cycles must initialize as functions without invoking the cy
   'use strict';
   
   
-  const p = r;
+  function p(x) {
+    return r(x);
+  }
   
   const q = p;
   
   const r = q;
   
   function local(param) {
-    const a = a;
+    const a = function (x) {
+      return c(x);
+    };
+    const c = a;
     return a;
   }
   
-  const labelled_a = labelled_c;
+  function labelled_a(x, y) {
+    return labelled_c(x, y);
+  }
   
   const labelled_b = labelled_a;
   
   const labelled_c = labelled_b;
   
-  const optional_a = optional_c;
+  function optional_a(x, y) {
+    return optional_c(x, y);
+  }
   
   const optional_b = optional_a;
   
@@ -85,4 +94,6 @@ Recursive forwarding cycles must initialize as functions without invoking the cy
   >   console.log(m.forward(7).map(f => f(3)));
   > } catch (e) { console.log(e.name + ': ' + e.message); }
   > JS
-  ReferenceError: Cannot access 'r' before initialization
+  true
+  function
+  [ 7, 7 ]
