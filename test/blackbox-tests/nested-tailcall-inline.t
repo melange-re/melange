@@ -24,9 +24,9 @@ Inlining c into b, then b into a must keep the callback binding. Expected: 20, 4
         if (n > 100) {
           return a(n - 100 | 0);
         } else {
-          ((function (x) {
-              return x + n | 0;
-            }));
+          let k = function (x) {
+            return x + n | 0;
+          };
           console.log(n);
           return k(n);
         }
@@ -45,4 +45,4 @@ Inlining c into b, then b into a must keep the callback binding. Expected: 20, 4
   /*  Not a pure module */
   $ node -e "try { require('./_build/default/out/run.js'); } catch (e) { console.log(e.name + ': ' + e.message); }"
   20
-  ReferenceError: k is not defined
+  40

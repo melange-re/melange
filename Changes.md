@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: keep declarations introduced by nested JS inlining
+  ([#2337](https://github.com/melange-re/melange/pull/2337),
+  [#2342](https://github.com/melange-re/melange/pull/2342))
+
 - compiler: preserve effects in raw JavaScript computed property keys
   ([#2339](https://github.com/melange-re/melange/pull/2339),
   [#2344](https://github.com/melange-re/melange/pull/2344))

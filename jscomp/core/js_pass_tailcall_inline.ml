@@ -135,8 +135,7 @@ let inline_call =
 *)
 let super = Js_record_map.super
 
-let subst (export_set : Ident.Set.t)
-    (stats : J.variable_declaration Ident.Hashtbl.t) =
+let subst (stats : J.variable_declaration Ident.Hashtbl.t) =
   let map_cons (self : Js_record_map.iter) original x xs =
     (* Preserve the tail-first traversal: callbacks update usage information. *)
     let xs' = self.block self xs in
@@ -168,24 +167,6 @@ let subst (export_set : Ident.Set.t)
     block =
       (fun self bs ->
         match bs with
-        | ({
-             statement_desc =
-               Variable
-                 ({ value = Some ({ expression_desc = Fun _; _ } as v); _ } as
-                  vd);
-             comment = _;
-           } as st)
-          :: rest -> (
-            let is_export = Ident.Set.mem vd.ident export_set in
-            if is_export then map_cons self bs st rest
-            else
-              match Ident.Hashtbl.find stats vd.ident with
-              (* TODO: could be improved as [mem] *)
-              | exception Not_found ->
-                  if Js_analyzer.no_side_effect_expression v then
-                    S.exp v :: self.block self rest
-                  else self.block self rest
-              | _ -> map_cons self bs st rest)
         | [
          ({
             statement_desc =
@@ -270,6 +251,5 @@ let subst (export_set : Ident.Set.t)
 
 let tailcall_inline (program : J.program) =
   let stats = Js_pass_get_used.get_stats program in
-  let export_set = program.export_set in
-  let obj = subst export_set stats in
+  let obj = subst stats in
   obj.program obj program
