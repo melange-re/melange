@@ -108,11 +108,14 @@ Shadowing, nonemitted primitives, and interface-hidden bindings remain valid.
   > EOF
   $ melc -c hidden.mli
   $ melc -I . -w -32 hidden.ml -o hidden.js
-  $ node <<'EOF'
+  $ cat > check.cjs <<'EOF'
   > const assert = require('node:assert/strict');
   > const safe = require('./safe.js');
   > assert.equal(safe.value, 2);
   > assert.equal(safe.Nested.M.value, 3);
   > assert.equal(safe.$$__esModule, 2);
   > assert.deepEqual(Object.values(require('./hidden.js')), [1]);
+  > console.log('safe exports: ok');
   > EOF
+  $ node check.cjs
+  safe exports: ok
