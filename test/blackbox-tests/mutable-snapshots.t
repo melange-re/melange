@@ -34,7 +34,7 @@ Immutable values must retain the mutable state observed at construction.
   >   Printf.printf "%d %d\n" (global()) (imported())
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ ocamlc -o input.exe input.ml
   $ ./input.exe
