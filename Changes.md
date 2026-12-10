@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: backpatch recursive object-record updates and nested option wrappers,
+  preserving local and module-level cycles
+  ([#2171](https://github.com/melange-re/melange/pull/2171),
+  [#2175](https://github.com/melange-re/melange/pull/2175)).
+
 - compiler: evaluate nonconstant for-loop bounds once before iteration,
   preserving snapshots of mutable references and foreign bindings
   ([#2218](https://github.com/melange-re/melange/pull/2218),
@@ -49,6 +54,11 @@ Unreleased
 - runtime: avoid copying the entire source in `String.sub`, fixing quadratic
   `String.split_on_char` performance on strings with many fields
   ([#2177](https://github.com/melange-re/melange/pull/2177))
+
+- compiler: preserve recursive record layouts and backpatch cycles whose
+  initializers contain effects, local bindings (including `let rec`) or record updates
+  ([#2171](https://github.com/melange-re/melange/pull/2171),
+  [#2175](https://github.com/melange-re/melange/pull/2175))
 
 - compiler: give each recursive binding its own dependency vector so independent
   recursive components remain separate

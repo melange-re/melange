@@ -76,22 +76,19 @@ The local, mutual, and module-level cycles must survive, with one source call ea
   }
   
   function local(param) {
+    let n = {};
     const newrecord = Caml_obj.caml_obj_dup((calls.contents = calls.contents + 1 | 0, base));
-    newrecord.value = 1;
-    newrecord.next = n;
-    const n = newrecord;
+    Caml_obj.update_dummy(n, (newrecord.value = 1, newrecord.next = n, newrecord));
     return n;
   }
   
   function mutual(param) {
+    let a = {};
+    let b = {};
     const newrecord = Caml_obj.caml_obj_dup((calls.contents = calls.contents + 1 | 0, base));
-    newrecord.value = 3;
-    newrecord.next = b;
-    const a = newrecord;
+    Caml_obj.update_dummy(a, (newrecord.value = 3, newrecord.next = b, newrecord));
     const newrecord$1 = Caml_obj.caml_obj_dup(base);
-    newrecord$1.value = 4;
-    newrecord$1.next = a;
-    const b = newrecord$1;
+    Caml_obj.update_dummy(b, (newrecord$1.value = 4, newrecord$1.next = a, newrecord$1));
     return a;
   }
   
@@ -109,6 +106,8 @@ The local, mutual, and module-level cycles must survive, with one source call ea
   const Caml_obj = require("melange.js/caml_obj.js");
   const Melange__Run = require("./run.js");
   
+  let n = {};
+  
   function id(_x) {
     while (true) {
       const x = _x;
@@ -122,11 +121,7 @@ The local, mutual, and module-level cycles must survive, with one source call ea
   
   const newrecord = Caml_obj.caml_obj_dup(id(1));
   
-  newrecord.value = 2;
-  
-  newrecord.next = n;
-  
-  const n = newrecord;
+  Caml_obj.update_dummy(n, (newrecord.value = 2, newrecord.next = n, newrecord));
   
   module.exports = {
     n,
@@ -146,9 +141,9 @@ The local, mutual, and module-level cycles must survive, with one source call ea
   >   catch (e) { console.log(name,e.name,m.calls.contents-before); }
   > }
   > JS
-  local ReferenceError 1
-  mutual ReferenceError 1
-  module ReferenceError 1
+  local true 1 17 1
+  mutual true 3 17 1
+  module true 2 17 1
 
 Earlier members can read a later record before its effectful prefix runs,
 even when that record's own recursive references occur only inside closures.
@@ -169,17 +164,16 @@ even when that record's own recursive references occur only inside closures.
   
   function make(param) {
     let a = {};
+    let b = {};
     Caml_obj.update_dummy(a, {
       next: b
     });
-    console.log("prefix");
-    const b_back = function (param) {
-      return a;
-    };
-    const b = {
-      back: b_back,
+    Caml_obj.update_dummy(b, (console.log("prefix"), {
+      back: (function (param) {
+        return a;
+      }),
       value: 1
-    };
+    }));
     return a;
   }
   
@@ -194,4 +188,5 @@ even when that record's own recursive references occur only inside closures.
   >   console.log(a.next.back() === a, a.next.value);
   > } catch (e) { console.log(e.name); }
   > JS
-  ReferenceError
+  prefix
+  true 1

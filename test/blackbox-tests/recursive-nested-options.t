@@ -34,10 +34,11 @@ their normal representation.
   const Caml_option = require("melange.js/caml_option.js");
   
   function local(value) {
-    const n = Caml_option.some((console.log("local"), {
+    let n = {};
+    Caml_obj.update_dummy(n, Caml_option.some((console.log("local"), {
       next: n,
       value
-    }));
+    })));
     return n;
   }
   
@@ -78,12 +79,12 @@ their normal representation.
   }
   
   function copied(param) {
+    let a = {};
+    let b = {};
     const newrecord = Caml_obj.caml_obj_dup(source());
-    const a = Caml_option.some((newrecord.value = 1, newrecord.next = b, newrecord));
+    Caml_obj.update_dummy(a, Caml_option.some((newrecord.value = 1, newrecord.next = b, newrecord)));
     const newrecord$1 = Caml_obj.caml_obj_dup(source());
-    newrecord$1.value = 2;
-    newrecord$1.next = a;
-    const b = Caml_option.some(newrecord$1);
+    Caml_obj.update_dummy(b, (newrecord$1.value = 2, newrecord$1.next = a, Caml_option.some(newrecord$1)));
     return a;
   }
   
@@ -105,6 +106,8 @@ their normal representation.
     return 2;
   }
   
+  let n = {};
+  
   let _tmp = {};
   
   Caml_obj.update_dummy(_tmp, {
@@ -113,11 +116,11 @@ their normal representation.
     value: tick()
   });
   
-  const n = {
+  Caml_obj.update_dummy(n, {
     left: undefined,
     right: undefined,
     value: 1
-  };
+  });
   
   module.exports = {
     tick,
@@ -135,10 +138,12 @@ their normal representation.
   > console.log(m.none().MEL_PRIVATE_NESTED_SOME_NONE, m.number());
   > JS
   local
-  local ReferenceError
+  local 3 true
   source
-  copy ReferenceError
-  constant ReferenceError
+  source
+  copy 1 true
+  constant prefix
+  constant 1 true
   none
   number
   0 7
