@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: preserve object identity of allocating constant arguments during inlining
+  ([#2307](https://github.com/melange-re/melange/pull/2307),
+  [#2310](https://github.com/melange-re/melange/pull/2310)).
+
 - compiler: preserve total comparison semantics when comparing with zero,
   including NaN nested in structural values
   ([#2241](https://github.com/melange-re/melange/pull/2241),
