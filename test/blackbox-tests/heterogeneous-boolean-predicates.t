@@ -4,12 +4,7 @@ their negations, and repeated getter reads at the FFI boundary.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ cat > cases.cjs <<'EOF'
   > module.exports = [];
   > for (const op of ['&&', '||'])
