@@ -1073,7 +1073,7 @@ function equal(cmp, m1, m2) {
     if (/* tag */ typeof e2 !== "object" && typeof e2 !== "function") {
       return false;
     }
-    if (!Caml_obj.caml_equal(e1._0, e2._0)) {
+    if (Caml_obj.caml_compare(e1._0, e2._0) !== 0) {
       return false;
     }
     if (!Curry._2(cmp, e1._1, e2._1)) {
