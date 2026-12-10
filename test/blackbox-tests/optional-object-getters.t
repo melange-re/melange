@@ -20,7 +20,7 @@ Optional object fields must read their getter once, including nested options.
   >   test (Some (Some None)); test (Some Js.null)
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node _build/default/out/input.js
   absent 1

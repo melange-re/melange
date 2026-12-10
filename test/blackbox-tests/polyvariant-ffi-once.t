@@ -30,7 +30,7 @@ Polymorphic-variant payload expansion must evaluate the argument exactly once.
   >  (try event (raise Exit) with Exit -> print_endline "caught")
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node _build/default/out/input.js
   click 2
