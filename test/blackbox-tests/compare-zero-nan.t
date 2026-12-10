@@ -30,7 +30,7 @@ and signed constants must keep their existing folding.
   
   function ops(a, b) {
     return [
-      Caml_obj.caml_equal(a, b),
+      Caml_obj.caml_compare(a, b) === 0,
       Caml_obj.caml_compare(a, b) !== 0,
       Caml_obj.caml_compare(a, b) < 0,
       Caml_obj.caml_compare(a, b) > 0,
@@ -130,13 +130,13 @@ and signed constants must keep their existing folding.
   records 100011 100011
   tuples 100011 100011
   array order 010101 010101
-  record NaN 000011 100011
-  array NaN 000011 100011
-  nested NaN 000011 100011
+  record NaN 100011 100011
+  array NaN 100011 100011
+  nested NaN 100011 100011
   none 100011 100011
   nested options 100011 100011
-  some NaN 000011 100011
-  NaN 000011 100011
+  some NaN 100011 100011
+  NaN 100011 100011
   NaN/1 011010 011010
   1/NaN 010101 010101
   floats 011010 011010

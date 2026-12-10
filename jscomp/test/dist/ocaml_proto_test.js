@@ -4712,7 +4712,7 @@ function list_assoc2(x, _param) {
     const param = _param;
     if (param) {
       const match = param.hd;
-      if (Caml_obj.caml_equal(match[1], x)) {
+      if (Caml_obj.caml_compare(match[1], x) === 0) {
         return match[0];
       }
       _param = param.tl;

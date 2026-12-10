@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve total comparison semantics when comparing with zero,
+  including NaN nested in structural values
+  ([#2241](https://github.com/melange-re/melange/pull/2241),
+  [#2247](https://github.com/melange-re/melange/pull/2247)).
+
 - compiler: reuse known non-nesting Some payloads through inlined helpers
   and refresh payload facts after simplification
   ([#2357](https://github.com/melange-re/melange/pull/2357),
