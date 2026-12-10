@@ -2,12 +2,7 @@ ReScript #7134/#7141: cover typeof guards around boolean, string, and number lit
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > let bool_type x = Js.typeof x = "boolean"
   > let string_type x = Js.typeof x = "string"
