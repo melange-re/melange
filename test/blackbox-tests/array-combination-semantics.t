@@ -11,12 +11,7 @@ Protect sparse arrays, custom iterators, allocation, and argument effects.
   > let effectful () = let a = next 1 in let b = next 2 in Array.append a b
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node <<'EOF'
   > const assert = require("node:assert/strict");
