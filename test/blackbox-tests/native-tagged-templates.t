@@ -4,13 +4,7 @@ tag effects, receiver binding, frozen raw strings, and per-site array identity.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ cat > input.ml <<'EOF'
   > type result
   > let template : (int -> result [@u]) =
