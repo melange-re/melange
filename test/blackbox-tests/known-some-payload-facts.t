@@ -36,25 +36,24 @@ allocation identity and nested/polymorphic payloads intact across inlining.
   const Caml_option = require("melange.js/caml_option.js");
   
   function folded(param) {
-    const o = 41;
-    return Caml_option.valFromOption(o) + 1 | 0;
+    return 42;
   }
   
   function twice(param) {
     const o = next();
-    return Caml_option.valFromOption(o) + Caml_option.valFromOption(o) | 0;
+    return o + o | 0;
   }
   
   function snapshot(param) {
     let r = 1;
     const o = r;
     r = r + 1 | 0;
-    return Caml_option.valFromOption(o);
+    return o;
   }
   
   function same(x) {
     const o = [x];
-    return Caml_option.valFromOption(o) === Caml_option.valFromOption(o);
+    return o === o;
   }
   
   function nested(x) {

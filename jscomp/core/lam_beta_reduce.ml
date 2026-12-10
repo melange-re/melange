@@ -180,9 +180,16 @@ let propagate_beta_reduce (meta : Lam_stats.t) (params : Ident.t list)
           | Lam.Lprim { primitive = Pmakeblock (_, _, Immutable); args; _ } ->
               Ident.Hashtbl.replace meta.ident_tbl ~key:param
                 ~data:(Lam_id_kind.of_lambda_block args)
-          | Lprim { primitive = Psome | Psome_not_nest; args = [ v ]; _ } ->
+          | Lprim
+              {
+                primitive = (Psome | Psome_not_nest) as primitive;
+                args = [ v ];
+                _;
+              } ->
               Ident.Hashtbl.replace meta.ident_tbl ~key:param
-                ~data:(Normal_optional v)
+                ~data:
+                  (Normal_optional
+                     { payload = v; not_nested = primitive = Psome_not_nest })
           | _ -> ());
           Lam_util.refine_let ~kind:Strict param arg l)
         rest_bindings ~init:new_body
@@ -225,9 +232,16 @@ let propagate_beta_reduce_with_map (meta : Lam_stats.t)
           | Lprim { primitive = Pmakeblock (_, _, Immutable); args; _ } ->
               Ident.Hashtbl.replace meta.ident_tbl ~key:param
                 ~data:(Lam_id_kind.of_lambda_block args)
-          | Lprim { primitive = Psome | Psome_not_nest; args = [ v ]; _ } ->
+          | Lprim
+              {
+                primitive = (Psome | Psome_not_nest) as primitive;
+                args = [ v ];
+                _;
+              } ->
               Ident.Hashtbl.replace meta.ident_tbl ~key:param
-                ~data:(Normal_optional v)
+                ~data:
+                  (Normal_optional
+                     { payload = v; not_nested = primitive = Psome_not_nest })
           | _ -> ());
           Lam_util.refine_let ~kind:Strict param arg l)
         rest_bindings ~init:new_body

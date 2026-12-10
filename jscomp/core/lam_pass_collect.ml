@@ -104,9 +104,13 @@ let collect_info =
         Ident.Hashtbl.replace meta.ident_tbl ~key:ident
           ~data:(Lam_id_kind.of_lambda_block ls);
         List.iter ~f:(collect meta) ls
-    | Lprim { primitive = Psome | Psome_not_nest; args = [ v ]; _ } ->
+    | Lprim
+        { primitive = (Psome | Psome_not_nest) as primitive; args = [ v ]; _ }
+      ->
         Ident.Hashtbl.replace meta.ident_tbl ~key:ident
-          ~data:(Normal_optional v);
+          ~data:
+            (Normal_optional
+               { payload = v; not_nested = primitive = Psome_not_nest });
         collect meta v
     | Lprim
         {
