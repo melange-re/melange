@@ -3,12 +3,7 @@ The printed cases characterize the current incorrect behavior.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > external count : ?x:int -> ?y:int -> unit -> int = "auditCount"
   > external opt_undefined : ?x:int Js.undefined -> unit -> int = "auditCount"
