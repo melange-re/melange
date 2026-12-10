@@ -4,19 +4,21 @@ Known Some payloads run once; exceptions propagate. Pure payloads still fold.
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
   $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > run.ml <<'ML'
-  > external observe : 'a -> 'a = "observe"
-  > let direct x = Option.is_some (Some (observe x))
-  > let bound x = let o = Some (observe x) in Option.is_some o
-  > let condition x = if Option.is_some (Some (observe x)) then 1 else 0
-  > let nested x = Option.is_some (Some (Some (observe x)))
-  > let optional ?x () = Option.is_some x
-  > let passed x = optional ~x:(observe x) ()
-  > let sequence x =
-  >   let a = observe "before" in
-  >   let b = Option.is_some (Some (observe x)) in
-  >   let c = observe "after" in
-  >   a, b, c
-  > let pure x = Option.is_some (Some x)
+  > [%%mel.raw {|function observe(x) { console.log(x); if (x === "throw") throw new Error(x); return x; }|}]
+  > external observe : string -> string = "observe"
+  > let () =
+  >   Js.log (Option.is_some (Some (observe "direct")));
+  >   let bound x = let value = Some (observe x) in Option.is_some value in
+  >   Js.log (bound "bound");
+  >   Js.log (if Option.is_some (Some (observe "condition")) then 1 else 0);
+  >   Js.log (Option.is_some (Some (Some (observe "nested"))));
+  >   let optional ?x () = Option.is_some x in
+  >   Js.log (optional ~x:(observe "optional") ());
+  >   Js.log "before";
+  >   Js.log (Option.is_some (Some (observe "between")));
+  >   Js.log "after";
+  >   (try Js.log (Option.is_some (Some (observe "throw"))) with _ -> Js.log "caught");
+  >   Js.log (Option.is_some (Some 42))
   > ML
   $ dune build @melange
   $ cat _build/default/out/run.js
@@ -24,72 +26,42 @@ Known Some payloads run once; exceptions propagate. Pure payloads still fold.
   'use strict';
   
   
-  function direct(x) {
-    return true;
+  function observe(x) { console.log(x); if (x === "throw") throw new Error(x); return x; }
+  ;
+  
+  console.log(true);
+  
+  console.log(true);
+  
+  console.log(1);
+  
+  console.log(true);
+  
+  console.log(true);
+  
+  console.log("before");
+  
+  console.log(true);
+  
+  console.log("after");
+  
+  try {
+    console.log(true);
+  }
+  catch (exn){
+    console.log("caught");
   }
   
-  function bound(x) {
-    return true;
-  }
-  
-  function condition(x) {
-    return 1;
-  }
-  
-  function nested(x) {
-    return true;
-  }
-  
-  function optional(x, param) {
-    return x !== undefined;
-  }
-  
-  function passed(x) {
-    return true;
-  }
-  
-  function sequence(x) {
-    const a = observe("before");
-    const b = true;
-    const c = observe("after");
-    return [
-      a,
-      b,
-      c
-    ];
-  }
-  
-  function pure(x) {
-    return true;
-  }
-  
-  module.exports = {
-    direct,
-    bound,
-    condition,
-    nested,
-    optional,
-    passed,
-    sequence,
-    pure,
-  }
-  /* No side effect */
-  $ node <<'JS'
-  > const m = require('./_build/default/out/run.js');
-  > global.observe = x => { console.log('observe', x); return x; };
-  > for (const name of ['direct', 'bound', 'condition', 'nested', 'passed', 'sequence', 'pure']) {
-  >   console.log(name, m[name]('payload'));
-  > }
-  > global.observe = () => { throw new Error('payload'); };
-  > try { console.log(m.direct(0)); } catch (e) { console.log(e.message); }
-  > JS
-  direct true
-  bound true
-  condition 1
-  nested true
-  passed true
-  observe before
-  observe after
-  sequence [ 'before', true, 'after' ]
-  pure true
+  console.log(true);
+  /*  Not a pure module */
+  $ node _build/default/out/run.js
+  true
+  true
+  1
+  true
+  true
+  before
+  true
+  after
+  true
   true
