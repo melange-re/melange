@@ -25,30 +25,20 @@
 open Import
 open Js_parser
 
-let check_flow_errors =
-  let offset_pos ({ pos_lnum; pos_bol; pos_cnum; _ } as loc : Lexing.position)
-      ({ line; column } : Loc.position) first_line_offset =
-    match line with
-    | 1 -> { loc with pos_cnum = pos_cnum + column + first_line_offset }
-    | line ->
-        { loc with pos_lnum = pos_lnum + line - 1; pos_cnum = pos_bol + column }
-  in
-  (* Here, [loc] is the payload loc *)
-  fun ~(loc : Location.t) ~offset (errors : (Loc.t * Parse_error.t) list) ->
-    match errors with
-    | [] -> None
-    | ({ start; _end; _ }, first_error) :: _ ->
-        let loc_start = loc.loc_start in
-        Location.prerr_warning
-          {
-            loc with
-            loc_start = offset_pos loc_start start offset;
-            loc_end = offset_pos loc_start _end offset;
-          }
-          (Mel_ffi_warning (Parse_error.PP.error first_error));
-        Some first_error
+let check_flow_errors ~loc ~content_loc ~delimiter source
+    (errors : (Loc.t * Parse_error.t) list) =
+  match errors with
+  | [] -> None
+  | ({ start; _end; _ }, first_error) :: _ ->
+      Location.prerr_warning
+        (Js_string_location.error_location ~loc ~content_loc ~delimiter source
+           start _end)
+        (Mel_ffi_warning (Parse_error.PP.error first_error));
+      Some first_error
 
-type check_errors = Dont_check | Check of { delimiter : string option }
+type check_errors =
+  | Dont_check
+  | Check of { delimiter : string option; content_loc : Location.t }
 
 type 'a parse_result = {
   prog : 'a;
@@ -63,22 +53,17 @@ let parse_generic : type a.
     check_errors:check_errors ->
     string ->
     a parse_result =
-  let flow_deli_offset = function
-    | None -> 1 (* length of '"' *)
-    | Some deli -> String.length deli + 2 (* length of "{|" *)
+ fun ~loc ?env ~parser ~check_errors str ->
+  let env =
+    match env with None -> Parser_env.init_env None str | Some env -> env
   in
-  fun ~loc ?env ~parser ~check_errors str ->
-    let env =
-      match env with None -> Parser_env.init_env None str | Some env -> env
-    in
-    let (_, prog), errors = Parser_flow.do_parse env parser false in
-    let has_comments = Parser_env.comments env <> [] in
-    match check_errors with
-    | Dont_check -> { prog; error = None; has_comments }
-    | Check { delimiter } ->
-        let offset = flow_deli_offset delimiter in
-        let error = check_flow_errors ~loc ~offset errors in
-        { prog; error; has_comments }
+  let (_, prog), errors = Parser_flow.do_parse env parser false in
+  let has_comments = Parser_env.comments env <> [] in
+  match check_errors with
+  | Dont_check -> { prog; error = None; has_comments }
+  | Check { delimiter; content_loc } ->
+      let error = check_flow_errors ~loc ~content_loc ~delimiter str errors in
+      { prog; error; has_comments }
 
 let parse_expression =
   let with_eof parser env =

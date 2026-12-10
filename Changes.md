@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: report embedded JavaScript diagnostics at their original source
+  positions, preserving Unicode byte columns, string escapes and line endings
+  ([#2355](https://github.com/melange-re/melange/pull/2355),
+  [#2356](https://github.com/melange-re/melange/pull/2356)).
+
 - compiler: keep declarations introduced by nested JS inlining
   ([#2337](https://github.com/melange-re/melange/pull/2337),
   [#2342](https://github.com/melange-re/melange/pull/2342))
