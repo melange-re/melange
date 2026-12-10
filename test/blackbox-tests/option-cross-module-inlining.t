@@ -4,13 +4,7 @@ behavior together so annotations can be added without changing option semantics.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (compile_flags :standard --mel-cross-module-opt)
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (compile_flags :standard --mel-cross-module-opt) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ cat > main.ml <<'EOF'
   > let mapped o = Option.map (fun x -> x + 1) o
   > let bound o = Option.bind o (fun x -> Some (x + 2))
