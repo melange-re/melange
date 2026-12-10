@@ -169,6 +169,41 @@ let emit_external_warnings_on_structure, emit_external_warnings_on_signature =
   emit_external_warnings.signature emit_external_warnings
 
 let check_typed_structure, check_typed_signature =
+  let check_inline ~env ~typ ~loc (constant : Melange_ffi.Lam_constant.t) =
+    let path =
+      match constant with
+      | Const_int _ -> Predef.path_int
+      | Const_int64 _ -> Predef.path_int64
+      | Const_float _ -> Predef.path_float
+      | Const_string _ -> Predef.path_string
+      | Const_js_true | Const_js_false -> Predef.path_bool
+      | _ -> assert false
+    in
+    let fits =
+      match Types.get_desc (Ctype.expand_head_opt env typ) with
+      | Tconstr (declared, [], _) when Path.same declared path -> true
+      | Tconstr (declared, _, _) -> (
+          match Env.find_type declared env with
+          | { type_kind =
+#if OCAML_VERSION >= (5,2,0)
+                Type_abstract _;
+#else
+                Type_abstract;
+#endif
+              type_manifest = None; _ }
+            when not
+                   (List.exists Predef.builtin_idents ~f:(fun (_, id) ->
+                        Path.same declared (Path.Pident id))) ->
+              true
+          | _ | (exception Not_found) -> false)
+      | _ -> false
+    in
+    if not fits then
+      Location.raise_errorf ~loc
+        "This inline constant has type %s, but is declared with type %s"
+        (Format.asprintf "%a" Printtyp.type_expr (Ctype.newconstr path []))
+        (Format.asprintf "%a" Printtyp.type_expr typ)
+  in
   let rec is_function env ty =
     match Types.get_desc (Ctype.expand_head env ty) with
     | Tarrow _ -> true
@@ -198,6 +233,7 @@ let check_typed_structure, check_typed_signature =
                 when is_function env typ ->
                 Location.raise_errorf ~loc
                   "`[@@mel.new]' requires explicit argument types for a function-valued external"
+              | Ffi_inline_const constant -> check_inline ~env ~typ ~loc constant
               | _ -> ())
            | _ -> ())
         | _ -> ())
