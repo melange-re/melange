@@ -16,17 +16,8 @@ Keep the behavior of strict equality, repeated getter reads, and effects.
   > let getter obj = if Js.Nullable.isNullable (value obj) then value obj == Js.Nullable.null else false
   > let strict_nullish x = x == Js.Nullable.null || x == Js.Nullable.undefined
   > EOF
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.9)
-  > (using melange 0.1)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ dune build @melange
   $ cat > check.cjs <<'EOF'
   > const assert = require("node:assert/strict");
