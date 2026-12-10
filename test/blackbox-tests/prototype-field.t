@@ -3,7 +3,7 @@ Integer and object payloads must survive construction, updates, copies and cycle
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ cat > run.ml <<'ML'
   > type 'a record = { p : 'a [@mel.as "__proto__"]; other : int }
   > let make p = { p; other = 1 }
