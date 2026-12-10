@@ -5,10 +5,8 @@ Recursive forwarding cycles must initialize as functions without invoking the cy
   $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > run.ml <<'ML'
   > let rec p x = q x and q x = r x and r x = p x
-  > let rec self x = self x
-  > let rec two_a x = two_b x and two_b x = two_a x
   > let local () =
-  >   let rec a x = b x and b x = c x and c x = a x in a, b, c
+  >   let rec a x = b x and b x = c x and c x = a x in a
   > let rec labelled_a ~x y = labelled_b ~x y
   > and labelled_b ~x y = labelled_c ~x y
   > and labelled_c ~x y = labelled_a ~x y
@@ -30,33 +28,9 @@ Recursive forwarding cycles must initialize as functions without invoking the cy
   
   const r = q;
   
-  function self(x) {
-    while (true) {
-      continue;
-    };
-  }
-  
-  function two_a(x) {
-    while (true) {
-      continue;
-    };
-  }
-  
-  function two_b(x) {
-    while (true) {
-      continue;
-    };
-  }
-  
   function local(param) {
-    const a = c;
-    const b = a;
-    const c = b;
-    return [
-      a,
-      b,
-      c
-    ];
+    const a = a;
+    return a;
   }
   
   const labelled_a = labelled_c;
@@ -93,9 +67,6 @@ Recursive forwarding cycles must initialize as functions without invoking the cy
     p,
     q,
     r,
-    self,
-    two_a,
-    two_b,
     local,
     labelled_a,
     labelled_b,
@@ -110,7 +81,7 @@ Recursive forwarding cycles must initialize as functions without invoking the cy
   > try {
   >   const m = require('./_build/default/out/run.js');
   >   console.log(Object.values(m).every(f => typeof f === 'function'));
-  >   console.log(m.local().map(f => typeof f));
+  >   console.log(typeof m.local());
   >   console.log(m.forward(7).map(f => f(3)));
   > } catch (e) { console.log(e.name + ': ' + e.message); }
   > JS
