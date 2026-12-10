@@ -29,24 +29,24 @@ Known Some payloads run once; exceptions propagate. Pure payloads still fold.
   function observe(x) { console.log(x); if (x === "throw") throw new Error(x); return x; }
   ;
   
-  console.log(true);
+  console.log((observe("direct"), true));
   
-  console.log(true);
+  console.log((observe("bound"), true));
   
-  console.log(1);
+  console.log((observe("condition"), true) ? 1 : 0);
   
-  console.log(true);
+  console.log((observe("nested"), true));
   
-  console.log(true);
+  console.log((observe("optional"), true));
   
   console.log("before");
   
-  console.log(true);
+  console.log((observe("between"), true));
   
   console.log("after");
   
   try {
-    console.log(true);
+    console.log((observe("throw"), true));
   }
   catch (exn){
     console.log("caught");
@@ -55,13 +55,20 @@ Known Some payloads run once; exceptions propagate. Pure payloads still fold.
   console.log(true);
   /*  Not a pure module */
   $ node _build/default/out/run.js
+  direct
   true
+  bound
   true
+  condition
   1
+  nested
   true
+  optional
   true
   before
+  between
   true
   after
-  true
+  throw
+  caught
   true

@@ -43,7 +43,9 @@ let is_not_none (e : J.expression) : J.expression =
   | true -> E.false_
   | false -> (
       match e.expression_desc with
-      | Optional_block _ -> E.true_
+      | Optional_block (payload, _) ->
+          if Js_analyzer.no_side_effect_expression payload then E.true_
+          else E.seq payload E.true_
       | _ -> E.not (E.triple_equal e none))
 
 (**
