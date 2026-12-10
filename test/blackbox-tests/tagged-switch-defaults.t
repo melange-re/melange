@@ -1,17 +1,8 @@
 Tagged switches may omit type dispatch only when constant values cannot match a block tag.
 
   $ . ./setup.sh
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.9)
-  > (using melange 0.1)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)) (module_systems (commonjs js) (es6 mjs)))' > dune
 
   $ cat > input.ml <<'EOF'
   > type t = A | B | C of int | D of int | E of int | F of int
