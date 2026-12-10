@@ -3,13 +3,7 @@ This covers the compiler boundary after the separately maintained JSX PPX.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (compile_flags :standard --mel-cross-module-opt))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)) (compile_flags :standard --mel-cross-module-opt))' > dune
   $ cat > input.ml <<'EOF'
   > external jsx : string -> 'a -> 'b = "auditJsx"
   > external jsxs : string -> 'a -> 'b = "auditJsxs"
