@@ -1,17 +1,8 @@
 ReScript #7043: cover record copy representations.
 
   $ . ./setup.sh
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.9)
-  > (using melange 0.1)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ cat > input.ml <<'EOF'
   > type r = { a:int; b:int; c:int; d:int; e:int; f:int; g:int; h:int; i:int; j:int; k:int }
   > let copy x = { x with b = 100 }
