@@ -28,7 +28,7 @@ Explicit lets evaluate their right-hand sides before effectful callees and FFI l
   $ sed 's/(test())/(call (install()))/' ffi.ml > wrapper.ml
   $ sed 's/(test())/(view())/' ffi.ml > view.ml
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ ocamlc -o input.exe input.ml
   $ ./input.exe

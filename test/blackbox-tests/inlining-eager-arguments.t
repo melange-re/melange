@@ -31,7 +31,7 @@ and arguments used by short-circuit operators. Their relative order is unspecifi
   >   print_int !calls; print_newline ()
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (compile_flags :standard --mel-cross-module-opt))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (compile_flags :standard --mel-cross-module-opt))' > dune
   $ dune build @melange
   $ ocamlc -o input.exe helper.ml input.ml
   $ ./input.exe

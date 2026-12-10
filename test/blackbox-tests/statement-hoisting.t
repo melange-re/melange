@@ -92,10 +92,7 @@ OCaml confirms. Hoisting the second operand's statements currently gives (2, 2).
   >     (r := 2; let k = next () in k + k + !r);
   >   (a##value, b##value)
   > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit (target out) (modules input ffi) (libraries melange)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (modules input ffi) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node <<'EOF'
   > const assert = require('node:assert/strict');
