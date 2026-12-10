@@ -2,19 +2,8 @@ ReScript #8582: dynamically imported externals retain their FFI adapters.
 Argument and result conversions agree with the declared OCaml function type.
 
   $ . ./setup.sh
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.9)
-  > (using melange 0.1)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (modules input scoped)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (compile_flags :standard (:include flags.sexp))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (emit_stdlib false) (target out) (modules input scoped) (libraries melange.js) (preprocess (pps melange.ppx)) (compile_flags :standard (:include flags.sexp)) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ mkdir -p node_modules/audit-adapted-ffi
   $ cat > node_modules/audit-adapted-ffi/index.js <<'EOF'
   > "use strict";
