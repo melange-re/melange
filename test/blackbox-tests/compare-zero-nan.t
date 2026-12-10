@@ -3,9 +3,7 @@ Each pair below should agree; main incorrectly uses structural equality.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'DUNE'
-  > (melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))
-  > DUNE
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'ML'
   > let same a b = compare a b = 0
   > let different a b = compare a b <> 0
