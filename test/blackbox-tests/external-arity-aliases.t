@@ -3,14 +3,7 @@ ReScript #6881; Melange's explicit [@u] calls already handle aliased types.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (runtime_deps arity-fixture.cjs)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (runtime_deps arity-fixture.cjs) (libraries melange.js) (preprocess (pps melange.ppx)) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ cat > arity-fixture.cjs <<'EOF'
   > function combine(a, b) {
   >   if (arguments.length !== 2) throw new Error("incorrect imported arity");

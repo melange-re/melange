@@ -3,7 +3,7 @@ Zero-argument constructor values may use abstract or aliased result types.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)) (runtime_deps pair.cjs))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)) (runtime_deps pair.cjs))' > dune
   $ cat > pair.cjs <<'JS'
   > module.exports = class Pair {
   >   constructor(...args) { this.args = args; }
