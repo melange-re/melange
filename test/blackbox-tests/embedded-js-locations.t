@@ -101,3 +101,29 @@ still follow OCaml's line boundaries.
   2 | let _ = [%mel.raw {|// comment 1 + ;|}]
           ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
+
+Runtime location strings retain OCaml byte positions, including multiline
+ranges and Unicode preceding the expression.
+
+  $ cat > locations.ml <<'EOF'
+  > let a = (* é😀 *) __LOC__
+  > let b = __LOC_OF__
+  >   ("é😀",
+  >    42)
+  > let () = print_endline a; print_endline (fst b)
+  > EOF
+  $ melc locations.ml > locations.js
+  $ node locations.js > javascript.txt
+  $ ocamlc -o locations.exe locations.ml
+  $ ./locations.exe > native.txt
+  $ diff -u native.txt javascript.txt
+  $ cat javascript.txt
+  File "locations.ml", line 1, characters 21-28
+  File "locations.ml", line 2, characters 8-38
+
+  $ printf 'let _ = "é😀"\r\nlet () = print_endline __LOC__\r\n' > crlf_loc.ml
+  $ melc crlf_loc.ml > crlf_loc.js
+  $ node crlf_loc.js > javascript.txt
+  $ ocamlc -o crlf_loc.exe crlf_loc.ml
+  $ ./crlf_loc.exe > native.txt
+  $ diff -u native.txt javascript.txt
