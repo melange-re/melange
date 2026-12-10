@@ -111,12 +111,14 @@ let raw_as_string_exp_exn ~(kind : Melange_ffi.Js_raw_info.raw_kind)
   match Ast_payload.as_expression x with
   | Some
       ({
-         pexp_desc = Pexp_constant (Pconst_string (str, _, delimiter));
+         pexp_desc = Pexp_constant (Pconst_string (str, content_loc, delimiter));
          pexp_loc = loc;
          _;
        } as e) ->
       let () =
-        let check_errors = Melange_ffi.Flow_ast_utils.Check { delimiter } in
+        let check_errors =
+          Melange_ffi.Flow_ast_utils.Check { delimiter; content_loc }
+        in
         match kind with
         | Raw_re | Raw_exp ->
             let { Melange_ffi.Flow_ast_utils.prog; has_comments; _ } =
