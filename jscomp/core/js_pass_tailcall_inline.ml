@@ -174,7 +174,11 @@ let subst (stats : J.variable_declaration Ident.Hashtbl.t) =
                 {
                   expression_desc =
                     Call
-                      { expr = { expression_desc = Var (Id id); _ }; args; _ };
+                      {
+                        expr = { expression_desc = Var (Id id); _ };
+                        args;
+                        info = { call_info = Call_builtin_runtime | Call_ml; _ };
+                      };
                   _;
                 };
             _;
