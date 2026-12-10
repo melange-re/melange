@@ -26,7 +26,7 @@ when constructing Some and when unwrapping it before matching.
   >   run nested [None; Some None; Some (Some U); make (make U); Some (Some N)]
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ ocamlc -o input.exe input.ml
   $ ./input.exe
