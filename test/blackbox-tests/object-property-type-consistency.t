@@ -15,13 +15,7 @@ This records the unsound baseline and the supported object APIs a fix must prese
   > let write_nullable (o : nullable) = o##x #= 4
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (modules input)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (modules input) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node <<'EOF'
   > const assert = require("node:assert/strict");
