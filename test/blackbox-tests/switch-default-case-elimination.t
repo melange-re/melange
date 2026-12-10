@@ -3,12 +3,7 @@ ReScript #6671/#6672/#6908, including closed polymorphic variants and nested mat
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > let classify x = match x with 2 -> 20 | 5 -> 50 | 8 -> 80 | _ -> 0
   > let explicit x = match x with 0 -> 0 | 1 -> 0 | 2 -> 20 | 3 -> 0 | 5 -> 50 | _ -> 0
