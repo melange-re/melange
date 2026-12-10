@@ -4,12 +4,7 @@ These tests cover Melange's tagged dispatch, assignments, effects and tail calls
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > type obj = {name : string}
   > type t = Empty | Done | Flag | Object of obj | Array of int array | Date of float
