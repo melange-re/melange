@@ -2,12 +2,7 @@ Option record fields with constant payloads should not need redundant None check
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
 
   $ cat > input.ml <<'EOF'
   > type record = { x : int option; y : string option; z : bool option }
