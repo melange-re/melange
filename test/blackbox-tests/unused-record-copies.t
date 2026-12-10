@@ -3,9 +3,7 @@ Cover both sides of the frontend copy threshold; the initial snapshot retains la
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.8)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit (target output) (alias melange))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target output) (alias melange))' > dune
   $ cat > input.ml <<'EOF'
   > module R19 = struct
   >   type t = { mutable f0 : int; f1 : int; f2 : int; f3 : int; f4 : int; f5 : int; f6 : int; f7 : int; f8 : int; f9 : int; f10 : int; f11 : int; f12 : int; f13 : int; f14 : int; f15 : int; f16 : int; f17 : int; f18 : int }
