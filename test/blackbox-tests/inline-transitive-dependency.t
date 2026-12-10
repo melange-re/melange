@@ -1,18 +1,8 @@
 Inlining must not expose a library dependency unavailable to the caller.
 
   $ . ./setup.sh
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.13)
-  > (using melange 0.1)
-  > (implicit_transitive_deps false)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (emit_stdlib false)
-  >  (libraries p)
-  >  (compile_flags :standard --mel-cross-module-opt))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' '(implicit_transitive_deps false)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries p) (compile_flags :standard --mel-cross-module-opt))' > dune
   $ mkdir p q
   $ cat > q/dune <<'EOF'
   > (library (name q) (modes melange)
