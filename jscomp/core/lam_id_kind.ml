@@ -58,7 +58,7 @@ end
 type boxed_nullable = Undefined | Null | Null_undefined
 
 type t =
-  | Normal_optional of Lam.t (* Some [x] *)
+  | Normal_optional of { payload : Lam.t; not_nested : bool }
   | OptionalBlock of Lam.t * boxed_nullable
   | ImmutableBlock of Element.t array
   | MutableBlock of Element.t array

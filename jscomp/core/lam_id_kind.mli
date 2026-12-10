@@ -56,7 +56,9 @@ type boxed_nullable = Undefined | Null | Null_undefined
        [Lif(v/1)] will be translated into [Lif (v/2 === undefined )]
 *)
 type t =
-  | Normal_optional of Lam.t
+  | Normal_optional of { payload : Lam.t; not_nested : bool }
+      (** [Some payload]. With [Psome_not_nest], the bound value is already
+          the payload, so reading it needs no runtime unwrapping. *)
   | OptionalBlock of Lam.t * boxed_nullable
   | ImmutableBlock of Element.t array
   | MutableBlock of Element.t array

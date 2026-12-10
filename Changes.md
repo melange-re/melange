@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: reuse known non-nesting Some payloads through inlined helpers
+  and refresh payload facts after simplification
+  ([#2357](https://github.com/melange-re/melange/pull/2357),
+  [#2358](https://github.com/melange-re/melange/pull/2358)).
+
 - compiler: keep declarations introduced by nested JS inlining
   ([#2337](https://github.com/melange-re/melange/pull/2337),
   [#2342](https://github.com/melange-re/melange/pull/2342))

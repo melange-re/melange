@@ -135,17 +135,25 @@ let simplify_alias =
       id =
     match Ident.Hashtbl.find tbl id with
     | Normal_optional
-        ( Lprim
-            {
-              loc = _;
-              primitive = Psome_not_nest;
-              args = [ (Lvar id' | Lmutvar id') ];
-            }
-        | Lvar id'
-        | Lmutvar id' ) ->
+        {
+          payload =
+            ( Lprim
+                {
+                  loc = _;
+                  primitive = Psome_not_nest;
+                  args = [ (Lvar id' | Lmutvar id') ];
+                }
+            | Lvar id'
+            | Lmutvar id' );
+          _;
+        } ->
         id_is_for_sure_true_in_boolean tbl id'
     | Normal_optional
-        (Lconst (Const_js_false | Const_js_null | Const_js_undefined _)) ->
+        {
+          payload =
+            Lconst (Const_js_false | Const_js_null | Const_js_undefined _);
+          _;
+        } ->
         Outcome.Eval_false
     | Normal_optional _ | ImmutableBlock _ | MutableBlock _
     | Constant (Const_block _ | Const_js_true) ->
@@ -292,7 +300,23 @@ let simplify_alias =
           _;
         } as x -> (
         match Ident.Hashtbl.find meta.ident_tbl v with
-        | OptionalBlock (l, _) | Normal_optional (Lvar _ as l) -> l
+        | OptionalBlock (l, _) | Normal_optional { payload = Lvar _ as l; _ } ->
+            l
+        (* Copy only primitive JS values: int64s, blocks and nested Some
+           markers can allocate in Melange. *)
+        | Normal_optional
+            {
+              payload =
+                Lconst
+                  ( Const_int _ | Const_char _ | Const_string _ | Const_float _
+                  | Const_js_true | Const_js_false | Const_js_null
+                  | Const_js_undefined _ ) as l;
+              _;
+            } ->
+            l
+        (* Reuse the captured payload, without duplicating an allocation or
+           moving an effectful expression or mutable read. *)
+        | Normal_optional { not_nested = true; _ } -> lvar
         | _ | (exception Not_found) ->
             if p = Pval_from_option_not_nest then lvar else x)
     | Lglobal_module _ -> lam
@@ -340,6 +364,26 @@ let simplify_alias =
                 Lam.if_ (simpl meta l1) (simpl meta l2) (simpl meta l3))
         | _ -> Lam.if_ (simpl meta l1) (simpl meta l2) (simpl meta l3))
     | Lconst _ -> lam
+    | Llet
+        ( str,
+          v,
+          Lprim
+            {
+              primitive = (Psome | Psome_not_nest) as primitive;
+              args = [ payload ];
+              loc;
+            },
+          body ) ->
+        let payload = simpl meta payload in
+        (* Collecting facts preceded simplification. Refresh them before the
+           body, including bindings introduced by an inlined application. *)
+        Ident.Hashtbl.replace meta.ident_tbl ~key:v
+          ~data:
+            (Normal_optional
+               { payload; not_nested = primitive = Psome_not_nest });
+        Lam.let_ str v
+          (Lam.prim ~primitive ~args:[ payload ] ~loc)
+          (simpl meta body)
     | Llet (str, v, l1, l2) -> Lam.let_ str v (simpl meta l1) (simpl meta l2)
     | Lmutlet (v, l1, l2) -> Lam.mutlet v (simpl meta l1) (simpl meta l2)
     | Lletrec (bindings, body) ->
