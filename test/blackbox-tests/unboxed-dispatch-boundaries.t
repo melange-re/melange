@@ -32,12 +32,6 @@ Melange rejects that representation and keeps ordinary constructor dispatch dist
   > let effects = !counter
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (modules valid)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (modules valid) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node -e 'const assert = require("node:assert/strict"); const m = require("./_build/default/out/valid.js"); assert.deepEqual(m.folded, ["literal constructor", "text payload", "number"]); assert.deepEqual(m.dynamic, m.folded); assert.equal(m.integer, 42); assert.equal(m.text, "literal"); assert.equal(m.effects, 3);'
