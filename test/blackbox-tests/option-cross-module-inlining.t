@@ -2,17 +2,8 @@ Option helpers inline across modules when cross-module optimization is enabled,
 preserving nested options and the effects of callbacks and eager defaults.
 
   $ . ./setup.sh
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.13)
-  > (using melange 0.1)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (compile_flags :standard --mel-cross-module-opt)
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (compile_flags :standard --mel-cross-module-opt) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ cat > main.ml <<'EOF'
   > let mapped o = Option.map (fun x -> x + 1) o
   > let bound o = Option.bind o (fun x -> Some (x + 2))
@@ -54,7 +45,17 @@ preserving nested options and the effects of callbacks and eager defaults.
   >   assert (!calls = 3);
   >   assert (Option.map record_call (Some ()) = Some ());
   >   assert (Option.bind (Some None) (fun x -> Some (record_call x)) = Some None);
-  >   assert (!calls = 5)
+  >   assert (!calls = 5);
+  >   let order = ref "" in
+  >   let mark label x = order := !order ^ label; x in
+  >   let o = mark "a" (Some 7) in
+  >   let default = mark "b" 0 in
+  >   assert (Option.value o ~default = 7);
+  >   assert (!order = "ab");
+  >   order := "";
+  >   assert (Option.value (mark "a" (Some 7)) ~default:(mark "b" 0) = 7);
+  >   (* OCaml leaves application argument order unspecified. Both run once. *)
+  >   assert (!order = "ab" || !order = "ba")
   > EOF
   $ dune build @melange
   $ cat _build/default/out/main.js
