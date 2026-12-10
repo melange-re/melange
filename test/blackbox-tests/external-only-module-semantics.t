@@ -16,13 +16,7 @@ An external-only local module can disappear without deleting observable exports.
   > let local x = let module M = struct external f : int -> int = "auditFunction" end in M.f x
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ dune build @melange
   $ node --input-type=module <<'EOF'
   > import assert from 'node:assert/strict';
