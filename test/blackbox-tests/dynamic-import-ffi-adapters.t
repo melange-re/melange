@@ -3,15 +3,7 @@ The baseline records failures; the fix changes these observations to assertions.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (modules input)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (compile_flags :standard (:include flags.sexp))
-  >  (module_systems (commonjs js) (es6 mjs)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (modules input) (libraries melange.js) (preprocess (pps melange.ppx)) (compile_flags :standard (:include flags.sexp)) (module_systems (commonjs js) (es6 mjs)))' > dune
   $ mkdir -p node_modules/audit-adapted-ffi
   $ cat > node_modules/audit-adapted-ffi/index.js <<'EOF'
   > globalThis.auditLoads = (globalThis.auditLoads || 0) + 1;
@@ -70,12 +62,12 @@ The baseline records failures; the fix changes these observations to assertions.
   $ echo '()' > flags.sexp
   $ dune build @melange
   $ node check.mjs
-  js sum undefined
+  js sum "01,2,3"
   js unwrap "[object Object]"
   js optional -1
   js nullable [0,1,2]
   js unit 1
-  mjs sum undefined
+  mjs sum "01,2,3"
   mjs unwrap "[object Object]"
   mjs optional -1
   mjs nullable [0,1,2]
@@ -85,12 +77,12 @@ The baseline records failures; the fix changes these observations to assertions.
   $ echo '(--mel-cross-module-opt)' > flags.sexp
   $ dune build @melange
   $ node check.mjs
-  js sum undefined
+  js sum "01,2,3"
   js unwrap "[object Object]"
   js optional -1
   js nullable [0,1,2]
   js unit 1
-  mjs sum undefined
+  mjs sum "01,2,3"
   mjs unwrap "[object Object]"
   mjs optional -1
   mjs nullable [0,1,2]
