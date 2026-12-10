@@ -3,13 +3,8 @@ The three handlers should return Some 1; runtime array helpers remain unaffected
 ReScript #9160 exposed the analogous problem in its %todo expansion.
 
   $ . ./setup.sh
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.9)
-  > (using melange 0.1)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > [@@@warning "-32"]
   > let baseline = (function [@mel.open] Not_found -> 1) Not_found
