@@ -3,12 +3,7 @@ ReScript #7013 fixes arrow printing; Melange emits function bodies with return.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > type obj = {a : int; b : int}
   > let f1 () = (fun () -> Some {a = 1; b = 2}) [@u]
