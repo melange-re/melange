@@ -3,9 +3,7 @@ The initial snapshots expose overwritten properties and duplicate ESM exports.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.8)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit (target runtime) (alias runtime) (modules) (libraries melange.js))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target runtime) (alias runtime) (modules) (libraries melange.js))' > dune
   $ dune build @runtime
   $ export NODE_PATH="$PWD/_build/default/runtime/node_modules"
   $ test -f "$NODE_PATH/melange.js/caml_exceptions.js"
