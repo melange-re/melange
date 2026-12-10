@@ -20,12 +20,7 @@ Melange lowers JSX to calls; it does not have ReScript's JSX-preserve mode.
   >   (Comp.createElement ~children:props.children ~title:props.title ()) [@JSX]
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx reason-react-ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx reason-react-ppx)))' > dune
   $ dune build @melange
   $ node <<'EOF'
   > const assert = require("node:assert/strict");

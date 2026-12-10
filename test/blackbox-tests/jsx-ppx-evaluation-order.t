@@ -5,12 +5,7 @@ The spread case uses an explicit FFI copy before JSX, not ReScript JSX spread sy
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx reason-react-ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx reason-react-ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > module React = struct
   >   type element
