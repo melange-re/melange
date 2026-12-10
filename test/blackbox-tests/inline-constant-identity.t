@@ -1,16 +1,8 @@
 Inlined arguments must retain their object identity, including across JavaScript calls.
 
   $ . ./setup.sh
-  $ cat > dune-project <<'EOF'
-  > (lang dune 3.13)
-  > (using melange 0.1)
-  > EOF
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target output)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (emit_stdlib false) (target output) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > run.ml <<'EOF'
   > type xy = { x : int; y : int }
   > type mutable_xy = { mutable mx : int; my : int }
