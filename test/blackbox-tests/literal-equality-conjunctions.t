@@ -3,12 +3,7 @@ Melange retains these comparisons; check numeric equality and observable reads.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange)
-  >  (preprocess (pps melange.ppx)))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ cat > input.ml <<'EOF'
   > let same x = x = 2.5 && x = 2.5
   > let different x = x = 2.5 && x = 3.5
