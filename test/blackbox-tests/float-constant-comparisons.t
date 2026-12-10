@@ -29,7 +29,5 @@ Literal float equality must fold by value, including alternate spellings, signed
     values,
   }
   /* No side effect */
-  $ node <<'JS'
-  > console.log(...require('./_build/default/out/run.js').values);
-  > JS
+  $ node -e 'console.log(...require('"'"'./_build/default/out/run.js'"'"').values);'
   true true false true true false
