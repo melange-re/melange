@@ -3,13 +3,7 @@ Requires the explicit-argument fixes in #2097; optional-argument omission is cov
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ cat > dune <<'EOF'
-  > (melange.emit
-  >  (target out)
-  >  (libraries melange.js)
-  >  (preprocess (pps melange.ppx))
-  >  (compile_flags :standard --mel-cross-module-opt))
-  > EOF
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange.js) (preprocess (pps melange.ppx)) (compile_flags :standard --mel-cross-module-opt))' > dune
   $ cat > input.ml <<'EOF'
   > external count : unit -> int = "auditCount"
   > external required : 'a Js.undefined -> int = "auditCount"
