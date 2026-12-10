@@ -16,7 +16,7 @@ Recursive records must have the same JavaScript representation as ordinary recor
   >  Printf.printf "%b %b %b %b\n" (Js.Array.isArray object_) (object_.self==object_) (Js.Array.isArray sparse) (sparse.self==sparse)
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node _build/default/out/input.js
   false true 1

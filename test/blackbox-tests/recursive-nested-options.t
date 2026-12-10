@@ -4,7 +4,7 @@ their normal representation.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange))' > dune
   $ cat > run.ml <<'ML'
   > type node = { next : node option option; value : int }
   > let local value =

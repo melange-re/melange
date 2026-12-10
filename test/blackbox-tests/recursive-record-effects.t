@@ -4,7 +4,7 @@ A recursive group read only by closures needs no placeholder for its record.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)) (compile_flags :standard -w -23))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)) (compile_flags :standard -w -23))' > dune
   $ cat > run.ml <<'ML'
   > type node = { next : node; value : int }
   > let calls = ref 0

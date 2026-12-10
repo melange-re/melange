@@ -4,7 +4,7 @@ The local, mutual, and module-level cycles must survive, with one source call ea
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (libraries melange))' > dune
+  $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange))' > dune
   $ cat > run.ml <<'ML'
   > type node = { next : node; value : int; f00 : int; f01 : int; f02 : int; f03 : int; f04 : int; f05 : int; f06 : int; f07 : int; f08 : int; f09 : int; f10 : int; f11 : int; f12 : int; f13 : int; f14 : int; f15 : int; f16 : int; f17 : int }
   > let calls = ref 0
