@@ -178,8 +178,6 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
     |>  Lam_pass_remove_alias.simplify_alias meta
     |> _d "alpha_conversion"
     |>  Lam_pass_alpha_conversion.alpha_conversion meta
-    |> _d "hoist_curry"
-    |> Lam_pass_hoist_curry.hoist_curry ~export_idents:export_ident_sets
     |> _d  "before-simplify_lets"
     (* we should investigate a better way to put different passes : )*)
     |> Lam_pass_lets_dce.simplify_lets
@@ -205,7 +203,12 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
   let (coerced_input, meta) =
     Lam_coercion.coerce_and_group_big_lambda  meta lam
   in
-  let groups = Lam_coercion.groups coerced_input in
+  (* Save unnormalized Lambda in CMJ metadata. An importing module may learn
+     the callback's arity and eliminate dispatch after inlining. *)
+  let groups =
+    Lam_coercion.groups coerced_input
+    |> Lam_pass_hoist_curry.hoist_curry ~export_idents:export_ident_sets lam
+  in
 
 #ifndef MELANGE_RELEASE_BUILD
   let () =

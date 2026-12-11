@@ -24,6 +24,9 @@
 
 open Import
 
-val hoist_curry : export_idents:Ident.Set.t -> Lam.t -> Lam.t
-(** Must run after the last [alpha_conversion], so that every [App_na] call
-    really has an unknown arity *)
+val hoist_curry :
+  export_idents:Ident.Set.t -> Lam.t -> Lam_group.t list -> Lam_group.t list
+(** Analyze call sites in the whole Lambda, then normalize the code-generation
+    groups. Keep the export map unchanged so importing modules can specialize
+    callback calls before selecting dispatchers. Must run after the last
+    [alpha_conversion], so that every [App_na] call has an unknown arity. *)

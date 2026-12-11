@@ -5041,17 +5041,24 @@ function subset$1(_s1, _s2) {
   };
 }
 
-function fold$2(f, _s, _accu) {
-  while (true) {
-    const accu = _accu;
-    const s = _s;
-    if (/* tag */ typeof s !== "object" && typeof s !== "function") {
-      return accu;
-    }
-    _accu = Curry._2(f, s.v, fold$2(f, s.l, accu));
-    _s = s.r;
-    continue;
+function fold$2(f, s, accu) {
+  const callback_arity = f.length;
+  const f$1 = callback_arity === 2 ? Curry.direct2 : (
+      callback_arity === 1 ? Curry.stage1_2 : Curry._2
+    );
+  const fold$3 = function (_s, _accu) {
+    while (true) {
+      const accu = _accu;
+      const s = _s;
+      if (/* tag */ typeof s !== "object" && typeof s !== "function") {
+        return accu;
+      }
+      _accu = f$1(f, s.v, fold$3(s.l, accu));
+      _s = s.r;
+      continue;
+    };
   };
+  return fold$3(s, accu);
 }
 
 function exists$1(p, _param) {
@@ -47273,15 +47280,9 @@ function tree_of_modtype(p) {
       const ty_res = p._2;
       const ty_arg = p._1;
       const param = p._0;
-      let res;
-      if (ty_arg !== undefined) {
-        const partial_arg = true;
-        res = wrap_env((function (param$1) {
-          return add_module$1(partial_arg, param, ty_arg, param$1);
-        }), tree_of_modtype, ty_res);
-      } else {
-        res = tree_of_modtype(ty_res);
-      }
+      const res = ty_arg !== undefined ? wrap_env((function (param$1) {
+          return add_module$1(true, param, ty_arg, param$1);
+        }), tree_of_modtype, ty_res) : tree_of_modtype(ty_res);
       return {
         TAG: /* Omty_functor */ 0,
         _0: param.name,
@@ -51602,19 +51603,6 @@ function union$4(s1, s2) {
   }
 }
 
-function fold$6(f, _s, _accu) {
-  while (true) {
-    const accu = _accu;
-    const s = _s;
-    if (/* tag */ typeof s !== "object" && typeof s !== "function") {
-      return accu;
-    }
-    _accu = Curry._2(f, s.v, fold$6(f, s.l, accu));
-    _s = s.r;
-    continue;
-  };
-}
-
 function height$8(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return 0;
@@ -52160,12 +52148,31 @@ function collect_arg_paths(mty) {
   };
   it_module_type(it, mty);
   it_module_type(unmark_iterators, mty);
-  return fold$6((function (p) {
+  let f = function (p) {
     const partial_arg = collect_ids(subst.contents, bindings.contents, p);
     return function (param) {
       return union$5(partial_arg, param);
     };
-  }), paths.contents, /* Empty */ 0);
+  };
+  let s = paths.contents;
+  let accu = /* Empty */ 0;
+  const callback_arity = f.length;
+  const f$1 = callback_arity === 2 ? Curry.direct2 : (
+      callback_arity === 1 ? Curry.stage1_2 : Curry._2
+    );
+  const fold = function (_s, _accu) {
+    while (true) {
+      const accu = _accu;
+      const s = _s;
+      if (/* tag */ typeof s !== "object" && typeof s !== "function") {
+        return accu;
+      }
+      _accu = f$1(f, s.v, fold(s.l, accu));
+      _s = s.r;
+      continue;
+    };
+  };
+  return fold(s, accu);
 }
 
 function remove_aliases(env, excl, _mty) {
@@ -76023,7 +76030,6 @@ function report_error$5(ppf, s) {
           _1: "A type parameter occurs several times"
         });
       case /* Too_many_constructors */ 1 :
-        const apply_arg = 246;
         return Curry._2(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -76074,7 +76080,7 @@ function report_error$5(ppf, s) {
             }
           },
           _1: "@[Too many non-constant constructors@ -- maximum is %i %s@]"
-        }), apply_arg, "non-constant constructors");
+        }), 246, "non-constant constructors");
       case /* Null_arity_external */ 2 :
         return Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
@@ -76283,7 +76289,7 @@ function report_error$5(ppf, s) {
         const ty$1 = s._0;
         reset();
         mark_loops(ty$1);
-        const apply_arg$1 = function (param) {
+        const apply_arg = function (param) {
           return report_type_mismatch("the original", "this", "definition", param);
         };
         return Curry._6(Stdlib__Format.fprintf(ppf)({
@@ -76360,7 +76366,7 @@ function report_error$5(ppf, s) {
             }
           },
           _1: "@[<v>@[<hov>%s@ %s@;<1 2>%a@]%a@]"
-        }), "This variant or record definition", "does not match that of type", type_expr$1, ty$1, apply_arg$1, s._1);
+        }), "This variant or record definition", "does not match that of type", type_expr$1, ty$1, apply_arg, s._1);
       case /* Constraint_failed */ 5 :
         const ty$p = s._1;
         const ty$2 = s._0;
@@ -76523,7 +76529,7 @@ function report_error$5(ppf, s) {
         reset();
         mark_loops(ty$3);
         mark_loops(ty$p$1);
-        const apply_arg$2 = name(undefined, s._0);
+        const apply_arg$1 = name(undefined, s._0);
         return Curry._5(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -76596,7 +76602,7 @@ function report_error$5(ppf, s) {
             }
           },
           _1: "@[<hv>In the definition of %s, type@ %a@ should be@ %a@]"
-        }), apply_arg$2, type_expr$1, ty$3, type_expr$1, ty$p$1);
+        }), apply_arg$1, type_expr$1, ty$3, type_expr$1, ty$p$1);
       case /* Unbound_type_var */ 9 :
         const decl = s._1;
         Stdlib__Format.fprintf(ppf)({
@@ -76786,8 +76792,8 @@ function report_error$5(ppf, s) {
           _1: "@[%s@ %a@ %s@]"
         }), "Type", path, s._0, "is not extensible");
       case /* Extension_mismatch */ 12 :
-        const apply_arg$3 = name(undefined, s._0);
-        const apply_arg$4 = function (param) {
+        const apply_arg$2 = name(undefined, s._0);
+        const apply_arg$3 = function (param) {
           return report_type_mismatch("the type", "this extension", "definition", param);
         };
         return Curry._5(Stdlib__Format.fprintf(ppf)({
@@ -76865,7 +76871,7 @@ function report_error$5(ppf, s) {
             }
           },
           _1: "@[<v>@[<hov>%s@ %s@;<1 2>%s@]%a@]"
-        }), "This extension", "does not match the definition of type", apply_arg$3, apply_arg$4, s._1);
+        }), "This extension", "does not match the definition of type", apply_arg$2, apply_arg$3, s._1);
       case /* Rebind_wrong_type */ 13 :
         const lid = s._0;
         return report_unification_error(ppf, s._1, undefined, s._2, (function (ppf) {
@@ -76906,8 +76912,8 @@ function report_error$5(ppf, s) {
           });
         }));
       case /* Rebind_mismatch */ 14 :
-        const apply_arg$5 = name(undefined, s._1);
-        const apply_arg$6 = name(undefined, s._2);
+        const apply_arg$4 = name(undefined, s._1);
+        const apply_arg$5 = name(undefined, s._2);
         return Curry._8(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -77008,7 +77014,7 @@ function report_error$5(ppf, s) {
             }
           },
           _1: "@[%s@ %a@ %s@ %s@ %s@ %s@ %s@]"
-        }), "The constructor", longident, s._0, "extends type", apply_arg$5, "whose declaration does not match", "the declaration of type", apply_arg$6);
+        }), "The constructor", longident, s._0, "extends type", apply_arg$4, "whose declaration does not match", "the declaration of type", apply_arg$5);
       case /* Rebind_private */ 15 :
         return Curry._4(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
@@ -77237,7 +77243,7 @@ function report_error$5(ppf, s) {
             _1: "@[%s@ %s@ It"
           }), "In this definition, a type variable has a variance that", "cannot be deduced from the type parameters.");
         } else {
-          const apply_arg$7 = suffix(n);
+          const apply_arg$6 = suffix(n);
           Curry._4(Stdlib__Format.fprintf(ppf)({
             TAG: /* Format */ 0,
             _0: {
@@ -77297,13 +77303,13 @@ function report_error$5(ppf, s) {
               }
             },
             _1: "@[%s@ %s@ The %d%s type parameter"
-          }), "In this definition, expected parameter", "variances are not satisfied.", n, apply_arg$7);
+          }), "In this definition, expected parameter", "variances are not satisfied.", n, apply_arg$6);
         }
         if (n === -2) {
           return;
         }
-        const apply_arg$8 = variance(s._2);
-        const apply_arg$9 = variance(s._1);
+        const apply_arg$7 = variance(s._2);
+        const apply_arg$8 = variance(s._1);
         return Curry._2(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -77345,7 +77351,7 @@ function report_error$5(ppf, s) {
             }
           },
           _1: " was expected to be %s,@ but it is %s.@]"
-        }), apply_arg$8, apply_arg$9);
+        }), apply_arg$7, apply_arg$8);
       case /* Unavailable_type_constructor */ 17 :
         return Curry._2(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
