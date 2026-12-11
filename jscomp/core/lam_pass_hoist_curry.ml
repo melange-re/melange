@@ -31,6 +31,264 @@ type usage =
   | Called of { arity : int; position : call_position }
   | Blocked
 
+type function_info = {
+  key : Ident.t;
+  params : Ident.t list;
+  self_name : Ident.t option;
+  mutable unsupported_self_use : bool;
+}
+
+type parameter_usage = { owner : function_info; mutable usage : usage }
+
+type positions = {
+  current : function_info option;
+  local : call_position;
+  captured_nonrecursive : call_position;
+  captured_recursive : call_position;
+}
+
+type worker = { name : Ident.t; keep : bool list }
+
+type rewrites = {
+  callbacks : Ident.t Ident.Map.t;
+  workers : worker Ident.Map.t;
+  renames : Ident.t Ident.Map.t;
+}
+
+let iter_groups groups ~visit ~bindings =
+  List.iter groups ~f:(function
+    | Lam_group.Single (_, _, lam) | Nop lam -> visit lam
+    | Recursive defs -> bindings defs)
+
+(* Determine recursive groups in one walk. A group's names are active only
+   while visiting its definitions, including nested closures, not its body. *)
+let recursive_groups groups =
+  let active = Ident.Hashtbl.create 17 in
+  let groups_by_name = Ident.Hashtbl.create 17 in
+  let use id =
+    Option.iter (Ident.Hashtbl.find_opt active id) ~f:(fun recursive ->
+        recursive := true)
+  in
+  let rec visit (lam : Lam.t) =
+    match lam with
+    | Lvar id | Lmutvar id -> use id
+    | Lassign (id, value) ->
+        use id;
+        visit value
+    | Lletrec (defs, body) ->
+        bindings defs;
+        visit body
+    | _ -> Lam_iter.iter lam ~f:visit
+  and bindings defs =
+    let recursive = ref false in
+    List.iter defs ~f:(fun (id, _) ->
+        Ident.Hashtbl.add active ~key:id ~data:recursive;
+        Ident.Hashtbl.add groups_by_name ~key:id ~data:recursive);
+    List.iter defs ~f:(fun (_, lam) -> visit lam);
+    List.iter defs ~f:(fun (id, _) -> Ident.Hashtbl.remove active id)
+  in
+  iter_groups groups ~visit ~bindings;
+  fun defs ->
+    match defs with
+    | [] -> false
+    | (id, _) :: _ -> !(Ident.Hashtbl.find groups_by_name id)
+
+let outermost info =
+  match info.self_name with Some _ -> Tail_inside_loop | None -> Outside_loop
+
+let operand_position = function
+  | Tail_inside_loop -> Inside_loop
+  | (Outside_loop | Inside_loop) as position -> position
+
+let operand positions =
+  {
+    positions with
+    local = operand_position positions.local;
+    captured_nonrecursive = operand_position positions.captured_nonrecursive;
+    captured_recursive = operand_position positions.captured_recursive;
+  }
+
+let inside_loop positions =
+  {
+    positions with
+    local = Inside_loop;
+    captured_nonrecursive = Inside_loop;
+    captured_recursive = Inside_loop;
+  }
+
+let analyze ~stable_params groups =
+  let is_recursive = recursive_groups groups in
+  let functions = Ident.Hashtbl.create 17 in
+  let parameters = Ident.Hashtbl.create 17 in
+  let active_self = Ident.Hashtbl.create 17 in
+  let block id =
+    Option.iter (Ident.Hashtbl.find_opt parameters id) ~f:(fun use ->
+        use.usage <- Blocked)
+  in
+  let record_call id positions args =
+    Option.iter (Ident.Hashtbl.find_opt parameters id) ~f:(fun use ->
+        let position =
+          match positions.current with
+          | Some current when Ident.same current.key use.owner.key ->
+              positions.local
+          | _ -> (
+              match use.owner.self_name with
+              | None -> positions.captured_nonrecursive
+              | Some _ -> positions.captured_recursive)
+        in
+        match use.usage with
+        | Blocked -> ()
+        | Unused ->
+            let arity = List.length args in
+            use.usage <-
+              (if arity <= Js_runtime_modules.curry_max_arity then
+                 Called { arity; position }
+               else Blocked)
+        | Called { arity; position = previous }
+          when List.compare_length_with args ~len:arity = 0 -> (
+            match (previous, position) with
+            | Outside_loop, Outside_loop | Inside_loop, _ -> ()
+            | _ -> use.usage <- Called { arity; position = Inside_loop })
+        | Called _ -> use.usage <- Blocked)
+  in
+  let rec visit positions (lam : Lam.t) =
+    let visit_operand child = visit (operand positions) child in
+    match lam with
+    | Lvar id ->
+        Option.iter (Ident.Hashtbl.find_opt active_self id) ~f:(fun info ->
+            info.unsupported_self_use <- true);
+        block id
+    | Lapply
+        {
+          ap_func =
+            Lapply { ap_func = Lvar id; ap_info = { ap_status = App_na; _ }; _ };
+          ap_info = { ap_status = App_na; _ };
+          _;
+        } ->
+        block id;
+        Lam_iter.iter lam ~f:visit_operand
+    | Lapply { ap_func = Lvar id; ap_args; ap_info } -> (
+        match Ident.Hashtbl.find_opt active_self id with
+        | Some info ->
+            if List.same_length info.params ap_args then
+              List.iter2 info.params ap_args ~f:(fun param (arg : Lam.t) ->
+                  match arg with
+                  | Lvar id when Ident.same id param -> ()
+                  | _ ->
+                      block param;
+                      visit_operand arg)
+            else (
+              info.unsupported_self_use <- true;
+              List.iter ap_args ~f:visit_operand)
+        | None ->
+            (match (ap_info.ap_status, ap_args) with
+            | App_na, _ :: _ :: _ -> record_call id positions ap_args
+            | App_na, ([] | [ _ ]) | App_uncurry, _ -> block id
+            | App_infer_full, _ -> ());
+            List.iter ap_args ~f:visit_operand)
+    | Lwhile _ -> Lam_iter.iter lam ~f:(visit (inside_loop positions))
+    | Lfor (_, start, finish, _, body) ->
+        visit_operand start;
+        visit_operand finish;
+        visit (inside_loop positions) body
+    | Lletrec (defs, body) ->
+        bindings positions defs;
+        visit positions body
+    | Lfunction fn -> visit_function ~self_name:None ~recursive:false fn
+    | Llet (_, _, first, second)
+    | Lmutlet (_, first, second)
+    | Lsequence (first, second) ->
+        visit_operand first;
+        visit positions second
+    | Lifthenelse (condition, first, second) ->
+        visit_operand condition;
+        visit positions first;
+        visit positions second
+    | Lswitch (scrutinee, { sw_consts; sw_blocks; sw_failaction; _ }) ->
+        visit_operand scrutinee;
+        List.iter sw_consts ~f:(fun (_, case) -> visit positions case);
+        List.iter sw_blocks ~f:(fun (_, case) -> visit positions case);
+        Option.iter sw_failaction ~f:(visit positions)
+    | Lstringswitch (scrutinee, cases, default) ->
+        visit_operand scrutinee;
+        List.iter cases ~f:(fun (_, case) -> visit positions case);
+        Option.iter default ~f:(visit positions)
+    | Lstaticcatch _ | Ltrywith _ | Lifused _ ->
+        Lam_iter.iter lam ~f:(visit positions)
+    | Lmutvar _ | Lglobal_module _ | Lconst _ -> ()
+    | Lapply _ | Lprim _ | Lstaticraise _ | Lassign _ | Lsend _ ->
+        Lam_iter.iter lam ~f:visit_operand
+  and bindings positions defs =
+    let recursive = is_recursive defs in
+    List.iter defs ~f:(fun (name, (lam : Lam.t)) ->
+        match lam with
+        | Lfunction fn ->
+            let self_name =
+              match defs with [ _ ] when recursive -> Some name | _ -> None
+            in
+            visit_function ~self_name ~recursive fn
+        | lam -> visit positions lam)
+  and visit_function ~self_name ~recursive ({ params; body; _ } : Lam.lfunction)
+      =
+    let candidates =
+      List.filter params ~f:(fun param -> Ident.Set.mem param stable_params)
+    in
+    let current =
+      match (params, candidates) with
+      | key :: _, _ :: _ ->
+          let info = { key; params; self_name; unsupported_self_use = false } in
+          Ident.Hashtbl.add functions ~key ~data:info;
+          List.iter candidates ~f:(fun param ->
+              Ident.Hashtbl.add parameters ~key:param
+                ~data:{ owner = info; usage = Unused });
+          Option.iter self_name ~f:(fun id ->
+              Ident.Hashtbl.add active_self ~key:id ~data:info);
+          Some info
+      | _ -> None
+    in
+    (* Entering a closure resets the position of captured callbacks to their
+       owner's entry position. Recursive bindings instead make their captured
+       callbacks repeated uses. The new function's own parameters retain its
+       own entry position, even in a mutually recursive group. *)
+    visit
+      {
+        current;
+        local = Option.fold current ~none:Outside_loop ~some:outermost;
+        captured_nonrecursive =
+          (if recursive then Tail_inside_loop else Outside_loop);
+        captured_recursive = Tail_inside_loop;
+      }
+      body;
+    Option.iter self_name ~f:(Ident.Hashtbl.remove active_self)
+  in
+  let initial =
+    {
+      current = None;
+      local = Outside_loop;
+      captured_nonrecursive = Outside_loop;
+      captured_recursive = Tail_inside_loop;
+    }
+  in
+  iter_groups groups ~visit:(visit initial) ~bindings:(bindings initial);
+  fun params ->
+    match params with
+    | [] -> None
+    | first :: _ -> (
+        match Ident.Hashtbl.find_opt functions first with
+        | None | Some { unsupported_self_use = true; _ } -> None
+        | Some info ->
+            let adapters =
+              List.fold_right params ~init:Ident.Map.empty ~f:(fun param acc ->
+                  match Ident.Hashtbl.find_opt parameters param with
+                  | Some { usage = Called { arity; position = Inside_loop }; _ }
+                    ->
+                      Ident.Map.add acc ~key:param
+                        ~data:(arity, Ident.rename param)
+                  | _ -> acc)
+            in
+            if Ident.Map.is_empty adapters then None
+            else Some (info.self_name, adapters))
+
 let hoist_curry ~export_idents lam groups =
   let stable_params =
     (* A Lambda function is not necessarily a fresh JavaScript function:
@@ -64,275 +322,149 @@ let hoist_curry ~export_idents lam groups =
           Ident.Set.add param stable
         else stable)
   in
-  let normalization_plan ~binding_name params body =
-    match
-      List.filter params ~f:(fun param -> Ident.Set.mem param stable_params)
-    with
-    | [] -> None
-    | _ :: _ as candidates -> (
-        let self_name =
-          match binding_name with
-          | Some name when Lam_hit.hit_variable name body -> Some name
-          | None | Some _ -> None
-        in
-        let exception Unsupported_self_use in
-        let usages = Ident.Hashtbl.create 7 in
-        List.iter candidates ~f:(fun param ->
-            Ident.Hashtbl.replace usages ~key:param ~data:Unused);
-        let is_self_name id = Option.exists (Ident.same id) self_name in
-        let outermost =
-          match self_name with
-          | Some _ -> Tail_inside_loop
-          | None -> Outside_loop
-        in
-        let block id =
-          match Ident.Hashtbl.find_default usages id ~default:Blocked with
-          | Blocked -> ()
-          | Unused | Called _ ->
-              Ident.Hashtbl.replace usages ~key:id ~data:Blocked
-        in
-        let record_call id position args =
-          match Ident.Hashtbl.find_default usages id ~default:Blocked with
-          | Blocked -> ()
-          | Unused ->
-              let arity = List.length args in
-              Ident.Hashtbl.replace usages ~key:id
-                ~data:
-                  (if arity <= Js_runtime_modules.curry_max_arity then
-                     Called { arity; position }
-                   else Blocked)
-          | Called { arity; position = previous }
-            when List.compare_length_with args ~len:arity = 0 -> (
-              match (previous, position) with
-              | Outside_loop, Outside_loop | Inside_loop, _ -> ()
-              | _ ->
-                  Ident.Hashtbl.replace usages ~key:id
-                    ~data:(Called { arity; position = Inside_loop }))
-          | Called _ -> Ident.Hashtbl.replace usages ~key:id ~data:Blocked
-        in
-        let rec visit position (lam : Lam.t) =
-          let visit_operand child =
-            match position with
-            | Tail_inside_loop -> visit Inside_loop child
-            | Outside_loop | Inside_loop -> visit position child
-          in
-          match lam with
-          | Lvar id ->
-              if is_self_name id then raise_notrace Unsupported_self_use;
-              block id
-          | Lapply
-              {
-                ap_func =
-                  Lapply
-                    {
-                      ap_func = Lvar id;
-                      ap_info = { ap_status = App_na; _ };
-                      _;
-                    };
-                ap_info = { ap_status = App_na; _ };
-                _;
-              } ->
-              block id;
-              Lam_iter.iter lam ~f:visit_operand
-          | Lapply { ap_func = Lvar id; ap_args; _ } when is_self_name id ->
-              if not (List.same_length params ap_args) then
-                raise_notrace Unsupported_self_use;
-              List.iter2 params ap_args ~f:(fun param (arg : Lam.t) ->
-                  match arg with
-                  | Lvar id when Ident.same id param -> ()
-                  | _ ->
-                      block param;
-                      visit_operand arg)
-          | Lapply { ap_func = Lvar id; ap_args; ap_info } ->
-              (match (ap_info.ap_status, ap_args) with
-              | App_na, _ :: _ :: _ -> record_call id position ap_args
-              | App_na, ([] | [ _ ]) | App_uncurry, _ -> block id
-              | App_infer_full, _ -> ());
-              List.iter ap_args ~f:visit_operand
-          | Lwhile _ -> Lam_iter.iter lam ~f:(visit Inside_loop)
-          | Lfor (_, start, finish, _, body) ->
-              visit_operand start;
-              visit_operand finish;
-              visit Inside_loop body
-          | Lletrec (bindings, body) ->
-              let group_ids = Ident.Set.of_list (List.map ~f:fst bindings) in
-              if
-                List.exists bindings ~f:(fun (_, binding) ->
-                    Lam_hit.hit_variables group_ids binding)
-              then (
-                List.iter bindings ~f:(fun (_, (binding : Lam.t)) ->
-                    match binding with
-                    | Lfunction { body; _ } -> visit Tail_inside_loop body
-                    | binding -> visit position binding);
-                visit position body)
-              else Lam_iter.iter lam ~f:(visit position)
-          | Lfunction { body; _ } -> visit outermost body
-          | Llet (_, _, first, second)
-          | Lmutlet (_, first, second)
-          | Lsequence (first, second) ->
-              visit_operand first;
-              visit position second
-          | Lifthenelse (condition, first, second) ->
-              visit_operand condition;
-              visit position first;
-              visit position second
-          | Lswitch (scrutinee, { sw_consts; sw_blocks; sw_failaction; _ }) ->
-              visit_operand scrutinee;
-              List.iter sw_consts ~f:(fun (_, case) -> visit position case);
-              List.iter sw_blocks ~f:(fun (_, case) -> visit position case);
-              Option.iter sw_failaction ~f:(visit position)
-          | Lstringswitch (scrutinee, cases, default) ->
-              visit_operand scrutinee;
-              List.iter cases ~f:(fun (_, case) -> visit position case);
-              Option.iter default ~f:(visit position)
-          | Lstaticcatch _ | Ltrywith _ | Lifused _ ->
-              Lam_iter.iter lam ~f:(visit position)
-          | Lmutvar _ | Lglobal_module _ | Lconst _ -> ()
-          | Lapply _ | Lprim _ | Lstaticraise _ | Lassign _ | Lsend _ ->
-              Lam_iter.iter lam ~f:visit_operand
-        in
-        match visit outermost body with
-        | exception Unsupported_self_use -> None
-        | () ->
-            let adapters =
-              List.fold_right candidates ~init:Ident.Map.empty
-                ~f:(fun param adapters ->
-                  match Ident.Hashtbl.find usages param with
-                  | Called { arity; position = Inside_loop } ->
-                      Ident.Map.add adapters ~key:param
-                        ~data:(arity, Ident.rename param)
-                  | Called { position = Outside_loop | Tail_inside_loop; _ }
-                  | Unused | Blocked ->
-                      adapters)
-            in
-            if Ident.Map.is_empty adapters then None
-            else Some (self_name, adapters))
-  in
-  let curry_field kind =
-    Lam.prim ~primitive:(Pjs_curry kind) ~args:[] ~loc:Location.none
-  in
-  let rec transform (lam : Lam.t) : Lam.t =
-    match lam with
-    | Lletrec ([ (name, Lfunction fn) ], rest) ->
-        let binding = transform_function ~binding_name:(Some name) fn in
-        Lam.letrec [ (name, binding) ] (transform rest)
-    | Lfunction fn -> transform_function ~binding_name:None fn
-    | _ -> Lam.inner_map lam transform
-  and transform_function ~binding_name
-      ({ params; body; attr; arity } : Lam.lfunction) =
-    let body =
-      match normalization_plan ~binding_name params body with
-      | None -> transform body
-      | Some (self_name, adapters) ->
-          let rewrite ~recursive_worker body =
-            let rec visit (lam : Lam.t) =
-              match lam with
-              | Lapply { ap_func = Lvar id; ap_args; ap_info } -> (
-                  let apply callee args =
-                    Lam.apply (Lam.var callee) args
-                      { ap_info with ap_status = App_infer_full }
-                  in
-                  match (recursive_worker, ap_info.ap_status) with
-                  | Some (name, worker), _ when Ident.same id name ->
-                      apply worker
-                        (List.fold_right2 params ap_args ~init:[]
-                           ~f:(fun param arg args ->
-                             if Ident.Map.mem param adapters then args
-                             else visit arg :: args))
-                  | _, App_na -> (
-                      match Ident.Map.find_opt id adapters with
-                      | Some (_, replacement) ->
-                          apply replacement
-                            (Lam.var id :: List.map ap_args ~f:visit)
-                      | None -> Lam.inner_map lam visit)
-                  | _, (App_infer_full | App_uncurry) -> Lam.inner_map lam visit
-                  )
-              | _ -> Lam.inner_map lam visit
-            in
-            visit body |> transform
-          in
-          let body =
-            match self_name with
-            | None -> rewrite ~recursive_worker:None body
-            | Some name ->
-                let worker = Ident.rename name in
-                let kept =
-                  List.filter params ~f:(fun param ->
-                      not (Ident.Map.mem param adapters))
-                in
-                let subst, worker_params =
-                  List.fold_left_map kept ~init:Ident.Map.empty
-                    ~f:(fun subst param ->
-                      let worker_param = Ident.rename param in
-                      ( Ident.Map.add subst ~key:param
-                          ~data:(Lam.var worker_param),
-                        worker_param ))
-                in
-                let worker_body =
-                  Lam_subst.subst subst body
-                  |> rewrite ~recursive_worker:(Some (name, worker))
-                in
-                let worker_fn =
-                  Lam.function_ ~attr
-                    ~arity:(List.length worker_params)
-                    ~params:worker_params ~body:worker_body
-                in
-                Lam.letrec
-                  [ (worker, worker_fn) ]
-                  (Lam.apply (Lam.var worker) (List.map kept ~f:Lam.var)
-                     {
-                       ap_loc = Location.none;
-                       ap_inlined = Default_inline;
-                       ap_status = App_infer_full;
-                     })
-          in
-          List.fold_right params ~init:body ~f:(fun param body ->
-              match Ident.Map.find_opt param adapters with
-              | None -> body
-              | Some (arity, replacement) ->
-                  let actual = Ident.create_local "callback_arity" in
-                  let has_arity n =
-                    Lam.prim ~primitive:(Pintcomp Ceq)
-                      ~args:
-                        [
-                          Lam.var actual;
-                          Lam.const
-                            (Const_int { i = Int32.of_int n; comment = None });
-                        ]
-                      ~loc:Location.none
-                  in
-                  (* Shared helpers take the callback explicitly. Curried
-                     callbacks therefore need no per-invocation adapter, and
-                     the first stage can skip its already-known arity check. *)
-                  Lam.let_ StrictOpt actual
-                    (Lam.prim ~primitive:Pjs_function_length
-                       ~args:[ Lam.var param ]
-                       ~loc:Location.none)
-                    (Lam.let_ StrictOpt replacement
-                       (Lam.if_ (has_arity arity)
-                          (curry_field (`Direct arity))
-                          (Lam.if_ (has_arity 1)
-                             (curry_field (`Stage1 arity))
-                             (curry_field (`Apply arity))))
-                       body))
-    in
-    Lam.function_ ~attr ~arity ~params ~body
-  in
   if Ident.Set.is_empty stable_params then groups
   else
-    let simplify lam =
-      lam |> Lam_pass_lets_dce.simplify_lets |> Lam_pass_exits.simplify_exits
+    let normalization_plan = analyze ~stable_params groups in
+    let curry_field kind =
+      Lam.prim ~primitive:(Pjs_curry kind) ~args:[] ~loc:Location.none
+    in
+    (* Carry all enclosing rewrites into a single traversal. In particular,
+       renaming worker parameters must not copy their entire nested bodies
+       before those bodies are transformed again. *)
+    let rec transform rewrites (lam : Lam.t) : Lam.t =
+      match lam with
+      | Lvar id | Lmutvar id -> (
+          match Ident.Map.find_opt id rewrites.renames with
+          | None -> lam
+          | Some replacement -> Lam.var replacement)
+      | Lletrec ([ (name, Lfunction fn) ], rest) ->
+          let binding = transform_function rewrites fn in
+          Lam.letrec [ (name, binding) ] (transform rewrites rest)
+      | Lfunction fn -> transform_function rewrites fn
+      | Lapply { ap_func = Lvar id; ap_args; ap_info } -> (
+          let apply callee args =
+            Lam.apply (Lam.var callee) args
+              { ap_info with ap_status = App_infer_full }
+          in
+          match Ident.Map.find_opt id rewrites.workers with
+          | Some worker ->
+              apply worker.name
+                (List.fold_right2 worker.keep ap_args ~init:[]
+                   ~f:(fun keep arg args ->
+                     if keep then transform rewrites arg :: args else args))
+          | None -> (
+              match
+                (ap_info.ap_status, Ident.Map.find_opt id rewrites.callbacks)
+              with
+              | App_na, Some replacement ->
+                  apply replacement
+                    (Lam.var id :: List.map ap_args ~f:(transform rewrites))
+              | _ -> Lam.inner_map lam (transform rewrites)))
+      | _ -> Lam.inner_map lam (transform rewrites)
+    and transform_function rewrites
+        ({ params; body; attr; arity } : Lam.lfunction) =
+      let body =
+        match normalization_plan params with
+        | None -> transform rewrites body
+        | Some (self_name, adapters) ->
+            let callbacks =
+              Ident.Map.fold adapters ~init:rewrites.callbacks
+                ~f:(fun ~key ~data:(_, replacement) acc ->
+                  Ident.Map.add acc ~key ~data:replacement)
+            in
+            let rewrites = { rewrites with callbacks } in
+            let body =
+              match self_name with
+              | None -> transform rewrites body
+              | Some name ->
+                  let worker = Ident.rename name in
+                  let keep =
+                    List.map params ~f:(fun param ->
+                        not (Ident.Map.mem param adapters))
+                  in
+                  let kept =
+                    List.filter params ~f:(fun param ->
+                        not (Ident.Map.mem param adapters))
+                  in
+                  let renames, worker_params =
+                    List.fold_left_map kept ~init:rewrites.renames
+                      ~f:(fun renames param ->
+                        let worker_param = Ident.rename param in
+                        ( Ident.Map.add renames ~key:param ~data:worker_param,
+                          worker_param ))
+                  in
+                  let worker_body =
+                    transform
+                      {
+                        callbacks;
+                        renames;
+                        workers =
+                          Ident.Map.add rewrites.workers ~key:name
+                            ~data:{ name = worker; keep };
+                      }
+                      body
+                  in
+                  let worker_fn =
+                    Lam.function_ ~attr
+                      ~arity:(List.length worker_params)
+                      ~params:worker_params ~body:worker_body
+                  in
+                  Lam.letrec
+                    [ (worker, worker_fn) ]
+                    (Lam.apply (Lam.var worker) (List.map kept ~f:Lam.var)
+                       {
+                         ap_loc = Location.none;
+                         ap_inlined = Default_inline;
+                         ap_status = App_infer_full;
+                       })
+            in
+            List.fold_right params ~init:body ~f:(fun param body ->
+                match Ident.Map.find_opt param adapters with
+                | None -> body
+                | Some (arity, replacement) ->
+                    let actual = Ident.create_local "callback_arity" in
+                    let has_arity n =
+                      Lam.prim ~primitive:(Pintcomp Ceq)
+                        ~args:
+                          [
+                            Lam.var actual;
+                            Lam.const
+                              (Const_int { i = Int32.of_int n; comment = None });
+                          ]
+                        ~loc:Location.none
+                    in
+                    (* Shared helpers take the callback explicitly. Curried
+                       callbacks need no per-invocation adapter, and their
+                       first stage can skip its already-known arity check. *)
+                    Lam.let_ StrictOpt actual
+                      (Lam.prim ~primitive:Pjs_function_length
+                         ~args:[ Lam.var param ]
+                         ~loc:Location.none)
+                      (Lam.let_ StrictOpt replacement
+                         (Lam.if_ (has_arity arity)
+                            (curry_field (`Direct arity))
+                            (Lam.if_ (has_arity 1)
+                               (curry_field (`Stage1 arity))
+                               (curry_field (`Apply arity))))
+                         body))
+      in
+      Lam.function_ ~attr ~arity ~params ~body
+    in
+    let rewrites =
+      {
+        callbacks = Ident.Map.empty;
+        workers = Ident.Map.empty;
+        renames = Ident.Map.empty;
+      }
+    in
+    let transform lam =
+      transform rewrites lam |> Lam_pass_lets_dce.simplify_lets
+      |> Lam_pass_exits.simplify_exits
     in
     List.map groups ~f:(function
       | Lam_group.Single (kind, id, lam) ->
-          Lam_group.Single (kind, id, simplify (transform lam))
-      | Recursive [ (name, Lfunction fn) ] ->
-          Recursive
-            [
-              (name, simplify (transform_function ~binding_name:(Some name) fn));
-            ]
+          Lam_group.Single (kind, id, transform lam)
       | Recursive bindings ->
           Recursive
-            (List.map bindings ~f:(fun (id, lam) ->
-                 (id, simplify (transform lam))))
-      | Nop lam -> Nop (simplify (transform lam)))
+            (List.map bindings ~f:(fun (id, lam) -> (id, transform lam)))
+      | Nop lam -> Nop (transform lam))
