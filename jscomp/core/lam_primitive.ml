@@ -198,6 +198,7 @@ type t =
   | Pimport
   | Pjs_typeof
   | Pjs_function_length
+  | Pjs_curry of [ `Direct of int | `Stage1 of int | `Apply of int ]
   | Pcaml_obj_length
   | Pwrap_exn
     (* convert either JS exception or OCaml exception into OCaml format *)
@@ -291,6 +292,7 @@ let eq_approx (lhs : t) (rhs : t) =
   | Pinit_mod -> rhs = Pinit_mod
   | Pupdate_mod -> rhs = Pupdate_mod
   | Pjs_function_length -> rhs = Pjs_function_length
+  | Pjs_curry kind -> rhs = Pjs_curry kind
   (* | Pjs_string_of_small_array -> rhs = Pjs_string_of_small_array *)
   (* | Pjs_is_instance_array -> rhs = Pjs_is_instance_array *)
   | Pcaml_obj_length -> rhs = Pcaml_obj_length

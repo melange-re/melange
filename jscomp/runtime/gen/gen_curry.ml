@@ -127,7 +127,20 @@ let () =
     (String.concat ~sep:"\n"
        (List.init ~len:number ~f:(fun i -> generate_apply (i + 1))))
     (String.concat ~sep:"\n"
-       (List.init ~len:number ~f:(fun i -> generate_fun (i + 1))))
+       (List.init ~len:number ~f:(fun i -> generate_fun (i + 1))));
+  (* Shared dispatchers for callbacks whose first-stage arity is stable.
+     Pass the callback explicitly so no adapter closure is allocated.
+     [app] preserves dynamic dispatch and the receiver of returned stages. *)
+  for arity = 2 to number do
+    let args = List.init ~len:arity ~f:(fun i -> "a" ^ Int.to_string i) in
+    let args_string = String.concat ~sep:" " args in
+    Printf.printf
+      "\n\
+       let direct%d o %s = apply%d o %s\n\n\
+       let stage1_%d o %s = app (apply1 (Obj.magic o) a0) [|%s|]\n"
+      arity args_string arity args_string arity args_string
+      (String.concat ~sep:";" (List.tl args))
+  done
 
 (* local variables: *)
 (* compile-command: "ocaml curry_gen.ml > ../jscomp/runtime/curry.ml" *)

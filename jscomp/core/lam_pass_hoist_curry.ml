@@ -33,6 +33,11 @@ type usage =
 
 let hoist_curry ~export_idents lam =
   let stable_params =
+    (* A Lambda function is not necessarily a fresh JavaScript function:
+       [Js_dump.pp_function] may emit [fun x y -> g x y] as [Curry.__2(g)],
+       which can return [g] itself. Only accept bodies that keep a function
+       wrapper through emission, so a foreign callback with mutable arity
+       cannot acquire a cached direct-call path. *)
     let rec fresh_callback (lam : Lam.t) =
       match Lam.result_expression lam with
       | Lfunction { body; params; _ } -> (
@@ -40,7 +45,7 @@ let hoist_curry ~export_idents lam =
           | Lfunction _ | Lconst _ -> true
           | Lprim
               {
-                primitive = (Paddint | Psubint | Pmulint);
+                primitive = Paddint | Psubint | Pmulint;
                 args = [ Lvar left; Lvar right ];
                 _;
               } ->
@@ -64,7 +69,7 @@ let hoist_curry ~export_idents lam =
       List.filter params ~f:(fun param -> Ident.Set.mem param stable_params)
     with
     | [] -> None
-    | (_ :: _ as candidates) ->
+    | _ :: _ as candidates -> (
         let self_name =
           match binding_name with
           | Some name when Lam_hit.hit_variable name body -> Some name
@@ -76,7 +81,9 @@ let hoist_curry ~export_idents lam =
             Ident.Hashtbl.replace usages ~key:param ~data:Unused);
         let is_self_name id = Option.exists (Ident.same id) self_name in
         let outermost =
-          match self_name with Some _ -> Tail_inside_loop | None -> Outside_loop
+          match self_name with
+          | Some _ -> Tail_inside_loop
+          | None -> Outside_loop
         in
         let block id =
           match Ident.Hashtbl.find_default usages id ~default:Blocked with
@@ -101,8 +108,7 @@ let hoist_curry ~export_idents lam =
               | _ ->
                   Ident.Hashtbl.replace usages ~key:id
                     ~data:(Called { arity; position = Inside_loop }))
-          | Called _ ->
-              Ident.Hashtbl.replace usages ~key:id ~data:Blocked
+          | Called _ -> Ident.Hashtbl.replace usages ~key:id ~data:Blocked
         in
         let rec visit position (lam : Lam.t) =
           let visit_operand child =
@@ -118,7 +124,11 @@ let hoist_curry ~export_idents lam =
               {
                 ap_func =
                   Lapply
-                    { ap_func = Lvar id; ap_info = { ap_status = App_na; _ }; _ };
+                    {
+                      ap_func = Lvar id;
+                      ap_info = { ap_status = App_na; _ };
+                      _;
+                    };
                 ap_info = { ap_status = App_na; _ };
                 _;
               } ->
@@ -192,10 +202,14 @@ let hoist_curry ~export_idents lam =
                       Ident.Map.add adapters ~key:param
                         ~data:(arity, Ident.rename param)
                   | Called { position = Outside_loop | Tail_inside_loop; _ }
-                  | Unused | Blocked -> adapters)
+                  | Unused | Blocked ->
+                      adapters)
             in
             if Ident.Map.is_empty adapters then None
-            else Some (self_name, adapters)
+            else Some (self_name, adapters))
+  in
+  let curry_field kind =
+    Lam.prim ~primitive:(Pjs_curry kind) ~args:[] ~loc:Location.none
   in
   let rec transform (lam : Lam.t) : Lam.t =
     match lam with
@@ -228,9 +242,11 @@ let hoist_curry ~export_idents lam =
                   | _, App_na -> (
                       match Ident.Map.find_opt id adapters with
                       | Some (_, replacement) ->
-                          apply replacement (List.map ap_args ~f:visit)
+                          apply replacement
+                            (Lam.var id :: List.map ap_args ~f:visit)
                       | None -> Lam.inner_map lam visit)
-                  | _, (App_infer_full | App_uncurry) -> Lam.inner_map lam visit)
+                  | _, (App_infer_full | App_uncurry) -> Lam.inner_map lam visit
+                  )
               | _ -> Lam.inner_map lam visit
             in
             visit body |> transform
@@ -248,7 +264,8 @@ let hoist_curry ~export_idents lam =
                   List.fold_left_map kept ~init:Ident.Map.empty
                     ~f:(fun subst param ->
                       let worker_param = Ident.rename param in
-                      ( Ident.Map.add subst ~key:param ~data:(Lam.var worker_param),
+                      ( Ident.Map.add subst ~key:param
+                          ~data:(Lam.var worker_param),
                         worker_param ))
                 in
                 let worker_body =
@@ -256,10 +273,12 @@ let hoist_curry ~export_idents lam =
                   |> rewrite ~recursive_worker:(Some (name, worker))
                 in
                 let worker_fn =
-                  Lam.function_ ~attr ~arity:(List.length worker_params)
+                  Lam.function_ ~attr
+                    ~arity:(List.length worker_params)
                     ~params:worker_params ~body:worker_body
                 in
-                Lam.letrec [ (worker, worker_fn) ]
+                Lam.letrec
+                  [ (worker, worker_fn) ]
                   (Lam.apply (Lam.var worker) (List.map kept ~f:Lam.var)
                      {
                        ap_loc = Location.none;
@@ -271,10 +290,31 @@ let hoist_curry ~export_idents lam =
               match Ident.Map.find_opt param adapters with
               | None -> body
               | Some (arity, replacement) ->
-                  Lam.let_ StrictOpt replacement
-                    (Lam_eta_conversion.unsafe_adjust_to_arity ~loc:Location.none
-                       ~to_:arity (Lam.var param))
-                    body)
+                  let actual = Ident.create_local "callback_arity" in
+                  let has_arity n =
+                    Lam.prim ~primitive:(Pintcomp Ceq)
+                      ~args:
+                        [
+                          Lam.var actual;
+                          Lam.const
+                            (Const_int { i = Int32.of_int n; comment = None });
+                        ]
+                      ~loc:Location.none
+                  in
+                  (* Shared helpers take the callback explicitly. Curried
+                     callbacks therefore need no per-invocation adapter, and
+                     the first stage can skip its already-known arity check. *)
+                  Lam.let_ StrictOpt actual
+                    (Lam.prim ~primitive:Pjs_function_length
+                       ~args:[ Lam.var param ]
+                       ~loc:Location.none)
+                    (Lam.let_ StrictOpt replacement
+                       (Lam.if_ (has_arity arity)
+                          (curry_field (`Direct arity))
+                          (Lam.if_ (has_arity 1)
+                             (curry_field (`Stage1 arity))
+                             (curry_field (`Apply arity))))
+                       body))
     in
     Lam.function_ ~attr ~arity ~params ~body
   in
