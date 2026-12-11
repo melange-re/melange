@@ -53,8 +53,10 @@ Calling the saved callback must return 1, even after the reference changes.
   
   let r = original;
   
+  const partial_arg = r;
+  
   const saved = HelperCjs.register(function () {
-    return Curry._1(r, undefined);
+    return Curry._1(partial_arg, undefined);
   });
   
   r = replacement;
@@ -70,6 +72,6 @@ Calling the saved callback must return 1, even after the reference changes.
   > exports.register = f => f;
   > EOF
   $ node --input-type=module -e 'const { result } = await import(process.argv[1]); console.log(result);' ./_build/default/out/input.js
-  2
+  1
   $ node --input-type=module -e 'const { result } = await import(process.argv[1]); console.log(result);' ./_build/default/out/input.mjs
-  2
+  1
