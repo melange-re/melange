@@ -15,7 +15,7 @@ let anonymous () =
   let arg = Ident.create_local "arg" in
   let meta = collect_twice (make_function [ arg ]) in
   Alcotest.(check int)
-    "parameter entries" 2
+    "parameter entries" 1
     (Ident.Hashtbl.length meta.ident_tbl)
 
 let bound () =
@@ -25,7 +25,7 @@ let bound () =
   Stdlib.List.iter
     (fun id ->
       Alcotest.(check int)
-        "repeated binding" 2
+        "repeated binding" 1
         (List.length (Ident.Hashtbl.find_all meta.ident_tbl id)))
     [ arg; fn ];
   Lam_pass_collect.collect_info meta

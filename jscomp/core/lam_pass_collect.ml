@@ -35,7 +35,7 @@ open Import
 *)
 let annotate (meta : Lam_stats.t) rec_flag (k : Ident.t) (arity : Lam_arity.t)
     lambda call_summary =
-  Ident.Hashtbl.add meta.ident_tbl ~key:k
+  Ident.Hashtbl.replace meta.ident_tbl ~key:k
     ~data:(FunctionId { arity; lambda = Some (lambda, rec_flag); call_summary })
 
 (* see #3609
@@ -69,7 +69,7 @@ let collect_info =
   in
   let add_params (meta : Lam_stats.t) params =
     List.iter params ~f:(fun p ->
-        Ident.Hashtbl.add meta.ident_tbl ~key:p ~data:(Parameter Lam_arity.na))
+        Ident.Hashtbl.replace meta.ident_tbl ~key:p ~data:(Parameter Lam_arity.na))
   in
   let functor_result (lam : Lam.t) =
     let rec element_of_arity : Js_cmj_format.arity -> Lam_id_kind.Element.t =
