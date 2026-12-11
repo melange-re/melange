@@ -236,8 +236,8 @@ let deep_flatten =
           body ) ->
         let newId = Ident.rename id in
         flatten acc
-          (Lam.mutlet newId arg
-             (Lam.let_ Alias id
+          (Lam.let_ Strict newId arg
+             (Lam.mutlet id
                 (Lam.prim ~primitive
                    ~args:[ Lam.var newId ]
                    ~loc:Location.none (* FIXME*))

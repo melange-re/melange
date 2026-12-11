@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: preserve mutable nullable-conversion bindings after inlining
+  ([#2278](https://github.com/melange-re/melange/pull/2278),
+  [#2279](https://github.com/melange-re/melange/pull/2279)).
+
 - PPX: report located errors for erased unit receivers, indices and values
   in property and index externals instead of crashing
   ([#2221](https://github.com/melange-re/melange/pull/2221),
