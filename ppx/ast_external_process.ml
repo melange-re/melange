@@ -996,9 +996,7 @@ module From_attributes = struct
           Location.raise_errorf ~loc "`@mel.module' name cannot be empty"
       | _ -> ()
     in
-    let is_package_relative_path (x : string) =
-      String.starts_with x ~prefix:"./" || String.starts_with x ~prefix:"../"
-    in
+    let is_package_relative_path = Paths.is_relative_module_specifier in
     let valid_global_name ~loc txt =
       if not (valid_ident txt) then
         let v = String.split_by txt ~keep_empty:true ~f:(Char.equal '.') in
