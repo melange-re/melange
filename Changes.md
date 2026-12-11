@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: replace stale function and parameter metadata during repeated collection
+  ([#2042](https://github.com/melange-re/melange/pull/2042),
+  [#2043](https://github.com/melange-re/melange/pull/2043)).
+
 - compiler: capture mutable function values before creating arity wrappers
   ([#2282](https://github.com/melange-re/melange/pull/2282),
   [#2283](https://github.com/melange-re/melange/pull/2283)).
