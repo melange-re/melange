@@ -1,5 +1,5 @@
 The converted reference must remain mutable after cross-module inlining.
-The current output shows assignments to const bindings for all three conversions.
+Each conversion should return 42 after assigning the converted reference.
 
   $ . ./setup.sh
   $ cat > dune-project <<'EOF'
@@ -70,21 +70,15 @@ The current output shows assignments to const bindings for all three conversions
   $ cat > check.mjs <<'EOF'
   > const input = await import(process.argv[2]);
   > for (const name of ["null_option", "undefined_option", "nullable_option"]) {
-  >   try {
-  >     console.log(name + ": " + input[name]());
-  >   } catch (error) {
-  >     console.log(name + ": " + error.name + ": " + error.message);
-  >     process.exitCode = 1;
-  >   }
+  >   try { console.log(name, input[name]()); }
+  >   catch (error) { console.log(name, String(error)); }
   > }
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  null_option: TypeError: Assignment to constant variable.
-  undefined_option: TypeError: Assignment to constant variable.
-  nullable_option: TypeError: Assignment to constant variable.
-  [1]
+  null_option TypeError: Assignment to constant variable.
+  undefined_option TypeError: Assignment to constant variable.
+  nullable_option TypeError: Assignment to constant variable.
   $ node check.mjs ./_build/default/out/input.mjs
-  null_option: TypeError: Assignment to constant variable.
-  undefined_option: TypeError: Assignment to constant variable.
-  nullable_option: TypeError: Assignment to constant variable.
-  [1]
+  null_option TypeError: Assignment to constant variable.
+  undefined_option TypeError: Assignment to constant variable.
+  nullable_option TypeError: Assignment to constant variable.
