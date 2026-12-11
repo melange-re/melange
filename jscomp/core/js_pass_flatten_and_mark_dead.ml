@@ -40,7 +40,7 @@ let mark_dead_code (js : J.program) : J.program =
           match Ident.Hashtbl.find_opt ident_use_stats ident with
           | None ->
               (* First time *)
-              Ident.Hashtbl.add ident_use_stats ~key:ident ~data:Recursive
+              Ident.Hashtbl.replace ident_use_stats ~key:ident ~data:Recursive
           (* recursive identifiers *)
           | Some Recursive -> ()
           | Some (Info x) -> Js_op.update_used_stats x Used);
@@ -80,7 +80,7 @@ let mark_dead_code (js : J.program) : J.program =
               (* assert false *)
               | None ->
                   (* First time *)
-                  Ident.Hashtbl.add ident_use_stats ~key:ident
+                  Ident.Hashtbl.replace ident_use_stats ~key:ident
                     ~data:(Info ident_info);
                   Js_op.update_used_stats ident_info
                     (if pure then Scanning_pure else Scanning_non_pure)));

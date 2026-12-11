@@ -66,7 +66,7 @@ open Import
 let rewrite (map : _ Ident.Hashtbl.t) (lam : Lam.t) : Lam.t =
   let rebind ?(mutable_ = false) i =
     let i' = Ident.rename i in
-    Ident.Hashtbl.add map ~key:i
+    Ident.Hashtbl.replace map ~key:i
       ~data:(if mutable_ then Lam.mutvar i' else Lam.var i');
     i'
   in

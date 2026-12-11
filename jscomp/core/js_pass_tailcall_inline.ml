@@ -161,7 +161,7 @@ let subst (stats : J.variable_declaration Ident.Hashtbl.t) =
            does rely on this (otherwise, when you do beta-reduction you have to regenerate names)
         *)
         let v = super.variable_declaration self v in
-        Ident.Hashtbl.add stats ~key:ident ~data:v;
+        Ident.Hashtbl.replace stats ~key:ident ~data:v;
         (* see #278 before changes *)
         v);
     block =
