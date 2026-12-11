@@ -1,8 +1,8 @@
-Literal float equality must fold by value, including alternate spellings, signed zero and NaN.
+Float literals fold by value, including signed zero; NaN remains unequal.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
+  $ echo '(melange.emit (target out) (emit_stdlib false))' > dune
   $ cat > run.ml <<'ML'
   > let values = [|
   >   1. == 0x1p0; 1. != 2.; 0. != -0.;
@@ -29,5 +29,5 @@ Literal float equality must fold by value, including alternate spellings, signed
     values,
   }
   /* No side effect */
-  $ node -e 'console.log(...require('"'"'./_build/default/out/run.js'"'"').values);'
+  $ node -e 'console.log(...require("./_build/default/out/run.js").values);'
   true true false true true false
