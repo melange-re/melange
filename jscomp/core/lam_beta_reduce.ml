@@ -72,7 +72,7 @@ module Beta_reduce = struct
         let () =
           List.iter2
             ~f:(fun p a ->
-              Ident.Hashtbl.add param_hash ~key:p
+              Ident.Hashtbl.replace param_hash ~key:p
                 ~data:{ lambda = a; used = false })
             params args
         in
@@ -102,7 +102,7 @@ module Beta_reduce = struct
         let () =
           List.iter2
             ~f:(fun p a ->
-              Ident.Hashtbl.add param_hash ~key:p
+              Ident.Hashtbl.replace param_hash ~key:p
                 ~data:{ lambda = a; used = false })
             params args
         in

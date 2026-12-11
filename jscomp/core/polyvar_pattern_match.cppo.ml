@@ -41,7 +41,7 @@ module Coll = struct
       ~update:modf ~default =
     match find h key with
     | v -> replace h ~key ~data:(modf v)
-    | exception Not_found -> add h ~key ~data:default
+    | exception Not_found -> replace h ~key ~data:default
 end
 
 type value = { stamp : int; hash_names_act : hash_names * lam }

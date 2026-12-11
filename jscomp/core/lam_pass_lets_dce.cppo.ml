@@ -78,7 +78,7 @@ module Count = struct
     (* Entering a [let].  Returns updated [bv]. *)
     let bind_var bv ident =
       let r = dummy_info () in
-      Ident.Hashtbl.add occ ~key:ident ~data:r;
+      Ident.Hashtbl.replace occ ~key:ident ~data:r;
       Ident.Map.add ~key:ident ~data:r bv
     in
 
@@ -230,7 +230,7 @@ let lets_helper (count_var : Ident.t -> Count.used_info) lam : Lam.t =
     | Lvar v -> Ident.Hashtbl.find_default subst v ~default:lam
     | Lmutvar _ -> lam
     | Llet ((Strict | Alias | StrictOpt), v, Lvar w, l2) ->
-        Ident.Hashtbl.add subst ~key:v ~data:(simplif (Lam.var w));
+        Ident.Hashtbl.replace subst ~key:v ~data:(simplif (Lam.var w));
         simplif l2
     | Llet
         ( (Strict as kind),
@@ -273,11 +273,11 @@ let lets_helper (count_var : Ident.t -> Count.used_info) lam : Lam.t =
            inlined, we can still record it and
            do constant folding independently
         *) ->
-            Ident.Hashtbl.add subst ~key:v ~data:(simplif l1);
+            Ident.Hashtbl.replace subst ~key:v ~data:(simplif l1);
             simplif l2
         | _, Lconst (Const_string { s; unicode = false }) ->
             (* only "" added for later inlining *)
-            Ident.Hashtbl.add string_table ~key:v ~data:s;
+            Ident.Hashtbl.replace string_table ~key:v ~data:s;
             Lam.let_ Alias v l1 (simplif l2)
             (* we need move [simplif l2] later, since adding Hash does have side effect *)
         | _ ->
@@ -327,7 +327,7 @@ let lets_helper (count_var : Ident.t -> Count.used_info) lam : Lam.t =
               let l1 = simplif l1 in
               match l1 with
               | Lconst (Const_string { s; unicode = false }) ->
-                  Ident.Hashtbl.add string_table ~key:v ~data:s;
+                  Ident.Hashtbl.replace string_table ~key:v ~data:s;
                   (* we need move [simplif lbody] later, since adding Hash does have side effect *)
                   Lam.let_ Alias v l1 (simplif lbody)
               | _ ->
@@ -345,7 +345,7 @@ let lets_helper (count_var : Ident.t -> Count.used_info) lam : Lam.t =
 
           match (kind, l1) with
           | Strict, Lconst (Const_string { s; unicode = false }) ->
-              Ident.Hashtbl.add string_table ~key:v ~data:s;
+              Ident.Hashtbl.replace string_table ~key:v ~data:s;
               Lam.let_ Alias v l1 (simplif l2)
           | _ ->
               Lam_util.refine_let

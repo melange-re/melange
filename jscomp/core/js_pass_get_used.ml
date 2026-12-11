@@ -28,7 +28,7 @@ let add_use =
  fun stats id ->
   match Ident.Hashtbl.find_opt stats id with
   | Some count -> incr count
-  | None -> Ident.Hashtbl.add stats ~key:id ~data:(ref 1)
+  | None -> Ident.Hashtbl.replace stats ~key:id ~data:(ref 1)
 
 let post_process_stats my_export_set
     (defined_idents : J.variable_declaration Ident.Hashtbl.t) stats =
@@ -66,6 +66,8 @@ let count_collects (* collect used status*) (stats : int ref Ident.Hashtbl.t)
     super with
     variable_declaration =
       (fun self ({ ident; value; property = _; ident_info = _ } as v) ->
+        (* Keep every declaration site: inlining can repeat an identifier,
+           and [post_process_stats] must update each declaration's metadata. *)
         Ident.Hashtbl.add defined_idents ~key:ident ~data:v;
         match value with None -> () | Some x -> self.expression self x);
     ident = (fun _ id -> add_use stats id);
