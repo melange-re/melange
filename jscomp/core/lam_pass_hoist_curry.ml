@@ -31,7 +31,7 @@ type usage =
   | Called of { arity : int; position : call_position }
   | Blocked
 
-let hoist_curry ~export_idents lam =
+let hoist_curry ~export_idents lam groups =
   let stable_params =
     (* A Lambda function is not necessarily a fresh JavaScript function:
        [Js_dump.pp_function] may emit [fun x y -> g x y] as [Curry.__2(g)],
@@ -318,4 +318,21 @@ let hoist_curry ~export_idents lam =
     in
     Lam.function_ ~attr ~arity ~params ~body
   in
-  if Ident.Set.is_empty stable_params then lam else transform lam
+  if Ident.Set.is_empty stable_params then groups
+  else
+    let simplify lam =
+      lam |> Lam_pass_lets_dce.simplify_lets |> Lam_pass_exits.simplify_exits
+    in
+    List.map groups ~f:(function
+      | Lam_group.Single (kind, id, lam) ->
+          Lam_group.Single (kind, id, simplify (transform lam))
+      | Recursive [ (name, Lfunction fn) ] ->
+          Recursive
+            [
+              (name, simplify (transform_function ~binding_name:(Some name) fn));
+            ]
+      | Recursive bindings ->
+          Recursive
+            (List.map bindings ~f:(fun (id, lam) ->
+                 (id, simplify (transform lam))))
+      | Nop lam -> Nop (simplify (transform lam)))
