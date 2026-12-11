@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: capture mutable function values before creating arity wrappers
+  ([#2282](https://github.com/melange-re/melange/pull/2282),
+  [#2283](https://github.com/melange-re/melange/pull/2283)).
+
 - compiler: preserve mutable nullable-conversion bindings after inlining
   ([#2278](https://github.com/melange-re/melange/pull/2278),
   [#2279](https://github.com/melange-re/melange/pull/2279)).
