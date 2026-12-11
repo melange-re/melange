@@ -50,9 +50,13 @@ Compare inlined calls with runtime calls to the same exported function.
   
   let x$1;
   
+  x$1 = "range";
+  
   console.log(x$1, x$1);
   
   let x$2;
+  
+  x$2 = "range";
   
   console.log(x$2, x$2);
   
@@ -63,6 +67,8 @@ Compare inlined calls with runtime calls to the same exported function.
   console.log(x$3, x$3);
   
   let x$4;
+  
+  x$4 = "or";
   
   console.log(x$4, x$4);
   
@@ -93,10 +99,10 @@ Compare inlined calls with runtime calls to the same exported function.
   > JS
   inlined
   a a
-  undefined undefined
-  undefined undefined
   range range
-  undefined undefined
+  range range
+  range range
+  or or
   or or
   other other
   runtime

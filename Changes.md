@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: preserve results when folding grouped switch cases
+  ([#2308](https://github.com/melange-re/melange/pull/2308),
+  [#2311](https://github.com/melange-re/melange/pull/2311)).
+
 - compiler: fold physical equality and inequality between float literals
   ([#2062](https://github.com/melange-re/melange/pull/2062),
   [#2063](https://github.com/melange-re/melange/pull/2063)).
