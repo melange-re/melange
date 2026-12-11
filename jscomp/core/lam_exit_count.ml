@@ -43,7 +43,7 @@ let incr_exit exits i nb d =
       r.max_depth <- max r.max_depth d
   | exception Not_found ->
       let r = { count = nb; max_depth = d } in
-      Hashtbl.add exits.exits ~key:i ~data:r
+      Hashtbl.replace exits.exits ~key:i ~data:r
 
 let has_staticcatch exits = exits.has_staticcatch
 

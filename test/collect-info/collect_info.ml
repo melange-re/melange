@@ -37,8 +37,29 @@ let bound () =
         (Lam_arity.get_first_arity arity)
   | _ -> Alcotest.fail "missing function metadata"
 
+let aliases () =
+  let original = Ident.create_persistent "Original" in
+  let alias = Ident.create_local "alias" and copy = Ident.create_local "copy" in
+  let lambda =
+    Lam.let_ Alias alias
+      (Lam.global_module ~dynamic_import:false original)
+      (Lam.let_ Alias copy (Lam.var alias) (Lam.var copy))
+  in
+  let meta = collect_twice lambda in
+  Stdlib.List.iter
+    (fun id ->
+      Alcotest.(check int)
+        "alias entries" 1
+        (List.length (Ident.Hashtbl.find_all meta.ident_tbl id)))
+    [ alias; copy ]
+
 let () =
   Alcotest.run "Repeated Lambda metadata collection"
     [
-      ("entries", [ ("anonymous", `Quick, anonymous); ("bound", `Quick, bound) ]);
+      ( "entries",
+        [
+          ("anonymous", `Quick, anonymous);
+          ("bound", `Quick, bound);
+          ("aliases", `Quick, aliases);
+        ] );
     ]
