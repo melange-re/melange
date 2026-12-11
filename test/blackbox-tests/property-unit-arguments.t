@@ -1,78 +1,74 @@
 Property and index operations require each object, key and value argument.
 
   $ . ./setup.sh
+  $ compile () {
+  >   melc --color=never -w -a -alert -unprocessed -ppx melppx "$@" 2> error.log
+  >   compile_exit=$?
+  >   sed -E '/lam_compile_external_call.ml/ { s/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; }; /^[[:space:]]*$/d' error.log
+  >   return "$compile_exit"
+  > }
   $ cat > set_value.ml <<'EOF'
   > type t
   > external f : t -> unit -> unit = "x" [@@mel.set]
   > let run o = f o ()
   > EOF
-  $ melc --color=never -w -a -alert -unprocessed -ppx melppx -o set_value.js set_value.ml 2> error.log
-  [125]
-  $ sed -E 's/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; /^[[:space:]]*$/d' error.log
+  $ compile set_value.ml
   melc: internal error, uncaught exception:
         File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
+  [125]
   $ cat > set_object.ml <<'EOF'
-  > type t
   > external f : unit -> int -> unit = "x" [@@mel.set]
-  > let run o = f () 1
+  > let run () = f () 1
   > EOF
-  $ melc --color=never -w -a -alert -unprocessed -ppx melppx -o set_object.js set_object.ml 2> error.log
-  [125]
-  $ sed -E 's/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; /^[[:space:]]*$/d' error.log
+  $ compile set_object.ml
   melc: internal error, uncaught exception:
         File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
+  [125]
   $ cat > set_index_value.ml <<'EOF'
   > type t
   > external f : t -> string -> unit -> unit = "" [@@mel.set_index]
   > let run o = f o "x" ()
   > EOF
-  $ melc --color=never -w -a -alert -unprocessed -ppx melppx -o set_index_value.js set_index_value.ml 2> error.log
-  [125]
-  $ sed -E 's/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; /^[[:space:]]*$/d' error.log
+  $ compile set_index_value.ml
   melc: internal error, uncaught exception:
         File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
+  [125]
   $ cat > set_index_object.ml <<'EOF'
-  > type t
   > external f : unit -> string -> int -> unit = "" [@@mel.set_index]
-  > let run o = f () "x" 1
+  > let run () = f () "x" 1
   > EOF
-  $ melc --color=never -w -a -alert -unprocessed -ppx melppx -o set_index_object.js set_index_object.ml 2> error.log
-  [125]
-  $ sed -E 's/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; /^[[:space:]]*$/d' error.log
+  $ compile set_index_object.ml
   melc: internal error, uncaught exception:
         File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
+  [125]
   $ cat > set_index_key.ml <<'EOF'
   > type t
   > external f : t -> unit -> int -> unit = "" [@@mel.set_index]
   > let run o = f o () 1
   > EOF
-  $ melc --color=never -w -a -alert -unprocessed -ppx melppx -o set_index_key.js set_index_key.ml 2> error.log
-  [125]
-  $ sed -E 's/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; /^[[:space:]]*$/d' error.log
+  $ compile set_index_key.ml
   melc: internal error, uncaught exception:
         File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
+  [125]
   $ cat > get_index_key.ml <<'EOF'
   > type t
   > external f : t -> unit -> int = "" [@@mel.get_index]
   > let run o = f o ()
   > EOF
-  $ melc --color=never -w -a -alert -unprocessed -ppx melppx -o get_index_key.js get_index_key.ml 2> error.log
-  [125]
-  $ sed -E 's/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; /^[[:space:]]*$/d' error.log
+  $ compile get_index_key.ml
   melc: internal error, uncaught exception:
         File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
+  [125]
   $ cat > get_index_object.ml <<'EOF'
-  > type t
   > external f : unit -> string -> int = "" [@@mel.get_index]
-  > let run o = f () "x"
+  > let run () = f () "x"
   > EOF
-  $ melc --color=never -w -a -alert -unprocessed -ppx melppx -o get_index_object.js get_index_object.ml 2> error.log
-  [125]
-  $ sed -E 's/line [0-9]+/line LINE/g; s/characters [0-9]+-[0-9]+/characters RANGE/g; /^[[:space:]]*$/d' error.log
+  $ compile get_index_object.ml
   melc: internal error, uncaught exception:
         File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
+  [125]
   $ head -n 2 set_value.ml > invalid.mli
-  $ melc --color=never -alert -unprocessed -ppx melppx -c invalid.mli
+  $ compile invalid.mli
   $ cat > valid.ml <<'EOF'
   > type obj
   > external set : obj -> 'a -> unit = "x" [@@mel.set]
@@ -82,7 +78,25 @@ Property and index operations require each object, key and value argument.
   > let run o = set o (); set_index o "y" (); get_index o "z"
   > let constant = constant_get
   > EOF
-  $ melc --color=never -ppx melppx -o valid.js valid.ml
+  $ compile -o valid.js valid.ml
+  $ cat valid.js
+  // Generated by Melange
+  'use strict';
+  
+  
+  function run(o) {
+    o.x = undefined;
+    o["y"] = undefined;
+    return o["z"];
+  }
+  
+  const constant = {"x": 7}.x;
+  
+  module.exports = {
+    run,
+    constant,
+  }
+  /* constant Not a pure module */
   $ node <<'EOF'
   > const t = require('./valid.js');
   > const o = {z: 4};
