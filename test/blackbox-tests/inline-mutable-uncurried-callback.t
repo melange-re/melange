@@ -1,5 +1,5 @@
 An uncurried callback must capture the function passed at registration.
-This currently calls the replacement function and prints 2 instead of 1.
+Calling the saved callback must return 1, even after the reference changes.
 
   $ . ./setup.sh
   $ cat > dune-project <<'EOF'
@@ -25,8 +25,9 @@ This currently calls the replacement function and prints 2 instead of 1.
   $ cat > input.ml <<'EOF'
   > external register : (unit -> int [@mel.uncurry]) -> (unit -> int [@u])
   >   = "register" [@@mel.module "./helper.cjs"]
-  > let cb = Provider.run (fun f -> register f) (fun () -> 1) (fun () -> 2)
-  > let result = cb () [@u]
+  > let result =
+  >   let cb = Provider.run (fun f -> register f) (fun () -> 1) (fun () -> 2) in
+  >   cb () [@u]
   > EOF
   $ dune build @melange
   $ cat _build/default/out/input.js
@@ -60,11 +61,8 @@ This currently calls the replacement function and prints 2 instead of 1.
   
   const result = saved();
   
-  const cb = saved;
-  
   module.exports = {
     register,
-    cb,
     result,
   }
   /* saved Not a pure module */
