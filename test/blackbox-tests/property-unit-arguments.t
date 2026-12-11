@@ -13,62 +13,81 @@ Property and index operations require each object, key and value argument.
   > let run o = f o ()
   > EOF
   $ compile set_value.ml
-  melc: internal error, uncaught exception:
-        File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
-  [125]
+  File "set_value.ml", line 2, characters 0-48:
+  2 | external f : t -> unit -> unit = "x" [@@mel.set]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.set]' does not support erased unit arguments
+  [2]
   $ cat > set_object.ml <<'EOF'
   > external f : unit -> int -> unit = "x" [@@mel.set]
   > let run () = f () 1
   > EOF
   $ compile set_object.ml
-  melc: internal error, uncaught exception:
-        File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
-  [125]
+  File "set_object.ml", line 1, characters 0-50:
+  1 | external f : unit -> int -> unit = "x" [@@mel.set]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.set]' does not support erased unit arguments
+  [2]
   $ cat > set_index_value.ml <<'EOF'
   > type t
   > external f : t -> string -> unit -> unit = "" [@@mel.set_index]
   > let run o = f o "x" ()
   > EOF
   $ compile set_index_value.ml
-  melc: internal error, uncaught exception:
-        File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
-  [125]
+  File "set_index_value.ml", line 2, characters 0-63:
+  2 | external f : t -> string -> unit -> unit = "" [@@mel.set_index]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.set_index]' does not support erased unit arguments
+  [2]
   $ cat > set_index_object.ml <<'EOF'
   > external f : unit -> string -> int -> unit = "" [@@mel.set_index]
   > let run () = f () "x" 1
   > EOF
   $ compile set_index_object.ml
-  melc: internal error, uncaught exception:
-        File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
-  [125]
+  File "set_index_object.ml", line 1, characters 0-65:
+  1 | external f : unit -> string -> int -> unit = "" [@@mel.set_index]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.set_index]' does not support erased unit arguments
+  [2]
   $ cat > set_index_key.ml <<'EOF'
   > type t
   > external f : t -> unit -> int -> unit = "" [@@mel.set_index]
   > let run o = f o () 1
   > EOF
   $ compile set_index_key.ml
-  melc: internal error, uncaught exception:
-        File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
-  [125]
+  File "set_index_key.ml", line 2, characters 0-60:
+  2 | external f : t -> unit -> int -> unit = "" [@@mel.set_index]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.set_index]' does not support erased unit arguments
+  [2]
   $ cat > get_index_key.ml <<'EOF'
   > type t
   > external f : t -> unit -> int = "" [@@mel.get_index]
   > let run o = f o ()
   > EOF
   $ compile get_index_key.ml
-  melc: internal error, uncaught exception:
-        File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
-  [125]
+  File "get_index_key.ml", line 2, characters 0-52:
+  2 | external f : t -> unit -> int = "" [@@mel.get_index]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.get_index]' does not support erased unit arguments
+  [2]
   $ cat > get_index_object.ml <<'EOF'
   > external f : unit -> string -> int = "" [@@mel.get_index]
   > let run () = f () "x"
   > EOF
   $ compile get_index_object.ml
-  melc: internal error, uncaught exception:
-        File "jscomp/core/lam_compile_external_call.ml", line LINE, characters RANGE: Assertion failed
-  [125]
+  File "get_index_object.ml", line 1, characters 0-57:
+  1 | external f : unit -> string -> int = "" [@@mel.get_index]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.get_index]' does not support erased unit arguments
+  [2]
   $ head -n 2 set_value.ml > invalid.mli
   $ compile invalid.mli
+  File "invalid.mli", line 2, characters 0-48:
+  2 | external f : t -> unit -> unit = "x" [@@mel.set]
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: `[@mel.set]' does not support erased unit arguments
+  [2]
   $ cat > valid.ml <<'EOF'
   > type obj
   > external set : obj -> 'a -> unit = "x" [@@mel.set]
