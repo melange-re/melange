@@ -69,7 +69,8 @@ let collect_info =
   in
   let add_params (meta : Lam_stats.t) params =
     List.iter params ~f:(fun p ->
-        Ident.Hashtbl.replace meta.ident_tbl ~key:p ~data:(Parameter Lam_arity.na))
+        Ident.Hashtbl.replace meta.ident_tbl ~key:p
+          ~data:(Parameter Lam_arity.na))
   in
   let functor_result (lam : Lam.t) =
     let rec element_of_arity : Js_cmj_format.arity -> Lam_id_kind.Element.t =
