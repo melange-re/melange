@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- PPX: keep `.` and `..` module externals relative to their defining modules
+  ([#2360](https://github.com/melange-re/melange/pull/2360)).
+
 - compiler: capture mutable function values before creating arity wrappers
   ([#2282](https://github.com/melange-re/melange/pull/2282),
   [#2283](https://github.com/melange-re/melange/pull/2283)).
