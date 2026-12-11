@@ -1,4 +1,5 @@
 The hoisted worker stays in constant stack space with a staged callback.
+Tail recursion also works when the callback is the only parameter.
 
   $ . ./setup.sh
   $ cat > dune-project <<'EOF'
@@ -14,6 +15,7 @@ The hoisted worker stays in constant stack space with a staged callback.
   >  (module_systems (commonjs js) (esm mjs)))
   > EOF
   $ cat > input.ml <<'EOF'
+  > let rec retry f = if f 0 0 then () else retry f
   > let result =
   >   let rec repeat f n acc =
   >     if n = 0 then acc
@@ -24,7 +26,9 @@ The hoisted worker stays in constant stack space with a staged callback.
   >     repeat (fun acc -> incr calls; fun digit -> acc + digit) 50_001 0
   >   in
   >   let direct = repeat (fun acc digit -> acc + digit) 5 0 in
-  >   [|total; !calls; direct|]
+  >   let tries = ref 0 in
+  >   retry (fun _ -> incr tries; fun _ -> !tries = 3);
+  >   [|total; !calls; direct; !tries|]
   > EOF
   $ dune build @melange
   $ cat _build/default/out/input.js
@@ -32,6 +36,15 @@ The hoisted worker stays in constant stack space with a staged callback.
   'use strict';
   
   const Curry = require("melange.js/curry.js");
+  
+  function retry(f) {
+    while (true) {
+      if (Curry._2(f, 0, 0)) {
+        return;
+      }
+      continue;
+    };
+  }
   
   function repeat(f, n, acc) {
     const callback_arity = f.length;
@@ -67,23 +80,36 @@ The hoisted worker stays in constant stack space with a staged callback.
     return acc + digit | 0;
   }), 5, 0);
   
+  const tries = {
+    contents: 0
+  };
+  
+  retry(function (param) {
+    tries.contents = tries.contents + 1 | 0;
+    return function (param) {
+      return tries.contents === 3;
+    };
+  });
+  
   const result = [
     total,
     calls.contents,
-    direct
+    direct,
+    tries.contents
   ];
   
   module.exports = {
+    retry,
     result,
   }
   /* total Not a pure module */
   $ cat > check.mjs <<'EOF'
   > import assert from 'node:assert/strict';
   > const { result } = await import(process.argv[2]);
-  > assert.deepEqual(result, [25001, 50001, 3]);
+  > assert.deepEqual(result, [25001, 50001, 3, 3]);
   > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [25001,50001,3]
+  [25001,50001,3,3]
   $ node check.mjs ./_build/default/out/input.mjs
-  [25001,50001,3]
+  [25001,50001,3,3]

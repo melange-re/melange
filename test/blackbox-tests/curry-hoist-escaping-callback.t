@@ -29,7 +29,10 @@ A callback that is also used as a value, or called with different numbers of arg
   > let add a b = a + b
   > let result =
   >   let same, total = keep add 2 in
-  >   [| (if same == add then 1 else 0); total; both (fun a b -> a * b) 3 |]
+  >   let stages = ref 0 in
+  >   let staged = both (fun a -> incr stages; fun b -> a * b) 3 in
+  >   [| (if same == add then 1 else 0); total;
+  >      both (fun a b -> a * b) 3; staged; !stages |]
   > EOF
   $ dune build @melange
   $ cat _build/default/out/input.js
@@ -64,12 +67,25 @@ A callback that is also used as a value, or called with different numbers of arg
   
   const match = keep(add, 2);
   
+  const stages = {
+    contents: 0
+  };
+  
+  const staged = both((function (a) {
+    stages.contents = stages.contents + 1 | 0;
+    return function (b) {
+      return Math.imul(a, b);
+    };
+  }), 3);
+  
   const result = [
     match[0] === add ? 1 : 0,
     match[1],
     both((function (a, b) {
       return Math.imul(a, b);
-    }), 3)
+    }), 3),
+    staged,
+    stages.contents
   ];
   
   module.exports = {
@@ -83,10 +99,10 @@ A callback that is also used as a value, or called with different numbers of arg
   $ cat > check.mjs <<'EOF'
   > import assert from 'node:assert/strict';
   > const { result } = await import(process.argv[2]);
-  > assert.deepEqual(result, [1, 5, 18]);
+  > assert.deepEqual(result, [1, 5, 18, 18, 6]);
   > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [1,5,18]
+  [1,5,18,18,6]
   $ node check.mjs ./_build/default/out/input.mjs
-  [1,5,18]
+  [1,5,18,18,6]

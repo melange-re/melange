@@ -1,4 +1,5 @@
-A recursive call that passes a different callback must use the new one.
+A recursive call that passes a different callback must use the new one,
+including when the callbacks have different runtime arities.
 
   $ . ./setup.sh
   $ cat > dune-project <<'EOF'
@@ -17,8 +18,13 @@ A recursive call that passes a different callback must use the new one.
   >   if n = 0 then acc else chain (fun a b -> f a b + 1) (n - 1) (f acc n)
   > let rec swap f g n acc = if n = 0 then acc else swap g f (n - 1) (f acc n)
   > let result =
+  >   let stages = ref 0 in
+  >   let staged =
+  >     swap (fun a -> incr stages; fun b -> a + b) (fun a b -> a * b) 5 1
+  >   in
   >   [| chain (fun a b -> a + b) 4 0;
-  >      swap (fun a b -> a + b) (fun a b -> a * b) 5 1 |]
+  >      swap (fun a b -> a + b) (fun a b -> a * b) 5 1;
+  >      staged; !stages |]
   > EOF
   $ dune build @melange
   $ cat _build/default/out/input.js
@@ -61,6 +67,19 @@ A recursive call that passes a different callback must use the new one.
     };
   }
   
+  const stages = {
+    contents: 0
+  };
+  
+  const staged = swap((function (a) {
+    stages.contents = stages.contents + 1 | 0;
+    return function (b) {
+      return a + b | 0;
+    };
+  }), (function (a, b) {
+    return Math.imul(a, b);
+  }), 5, 1);
+  
   const result = [
     chain((function (a, b) {
       return a + b | 0;
@@ -69,7 +88,9 @@ A recursive call that passes a different callback must use the new one.
       return a + b | 0;
     }), (function (a, b) {
       return Math.imul(a, b);
-    }), 5, 1)
+    }), 5, 1),
+    staged,
+    stages.contents
   ];
   
   module.exports = {
@@ -77,15 +98,15 @@ A recursive call that passes a different callback must use the new one.
     swap,
     result,
   }
-  /* result Not a pure module */
+  /* staged Not a pure module */
 
   $ cat > check.mjs <<'EOF'
   > import assert from 'node:assert/strict';
   > const { result } = await import(process.argv[2]);
-  > assert.deepEqual(result, [16, 55]);
+  > assert.deepEqual(result, [16, 55, 55, 3]);
   > console.log(JSON.stringify(result));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [16,55]
+  [16,55,55,3]
   $ node check.mjs ./_build/default/out/input.mjs
-  [16,55]
+  [16,55,55,3]
