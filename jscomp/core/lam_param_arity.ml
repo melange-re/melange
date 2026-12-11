@@ -231,4 +231,5 @@ let infer =
     done
   in
   fun (meta : Lam_stats.t) (lam : Lam.t) ->
-    resolve meta (local_parameter_arguments ~export_idents:meta.export_idents lam)
+    resolve meta
+      (local_parameter_arguments ~export_idents:meta.export_idents lam)
