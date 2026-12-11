@@ -20,13 +20,15 @@ Recursive calls must keep invariant callbacks in their original positions.
   >     let next = step n acc in
   >     walk combine (fun x y -> 1 + step x y) (n - 1) (combine acc next)
   > let result =
-  >   let calls = ref [] in
+  >   let calls = ref 0 in
+  >   let trace = ref 0 in
   >   let combine x =
-  >     calls := x :: !calls;
+  >     incr calls;
+  >     trace := 10 * !trace + x;
   >     fun y -> x + y
   >   in
   >   let total = walk combine (fun n acc -> n + acc) 3 0 in
-  >   [|total; List.length !calls; List.fold_left (fun n x -> 10 * n + x) 0 (List.rev !calls)|]
+  >   [|total; !calls; !trace|]
   > EOF
   $ dune build @melange
   $ cat > check.mjs <<'EOF'

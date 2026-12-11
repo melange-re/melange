@@ -164,6 +164,8 @@ type t =
   | Pimport
   | Pjs_typeof
   | Pjs_function_length
+  | Pjs_curry of [ `Direct of int | `Stage1 of int | `Apply of int ]
+      (** A built-in runtime dispatch function, independent of user modules. *)
   | Pcaml_obj_length
   | Pwrap_exn
     (* convert either JS exception or OCaml exception into OCaml format *)

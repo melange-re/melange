@@ -79,6 +79,12 @@ let translate loc (cxt : Lam_compile_context.t) (prim : Lam_primitive.t)
                 ~fn_name:"nullable_to_opt" args)
       | _ -> assert false)
   | Pjs_function_length -> E.function_length (List.hd args)
+  | Pjs_curry kind ->
+      E.runtime_var_dot Js_runtime_modules.curry
+        (match kind with
+        | `Direct arity -> "direct" ^ Int.to_string arity
+        | `Stage1 arity -> "stage1_" ^ Int.to_string arity
+        | `Apply arity -> "_" ^ Int.to_string arity)
   | Pcaml_obj_length -> E.obj_length (List.hd args)
   | Pis_null -> E.is_null (List.hd args)
   | Pis_undefined -> E.is_undefined (List.hd args)
