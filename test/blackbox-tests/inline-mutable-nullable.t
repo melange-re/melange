@@ -41,24 +41,21 @@ Each conversion should return 42 after assigning the converted reference.
   const Caml_option = require("melange.js/caml_option.js");
   
   function null_option(param) {
-    let r = 1;
-    const r$1 = r === null ? undefined : Caml_option.some(r);
-    r$1 = 42;
-    return r$1;
+    let r = Caml_option.null_to_opt(1);
+    r = 42;
+    return r;
   }
   
   function undefined_option(param) {
-    let r = 1;
-    const r$1 = r === undefined ? undefined : Caml_option.some(r);
-    r$1 = 42;
-    return r$1;
+    let r = Caml_option.undefined_to_opt(1);
+    r = 42;
+    return r;
   }
   
   function nullable_option(param) {
-    let r = 1;
-    const r$1 = (r == null) ? undefined : Caml_option.some(r);
-    r$1 = 42;
-    return r$1;
+    let r = Caml_option.nullable_to_opt(1);
+    r = 42;
+    return r;
   }
   
   module.exports = {
@@ -75,10 +72,10 @@ Each conversion should return 42 after assigning the converted reference.
   > }
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  null_option TypeError: Assignment to constant variable.
-  undefined_option TypeError: Assignment to constant variable.
-  nullable_option TypeError: Assignment to constant variable.
+  null_option 42
+  undefined_option 42
+  nullable_option 42
   $ node check.mjs ./_build/default/out/input.mjs
-  null_option TypeError: Assignment to constant variable.
-  undefined_option TypeError: Assignment to constant variable.
-  nullable_option TypeError: Assignment to constant variable.
+  null_option 42
+  undefined_option 42
+  nullable_option 42
