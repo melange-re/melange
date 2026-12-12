@@ -301,6 +301,37 @@ let analyze ~stable_params groups =
   in
   (has_normalization, normalization_plan)
 
+let guard_entry ~rewrite adapters (lam : Lam.t) =
+  (* Return from a cheap empty case before selecting any dispatchers.
+     Duplicate only immutable values and strict comparisons. In particular,
+     never repeat a call, mutable read, or property access. A trivial return
+     also bounds the extra code independently of the size of the function. *)
+  let value (lam : Lam.t) =
+    match lam with
+    | Lvar id -> not (Ident.Map.mem id adapters)
+    | Lconst
+        (Const_int _ | Const_js_true | Const_js_false | Const_js_undefined _) ->
+        true
+    | _ -> false
+  in
+  let condition (lam : Lam.t) =
+    match lam with
+    | Lvar _ -> value lam
+    | Lprim { primitive = Pintcomp (Ceq | Cne); args = [ left; right ]; _ } ->
+        value left && value right
+    | _ -> false
+  in
+  match lam with
+  | Lifthenelse (test, first, _) when condition test && value first ->
+      let test = rewrite test in
+      let first = rewrite first in
+      fun body -> Lam.if_ test first body
+  | Lifthenelse (test, _, second) when condition test && value second ->
+      let test = rewrite test in
+      let second = rewrite second in
+      fun body -> Lam.if_ test body second
+  | _ -> Fun.id
+
 let hoist_curry ~export_idents lam groups =
   let stable_params =
     (* A Lambda function is not necessarily a fresh JavaScript function:
@@ -385,6 +416,9 @@ let hoist_curry ~export_idents lam groups =
                   Ident.Map.add acc ~key ~data:replacement)
             in
             let rewrites = { rewrites with callbacks } in
+            let guard =
+              guard_entry ~rewrite:(transform rewrites) adapters body
+            in
             let body =
               match self_name with
               | None -> transform rewrites body
@@ -459,6 +493,7 @@ let hoist_curry ~export_idents lam groups =
                                (curry_field (`Stage1 arity))
                                (curry_field (`Apply arity))))
                          body))
+            |> guard
       in
       Lam.function_ ~attr ~arity ~params ~body
     in
