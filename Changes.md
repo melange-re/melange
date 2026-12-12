@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: capture record-pattern fields before mutating guards and branch
+  bodies, including inline records and extensible variants
+  ([#2362](https://github.com/melange-re/melange/pull/2362),
+  [#2363](https://github.com/melange-re/melange/pull/2363)).
+
 - compiler: replace stale function and parameter metadata during repeated collection
   ([#2042](https://github.com/melange-re/melange/pull/2042),
   [#2043](https://github.com/melange-re/melange/pull/2043)).
