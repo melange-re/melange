@@ -30,57 +30,67 @@ underlying JavaScript object. Every case should return the original value 1.
   const E = /* @__PURE__ */ Caml_exceptions.create("Run.E");
   
   function record(r) {
+    const x = r.x;
     if (globalThis.mutate(r)) {
-      return r.x;
+      return x;
     } else {
       return 0;
     }
   }
   
   function nested(r) {
+    const match = r.inner;
+    const x = match.x;
     if (globalThis.mutate(r.inner)) {
-      return r.inner.x;
+      return x;
     } else {
       return 0;
     }
   }
   
   function inline(r) {
+    const x = r.x;
     if (globalThis.mutate(r)) {
-      return r.x;
+      return x;
     } else {
       return 0;
     }
   }
   
   function extension(r) {
-    if (r.MEL_EXN_ID === E && globalThis.mutate(r)) {
-      return r.x;
+    if (r.MEL_EXN_ID !== E) {
+      return 0;
+    }
+    const x = r.x;
+    if (globalThis.mutate(r)) {
+      return x;
     } else {
       return 0;
     }
   }
   
   function floating(r) {
+    const f = r.f;
     if (globalThis.mutate(r)) {
-      return r.f;
+      return f;
     } else {
       return 0;
     }
   }
   
   function inline_body(r) {
+    const x = r.x;
     globalThis.mutate(r);
-    return r.x;
+    return x;
   }
   
   function extension_body(r) {
-    if (r.MEL_EXN_ID === E) {
-      globalThis.mutate(r);
-      return r.x;
-    } else {
+    if (r.MEL_EXN_ID !== E) {
       return 0;
     }
+    const x = r.x;
+    globalThis.mutate(r);
+    return x;
   }
   
   function make_extension(param) {
@@ -116,11 +126,11 @@ underlying JavaScript object. Every case should return the original value 1.
   >   console.log(name, m[name](name === 'nested' ? {inner: r} : r));
   > }
   > JS
-  record 2
-  nested 2
-  inline 2
-  extension 2
-  floating 2
-  inline_body 2
-  extension_body 2
+  record 1
+  nested 1
+  inline 1
+  extension 1
+  floating 1
+  inline_body 1
+  extension_body 1
   pure 1
