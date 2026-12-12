@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- runtime: raise immediately when forcing an uninitialized recursive module's
+  lazy value, before subsequent effects
+  ([#2317](https://github.com/melange-re/melange/pull/2317),
+  [#2318](https://github.com/melange-re/melange/pull/2318)).
+
 - compiler: replace stale function and parameter metadata during repeated collection
   ([#2042](https://github.com/melange-re/melange/pull/2042),
   [#2043](https://github.com/melange-re/melange/pull/2043)).
