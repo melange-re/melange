@@ -50,7 +50,7 @@ let remove export_idents (rest : Lam_group.t list) : Lam_group.t list =
       ~f:(fun acc (x : Lam_group.t) ->
         match x with
         | Single (kind, id, lam) -> (
-            Ident.Hashtbl.add ident_free_vars ~key:id
+            Ident.Hashtbl.replace ident_free_vars ~key:id
               ~data:(Lam_free_variables.pass_free_variables lam);
             match kind with
             | Alias | StrictOpt -> acc
@@ -58,7 +58,7 @@ let remove export_idents (rest : Lam_group.t list) : Lam_group.t list =
         | Recursive bindings ->
             List.fold_left
               ~f:(fun acc (id, lam) ->
-                Ident.Hashtbl.add ident_free_vars ~key:id
+                Ident.Hashtbl.replace ident_free_vars ~key:id
                   ~data:(Lam_free_variables.pass_free_variables lam);
                 match lam with Lfunction _ -> acc | _ -> id :: acc)
               ~init:acc bindings

@@ -967,7 +967,7 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
           | exception Not_found -> j
         in
         (* peep-hole [i] aliased to [j] *)
-        Int.Hashtbl.add exit_map ~key:i ~data:id;
+        Int.Hashtbl.replace exit_map ~key:i ~data:id;
         convert_aux b
     | Lstaticcatch (b, (i, ids), handler) ->
         Lam.staticcatch (convert_aux b)
@@ -1044,7 +1044,7 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
     | Alias, Lvar u ->
         let new_u =
           Ident.Hashtbl.find_default alias_tbl u ~default:u in
-        Ident.Hashtbl.add alias_tbl ~key:id ~data:new_u;
+        Ident.Hashtbl.replace alias_tbl ~key:id ~data:new_u;
         if Ident.Set.mem id exports then
           Lam.let_ kind id (Lam.var new_u) (convert_aux body)
         else convert_aux body
