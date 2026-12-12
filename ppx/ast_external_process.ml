@@ -996,9 +996,6 @@ module From_attributes = struct
           Location.raise_errorf ~loc "`@mel.module' name cannot be empty"
       | _ -> ()
     in
-    let is_package_relative_path (x : string) =
-      String.starts_with x ~prefix:"./" || String.starts_with x ~prefix:"../"
-    in
     let valid_global_name ~loc txt =
       if not (valid_ident txt) then
         let v = String.split_by txt ~keep_empty:true ~f:(Char.equal '.') in
@@ -1015,10 +1012,10 @@ module From_attributes = struct
       (match ffi with
       | External_ffi_types.External_spec.Js_var
           { name; external_module_name; _ } ->
-          upgrade (is_package_relative_path name);
+          upgrade (Paths.is_relative_module_specifier name);
           Option.iter
             ~f:(fun (name : External_ffi_types.External_module_name.t) ->
-              upgrade (is_package_relative_path name.bundle))
+              upgrade (Paths.is_relative_module_specifier name.bundle))
             external_module_name;
           valid_global_name ~loc name
       | Js_send _ | Js_set _ | Js_get _ ->
@@ -1028,7 +1025,8 @@ module From_attributes = struct
       | Js_module_as_var external_module_name
       | Js_module_as_fn { external_module_name; variadic = _ }
       | Js_module_as_class external_module_name ->
-          upgrade (is_package_relative_path external_module_name.bundle);
+          upgrade
+            (Paths.is_relative_module_specifier external_module_name.bundle);
           check_external_module_name ~loc external_module_name
       | Js_new { external_module_name; name; _ }
       | Js_call { external_module_name; name; variadic = _; scopes = _ } ->
@@ -1036,7 +1034,9 @@ module From_attributes = struct
             ~f:(fun
                 (external_module_name :
                   External_ffi_types.External_module_name.t)
-              -> upgrade (is_package_relative_path external_module_name.bundle))
+              ->
+              upgrade
+                (Paths.is_relative_module_specifier external_module_name.bundle))
             external_module_name;
           Option.iter
             ~f:(fun name -> check_external_module_name ~loc name)
