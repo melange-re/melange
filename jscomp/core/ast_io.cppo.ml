@@ -216,4 +216,7 @@ let read input_source ~input_kind =
 let read_exn input_source ~input_kind =
   match read input_source ~input_kind with
   | Ok ret -> ret
+  | Error (Source_parse_error (error, _) | System_error (error, _)) ->
+      Location.raise_errorf ~loc:(Ppxlib_ast.Location_error.get_location error)
+        "%s" (Ppxlib_ast.Location_error.message error)
   | Error e -> raise (Arg.Bad (read_error_to_string e))
