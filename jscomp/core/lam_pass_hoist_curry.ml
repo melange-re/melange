@@ -270,7 +270,17 @@ let analyze ~stable_params groups =
     }
   in
   iter_groups groups ~visit:(visit initial) ~bindings:(bindings initial);
-  fun params ->
+  let has_normalization =
+    Ident.Hashtbl.fold parameters ~init:false
+      ~f:(fun ~key:_ ~data:{ owner; usage } found ->
+        found
+        || (not owner.unsupported_self_use)
+           &&
+           match usage with
+           | Called { position = Inside_loop; _ } -> true
+           | Unused | Blocked | Called _ -> false)
+  in
+  let normalization_plan params =
     match params with
     | [] -> None
     | first :: _ -> (
@@ -288,6 +298,8 @@ let analyze ~stable_params groups =
             in
             if Ident.Map.is_empty adapters then None
             else Some (info.self_name, adapters))
+  in
+  (has_normalization, normalization_plan)
 
 let hoist_curry ~export_idents lam groups =
   let stable_params =
@@ -324,7 +336,7 @@ let hoist_curry ~export_idents lam groups =
   in
   if Ident.Set.is_empty stable_params then groups
   else
-    let normalization_plan = analyze ~stable_params groups in
+    let has_normalization, normalization_plan = analyze ~stable_params groups in
     let curry_field kind =
       Lam.prim ~primitive:(Pjs_curry kind) ~args:[] ~loc:Location.none
     in
@@ -461,10 +473,13 @@ let hoist_curry ~export_idents lam groups =
       transform rewrites lam |> Lam_pass_lets_dce.simplify_lets
       |> Lam_pass_exits.simplify_exits
     in
-    List.map groups ~f:(function
-      | Lam_group.Single (kind, id, lam) ->
-          Lam_group.Single (kind, id, transform lam)
-      | Recursive bindings ->
-          Recursive
-            (List.map bindings ~f:(fun (id, lam) -> (id, transform lam)))
-      | Nop lam -> Nop (transform lam))
+    (* No dispatchers means no changed Lambda to copy or simplify again. *)
+    if not has_normalization then groups
+    else
+      List.map groups ~f:(function
+        | Lam_group.Single (kind, id, lam) ->
+            Lam_group.Single (kind, id, transform lam)
+        | Recursive bindings ->
+            Recursive
+              (List.map bindings ~f:(fun (id, lam) -> (id, transform lam)))
+        | Nop lam -> Nop (transform lam))
