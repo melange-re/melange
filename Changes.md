@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: retain source locations when reporting malformed string escapes
+  and other source parsing errors
+  ([#2226](https://github.com/melange-re/melange/pull/2226),
+  [#2227](https://github.com/melange-re/melange/pull/2227)).
+
 - PPX: keep `.` and `..` module externals relative to their defining modules
   ([#2364](https://github.com/melange-re/melange/pull/2364),
   [#2360](https://github.com/melange-re/melange/pull/2360)).
