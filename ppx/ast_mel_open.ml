@@ -25,10 +25,18 @@
 open Import
 
 let convert_mel_error_function =
-  let isCamlExceptionOrOpenVariant : Longident.t =
-    Ldot (Ldot (Lident "Js", "Exn"), "isCamlExceptionOrOpenVariant")
+  let primitive ~loc name typ =
+    let open Ast_helper in
+    (* Keep the helper's scope outside user patterns and expressions. *)
+    Exp.letmodule ~loc
+      { txt = Some "Primitive"; loc }
+      (Mod.structure ~loc
+         [
+           Str.primitive ~loc
+             (Val.mk ~loc ~prim:[ name ] { txt = "run"; loc } typ);
+         ])
+      (Exp.ident ~loc { txt = Ldot (Lident "Primitive", "run"); loc })
   in
-  let obj_magic : Longident.t = Ldot (Lident "Obj", "magic") in
   let check_cases =
     let rec check_pat pat =
       match pat.ppat_desc with
@@ -55,23 +63,19 @@ let convert_mel_error_function =
         { txt = Ast_literal.predef_none; loc = generated_loc }
         None
     in
+    let is_extension, as_exn =
+      let loc = generated_loc in
+      (* Let [if] constrain the result in case the caller shadows [bool]. *)
+      ( primitive ~loc "caml_is_extension" [%type: 'a -> _],
+        primitive ~loc "%identity" [%type: 'a -> exn] )
+    in
     check_cases cases;
     Exp.fun_ ~attrs ~loc Nolabel None
       (Pat.var ~loc:generated_loc { txt; loc = generated_loc })
       (Exp.ifthenelse ~loc:generated_loc
-         (Exp.apply ~loc:generated_loc
-            (Exp.ident ~loc:generated_loc
-               { txt = isCamlExceptionOrOpenVariant; loc = generated_loc })
-            [ (Nolabel, txt_expr) ])
+         (Exp.apply ~loc:generated_loc is_extension [ (Nolabel, txt_expr) ])
          (Exp.match_ ~loc:generated_loc
-            (Exp.constraint_ ~loc:generated_loc
-               (Exp.apply ~loc:generated_loc
-                  (Exp.ident ~loc:generated_loc
-                     { txt = obj_magic; loc = generated_loc })
-                  [ (Nolabel, txt_expr) ])
-               (Typ.constr ~loc:generated_loc
-                  { txt = Lident "exn"; loc = generated_loc }
-                  []))
+            (Exp.apply ~loc:generated_loc as_exn [ (Nolabel, txt_expr) ])
             (List.map
                ~f:(fun ({ pc_rhs; _ } as x) ->
                  let loc = Ast_location.ghost pc_rhs.pexp_loc in

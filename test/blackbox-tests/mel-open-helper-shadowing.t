@@ -31,4 +31,4 @@ Primitive in the pattern, guard and body. The handlers should return 42, 1 and 1
   > const m = require('./_build/default/out/input.js');
   > console.log(m.baseline, m.shadow_js, m.shadow_obj, m.get([7], 0));
   > EOF
-  42 undefined 2 7
+  42 1 1 7
