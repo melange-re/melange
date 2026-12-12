@@ -48,66 +48,64 @@ and query_kind =
   | Application of query * int
   | Function of int * query
 
-let infer =
-  let parameter_arguments (meta : Lam_stats.t) (lam : Lam.t) =
-    let usages = Ident.Hashtbl.create 17 in
-    let bind id (arg : Lam.t) =
-      match arg with
-      | Lfunction { params = _ :: _ as params; _ } ->
-          Ident.Hashtbl.replace usages ~key:id
-            ~data:
-              (if
-                 Ident.Set.mem id meta.export_idents
-                 || Ident.Hashtbl.mem usages id
-               then Escaped
-               else Arguments (List.map params ~f:(fun param -> (param, []))))
-      | _ -> ()
-    in
-    let use id ~f =
-      match Ident.Hashtbl.find_opt usages id with
-      | Some (Arguments arguments) ->
-          Ident.Hashtbl.replace usages ~key:id ~data:(f arguments)
-      | Some Escaped | None -> ()
-    in
-    let rec add_call arguments (args : Lam.t list) =
-      match (arguments, args) with
-      | [], _ -> Arguments []
-      | _ :: _, [] -> Escaped
-      | (param, passed) :: arguments, arg :: args -> (
-          match add_call arguments args with
-          | Arguments rest ->
-              let passed =
-                match arg with
-                | Lvar id when Ident.same id param -> passed
-                | _ -> arg :: passed
-              in
-              Arguments ((param, passed) :: rest)
-          | Escaped -> Escaped)
-    in
-    let rec visit (lam : Lam.t) =
-      match lam with
-      | Lvar id -> use id ~f:(fun _ -> Escaped)
-      | Lapply { ap_func = Lvar id; ap_args; _ } ->
-          use id ~f:(fun arguments -> add_call arguments ap_args);
-          List.iter ~f:visit ap_args
-      | Llet (_, id, arg, _) ->
-          bind id arg;
-          Lam_iter.iter lam ~f:visit
-      | Lletrec (bindings, _) ->
-          List.iter ~f:(fun (id, arg) -> bind id arg) bindings;
-          Lam_iter.iter lam ~f:visit
-      | _ -> Lam_iter.iter lam ~f:visit
-    in
-    visit lam;
-    Ident.Hashtbl.fold usages ~init:[] ~f:(fun ~key:_ ~data acc ->
-        match data with
-        | Arguments arguments ->
-            List.fold_right arguments ~init:acc ~f:(fun (param, args) acc ->
-                match args with
-                | [] -> acc
-                | first :: rest -> (param, first, rest) :: acc)
-        | Escaped -> acc)
+let local_parameter_arguments ~export_idents (lam : Lam.t) =
+  let usages = Ident.Hashtbl.create 17 in
+  let bind id (arg : Lam.t) =
+    match arg with
+    | Lfunction { params = _ :: _ as params; _ } ->
+        Ident.Hashtbl.replace usages ~key:id
+          ~data:
+            (if Ident.Set.mem id export_idents || Ident.Hashtbl.mem usages id
+             then Escaped
+             else Arguments (List.map params ~f:(fun param -> (param, []))))
+    | _ -> ()
   in
+  let use id ~f =
+    match Ident.Hashtbl.find_opt usages id with
+    | Some (Arguments arguments) ->
+        Ident.Hashtbl.replace usages ~key:id ~data:(f arguments)
+    | Some Escaped | None -> ()
+  in
+  let rec add_call arguments (args : Lam.t list) =
+    match (arguments, args) with
+    | [], _ -> Arguments []
+    | _ :: _, [] -> Escaped
+    | (param, passed) :: arguments, arg :: args -> (
+        match add_call arguments args with
+        | Arguments rest ->
+            let passed =
+              match arg with
+              | Lvar id when Ident.same id param -> passed
+              | _ -> arg :: passed
+            in
+            Arguments ((param, passed) :: rest)
+        | Escaped -> Escaped)
+  in
+  let rec visit (lam : Lam.t) =
+    match lam with
+    | Lvar id -> use id ~f:(fun _ -> Escaped)
+    | Lapply { ap_func = Lvar id; ap_args; _ } ->
+        use id ~f:(fun arguments -> add_call arguments ap_args);
+        List.iter ~f:visit ap_args
+    | Llet (_, id, arg, _) ->
+        bind id arg;
+        Lam_iter.iter lam ~f:visit
+    | Lletrec (bindings, _) ->
+        List.iter ~f:(fun (id, arg) -> bind id arg) bindings;
+        Lam_iter.iter lam ~f:visit
+    | _ -> Lam_iter.iter lam ~f:visit
+  in
+  visit lam;
+  Ident.Hashtbl.fold usages ~init:[] ~f:(fun ~key:_ ~data acc ->
+      match data with
+      | Arguments arguments ->
+          List.fold_right arguments ~init:acc ~f:(fun (param, args) acc ->
+              match Nonempty_list.of_list args with
+              | None -> acc
+              | Some args -> (param, args) :: acc)
+      | Escaped -> acc)
+
+let infer =
   let resolve (meta : Lam_stats.t) xs =
     let pending = Stdlib.Queue.create () in
     let dependents = Ident.Hashtbl.create 17 in
@@ -168,7 +166,7 @@ let infer =
           cases default (List.map branches ~f:snd)
       | lam -> make entry (Expression lam)
     in
-    List.iter xs ~f:(fun (param, first, args) ->
+    List.iter xs ~f:(fun (param, Nonempty_list.(first :: args)) ->
         let entry = { param; root = None; pending = 0; resolved = false } in
         let first = query entry first in
         let rest = List.map args ~f:(query entry) in
@@ -233,4 +231,5 @@ let infer =
     done
   in
   fun (meta : Lam_stats.t) (lam : Lam.t) ->
-    resolve meta (parameter_arguments meta lam)
+    resolve meta
+      (local_parameter_arguments ~export_idents:meta.export_idents lam)

@@ -19,4 +19,5 @@ let () =
       ("arity inference", Test_arity_inference.suite);
       ("branch arity inference", Test_branch_arity_inference.suite);
       ("returned branch arity", Test_returned_branch_arity.suite);
+      ("callback normalization", Test_callback_normalization.suite);
     ]

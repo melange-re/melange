@@ -228,6 +228,10 @@ Unreleased
 - compiler: use Lambda analysis to infer function and callback arities and emit
   direct calls in more cases
   ([#2191](https://github.com/melange-re/melange/pull/2191))
+- compiler: normalise fresh callbacks passed at known local call sites before
+  their repeated use in loops and recursive functions, using shared runtime
+  dispatchers without allocating callback adapters
+  ([#2335](https://github.com/melange-re/melange/pull/2335))
 - compiler: inline cross-module functor applications with closed arguments,
   including calls to functions from argument modules
   ([#2191](https://github.com/melange-re/melange/pull/2191))

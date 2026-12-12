@@ -203,7 +203,12 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
   let (coerced_input, meta) =
     Lam_coercion.coerce_and_group_big_lambda  meta lam
   in
-  let groups = Lam_coercion.groups coerced_input in
+  (* Save unnormalized Lambda in CMJ metadata. An importing module may learn
+     the callback's arity and eliminate dispatch after inlining. *)
+  let groups =
+    Lam_coercion.groups coerced_input
+    |> Lam_pass_hoist_curry.hoist_curry ~export_idents:export_ident_sets lam
+  in
 
 #ifndef MELANGE_RELEASE_BUILD
   let () =
