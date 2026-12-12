@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- PPX: keep `.` and `..` module externals relative to their defining modules
+  ([#2364](https://github.com/melange-re/melange/pull/2364),
+  [#2360](https://github.com/melange-re/melange/pull/2360)).
+
 - runtime: raise immediately when forcing an uninitialized recursive module's
   lazy value, before subsequent effects
   ([#2317](https://github.com/melange-re/melange/pull/2317),
