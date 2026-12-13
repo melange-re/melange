@@ -70,8 +70,8 @@ Reserve global roots before printing any module bindings, including imports.
 The exported ns and all four results should be 42.
 
   $ cat > init.ml <<'ML'
-  > external read : unit -> int = "ns.read"
-  > external delta : int = "ns$1.delta"
+  > external read : unit -> int = "read" [@@mel.scope "ns"]
+  > external delta : int = "ns$1"
   > let ns = read () + delta
   > ML
   $ melc -ppx melppx -o init.js init.ml
@@ -80,7 +80,7 @@ The exported ns and all four results should be 42.
   'use strict';
   
   
-  const ns = ns.read() + ns$1.delta | 0;
+  const ns = ns.read() + ns$1 | 0;
   
   module.exports = {
     ns,
@@ -126,7 +126,7 @@ The exported ns and all four results should be 42.
   >   value: 40, read() { return this.value }, sub: {value: 40}, "sub.value": 42,
   >   Box: class { constructor(x) { this.value = x } }
   > };
-  > globalThis.ns$1 = {delta: 2};
+  > globalThis.ns$1 = 2;
   > globalThis.getNs = () => Ns;
   > try { console.log(require('./init.js').ns); } catch (e) { console.log(e.name); }
   > try { console.log(...require('./consumer.js').run(42)); } catch (e) { console.log(e.name); }
