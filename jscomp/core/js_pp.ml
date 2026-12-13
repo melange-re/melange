@@ -218,10 +218,19 @@ let flush t () = flush t
 
 module Scope = struct
   type entry = { stamps : int Int.Map.t; next : int }
-  type t = { names : entry String.Map.t; raw_names : String.Set.t }
 
-  let empty = { names = String.Map.empty; raw_names = String.Set.empty }
-  let reserve_raw raw_names = { empty with raw_names }
+  type t = {
+    names : entry String.Map.t;
+    raw_names : String.Set.t;
+    globals : String.Set.t;
+  }
+
+  let empty =
+    {
+      names = String.Map.empty;
+      raw_names = String.Set.empty;
+      globals = String.Set.empty;
+    }
 
   let add_ident ~generated ~mangled:name stamp cxt =
     let entry =
@@ -238,7 +247,9 @@ module Scope = struct
           in
           if
             (i <> 0 && String.Map.mem candidate cxt.names)
-            || ((generated || i <> 0) && String.Set.mem candidate cxt.raw_names)
+            || (generated || i <> 0)
+               && (String.Set.mem candidate cxt.raw_names
+                  || String.Set.mem candidate cxt.globals)
           then available (i + 1)
           else i
         in
@@ -304,13 +315,30 @@ module Scope = struct
         | None -> name
         | Some len -> String.sub name ~pos:0 ~len)
 
+  (* A JS global and a persistent OCaml module can both have stamp zero.
+     Reserve the bare name without assigning that stamp to it. *)
+  let reserved = { stamps = Int.Map.empty; next = 1 }
+
   let merge (cxt : t) (set : Ident.Set.t) =
     Ident.Set.fold set ~init:cxt ~f:(fun ident acc ->
-        snd
-          (add_ident ~generated:(Ident.is_generated ident)
-             ~mangled:(scope_name ident) (Ident.stamp ident) acc))
+        let mangled = scope_name ident in
+        if Ident.is_js ident then
+          if String.Map.mem mangled acc.names then acc
+          else
+            {
+              acc with
+              names = String.Map.add ~key:mangled ~data:reserved acc.names;
+            }
+        else
+          snd
+            (add_ident ~generated:(Ident.is_generated ident) ~mangled
+               (Ident.stamp ident) acc))
 
-  (* Assume that all idents are already in [scope]
+  let initial ~raw_names ~globals ~paths =
+    merge { empty with raw_names; globals } paths
+
+  (* Nested functions reserve their own free globals through [idents].
+     Assume that all idents are already in [scope]
      so both [param/0] and [param/1] are in idents, we don't need
      update twice,  once is enough *)
   let sub_scope (scope : t) (idents : Ident.Set.t) : t =
