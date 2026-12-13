@@ -162,7 +162,7 @@ Module-level loops also need the global root before naming the bound.
   'use strict';
   
   
-  for (let i = 0, i_finish = i_finish.upper; i <= i_finish; ++i) {
+  for (let i = 0, i_finish$1 = i_finish.upper; i <= i_finish$1; ++i) {
     add(i);
   }
   /*  Not a pure module */
@@ -171,4 +171,6 @@ Module-level loops also need the global root before naming the bound.
   > globalThis.add = console.log;
   > try { require('./loop.js'); } catch (e) { console.log(e.name); }
   > JS
-  ReferenceError
+  0
+  1
+  2

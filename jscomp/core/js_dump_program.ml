@@ -61,7 +61,11 @@ let extract_file_comments (x : J.deps_program) =
   (comments, { x with program = { x.program with block = new_block } })
 
 let initial_scope (x : J.program) =
-  let names = ref String.Set.empty in
+  (* Reserve property paths before naming imports and top-level bindings.
+     Bare externals can intentionally refer to a binding in this module. *)
+  let paths = ref Ident.Set.empty in
+  let globals = ref String.Set.empty in
+  let raw_names = ref String.Set.empty in
   let seen = ref String.Set.empty in
   let super = Js_record_iter.super in
   let collect =
@@ -70,6 +74,13 @@ let initial_scope (x : J.program) =
       expression =
         (fun self e ->
           match e.J.expression_desc with
+          | Var (Id id) when Ident.is_js id ->
+              let name = Ident.name id in
+              if String.contains name '.' then paths := Ident.Set.add id !paths
+              else globals := String.Set.add name !globals
+          | Static_index { expr = { expression_desc = Var (Id id); _ }; _ }
+            when Ident.is_js id ->
+              paths := Ident.Set.add id !paths
           | Raw_js_code { code; code_info } ->
               let code =
                 match code_info with
@@ -78,14 +89,14 @@ let initial_scope (x : J.program) =
               in
               if not (String.Set.mem code !seen) then (
                 seen := String.Set.add code !seen;
-                names :=
-                  String.Set.union !names
+                raw_names :=
+                  String.Set.union !raw_names
                     (Melange_ffi.Js_raw_identifiers.collect code))
           | _ -> super.expression self e);
     }
   in
   collect.block collect x.block;
-  Js_pp.Scope.reserve_raw !names
+  Js_pp.Scope.initial ~raw_names:!raw_names ~globals:!globals ~paths:!paths
 
 let program ~output_dir ~package_info ~output_info f cxt (x : J.program) =
   P.at_least_two_lines f;
