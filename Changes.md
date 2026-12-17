@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: retain static imports when `Js.import` references the same
+  module first, while keeping dynamic-only imports lazy
+  ([#2116](https://github.com/melange-re/melange/pull/2116),
+  [#2117](https://github.com/melange-re/melange/pull/2117)).
+
 - runtime: include exception payload fields named `name`, `message`, `stack`
   or `cause` in structural equality and hashing
   ([#2091](https://github.com/melange-re/melange/pull/2091),
