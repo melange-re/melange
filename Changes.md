@@ -15,6 +15,11 @@ Unreleased
   ([#2364](https://github.com/melange-re/melange/pull/2364),
   [#2360](https://github.com/melange-re/melange/pull/2360)).
 
+- stdlib: inline `Option.map`, `bind`, `join`, `value`, `fold` and `iter`
+  when cross-module optimization is enabled
+  ([#2133](https://github.com/melange-re/melange/pull/2133),
+  [#2134](https://github.com/melange-re/melange/pull/2134)).
+
 - runtime: raise immediately when forcing an uninitialized recursive module's
   lazy value, before subsequent effects
   ([#2317](https://github.com/melange-re/melange/pull/2317),
