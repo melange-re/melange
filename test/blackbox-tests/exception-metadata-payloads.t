@@ -17,6 +17,6 @@ even when they share names with JavaScript Error properties.
   > ML
   $ dune build @melange
   $ node _build/default/out/run.js
-  true true true true
+  false false false false
   $ node _build/default/out/run.mjs
-  true true true true
+  false false false false

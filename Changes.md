@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- runtime: include exception payload fields named `name`, `message`, `stack`
+  or `cause` in structural equality and hashing
+  ([#2091](https://github.com/melange-re/melange/pull/2091),
+  [#2093](https://github.com/melange-re/melange/pull/2093)).
+
 - compiler: preserve the timing of side effects when partially applying
   wrappers around imported functions
   ([#2315](https://github.com/melange-re/melange/pull/2315),
