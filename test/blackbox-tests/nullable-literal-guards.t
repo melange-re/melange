@@ -15,19 +15,11 @@
   
   
   function is_null(x) {
-    if (x == null) {
-      return x === null;
-    } else {
-      return false;
-    }
+    return x === null;
   }
   
   function is_hello(x) {
-    if (x == null) {
-      return false;
-    } else {
-      return x === "hello";
-    }
+    return x === "hello";
   }
   
   function repeated(o) {

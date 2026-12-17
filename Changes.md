@@ -33,6 +33,10 @@ Unreleased
   ([#2282](https://github.com/melange-re/melange/pull/2282),
   [#2283](https://github.com/melange-re/melange/pull/2283)).
 
+- compiler: remove redundant nullish checks around strict literal comparisons
+  ([#2129](https://github.com/melange-re/melange/pull/2129),
+  [#2130](https://github.com/melange-re/melange/pull/2130)).
+
 - compiler: preserve mutable nullable-conversion bindings after inlining
   ([#2278](https://github.com/melange-re/melange/pull/2278),
   [#2279](https://github.com/melange-re/melange/pull/2279)).
