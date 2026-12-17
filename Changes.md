@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve the timing of side effects when partially applying
+  wrappers around imported functions
+  ([#2315](https://github.com/melange-re/melange/pull/2315),
+  [#2316](https://github.com/melange-re/melange/pull/2316)).
+
 - compiler: simplify negations of compound equality checks while preserving
   short-circuit evaluation
   ([#2077](https://github.com/melange-re/melange/pull/2077),
