@@ -38,12 +38,20 @@ Collection lookups must distinguish missing entries from present undefined value
   >   let units = Js.Map.fromArray [|"x", ()|] in
   >   Js.log3 "unit" (Option.is_some (Js.Map.get ~key:"x" units)) (Option.is_some (first [|()|]));
   >   Js.log2 "nested" (match first [|Some None|] with Some (Some None) -> true | _ -> false);
+  >   let nested = Js.WeakMap.make () in
+  >   ignore (Js.WeakMap.set ~key ~value:(Some None) nested);
+  >   Js.log2 "nested weak" (match Js.WeakMap.get ~key nested with Some (Some None) -> true | _ -> false);
   >   Js.log2 "integer" (Js.Array.pop [|42|]);
   >   Js.log2 "null" (Js.Array.pop [|Js.null|]);
   >   let calls = ref 0 in
   >   let a = [|Some 4; Some 5|] in
   >   let found = Js.Array.find ~f:(fun _ -> incr calls; a.(0) <- Some 9; true) a in
-  >   Js.log3 "before mutation" (show found) !calls
+  >   Js.log3 "before mutation" (show found) !calls;
+  >   let hole () : int option array = [%mel.raw "new Array(1)"] in
+  >   Js.log4 "holes" (show (first (hole ()))) (show (Js.Array.pop (hole ()))) (show (Js.Array.shift (hole ())));
+  >   Js.log2 "find hole" (show (find (hole ())));
+  >   let a = [|None|] in
+  >   Js.log2 "deleted by predicate" (show (Js.Array.find ~f:(fun _ -> ignore (Js.Array.pop a); true) a))
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
   $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
@@ -63,6 +71,10 @@ Collection lookups must distinguish missing entries from present undefined value
   dict stored None missing
   unit false false
   nested true
+  nested weak false
   integer 42
   null null
   before mutation 4 1
+  holes missing missing missing
+  find hole missing
+  deleted by predicate missing
