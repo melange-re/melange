@@ -1,4 +1,5 @@
-A JavaScript callback receives an explicit undefined argument for OCaml unit.
+JavaScript callbacks of arity zero and one both receive an explicit
+undefined argument for OCaml unit.
 
   $ . ./setup.sh
   $ cat > dune-project <<'EOF'
@@ -41,15 +42,17 @@ A JavaScript callback receives an explicit undefined argument for OCaml unit.
   $ cat > check.mjs <<'EOF'
   > import assert from 'node:assert/strict';
   > const { repeat } = await import(process.argv[2]);
-  > function callback(value) {
+  > function unary(value) {
   >   assert.equal(value, undefined);
   >   return arguments.length;
   > }
-  > const result = repeat(callback);
-  > console.log(result);
-  > assert.equal(result, 2);
+  > function nullary() {
+  >   assert.equal(arguments[0], undefined);
+  >   return arguments.length;
+  > }
+  > console.log(repeat(unary), repeat(nullary));
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  2
+  2 2
   $ node check.mjs ./_build/default/out/input.mjs
-  2
+  2 2
