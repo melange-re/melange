@@ -13,10 +13,10 @@
   
   
   function test(n) {
-    if (/* tag */ typeof n !== "object" && typeof n !== "function" || n.TAG !== /* C */ 0) {
-      return 0;
-    } else {
+    if (n.TAG === /* C */ 0) {
       return n._0;
+    } else {
+      return 0;
     }
   }
   

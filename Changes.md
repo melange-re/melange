@@ -46,6 +46,11 @@ Unreleased
   ([#2221](https://github.com/melange-re/melange/pull/2221),
   [#2225](https://github.com/melange-re/melange/pull/2225)).
 
+- compiler: omit the type check in mixed variant switches when ordinary
+  constructors share a default branch
+  ([#2066](https://github.com/melange-re/melange/pull/2066),
+  [#2067](https://github.com/melange-re/melange/pull/2067)).
+
 - compiler: preserve results when folding grouped switch cases
   ([#2308](https://github.com/melange-re/melange/pull/2308),
   [#2311](https://github.com/melange-re/melange/pull/2311)).

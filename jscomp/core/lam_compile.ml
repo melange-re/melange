@@ -824,6 +824,27 @@ and compile_switch =
       | None -> None
     in
     let tag_name = get_tag_name sw_names in
+    (* Both defaults come from sw_failaction. Ordinary integer constructors
+       have no TAG, so they can fall through to the block default. *)
+    let direct_tag_dispatch =
+      sw_consts = [] && sw_blocks <> []
+      && (match (sw_num_default, sw_blocks_default) with
+        | Default _, Default _ -> true
+        | _ -> false)
+      &&
+      match sw_names with
+      | None -> false
+      | Some { consts; blocks } ->
+          (* Remapped constants may be nullish, and a tag can itself be
+             undefined or refer to a property of the constant. *)
+          Array.for_all consts ~f:(fun { Lambda.as_modifier; _ } ->
+              Option.is_none as_modifier)
+          && Array.for_all blocks ~f:(function
+            | { Lambda.cstr_name = { as_modifier = None; _ }; tag_name = None }
+              ->
+                true
+            | _ -> false)
+    in
     let compile_whole (cxt : Lam_compile_context.t) =
       let[@ocaml.warning "-partial-match"] {
                                          Js_output.block;
@@ -834,7 +855,7 @@ and compile_switch =
       in
       block
       @
-      if sw_consts_full && sw_consts = [] then
+      if (sw_consts_full && sw_consts = []) || direct_tag_dispatch then
         compile_cases cxt (E.tag ~name:tag_name e) sw_blocks sw_blocks_default
           ~get_cstr_name:get_block_name
       else if sw_blocks_full && sw_blocks = [] then

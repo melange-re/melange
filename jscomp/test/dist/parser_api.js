@@ -4933,7 +4933,7 @@ function extension(loc, attrs, a) {
 
 function force_poly(t) {
   const match = t.ptyp_desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Ptyp_poly */ 8) {
+  if (match.TAG === /* Ptyp_poly */ 8) {
     return t;
   }
   return poly(t.ptyp_loc, undefined, /* [] */ 0, t);
@@ -14368,20 +14368,14 @@ function directive_parse(token_with_comments, lexbuf) {
             return true;
           }
           let exit$1 = 0;
-          if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function" || lhs.TAG !== /* Dir_string */ 3) {
-            exit$1 = 2;
-          } else {
+          if (lhs.TAG === /* Dir_string */ 3) {
             const curr_loc = curr(lexbuf);
             const rhs = value_of_token(curr_loc, token());
             let exit$2 = 0;
-            if (/* tag */ typeof rhs !== "object" && typeof rhs !== "function") {
-              exit$2 = 3;
-            } else {
-              if (rhs.TAG === /* Dir_string */ 3) {
-                return semver(curr_loc, lhs._0, rhs._0);
-              }
-              exit$2 = 3;
+            if (rhs.TAG === /* Dir_string */ 3) {
+              return semver(curr_loc, lhs._0, rhs._0);
             }
+            exit$2 = 3;
             if (exit$2 === 3) {
               throw new Caml_js_exceptions.MelangeError($$Error$2, {
                   MEL_EXN_ID: $$Error$2,
@@ -14394,6 +14388,8 @@ function directive_parse(token_with_comments, lexbuf) {
                 });
             }
             
+          } else {
+            exit$1 = 2;
           }
           if (exit$1 === 2) {
             throw new Caml_js_exceptions.MelangeError($$Error$2, {
@@ -14562,13 +14558,6 @@ function directive_parse(token_with_comments, lexbuf) {
           }
           const t = token();
           const loc = curr(lexbuf);
-          if (/* tag */ typeof t !== "object" && typeof t !== "function") {
-            throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                MEL_EXN_ID: $$Error$2,
-                _1: /* Unexpected_token_in_conditional */ 4,
-                _2: loc
-              });
-          }
           if (t.TAG === /* UIDENT */ 17) {
             const s = t._0;
             if (calc) {
@@ -14606,7 +14595,7 @@ function directive_parse(token_with_comments, lexbuf) {
           const value_v = query(curr_loc, curr_token._0);
           return token_op(calc, (function (e) {
             push(e);
-            if (!/* tag */ (typeof value_v !== "object" && typeof value_v !== "function") && value_v.TAG === /* Dir_bool */ 0) {
+            if (value_v.TAG === /* Dir_bool */ 0) {
               return value_v._0;
             }
             const ty = type_of_directive(value_v);
@@ -14669,10 +14658,10 @@ function directive_parse(token_with_comments, lexbuf) {
 }
 
 function is_elif(i) {
-  if (/* tag */ typeof i !== "object" && typeof i !== "function" || !(i.TAG === /* LIDENT */ 11 && i._0 === "elif")) {
-    return false;
+  if (i.TAG === /* LIDENT */ 11) {
+    return i._0 === "elif";
   } else {
-    return true;
+    return false;
   }
 }
 
@@ -16835,11 +16824,7 @@ function wrap(parsing_fun, lexbuf) {
   catch (raw_err){
     const err = Caml_js_exceptions.internalToOCamlException(raw_err);
     if (err.MEL_EXN_ID === $$Error$2) {
-      let tmp = err._1;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-        throw raw_err;
-      }
-      if (tmp.TAG === /* Illegal_character */ 0) {
+      if (err._1.TAG === /* Illegal_character */ 0) {
         if (input_name.contents === "//toplevel//") {
           skip_phrase(lexbuf);
           throw raw_err;
@@ -16847,18 +16832,16 @@ function wrap(parsing_fun, lexbuf) {
         throw raw_err;
       }
       throw raw_err;
-    } else {
-      if (err.MEL_EXN_ID === $$Error$1) {
-        if (input_name.contents === "//toplevel//") {
-          maybe_skip_phrase(lexbuf);
-          throw raw_err;
-        }
+    }
+    if (err.MEL_EXN_ID === $$Error$1) {
+      if (input_name.contents === "//toplevel//") {
+        maybe_skip_phrase(lexbuf);
         throw raw_err;
       }
-      if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
-        throw raw_err;
-      }
-      
+      throw raw_err;
+    }
+    if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
+      throw raw_err;
     }
     const loc = curr(lexbuf);
     if (input_name.contents === "//toplevel//") {

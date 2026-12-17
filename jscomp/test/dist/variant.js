@@ -35,10 +35,10 @@ function fooA1(param) {
 }
 
 function fooC(param) {
-  if (/* tag */ typeof param !== "object" && typeof param !== "function" || param.TAG !== /* C */ 1) {
-    return 42;
-  } else {
+  if (param.TAG === /* C */ 1) {
     return param._0 + param._1 | 0;
+  } else {
+    return 42;
   }
 }
 

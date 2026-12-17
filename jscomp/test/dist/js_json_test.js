@@ -63,12 +63,6 @@ const v = JSON.parse(" { \"x\" : [1, 2, 3 ] } ");
 
 add_test("File \"jscomp/test/js_json_test.ml\", line 24, characters 11-18", (function (param) {
   const ty = Js__Js_json.classify(v);
-  if (/* tag */ typeof ty !== "object" && typeof ty !== "function") {
-    return {
-      TAG: /* Ok */ 4,
-      _0: false
-    };
-  }
   if (ty.TAG !== /* JSONObject */ 2) {
     return {
       TAG: /* Ok */ 4,
@@ -83,12 +77,6 @@ add_test("File \"jscomp/test/js_json_test.ml\", line 24, characters 11-18", (fun
     };
   }
   const ty2 = Js__Js_json.classify(Caml_option.valFromOption(v$1));
-  if (/* tag */ typeof ty2 !== "object" && typeof ty2 !== "function") {
-    return {
-      TAG: /* Ok */ 4,
-      _0: false
-    };
-  }
   if (ty2.TAG !== /* JSONArray */ 3) {
     return {
       TAG: /* Ok */ 4,
@@ -97,16 +85,6 @@ add_test("File \"jscomp/test/js_json_test.ml\", line 24, characters 11-18", (fun
   }
   ty2._0.forEach(function (x) {
     const ty3 = Js__Js_json.classify(x);
-    if (/* tag */ typeof ty3 !== "object" && typeof ty3 !== "function") {
-      throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-          MEL_EXN_ID: "Assert_failure",
-          _1: [
-            "jscomp/test/js_json_test.ml",
-            38,
-            21
-          ]
-        });
-    }
     if (ty3.TAG === /* JSONNumber */ 1) {
       return;
     }
@@ -162,14 +140,7 @@ const json$1 = JSON.parse(JSON.stringify("test string"));
 
 const ty$1 = Js__Js_json.classify(json$1);
 
-if (/* tag */ typeof ty$1 !== "object" && typeof ty$1 !== "function") {
-  add_test("File \"jscomp/test/js_json_test.ml\", line 66, characters 16-23", (function (param) {
-    return {
-      TAG: /* Ok */ 4,
-      _0: false
-    };
-  }));
-} else if (ty$1.TAG === /* JSONString */ 0) {
+if (ty$1.TAG === /* JSONString */ 0) {
   eq("File \"jscomp/test/js_json_test.ml\", line 65, characters 25-32", ty$1._0, "test string");
 } else {
   add_test("File \"jscomp/test/js_json_test.ml\", line 66, characters 16-23", (function (param) {
@@ -186,10 +157,10 @@ const ty$2 = Js__Js_json.classify(json$2);
 
 let exit = 0;
 
-if (/* tag */ typeof ty$2 !== "object" && typeof ty$2 !== "function" || ty$2.TAG !== /* JSONNumber */ 1) {
-  exit = 1;
-} else {
+if (ty$2.TAG === /* JSONNumber */ 1) {
   eq("File \"jscomp/test/js_json_test.ml\", line 75, characters 25-32", ty$2._0, 1.23456789);
+} else {
+  exit = 1;
 }
 
 if (exit === 1) {
@@ -207,10 +178,10 @@ const ty$3 = Js__Js_json.classify(json$3);
 
 let exit$1 = 0;
 
-if (/* tag */ typeof ty$3 !== "object" && typeof ty$3 !== "function" || ty$3.TAG !== /* JSONNumber */ 1) {
-  exit$1 = 1;
-} else {
+if (ty$3.TAG === /* JSONNumber */ 1) {
   eq("File \"jscomp/test/js_json_test.ml\", line 85, characters 25-32", ty$3._0 | 0, -1347440721);
+} else {
+  exit$1 = 1;
 }
 
 if (exit$1 === 1) {
@@ -276,24 +247,10 @@ const json$4 = JSON.parse(JSON.stringify(dict));
 
 const ty$4 = Js__Js_json.classify(json$4);
 
-if (/* tag */ typeof ty$4 !== "object" && typeof ty$4 !== "function") {
-  add_test("File \"jscomp/test/js_json_test.ml\", line 135, characters 16-23", (function (param) {
-    return {
-      TAG: /* Ok */ 4,
-      _0: false
-    };
-  }));
-} else if (ty$4.TAG === /* JSONObject */ 2) {
+if (ty$4.TAG === /* JSONObject */ 2) {
   const x = ty$4._0;
   const ta = Js__Js_json.classify(option_get(Js__Js_dict.get(x, "a")));
-  if (/* tag */ typeof ta !== "object" && typeof ta !== "function") {
-    add_test("File \"jscomp/test/js_json_test.ml\", line 133, characters 18-25", (function (param) {
-      return {
-        TAG: /* Ok */ 4,
-        _0: false
-      };
-    }));
-  } else if (ta.TAG === /* JSONString */ 0) {
+  if (ta.TAG === /* JSONString */ 0) {
     if (ta._0 !== "test string") {
       add_test("File \"jscomp/test/js_json_test.ml\", line 124, characters 18-25", (function (param) {
         return {
@@ -303,14 +260,7 @@ if (/* tag */ typeof ty$4 !== "object" && typeof ty$4 !== "function") {
       }));
     } else {
       const ty$5 = Js__Js_json.classify(option_get(Js__Js_dict.get(x, "b")));
-      if (/* tag */ typeof ty$5 !== "object" && typeof ty$5 !== "function") {
-        add_test("File \"jscomp/test/js_json_test.ml\", line 131, characters 22-29", (function (param) {
-          return {
-            TAG: /* Ok */ 4,
-            _0: false
-          };
-        }));
-      } else if (ty$5.TAG === /* JSONNumber */ 1) {
+      if (ty$5.TAG === /* JSONNumber */ 1) {
         const b = ty$5._0;
         add_test("File \"jscomp/test/js_json_test.ml\", line 130, characters 19-26", (function (param) {
           return {
@@ -347,14 +297,6 @@ if (/* tag */ typeof ty$4 !== "object" && typeof ty$4 !== "function") {
 
 function eq_at_i(loc, json, i, kind, expected) {
   const ty = Js__Js_json.classify(json);
-  if (/* tag */ typeof ty !== "object" && typeof ty !== "function") {
-    return add_test(loc, (function (param) {
-      return {
-        TAG: /* Ok */ 4,
-        _0: false
-      };
-    }));
-  }
   if (ty.TAG !== /* JSONArray */ 3) {
     return add_test(loc, (function (param) {
       return {
@@ -366,14 +308,7 @@ function eq_at_i(loc, json, i, kind, expected) {
   const ty$1 = Js__Js_json.classify(Caml_array.get(ty._0, i));
   switch (kind) {
     case /* String */ 0 :
-      if (/* tag */ typeof ty$1 !== "object" && typeof ty$1 !== "function") {
-        return add_test(loc, (function (param) {
-          return {
-            TAG: /* Ok */ 4,
-            _0: false
-          };
-        }));
-      } else if (ty$1.TAG === /* JSONString */ 0) {
+      if (ty$1.TAG === /* JSONString */ 0) {
         return eq(loc, ty$1._0, expected);
       } else {
         return add_test(loc, (function (param) {
@@ -384,14 +319,7 @@ function eq_at_i(loc, json, i, kind, expected) {
         }));
       }
     case /* Number */ 1 :
-      if (/* tag */ typeof ty$1 !== "object" && typeof ty$1 !== "function") {
-        return add_test(loc, (function (param) {
-          return {
-            TAG: /* Ok */ 4,
-            _0: false
-          };
-        }));
-      } else if (ty$1.TAG === /* JSONNumber */ 1) {
+      if (ty$1.TAG === /* JSONNumber */ 1) {
         return eq(loc, ty$1._0, expected);
       } else {
         return add_test(loc, (function (param) {
@@ -402,14 +330,7 @@ function eq_at_i(loc, json, i, kind, expected) {
         }));
       }
     case /* Object */ 2 :
-      if (/* tag */ typeof ty$1 !== "object" && typeof ty$1 !== "function") {
-        return add_test(loc, (function (param) {
-          return {
-            TAG: /* Ok */ 4,
-            _0: false
-          };
-        }));
-      } else if (ty$1.TAG === /* JSONObject */ 2) {
+      if (ty$1.TAG === /* JSONObject */ 2) {
         return eq(loc, ty$1._0, expected);
       } else {
         return add_test(loc, (function (param) {
@@ -420,14 +341,7 @@ function eq_at_i(loc, json, i, kind, expected) {
         }));
       }
     case /* Array */ 3 :
-      if (/* tag */ typeof ty$1 !== "object" && typeof ty$1 !== "function") {
-        return add_test(loc, (function (param) {
-          return {
-            TAG: /* Ok */ 4,
-            _0: false
-          };
-        }));
-      } else if (ty$1.TAG === /* JSONArray */ 3) {
+      if (ty$1.TAG === /* JSONArray */ 3) {
         return eq(loc, ty$1._0, expected);
       } else {
         return add_test(loc, (function (param) {
@@ -573,32 +487,11 @@ const json$10 = JSON.parse(JSON.stringify(a$3));
 
 const ty$6 = Js__Js_json.classify(json$10);
 
-if (/* tag */ typeof ty$6 !== "object" && typeof ty$6 !== "function") {
-  add_test("File \"jscomp/test/js_json_test.ml\", line 283, characters 16-23", (function (param) {
-    return {
-      TAG: /* Ok */ 4,
-      _0: false
-    };
-  }));
-} else if (ty$6.TAG === /* JSONArray */ 3) {
+if (ty$6.TAG === /* JSONArray */ 3) {
   const ty$7 = Js__Js_json.classify(Caml_array.get(ty$6._0, 1));
-  if (/* tag */ typeof ty$7 !== "object" && typeof ty$7 !== "function") {
-    add_test("File \"jscomp/test/js_json_test.ml\", line 281, characters 18-25", (function (param) {
-      return {
-        TAG: /* Ok */ 4,
-        _0: false
-      };
-    }));
-  } else if (ty$7.TAG === /* JSONObject */ 2) {
+  if (ty$7.TAG === /* JSONObject */ 2) {
     const ty$8 = Js__Js_json.classify(option_get(Js__Js_dict.get(ty$7._0, "a")));
-    if (/* tag */ typeof ty$8 !== "object" && typeof ty$8 !== "function") {
-      add_test("File \"jscomp/test/js_json_test.ml\", line 279, characters 20-27", (function (param) {
-        return {
-          TAG: /* Ok */ 4,
-          _0: false
-        };
-      }));
-    } else if (ty$8.TAG === /* JSONString */ 0) {
+    if (ty$8.TAG === /* JSONString */ 0) {
       eq("File \"jscomp/test/js_json_test.ml\", line 278, characters 34-41", ty$8._0, "bbb");
     } else {
       add_test("File \"jscomp/test/js_json_test.ml\", line 279, characters 20-27", (function (param) {
