@@ -37,57 +37,67 @@ underlying JavaScript object. Every case should return the original value 1.
   const E = /* @__PURE__ */ Caml_exceptions.create("Melange__Run.E");
   
   function record(r) {
+    const x = r.x;
     if (globalThis.mutate(r)) {
-      return r.x;
+      return x;
     } else {
       return 0;
     }
   }
   
   function nested(r) {
+    const match = r.inner;
+    const x = match.x;
     if (globalThis.mutate(r.inner)) {
-      return r.inner.x;
+      return x;
     } else {
       return 0;
     }
   }
   
   function inline(r) {
+    const x = r.x;
     if (globalThis.mutate(r)) {
-      return r.x;
+      return x;
     } else {
       return 0;
     }
   }
   
   function extension(r) {
-    if (r.MEL_EXN_ID === E && globalThis.mutate(r)) {
-      return r.x;
+    if (r.MEL_EXN_ID !== E) {
+      return 0;
+    }
+    const x = r.x;
+    if (globalThis.mutate(r)) {
+      return x;
     } else {
       return 0;
     }
   }
   
   function floating(r) {
+    const f = r.f;
     if (globalThis.mutate(r)) {
-      return r.f;
+      return f;
     } else {
       return 0;
     }
   }
   
   function inline_body(r) {
+    const x = r.x;
     globalThis.mutate(r);
-    return r.x;
+    return x;
   }
   
   function extension_body(r) {
-    if (r.MEL_EXN_ID === E) {
-      globalThis.mutate(r);
-      return r.x;
-    } else {
+    if (r.MEL_EXN_ID !== E) {
       return 0;
     }
+    const x = r.x;
+    globalThis.mutate(r);
+    return x;
   }
   
   function make_extension(param) {
@@ -102,10 +112,11 @@ underlying JavaScript object. Every case should return the original value 1.
   }
   
   function by_int(r, key) {
+    const x = r.x;
     switch (key) {
       case 0 :
         globalThis.mutate(r);
-        return r.x;
+        return x;
       case 1 :
         return 5;
       case 2 :
@@ -118,10 +129,11 @@ underlying JavaScript object. Every case should return the original value 1.
   }
   
   function by_string(r, key) {
+    const x = r.x;
     switch (key) {
       case "a" :
         globalThis.mutate(r);
-        return r.x;
+        return x;
       case "b" :
         return 5;
       case "c" :
@@ -158,12 +170,12 @@ underlying JavaScript object. Every case should return the original value 1.
   > }
   > console.log(m.by_int({x:1},0), m.by_string({x:1},"a"));
   > JS
-  record 2
-  nested 2
-  inline 2
-  extension 2
-  floating 2
-  inline_body 2
-  extension_body 2
+  record 1
+  nested 1
+  inline 1
+  extension 1
+  floating 1
+  inline_body 1
+  extension_body 1
   pure 1
-  2 2
+  1 1
