@@ -57,24 +57,24 @@ Collection lookups must distinguish missing entries from present undefined value
   $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node _build/default/out/input.js
-  pop missing missing 0
-  shift missing missing 0
-  at missing 2 missing
+  pop stored None missing 0
+  shift stored None missing 0
+  at stored None 2 missing
   bounds missing missing
-  find missing missing
-  findi missing
-  findLast missing
-  findLasti missing
-  map missing missing
-  weak missing missing
+  find stored None missing
+  findi stored None
+  findLast stored None
+  findLasti stored None
+  map stored None missing
+  weak stored None missing
   weak value 3
   dict stored None missing
-  unit false false
+  unit true true
   nested true
-  nested weak false
+  nested weak true
   integer 42
   null null
   before mutation 4 1
   holes missing missing missing
   find hole missing
-  deleted by predicate missing
+  deleted by predicate stored None
