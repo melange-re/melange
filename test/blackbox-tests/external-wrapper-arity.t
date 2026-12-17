@@ -27,19 +27,17 @@ should run the first stage again, returning 31 and then 32.
   
   const Melange__Provider = require("./provider.js");
   
-  const pending = Melange__Provider.staged(10);
-  
   console.log(Melange__Provider.calls.contents);
   
-  console.log(pending(20));
+  console.log(Melange__Provider.staged(10)(20));
   
-  console.log(pending(20));
-  /* pending Not a pure module */
+  console.log(Melange__Provider.staged(10)(20));
+  /*  Not a pure module */
   $ node run.js
-  1
+  0
   31
-  31
+  32
   $ node run.mjs
-  1
+  0
   31
-  31
+  32
