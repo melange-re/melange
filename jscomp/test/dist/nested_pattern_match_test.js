@@ -68,9 +68,6 @@ function f_opion(x) {
       return 0;
     }
     const match$4 = match$3.hd;
-    if (match$4 === undefined) {
-      return 0;
-    }
     if (match$4 !== 2) {
       return 0;
     }
@@ -79,9 +76,6 @@ function f_opion(x) {
       return 0;
     }
     const match$6 = match$5.hd;
-    if (match$6 === undefined) {
-      return 0;
-    }
     if (match$6 !== 1) {
       return 0;
     }
@@ -111,9 +105,6 @@ function f_opion(x) {
     return 0;
   }
   const match$11 = match$10.hd;
-  if (match$11 === undefined) {
-    return 0;
-  }
   if (match$11 !== 2) {
     return 0;
   }
@@ -122,9 +113,6 @@ function f_opion(x) {
     return 0;
   }
   const match$13 = match$12.hd;
-  if (match$13 === undefined) {
-    return 0;
-  }
   if (match$13 !== 1) {
     return 0;
   }
