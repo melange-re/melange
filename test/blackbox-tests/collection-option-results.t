@@ -1,67 +1,68 @@
-Collection lookups must distinguish absent elements from stored None values.
+Collection lookups must distinguish missing entries from present undefined values.
 
   $ . ./setup.sh
   $ cat > input.ml <<'EOF'
   > let show = function
-  >   | None -> print_endline "missing"
-  >   | Some None -> print_endline "present: None"
-  >   | Some (Some n) -> Printf.printf "present: %d\n" n
+  >   | None -> "missing"
+  >   | Some None -> "stored None"
+  >   | Some (Some n) -> string_of_int n
+  > let first a = Js.Array.at ~index:0 a
+  > let take name f =
+  >   let a = [|None|] in
+  >   let stored = f a in
+  >   let empty = f a in
+  >   Js.log4 name (show stored) (show empty) (Array.length a)
   > let () =
-  >   List.iter (fun take ->
-  >     let a = [|Some 1; None|] in
-  >     show (take a); show (take a); show (take a);
-  >     print_int (Array.length a); print_newline ()) [Js.Array.pop; Js.Array.shift];
+  >   take "pop" Js.Array.pop;
+  >   take "shift" Js.Array.shift;
   >   let a = [|None; Some 2|] in
-  >   List.iter (fun index -> show(Js.Array.at ~index a)) [0; -1; 2; -3];
-  >   show(Js.Array.find ~f:(fun _ -> true) a);
-  >   show(Js.Array.findi ~f:(fun _ i -> i=0) a);
-  >   show(Js.Array.findLast ~f:(fun _ -> true) [|None|]);
-  >   show(Js.Array.findLasti ~f:(fun _ i -> i=0) a);
-  >   show(Js.Array.find ~f:(fun _ -> false) a);
-  >   let m=Js.Map.make() in
-  >   ignore(Js.Map.set ~key:"x" ~value:None m);
-  >   show(Js.Map.get ~key:"x" m); show(Js.Map.get ~key:"missing" m);
-  >   let w=Js.WeakMap.make() and key=Js.Dict.empty() in
-  >   ignore(Js.WeakMap.set ~key ~value:None w);
-  >   show(Js.WeakMap.get ~key w); show(Js.WeakMap.get ~key:(Js.Dict.empty()) w);
-  >   let w=Js.WeakMap.make() in
-  >   ignore(Js.WeakMap.set ~key ~value:(Some 3) w);
-  >   show(Js.WeakMap.get ~key w);
-  >   show(Js.Dict.get (Js.Dict.fromList ["x",None]) "x");
-  >   let calls=ref 0 in
-  >   let a=[|Some 4;Some 5|] in
-  >   show(Js.Array.find ~f:(fun _ -> incr calls; a.(0)<-Some 9; true) a);
-  >   Printf.printf "callbacks: %d\n" !calls;
-  >   let nulls=[|Js.null|] in
-  >   print_endline (match Js.Array.pop nulls with Some x when x = Js.null -> "present: null" | _ -> "wrong")
+  >   let last = Js.Array.at ~index:(-1) in
+  >   Js.log4 "at" (show (first a)) (show (last a)) (show (last [||]));
+  >   Js.log3 "bounds" (show (Js.Array.at ~index:2 a)) (show (Js.Array.at ~index:(-3) a));
+  >   let find = Js.Array.find ~f:Option.is_none in
+  >   Js.log3 "find" (show (find a)) (show (find [|Some 1|]));
+  >   Js.log2 "findi" (show (Js.Array.findi ~f:(fun _ i -> i=0) a));
+  >   Js.log2 "findLast" (show (Js.Array.findLast ~f:Option.is_none a));
+  >   Js.log2 "findLasti" (show (Js.Array.findLasti ~f:(fun _ i -> i=0) a));
+  >   let m = Js.Map.make () in
+  >   let get = Js.Map.get ~key:"x" in
+  >   ignore (Js.Map.set ~key:"x" ~value:None m);
+  >   Js.log3 "map" (show (get m)) (show (Js.Map.get ~key:"absent" m));
+  >   let w = Js.WeakMap.make () and key = Js.Dict.empty () in
+  >   ignore (Js.WeakMap.set ~key ~value:None w);
+  >   Js.log3 "weak" (show (Js.WeakMap.get ~key w)) (show (Js.WeakMap.get ~key:(Js.Dict.empty ()) w));
+  >   ignore (Js.WeakMap.set ~key ~value:(Some 3) w);
+  >   Js.log2 "weak value" (show (Js.WeakMap.get ~key w));
+  >   let d = Js.Dict.fromList ["x",None] in
+  >   Js.log3 "dict" (show (Js.Dict.get d "x")) (show (Js.Dict.get d "absent"));
+  >   let units = Js.Map.fromArray [|"x", ()|] in
+  >   Js.log3 "unit" (Option.is_some (Js.Map.get ~key:"x" units)) (Option.is_some (first [|()|]));
+  >   Js.log2 "nested" (match first [|Some None|] with Some (Some None) -> true | _ -> false);
+  >   Js.log2 "integer" (Js.Array.pop [|42|]);
+  >   Js.log2 "null" (Js.Array.pop [|Js.null|]);
+  >   let calls = ref 0 in
+  >   let a = [|Some 4; Some 5|] in
+  >   let found = Js.Array.find ~f:(fun _ -> incr calls; a.(0) <- Some 9; true) a in
+  >   Js.log3 "before mutation" (show found) !calls
   > EOF
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
   $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node _build/default/out/input.js
-  missing
-  present: 1
-  missing
-  0
-  present: 1
-  missing
-  missing
-  0
-  missing
-  present: 2
-  missing
-  missing
-  missing
-  missing
-  missing
-  missing
-  missing
-  missing
-  missing
-  missing
-  missing
-  present: 3
-  present: None
-  present: 4
-  callbacks: 1
-  present: null
+  pop missing missing 0
+  shift missing missing 0
+  at missing 2 missing
+  bounds missing missing
+  find missing missing
+  findi missing
+  findLast missing
+  findLasti missing
+  map missing missing
+  weak missing missing
+  weak value 3
+  dict stored None missing
+  unit false false
+  nested true
+  integer 42
+  null null
+  before mutation 4 1
