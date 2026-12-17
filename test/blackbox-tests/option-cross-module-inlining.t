@@ -26,25 +26,16 @@
   'use strict';
   
   const Caml_option = require("melange.js/caml_option.js");
-  const Stdlib__Option = require("melange/option.js");
   
   function run(x) {
     const o = x;
-    Stdlib__Option.iter((function (prim) {
-      console.log(prim);
-    }), o);
+    console.log(x);
     return [
-      Stdlib__Option.map((function (prim) {
-        return prim + 1 | 0;
-      }), o),
-      Stdlib__Option.bind(o, (function (n) {
-        return n + 2 | 0;
-      })),
-      Stdlib__Option.fold(0, (function (n) {
-        return n + 3 | 0;
-      }), o),
-      Stdlib__Option.value(o, 0),
-      Stdlib__Option.join(Caml_option.some(o))
+      Caml_option.some(x + 1 | 0),
+      x + 2 | 0,
+      x + 3 | 0,
+      x,
+      o
     ];
   }
   
