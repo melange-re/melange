@@ -16,9 +16,7 @@ function eq(loc, x, y) {
 }
 
 function fib(n, k) {
-  if (n === 0 || n === 1) {
-    return k(1);
-  } else {
+  if (n !== 0 && n !== 1) {
     return {
       TAG: /* Suspend */ 1,
       _0: (function () {
@@ -29,6 +27,8 @@ function fib(n, k) {
         }));
       })
     };
+  } else {
+    return k(1);
   }
 }
 

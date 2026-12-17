@@ -550,7 +550,7 @@ function make_type(typ, dir) {
       }
     case /* SBlock */ 3 :
       let param$1 = typ._0;
-      if (!/* tag */ (typeof param$1 !== "object" && typeof param$1 !== "function")) {
+      if (/* tag */ typeof param$1 === "object" || typeof param$1 === "function") {
         return setup_sprite(undefined, undefined, undefined, "blocks.png", 4, 15, [
           16,
           16
@@ -1345,7 +1345,7 @@ function kill(collid, ctx) {
     case /* Block */ 3 :
       const o$2 = collid._2;
       let tmp = collid._0;
-      if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+      if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
         return /* [] */ 0;
       }
       if (tmp !== /* Brick */ 1) {

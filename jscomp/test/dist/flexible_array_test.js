@@ -128,7 +128,7 @@ function lorem(tr) {
       });
   }
   const l = tr._1;
-  if (!/* tag */ (typeof l !== "object" && typeof l !== "function")) {
+  if (/* tag */ typeof l === "object" || typeof l === "function") {
     return {
       TAG: /* Br */ 0,
       _0: l._0,

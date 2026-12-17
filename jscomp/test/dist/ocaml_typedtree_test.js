@@ -386,7 +386,7 @@ function ansi_of_color(param) {
 }
 
 function code_of_style(c) {
-  if (!/* tag */ (typeof c !== "object" && typeof c !== "function")) {
+  if (/* tag */ typeof c === "object" || typeof c === "function") {
     if (c.TAG === /* FG */ 0) {
       return "3" + ansi_of_color(c._0);
     } else {
@@ -2452,7 +2452,7 @@ function balance(l, d, r) {
     if (tmp >= tmp$1) {
       return mknode(ll, ld, mknode(lr, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return mknode(mknode(ll, ld, lr._0), lr._1, mknode(lr._2, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -2486,7 +2486,7 @@ function balance(l, d, r) {
     if (tmp$2 >= tmp$3) {
       return mknode(mknode(l, d, rl), r._1, rr);
     }
-    if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+    if (/* tag */ typeof rl === "object" || typeof rl === "function") {
       return mknode(mknode(l, d, rl._0), rl._1, mknode(rl._2, r._1, r._2));
     }
     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -2961,7 +2961,7 @@ function bal(l, x, d, r) {
     if (height(ll) >= height(lr)) {
       return create$1(ll, lv, ld, create$1(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$1(create$1(ll, lv, ld, lr.l), lr.v, lr.d, create$1(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -2992,7 +2992,7 @@ function bal(l, x, d, r) {
   if (height(rr) >= height(rl)) {
     return create$1(create$1(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$1(create$1(l, x, d, rl.l), rl.v, rl.d, create$1(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -3014,7 +3014,7 @@ function is_singleton(param) {
     return false;
   }
   let tmp = param.l;
-  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
     return false;
   }
   let tmp$1 = param.r;
@@ -3030,7 +3030,7 @@ function singleton_to_binding(param) {
     return;
   }
   let tmp = param.l;
-  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
     return;
   }
   let tmp$1 = param.r;
@@ -4195,7 +4195,7 @@ function bal$1(l, v, r) {
     if (height$1(ll) >= height$1(lr)) {
       return create$2(ll, lv, create$2(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$2(create$2(ll, lv, lr.l), lr.v, create$2(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -4224,7 +4224,7 @@ function bal$1(l, v, r) {
   if (height$1(rr) >= height$1(rl)) {
     return create$2(create$2(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$2(create$2(l, v, rl.l), rl.v, create$2(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -4679,7 +4679,7 @@ function bal$2(l, v, r) {
     if (height$2(ll) >= height$2(lr)) {
       return create$3(ll, lv, create$3(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$3(create$3(ll, lv, lr.l), lr.v, create$3(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -4708,7 +4708,7 @@ function bal$2(l, v, r) {
   if (height$2(rr) >= height$2(rl)) {
     return create$3(create$3(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$3(create$3(l, v, rl.l), rl.v, create$3(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -5129,7 +5129,7 @@ function bal$3(l, x, d, r) {
     if (height$3(ll) >= height$3(lr)) {
       return create$4(ll, lv, ld, create$4(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$4(create$4(ll, lv, ld, lr.l), lr.v, lr.d, create$4(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -5160,7 +5160,7 @@ function bal$3(l, x, d, r) {
   if (height$3(rr) >= height$3(rl)) {
     return create$4(create$4(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$4(create$4(l, x, d, rl.l), rl.v, rl.d, create$4(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -5622,7 +5622,7 @@ function iter_row(f, _row) {
       
     }), row.row_fields);
     const row$1 = repr(row.row_more).desc;
-    if (!/* tag */ (typeof row$1 !== "object" && typeof row$1 !== "function")) {
+    if (/* tag */ typeof row$1 === "object" || typeof row$1 === "function") {
       switch (row$1.TAG) {
         case /* Tvariant */ 8 :
           _row = row$1._0;
@@ -10285,7 +10285,7 @@ function bal$4(l, x, d, r) {
     if (height$4(ll) >= height$4(lr)) {
       return create$5(ll, lv, ld, create$5(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$5(create$5(ll, lv, ld, lr._0), lr._1, lr._2, create$5(lr._3, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -10315,7 +10315,7 @@ function bal$4(l, x, d, r) {
   if (height$4(rr) >= height$4(rl)) {
     return create$5(create$5(l, x, d, rl), r._1, r._2, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$5(create$5(l, x, d, rl._0), rl._1, rl._2, create$5(rl._3, r._1, r._2, r._3));
   }
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -11572,7 +11572,7 @@ function bal$5(l, v, r) {
     if (height$5(ll) >= height$5(lr)) {
       return create$6(ll, lv, create$6(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$6(create$6(ll, lv, lr.l), lr.v, create$6(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -11601,7 +11601,7 @@ function bal$5(l, v, r) {
   if (height$5(rr) >= height$5(rl)) {
     return create$6(create$6(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$6(create$6(l, v, rl.l), rl.v, create$6(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -14160,7 +14160,7 @@ function check_usage(loc, id, warn, tbl) {
   Stdlib__Hashtbl.add(tbl, key, (function (param) {
     used.contents = true;
   }));
-  if (!(name === "" || Caml_string.get(name, 0) === /* '_' */95 || Caml_string.get(name, 0) === /* '#' */35)) {
+  if (name !== "" && Caml_string.get(name, 0) !== /* '_' */95 && Caml_string.get(name, 0) !== /* '#' */35) {
     return Curry._1(add_delayed_check_forward.contents, (function (param) {
       if (!used.contents) {
         return prerr_warning(loc, Curry._1(warn, name));
@@ -14182,7 +14182,7 @@ function check_value_name(name, loc) {
         }
       });
   }
-  if (!(name.length !== 0 && Caml_string.get(name, 0) === /* '#' */35)) {
+  if (name.length === 0 || Caml_string.get(name, 0) !== /* '#' */35) {
     return;
   }
   for (let i = 1, i_finish = name.length; i < i_finish; ++i) {
@@ -14278,7 +14278,7 @@ function store_type(check, slot, id, path, info, env, renv) {
       Stdlib__Hashtbl.add(used_constructors, k, (function (param) {
         return add_constructor_usage(used, param);
       }));
-      if (!(ty === "" || Caml_string.get(ty, 0) === /* '_' */95)) {
+      if (ty !== "" && Caml_string.get(ty, 0) !== /* '_' */95) {
         return Curry._1(add_delayed_check_forward.contents, (function (param) {
           if (!is_in_signature(env) && !used.cu_positive) {
             return prerr_warning(loc, {
@@ -25601,7 +25601,7 @@ function skip_phrase(lexbuf) {
   while (true) {
     try {
       const match = token$1(lexbuf);
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+      if (/* tag */ typeof match === "object" || typeof match === "function") {
         return skip_phrase(lexbuf);
       }
       switch (match) {
@@ -30739,7 +30739,7 @@ function generic_private_abbrev(env, path) {
   try {
     const match = find_type_full(path, env)[0];
     let tmp = match.type_kind;
-    if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+    if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
       return false;
     }
     if (tmp !== /* Type_abstract */ 0) {
@@ -31531,7 +31531,7 @@ function mcomp_kind(k1, k2) {
         });
     }
   } else {
-    if (!/* tag */ (typeof k2$1 !== "object" && typeof k2$1 !== "function")) {
+    if (/* tag */ typeof k2$1 === "object" || typeof k2$1 === "function") {
       return;
     }
     if (k2$1 === /* Fpresent */ 0) {
@@ -32666,7 +32666,7 @@ function unify_kind(k1, k2) {
   }
   if (/* tag */ typeof k1$1 !== "object" && typeof k1$1 !== "function") {
     if (k1$1 === /* Fpresent */ 0) {
-      if (!/* tag */ (typeof k2$1 !== "object" && typeof k2$1 !== "function")) {
+      if (/* tag */ typeof k2$1 === "object" || typeof k2$1 === "function") {
         return set_kind(k2$1._0, k1$1);
       }
       if (k2$1 === /* Fpresent */ 0) {
@@ -32677,7 +32677,7 @@ function unify_kind(k1, k2) {
     
   } else {
     const r = k1$1._0;
-    if (!/* tag */ (typeof k2$1 !== "object" && typeof k2$1 !== "function")) {
+    if (/* tag */ typeof k2$1 === "object" || typeof k2$1 === "function") {
       return set_kind(r, k2$1);
     }
     if (k2$1 === /* Fpresent */ 0) {
@@ -32967,7 +32967,7 @@ function unify3(env, t1, t1$p, t2, t2$p) {
       let exit$3 = 0;
       let exit$4 = 0;
       if (/* tag */ typeof d1 !== "object" && typeof d1 !== "function") {
-        if (!/* tag */ (typeof d2 !== "object" && typeof d2 !== "function")) {
+        if (/* tag */ typeof d2 === "object" || typeof d2 === "function") {
           switch (d2.TAG) {
             case /* Tconstr */ 3 :
               exit$4 = 5;
@@ -34314,7 +34314,7 @@ function moregen_kind(k1, k2) {
     }
   } else {
     const r = k1$1._0;
-    if (!/* tag */ (typeof k2$1 !== "object" && typeof k2$1 !== "function")) {
+    if (/* tag */ typeof k2$1 === "object" || typeof k2$1 === "function") {
       return set_kind(r, k2$1);
     }
     if (k2$1 === /* Fpresent */ 0) {
@@ -34617,7 +34617,7 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   } else {
                     const c1 = f1._0;
                     if (c1) {
-                      if (!f1._1 && !/* tag */ (typeof f2 !== "object" && typeof f2 !== "function") && f2.TAG === /* Rpresent */ 0) {
+                      if (!f1._1 && /* tag */ (typeof f2 === "object" || typeof f2 === "function") && f2.TAG === /* Rpresent */ 0) {
                         if (f2._0 !== undefined) {
                           throw new Caml_js_exceptions.MelangeError(Unify, {
                               MEL_EXN_ID: Unify,
@@ -34633,7 +34633,7 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                           });
                       }
                       
-                    } else if (!/* tag */ (typeof f2 !== "object" && typeof f2 !== "function") && f2.TAG === /* Rpresent */ 0) {
+                    } else if (/* tag */ (typeof f2 === "object" || typeof f2 === "function") && f2.TAG === /* Rpresent */ 0) {
                       const t2$1 = f2._0;
                       if (t2$1 !== undefined) {
                         if (may_inst) {
@@ -35052,7 +35052,7 @@ function eqtype_kind(k1, k2) {
         });
     }
   } else {
-    if (!/* tag */ (typeof k2$1 !== "object" && typeof k2$1 !== "function")) {
+    if (/* tag */ typeof k2$1 === "object" || typeof k2$1 === "function") {
       return;
     }
     if (k2$1 === /* Fpresent */ 0) {
@@ -36179,7 +36179,7 @@ function match_class_declarations(env, patt_params, patt_type, subj_params, subj
     const k2 = field_kind_repr(param[3]);
     if (/* tag */ typeof k1 !== "object" && typeof k1 !== "function") {
       if (k1 === /* Fpresent */ 0) {
-        if (!/* tag */ (typeof k2 !== "object" && typeof k2 !== "function")) {
+        if (/* tag */ typeof k2 === "object" || typeof k2 === "function") {
           return {
             hd: {
               TAG: /* CM_Public_method */ 12,
@@ -36195,7 +36195,7 @@ function match_class_declarations(env, patt_params, patt_type, subj_params, subj
       }
       
     } else {
-      if (!/* tag */ (typeof k2 !== "object" && typeof k2 !== "function")) {
+      if (/* tag */ typeof k2 === "object" || typeof k2 === "function") {
         return err;
       }
       if (k2 === /* Fpresent */ 0) {
@@ -44526,7 +44526,7 @@ function bal$6(l, x, d, r) {
     if (height$6(ll) >= height$6(lr)) {
       return create$7(ll, lv, ld, create$7(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$7(create$7(ll, lv, ld, lr.l), lr.v, lr.d, create$7(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -44557,7 +44557,7 @@ function bal$6(l, x, d, r) {
   if (height$6(rr) >= height$6(rl)) {
     return create$7(create$7(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$7(create$7(l, x, d, rl.l), rl.v, rl.d, create$7(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -46032,7 +46032,7 @@ function value_description$1(id, ppf, decl) {
 function method_type(param) {
   const match = field_kind_repr(param[1]);
   const match$1 = repr(param[2]);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return [
       match$1,
       /* [] */ 0
@@ -47187,7 +47187,7 @@ function has_explanation(unif, t3, t4) {
       case /* Tfield */ 5 :
         const match$2 = match._3.desc;
         let exit$2 = 0;
-        if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && !/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && /* tag */ (typeof match$1 === "object" || typeof match$1 === "function")) {
           switch (match$1.TAG) {
             case /* Tvar */ 0 :
               exit$1 = 3;
@@ -47244,7 +47244,7 @@ function has_explanation(unif, t3, t4) {
     }
     exit = 2;
   }
-  if (exit === 2 && !/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG !== /* Tconstr */ 3) {
+  if (exit === 2 && /* tag */ (typeof match === "object" || typeof match === "function") && match.TAG !== /* Tconstr */ 3) {
     return false;
   }
   return match$1.TAG === /* Tfield */ 5;
@@ -48012,7 +48012,7 @@ function explanation(unif, mis, ppf) {
               const l = match._0;
               const match$7 = match._3.desc;
               let exit$8 = 0;
-              if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function" && !/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+              if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function" && /* tag */ (typeof match$1 === "object" || typeof match$1 === "function")) {
                 switch (match$1.TAG) {
                   case /* Tconstr */ 3 :
                     exit$8 = 4;
@@ -49713,7 +49713,7 @@ function type_declarations$1(equalityOpt, env, name, decl1, id, decl2) {
   }
   if (exit === 1) {
     if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      err = match === /* Type_abstract */ 0 || !/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") ? ({
+      err = match === /* Type_abstract */ 0 || /* tag */ typeof match$1 === "object" || typeof match$1 === "function" ? ({
           hd: /* Kind */ 2,
           tl: /* [] */ 0
         }) : /* [] */ 0;
@@ -49979,7 +49979,7 @@ function strengthen_sig(env, sg, p) {
       const match$2 = decl.type_kind;
       let newdecl;
       let exit = 0;
-      if (match !== undefined && !(match$1 === /* Private */ 0 && /* tag */ typeof match$2 !== "object" && typeof match$2 !== "function")) {
+      if (match !== undefined && (match$1 !== /* Private */ 0 || /* tag */ typeof match$2 === "object" || typeof match$2 === "function")) {
         newdecl = decl;
       } else {
         exit = 1;
@@ -50463,7 +50463,7 @@ function contains_type_sig(env) {
         const match = param._1;
         if (match.type_manifest !== undefined) {
           let tmp = match.type_kind;
-          if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+          if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
             return;
           }
           if (tmp !== /* Type_abstract */ 0) {
@@ -50557,7 +50557,7 @@ function bal$7(l, v, r) {
     if (height$7(ll) >= height$7(lr)) {
       return create$8(ll, lv, create$8(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$8(create$8(ll, lv, lr.l), lr.v, create$8(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -50586,7 +50586,7 @@ function bal$7(l, v, r) {
   if (height$7(rr) >= height$7(rl)) {
     return create$8(create$8(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$8(create$8(l, v, rl.l), rl.v, create$8(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -50804,7 +50804,7 @@ function bal$8(l, x, d, r) {
     if (height$8(ll) >= height$8(lr)) {
       return create$9(ll, lv, ld, create$9(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$9(create$9(ll, lv, ld, lr.l), lr.v, lr.d, create$9(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -50835,7 +50835,7 @@ function bal$8(l, x, d, r) {
   if (height$8(rr) >= height$8(rl)) {
     return create$9(create$9(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$9(create$9(l, x, d, rl.l), rl.v, rl.d, create$9(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -50947,7 +50947,7 @@ function bal$9(l, v, r) {
     if (height$9(ll) >= height$9(lr)) {
       return create$10(ll, lv, create$10(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$10(create$10(ll, lv, lr.l), lr.v, create$10(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -50976,7 +50976,7 @@ function bal$9(l, v, r) {
   if (height$9(rr) >= height$9(rl)) {
     return create$10(create$10(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$10(create$10(l, v, rl.l), rl.v, create$10(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -52057,7 +52057,7 @@ function signatures(env, cxt, subst, sig1, sig2) {
         const name2 = match[2];
         const id2 = match[0];
         let match$1;
-        if (item2.TAG === /* Sig_type */ 1 && !(item2._1.type_manifest !== undefined || name2.TAG !== /* Field_type */ 1)) {
+        if (item2.TAG === /* Sig_type */ 1 && item2._1.type_manifest === undefined && name2.TAG === /* Field_type */ 1) {
           const s = name2._0;
           const l = s.length;
           match$1 = l >= 4 && Stdlib__String.sub(s, l - 4 | 0, 4) === "#row" ? [
@@ -55335,7 +55335,7 @@ function simple_match(p1, p2) {
   const match$1 = p2.pat_desc;
   switch (match.TAG) {
     case /* Tpat_constant */ 2 :
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+      if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
         switch (match$1.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -55347,7 +55347,7 @@ function simple_match(p1, p2) {
       }
       break;
     case /* Tpat_tuple */ 3 :
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+      if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
         switch (match$1.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -55359,7 +55359,7 @@ function simple_match(p1, p2) {
       }
       break;
     case /* Tpat_construct */ 4 :
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+      if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
         switch (match$1.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -55371,7 +55371,7 @@ function simple_match(p1, p2) {
       }
       break;
     case /* Tpat_variant */ 5 :
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+      if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
         switch (match$1.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -55383,7 +55383,7 @@ function simple_match(p1, p2) {
       }
       break;
     case /* Tpat_record */ 6 :
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+      if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
         switch (match$1.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -55395,7 +55395,7 @@ function simple_match(p1, p2) {
       }
       break;
     case /* Tpat_array */ 7 :
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+      if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
         switch (match$1.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -55407,7 +55407,7 @@ function simple_match(p1, p2) {
       }
       break;
     case /* Tpat_lazy */ 9 :
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+      if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
         switch (match$1.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -55447,7 +55447,7 @@ function simple_match_args(p1, _p2) {
   while (true) {
     const p2 = _p2;
     const args = p2.pat_desc;
-    if (!/* tag */ (typeof args !== "object" && typeof args !== "function")) {
+    if (/* tag */ typeof args === "object" || typeof args === "function") {
       switch (args.TAG) {
         case /* Tpat_var */ 0 :
           break;
@@ -56076,7 +56076,7 @@ function filter_all(pat0, pss) {
     const match$1 = param.hd;
     if (match$1) {
       const match$2 = match$1.hd.pat_desc;
-      if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function")) {
+      if (/* tag */ typeof match$2 === "object" || typeof match$2 === "function") {
         switch (match$2.TAG) {
           case /* Tpat_var */ 0 :
             break;
@@ -57209,7 +57209,7 @@ function exhaust(ext, pss, n) {
           match[0],
           match[1]
         ]);
-        if (!/* tag */ (typeof r !== "object" && typeof r !== "function")) {
+        if (/* tag */ typeof r === "object" || typeof r === "function") {
           return r;
         }
         _param = param.tl;
@@ -57819,7 +57819,7 @@ function every_satisfiables(_pss, _qs) {
               }
               
             } else {
-              if (!/* tag */ (typeof r_loc !== "object" && typeof r_loc !== "function")) {
+              if (/* tag */ typeof r_loc === "object" || typeof r_loc === "function") {
                 return {
                   TAG: /* Upartial */ 0,
                   _0: Stdlib.$at(r._0, r_loc._0)
@@ -60800,7 +60800,7 @@ function transl_type_scheme(env, styp) {
 function spellcheck(ppf, fold, env, lid) {
   const match = last$1(lid).length;
   const cutoff = match > 4 || match < 1 ? (
-      match === 6 || match === 5 ? 2 : 3
+      match !== 6 && match !== 5 ? 3 : 2
     ) : (
       match >= 3 ? 1 : 0
     );
@@ -69234,7 +69234,7 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
       const used = {
         contents: false
       };
-      if (!(name === "" || Caml_string.get(name, 0) === /* '_' */95 || Caml_string.get(name, 0) === /* '#' */35)) {
+      if (name !== "" && Caml_string.get(name, 0) !== /* '_' */95 && Caml_string.get(name, 0) !== /* '#' */35) {
         add_delayed_check(function (param) {
           if (!used.contents) {
             return prerr_warning(vd.val_loc, Curry._1(some_used.contents ? check_strict : check$1, name));
@@ -71811,7 +71811,7 @@ function bal$10(l, v, r) {
     if (height$10(ll) >= height$10(lr)) {
       return create$11(ll, lv, create$11(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$11(create$11(ll, lv, lr.l), lr.v, create$11(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -71840,7 +71840,7 @@ function bal$10(l, v, r) {
   if (height$10(rr) >= height$10(rl)) {
     return create$11(create$11(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$11(create$11(l, v, rl.l), rl.v, create$11(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -72107,7 +72107,7 @@ function bal$11(l, x, d, r) {
     if (height$11(ll) >= height$11(lr)) {
       return create$12(ll, lv, ld, create$12(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$12(create$12(ll, lv, ld, lr.l), lr.v, lr.d, create$12(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -72138,7 +72138,7 @@ function bal$11(l, x, d, r) {
   if (height$11(rr) >= height$11(rl)) {
     return create$12(create$12(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$12(create$12(l, x, d, rl.l), rl.v, rl.d, create$12(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -73222,7 +73222,7 @@ function check_duplicates(sdecl_list) {
 
 function name_recursion(sdecl, id, decl) {
   let tmp = decl.type_kind;
-  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
     return decl;
   }
   if (tmp !== /* Type_abstract */ 0) {
@@ -81918,7 +81918,7 @@ function bal$12(l, v, r) {
     if (height$12(ll) >= height$12(lr)) {
       return create$13(ll, lv, create$13(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$13(create$13(ll, lv, lr.l), lr.v, create$13(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -81947,7 +81947,7 @@ function bal$12(l, v, r) {
   if (height$12(rr) >= height$12(rl)) {
     return create$13(create$13(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$13(create$13(l, v, rl.l), rl.v, create$13(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -84109,7 +84109,7 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
               switch (it.TAG) {
                 case /* Sig_value */ 0 :
                   let tmp = it._1.val_kind;
-                  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+                  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
                     return it;
                   }
                   if (tmp !== /* Val_reg */ 0) {
@@ -85465,7 +85465,7 @@ if (match$1) {
           if (match$8.txt === "int") {
             const match$9 = match$8.loc;
             const match$10 = match$9.loc_start;
-            if (match$10.pos_fname === "" && !(match$10.pos_lnum !== 2 || match$10.pos_bol !== 1 || match$10.pos_cnum !== 6)) {
+            if (match$10.pos_fname === "" && match$10.pos_lnum === 2 && match$10.pos_bol === 1 && match$10.pos_cnum === 6) {
               const match$11 = match$9.loc_end;
               if (match$11.pos_fname === "" && !(match$11.pos_lnum !== 2 || match$11.pos_bol !== 1 || match$11.pos_cnum !== 9 || match$9.loc_ghost || match$5.typ_params)) {
                 const match$12 = match$5.typ_type;
@@ -85476,19 +85476,19 @@ if (match$1) {
                   if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function" && tmp$1 === /* Type_abstract */ 0 && !(match$12.type_private === /* Private */ 0 || match$12.type_manifest !== undefined || match$12.type_variance || match$12.type_newtype_level !== undefined)) {
                     const match$13 = match$12.type_loc;
                     const match$14 = match$13.loc_start;
-                    if (match$14.pos_fname === "" && !(match$14.pos_lnum !== 2 || match$14.pos_bol !== 1 || match$14.pos_cnum !== 1)) {
+                    if (match$14.pos_fname === "" && match$14.pos_lnum === 2 && match$14.pos_bol === 1 && match$14.pos_cnum === 1) {
                       const match$15 = match$13.loc_end;
                       if (match$15.pos_fname === "" && !(match$15.pos_lnum !== 2 || match$15.pos_bol !== 1 || match$15.pos_cnum !== 9 || match$13.loc_ghost || match$12.type_attributes || match$5.typ_cstrs)) {
                         let tmp$2 = match$5.typ_kind;
-                        if (/* tag */ typeof tmp$2 !== "object" && typeof tmp$2 !== "function" && tmp$2 === /* Ttype_abstract */ 0 && !(match$5.typ_private === /* Private */ 0 || match$5.typ_manifest !== undefined)) {
+                        if (/* tag */ typeof tmp$2 !== "object" && typeof tmp$2 !== "function" && tmp$2 === /* Ttype_abstract */ 0 && match$5.typ_private !== /* Private */ 0 && match$5.typ_manifest === undefined) {
                           const match$16 = match$5.typ_loc;
                           const match$17 = match$16.loc_start;
-                          if (match$17.pos_fname === "" && !(match$17.pos_lnum !== 2 || match$17.pos_bol !== 1 || match$17.pos_cnum !== 1)) {
+                          if (match$17.pos_fname === "" && match$17.pos_lnum === 2 && match$17.pos_bol === 1 && match$17.pos_cnum === 1) {
                             const match$18 = match$16.loc_end;
                             if (match$18.pos_fname === "" && !(match$18.pos_lnum !== 2 || match$18.pos_bol !== 1 || match$18.pos_cnum !== 9 || match$16.loc_ghost || match$5.typ_attributes || match$4.tl)) {
                               const match$19 = match$2.str_loc;
                               const match$20 = match$19.loc_start;
-                              if (match$20.pos_fname === "" && !(match$20.pos_lnum !== 2 || match$20.pos_bol !== 1 || match$20.pos_cnum !== 1)) {
+                              if (match$20.pos_fname === "" && match$20.pos_lnum === 2 && match$20.pos_bol === 1 && match$20.pos_cnum === 1) {
                                 const match$21 = match$19.loc_end;
                                 if (match$21.pos_fname === "" && !(match$21.pos_lnum !== 2 || match$21.pos_bol !== 1 || match$21.pos_cnum !== 9 || match$19.loc_ghost)) {
                                   const match$22 = match$1.tl;
@@ -85506,7 +85506,7 @@ if (match$1) {
                                           if (match$27.txt === "~-") {
                                             const match$28 = match$27.loc;
                                             const match$29 = match$28.loc_start;
-                                            if (match$29.pos_fname === "" && !(match$29.pos_lnum !== 3 || match$29.pos_bol !== 10 || match$29.pos_cnum !== 19)) {
+                                            if (match$29.pos_fname === "" && match$29.pos_lnum === 3 && match$29.pos_bol === 10 && match$29.pos_cnum === 19) {
                                               const match$30 = match$28.loc_end;
                                               if (match$30.pos_fname === "" && !(match$30.pos_lnum !== 3 || match$30.pos_bol !== 10 || match$30.pos_cnum !== 25 || match$28.loc_ghost)) {
                                                 const match$31 = match$24.val_desc;
@@ -85531,7 +85531,7 @@ if (match$1) {
                                                                 if (match$39._0 === "int") {
                                                                   const match$40 = match$38.loc;
                                                                   const match$41 = match$40.loc_start;
-                                                                  if (match$41.pos_fname === "" && !(match$41.pos_lnum !== 3 || match$41.pos_bol !== 10 || match$41.pos_cnum !== 28)) {
+                                                                  if (match$41.pos_fname === "" && match$41.pos_lnum === 3 && match$41.pos_bol === 10 && match$41.pos_cnum === 28) {
                                                                     const match$42 = match$40.loc_end;
                                                                     if (match$42.pos_fname === "" && !(match$42.pos_lnum !== 3 || match$42.pos_bol !== 10 || match$42.pos_cnum !== 31 || match$40.loc_ghost || match$34._2)) {
                                                                       const match$43 = match$33.ctyp_type;
@@ -85550,7 +85550,7 @@ if (match$1) {
                                                                                 if (/* tag */ typeof match$48 !== "object" && typeof match$48 !== "function") {
                                                                                   const match$49 = match$33.ctyp_loc;
                                                                                   const match$50 = match$49.loc_start;
-                                                                                  if (match$50.pos_fname === "" && !(match$50.pos_lnum !== 3 || match$50.pos_bol !== 10 || match$50.pos_cnum !== 28)) {
+                                                                                  if (match$50.pos_fname === "" && match$50.pos_lnum === 3 && match$50.pos_bol === 10 && match$50.pos_cnum === 28) {
                                                                                     const match$51 = match$49.loc_end;
                                                                                     if (match$51.pos_fname === "" && !(match$51.pos_lnum !== 3 || match$51.pos_bol !== 10 || match$51.pos_cnum !== 31 || match$49.loc_ghost || match$33.ctyp_attributes)) {
                                                                                       const match$52 = match$32._2;
@@ -85572,7 +85572,7 @@ if (match$1) {
                                                                                                     if (match$58._0 === "int") {
                                                                                                       const match$59 = match$57.loc;
                                                                                                       const match$60 = match$59.loc_start;
-                                                                                                      if (match$60.pos_fname === "" && !(match$60.pos_lnum !== 3 || match$60.pos_bol !== 10 || match$60.pos_cnum !== 35)) {
+                                                                                                      if (match$60.pos_fname === "" && match$60.pos_lnum === 3 && match$60.pos_bol === 10 && match$60.pos_cnum === 35) {
                                                                                                         const match$61 = match$59.loc_end;
                                                                                                         if (match$61.pos_fname === "" && !(match$61.pos_lnum !== 3 || match$61.pos_bol !== 10 || match$61.pos_cnum !== 38 || match$59.loc_ghost || match$53._2)) {
                                                                                                           const match$62 = match$52.ctyp_type;
@@ -85591,7 +85591,7 @@ if (match$1) {
                                                                                                                     if (/* tag */ typeof match$67 !== "object" && typeof match$67 !== "function") {
                                                                                                                       const match$68 = match$52.ctyp_loc;
                                                                                                                       const match$69 = match$68.loc_start;
-                                                                                                                      if (match$69.pos_fname === "" && !(match$69.pos_lnum !== 3 || match$69.pos_bol !== 10 || match$69.pos_cnum !== 35)) {
+                                                                                                                      if (match$69.pos_fname === "" && match$69.pos_lnum === 3 && match$69.pos_bol === 10 && match$69.pos_cnum === 35) {
                                                                                                                         const match$70 = match$68.loc_end;
                                                                                                                         if (match$70.pos_fname === "" && !(match$70.pos_lnum !== 3 || match$70.pos_bol !== 10 || match$70.pos_cnum !== 38 || match$68.loc_ghost || match$52.ctyp_attributes)) {
                                                                                                                           const match$71 = match$31.ctyp_type;
@@ -85627,7 +85627,7 @@ if (match$1) {
                                                                                                                                                     if (/* tag */ typeof tmp$3 !== "object" && typeof tmp$3 !== "function" && tmp$3 === /* Cok */ 0) {
                                                                                                                                                       const match$83 = match$31.ctyp_loc;
                                                                                                                                                       const match$84 = match$83.loc_start;
-                                                                                                                                                      if (match$84.pos_fname === "" && !(match$84.pos_lnum !== 3 || match$84.pos_bol !== 10 || match$84.pos_cnum !== 28)) {
+                                                                                                                                                      if (match$84.pos_fname === "" && match$84.pos_lnum === 3 && match$84.pos_bol === 10 && match$84.pos_cnum === 28) {
                                                                                                                                                         const match$85 = match$83.loc_end;
                                                                                                                                                         if (match$85.pos_fname === "" && !(match$85.pos_lnum !== 3 || match$85.pos_bol !== 10 || match$85.pos_cnum !== 38 || match$83.loc_ghost || match$31.ctyp_attributes)) {
                                                                                                                                                           const match$86 = match$24.val_val;
@@ -85667,7 +85667,7 @@ if (match$1) {
                                                                                                                                                                                         if (match$99.prim_name === "%negint" && !(match$99.prim_arity !== 1 || !(match$99.prim_alloc && match$99.prim_native_name === "" && !match$99.prim_native_float))) {
                                                                                                                                                                                           const match$100 = match$86.val_loc;
                                                                                                                                                                                           const match$101 = match$100.loc_start;
-                                                                                                                                                                                          if (match$101.pos_fname === "" && !(match$101.pos_lnum !== 3 || match$101.pos_bol !== 10 || match$101.pos_cnum !== 10)) {
+                                                                                                                                                                                          if (match$101.pos_fname === "" && match$101.pos_lnum === 3 && match$101.pos_bol === 10 && match$101.pos_cnum === 10) {
                                                                                                                                                                                             const match$102 = match$100.loc_end;
                                                                                                                                                                                             if (match$102.pos_fname === "" && !(match$102.pos_lnum !== 3 || match$102.pos_bol !== 10 || match$102.pos_cnum !== 50 || match$100.loc_ghost || match$86.val_attributes)) {
                                                                                                                                                                                               eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52028, characters 14-21", true, true);

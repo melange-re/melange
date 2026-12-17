@@ -196,7 +196,7 @@ if (exit$1 === 1) {
 function test(v) {
   const json = JSON.parse(JSON.stringify(v));
   const ty = Js__Js_json.classify(json);
-  if (!/* tag */ (typeof ty !== "object" && typeof ty !== "function")) {
+  if (/* tag */ typeof ty === "object" || typeof ty === "function") {
     return add_test("File \"jscomp/test/js_json_test.ml\", line 97, characters 18-25", (function (param) {
       return {
         TAG: /* Ok */ 4,
@@ -352,7 +352,7 @@ function eq_at_i(loc, json, i, kind, expected) {
         }));
       }
     case /* Boolean */ 4 :
-      if (!/* tag */ (typeof ty$1 !== "object" && typeof ty$1 !== "function")) {
+      if (/* tag */ typeof ty$1 === "object" || typeof ty$1 === "function") {
         return add_test(loc, (function (param) {
           return {
             TAG: /* Ok */ 4,

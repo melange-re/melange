@@ -184,7 +184,7 @@ for (let i$2 = 0; i$2 <= 100000; ++i$2) {
 
 const match = v;
 
-if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+if (/* tag */ typeof match === "object" || typeof match === "function") {
   console.log("impossible");
 }
 

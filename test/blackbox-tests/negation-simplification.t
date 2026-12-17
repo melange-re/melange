@@ -11,7 +11,7 @@
   
   
   function test(x) {
-    return !(x === 0 && next() !== 2 || x === 3);
+    return (x !== 0 || next() === 2) && x !== 3;
   }
   
   function mixed(x) {

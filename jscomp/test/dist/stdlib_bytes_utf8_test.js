@@ -510,7 +510,7 @@ raises(function (param) {
 
 const b = Stdlib__Bytes.make(1, /* '\171' */171);
 
-if (!(Stdlib__Bytes.set_utf_8_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes.get(b, 0) === /* '\171' */171)) {
+if (Stdlib__Bytes.set_utf_8_uchar(b, 0, Stdlib__Uchar.max) !== 0 || Caml_bytes.get(b, 0) !== /* '\171' */171) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -521,7 +521,7 @@ if (!(Stdlib__Bytes.set_utf_8_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes
     });
 }
 
-if (!(Stdlib__Bytes.set_utf_16be_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes.get(b, 0) === /* '\171' */171)) {
+if (Stdlib__Bytes.set_utf_16be_uchar(b, 0, Stdlib__Uchar.max) !== 0 || Caml_bytes.get(b, 0) !== /* '\171' */171) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -532,7 +532,7 @@ if (!(Stdlib__Bytes.set_utf_16be_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_by
     });
 }
 
-if (!(Stdlib__Bytes.set_utf_16le_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes.get(b, 0) === /* '\171' */171)) {
+if (Stdlib__Bytes.set_utf_16le_uchar(b, 0, Stdlib__Uchar.max) !== 0 || Caml_bytes.get(b, 0) !== /* '\171' */171) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [

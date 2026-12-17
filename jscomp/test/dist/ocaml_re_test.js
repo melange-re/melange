@@ -334,7 +334,7 @@ function bal(l, x, d, r) {
     if (height(ll) >= height(lr)) {
       return create(ll, lv, ld, create(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create(create(ll, lv, ld, lr.l), lr.v, lr.d, create(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -365,7 +365,7 @@ function bal(l, x, d, r) {
   if (height(rr) >= height(rl)) {
     return create(create(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create(create(l, x, d, rl.l), rl.v, rl.d, create(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -520,7 +520,7 @@ function bal$1(l, v, r) {
     if (height$1(ll) >= height$1(lr)) {
       return create$1(ll, lv, create$1(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$1(create$1(ll, lv, lr.l), lr.v, create$1(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -549,7 +549,7 @@ function bal$1(l, v, r) {
   if (height$1(rr) >= height$1(rl)) {
     return create$1(create$1(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$1(create$1(l, v, rl.l), rl.v, create$1(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -4054,7 +4054,7 @@ function re(flagsOpt, pat) {
 function exec(rex, pos, s) {
   let len;
   const substr = exec_internal("Re.exec", pos, len, true, rex, s);
-  if (!/* tag */ (typeof substr !== "object" && typeof substr !== "function")) {
+  if (/* tag */ typeof substr === "object" || typeof substr === "function") {
     return substr._0;
   }
   if (substr === /* Failed */ 0) {

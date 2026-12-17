@@ -4301,7 +4301,7 @@ function jsx_text(env, mode, buf, raw, lexbuf) {
             break;
           case /* JSX_CHILD_TEXT */ 2 :
             let exit = 0;
-            if (!(c !== 60 && c !== 123)) {
+            if (c === 60 || c === 123) {
               exit = 2;
             }
             if (exit === 2) {
@@ -5466,7 +5466,7 @@ function bal(l, v, r) {
     if (height(ll) >= height(lr)) {
       return create(ll, lv, create(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create(create(ll, lv, lr.l), lr.v, create(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -5495,7 +5495,7 @@ function bal(l, v, r) {
   if (height(rr) >= height(rl)) {
     return create(create(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create(create(l, v, rl.l), rl.v, create(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -5674,7 +5674,7 @@ function init_env(token_sinkOpt, parse_optionsOpt, source, content) {
   const token_sink = token_sinkOpt !== undefined ? Caml_option.valFromOption(token_sinkOpt) : undefined;
   const parse_options = parse_optionsOpt !== undefined ? Caml_option.valFromOption(parse_optionsOpt) : undefined;
   const lb = Stdlib__Lexing.from_string(undefined, content);
-  if (source !== undefined && !/* tag */ (typeof source !== "object" && typeof source !== "function")) {
+  if (source !== undefined && /* tag */ (typeof source === "object" || typeof source === "function")) {
     const init = lb.lex_curr_p;
     lb.lex_curr_p = {
       pos_fname: source._0,
@@ -5976,7 +5976,7 @@ function is_line_terminator(env) {
 
 function is_implicit_semicolon(env) {
   const match = token$2(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return is_line_terminator(env);
   }
   switch (match) {
@@ -6005,7 +6005,7 @@ function is_identifier(iOpt, env) {
   if (is_strict_reserved(name) || is_restricted(name) || is_future_reserved(name)) {
     return true;
   }
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return false;
   }
   switch (match) {
@@ -6036,7 +6036,7 @@ function is_function(iOpt, env) {
 function is_class(iOpt, env) {
   const i = iOpt !== undefined ? iOpt : 0;
   const match = token$2(i, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return false;
   }
   switch (match) {
@@ -6361,7 +6361,7 @@ function bal$1(l, v, r) {
     if (height$1(ll) >= height$1(lr)) {
       return create$2(ll, lv, create$2(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$2(create$2(ll, lv, lr.l), lr.v, create$2(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -6390,7 +6390,7 @@ function bal$1(l, v, r) {
   if (height$1(rr) >= height$1(rl)) {
     return create$2(create$2(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$2(create$2(l, v, rl.l), rl.v, create$2(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -6487,7 +6487,7 @@ function bal$2(l, x, d, r) {
     if (height$2(ll) >= height$2(lr)) {
       return create$3(ll, lv, ld, create$3(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$3(create$3(ll, lv, ld, lr.l), lr.v, lr.d, create$3(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -6518,7 +6518,7 @@ function bal$2(l, x, d, r) {
   if (height$2(rr) >= height$2(rl)) {
     return create$3(create$3(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$3(create$3(l, x, d, rl.l), rl.v, rl.d, create$3(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -6639,7 +6639,7 @@ function bal$3(l, v, r) {
     if (height$3(ll) >= height$3(lr)) {
       return create$4(ll, lv, create$4(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create$4(create$4(ll, lv, lr.l), lr.v, create$4(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -6668,7 +6668,7 @@ function bal$3(l, v, r) {
   if (height$3(rr) >= height$3(rl)) {
     return create$4(create$4(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create$4(create$4(l, v, rl.l), rl.v, create$4(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -6902,7 +6902,7 @@ function rev_nonempty_acc(acc) {
 }
 
 function primitive(param) {
-  if (!/* tag */ (typeof param !== "object" && typeof param !== "function")) {
+  if (/* tag */ typeof param === "object" || typeof param === "function") {
     return;
   }
   switch (param) {
@@ -6959,7 +6959,7 @@ function intersection(env) {
 
 function prefix(env) {
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return postfix(env);
   }
   if (match !== /* T_PLING */ 76) {
@@ -7643,7 +7643,7 @@ function indexer_property(env, start_loc, $$static) {
 
 function semicolon$1(env) {
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return error_unexpected(env);
   }
   switch (match) {
@@ -8677,7 +8677,7 @@ function is_assignable_lhs(param) {
 
 function peek_unary_op(env) {
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return;
   }
   switch (match) {
@@ -9234,7 +9234,7 @@ function left_hand_side(env) {
 
 function member(env, left) {
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return left;
   }
   switch (match) {
@@ -9284,7 +9284,7 @@ function call(env, _left) {
   while (true) {
     const left = _left;
     const part = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof part !== "object" && typeof part !== "function")) {
+    if (/* tag */ typeof part === "object" || typeof part === "function") {
       if (part.TAG === /* T_TEMPLATE_PART */ 2) {
         return tagged_template(env, left, part._0);
       } else {
@@ -9856,7 +9856,7 @@ function assignment(env) {
     return assignment_but_not_arrow_function(env);
   }
   const expr = Parser_env_Try.to_parse(env, try_assignment_but_not_arrow_function);
-  if (!/* tag */ (typeof expr !== "object" && typeof expr !== "function")) {
+  if (/* tag */ typeof expr === "object" || typeof expr === "function") {
     return expr._0;
   }
   const expr$1 = Parser_env_Try.to_parse(env, try_arrow_function);
@@ -9886,7 +9886,7 @@ function logical_and(env, _left, _lloc) {
     const lloc = _lloc;
     const left = _left;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return [
         lloc,
         left
@@ -9912,7 +9912,7 @@ function logical_or(env, _left, _lloc) {
     const lloc = _lloc;
     const left = _left;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return [
         lloc,
         left
@@ -10258,7 +10258,7 @@ function binary(env) {
 
 function argument(env) {
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return {
       TAG: /* Expression */ 0,
       _0: assignment(env)
@@ -10391,7 +10391,7 @@ function decorator_list_helper(env, _decorators) {
   while (true) {
     const decorators = _decorators;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return decorators;
     }
     if (match !== /* T_AT */ 12) {
@@ -11025,7 +11025,7 @@ function class_implements(env, _acc) {
       tl: acc
     };
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return Stdlib__List.rev(acc$1);
     }
     if (match !== /* T_COMMA */ 8) {
@@ -11090,7 +11090,7 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
     const options = env.parse_options;
     const value = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) && ($$static && options.esproposal_class_static_fields || !$$static && options.esproposal_class_instance_fields) ? (token$4(env, /* T_ASSIGN */ 75), Curry._1(Parse.expression, env)) : undefined;
     const end_loc = Parser_env_Peek.loc(undefined, env);
-    if (maybe(env, /* T_SEMICOLON */ 7) || !(Parser_env_Peek.token(undefined, env) === /* T_LBRACKET */ 5 || Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3)) {
+    if (maybe(env, /* T_SEMICOLON */ 7) || Parser_env_Peek.token(undefined, env) !== /* T_LBRACKET */ 5 && Parser_env_Peek.token(undefined, env) !== /* T_LPAREN */ 3) {
       
     } else {
       error_unexpected(env);
@@ -11188,7 +11188,7 @@ function class_element(env) {
           case "get" :
             const match$1 = Parser_env_Peek.token(undefined, env);
             let exit = 0;
-            if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+            if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
               return get$1(env, start_loc, decorators, $$static);
             }
             switch (match$1) {
@@ -11209,7 +11209,7 @@ function class_element(env) {
           case "set" :
             const match$2 = Parser_env_Peek.token(undefined, env);
             let exit$1 = 0;
-            if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function")) {
+            if (/* tag */ typeof match$2 === "object" || typeof match$2 === "function") {
               return set$1(env, start_loc, decorators, $$static);
             }
             switch (match$2) {
@@ -11469,7 +11469,7 @@ function case_list(env, _param) {
     const end_loc = Parser_env_Peek.loc(undefined, env);
     token$4(env, /* T_COLON */ 77);
     const term_fn = function (param) {
-      if (!/* tag */ (typeof param !== "object" && typeof param !== "function")) {
+      if (/* tag */ typeof param === "object" || typeof param === "function") {
         return false;
       }
       switch (param) {
@@ -11583,7 +11583,7 @@ function supers(env, _acc) {
       tl: acc
     };
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return Stdlib__List.rev(acc$1);
     }
     if (match !== /* T_COMMA */ 8) {
@@ -11641,7 +11641,7 @@ function supers$1(env, _acc) {
       tl: acc
     };
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return Stdlib__List.rev(acc$1);
     }
     if (match !== /* T_COMMA */ 8) {
@@ -13083,7 +13083,7 @@ function member_expression(env, _member) {
   while (true) {
     const member = _member;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return member;
     }
     if (match !== /* T_PERIOD */ 9) {
@@ -13112,7 +13112,7 @@ function member_expression(env, _member) {
 function name(env) {
   const name$1 = identifier$1(env);
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return {
       TAG: /* Identifier */ 0,
       _0: name$1
@@ -13390,7 +13390,7 @@ function element_or_closing(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_LESS_THAN */ 89);
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return {
       TAG: /* ChildElement */ 1,
       _0: element_without_lt(env, start_loc)
@@ -14141,7 +14141,7 @@ function statement(env) {
           }
         ];
       }
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+      if (/* tag */ typeof match === "object" || typeof match === "function") {
         return expression(env);
       }
       switch (match) {
@@ -14244,7 +14244,7 @@ function statement_list_item(decoratorsOpt, env) {
   if (Parser_env_Peek.is_class(undefined, env)) {
     return class_declaration(env, decorators);
   }
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return statement(env);
   }
   switch (match) {
@@ -14262,7 +14262,7 @@ function statement_list_item(decoratorsOpt, env) {
 function module_item(env) {
   const decorators = decorator_list(env);
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return statement_list_item(decorators, env);
   }
   switch (match) {

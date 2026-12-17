@@ -66,7 +66,7 @@ function hd(x) {
 }
 
 function tl_exn(x) {
-  if (!/* tag */ (typeof x !== "object" && typeof x !== "function")) {
+  if (/* tag */ typeof x === "object" || typeof x === "function") {
     return x.next;
   }
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
