@@ -734,19 +734,15 @@ function prepare_error(e) {
 
 function add_loc(loc, exn) {
   if (exn.MEL_EXN_ID === Compilation_error) {
-    let tmp = exn._1;
-    if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
-      switch (tmp.TAG) {
-        case /* Invalid_import_qualifier */ 5 :
-        case /* Missing_semicolon_for_enum_value */ 9 :
-        case /* Invalid_enum_specification */ 10 :
-        case /* Missing_one_of_name */ 12 :
-        case /* Invalid_field_label */ 13 :
-        case /* Missing_field_label */ 14 :
-          return exn;
-      }
+    switch (exn._1.TAG) {
+      case /* Invalid_import_qualifier */ 5 :
+      case /* Missing_semicolon_for_enum_value */ 9 :
+      case /* Invalid_enum_specification */ 10 :
+      case /* Missing_one_of_name */ 12 :
+      case /* Invalid_field_label */ 13 :
+      case /* Missing_field_label */ 14 :
+        return exn;
     }
-    
   }
   const file_name$1 = option_default("", file_name(loc));
   const line$1 = line(loc);

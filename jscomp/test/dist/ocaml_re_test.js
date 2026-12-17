@@ -763,9 +763,6 @@ function erase(ids, m, m$p) {
 
 function rename(ids, x) {
   const l = x.def;
-  if (/* tag */ typeof l !== "object" && typeof l !== "function") {
-    return mk_expr(ids, x.def);
-  }
   switch (l.TAG) {
     case /* Alt */ 1 :
       return mk_expr(ids, {
@@ -1737,9 +1734,6 @@ function trans_set(cache, cm, s) {
 function is_charset(_param) {
   while (true) {
     const param = _param;
-    if (/* tag */ typeof param !== "object" && typeof param !== "function") {
-      return false;
-    }
     switch (param.TAG) {
       case /* Set */ 0 :
         return true;
@@ -1975,27 +1969,24 @@ function equal$2(_x1, _x2) {
     } else {
       switch (x1.TAG) {
         case /* Set */ 0 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Set */ 0) {
-            return false;
-          } else {
+          if (x2.TAG === /* Set */ 0) {
             return Caml_obj.caml_equal(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Sequence */ 1 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Sequence */ 1) {
-            return false;
-          } else {
+          if (x2.TAG === /* Sequence */ 1) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Alternative */ 2 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Alternative */ 2) {
-            return false;
-          } else {
+          if (x2.TAG === /* Alternative */ 2) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Repeat */ 3 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Repeat */ 3) {
             return false;
           }
@@ -2009,9 +2000,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Sem */ 4 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Sem */ 4) {
             return false;
           }
@@ -2022,9 +2010,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._1;
           continue;
         case /* Sem_greedy */ 5 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Sem_greedy */ 5) {
             return false;
           }
@@ -2037,9 +2022,6 @@ function equal$2(_x1, _x2) {
         case /* Group */ 6 :
           return false;
         case /* No_group */ 7 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* No_group */ 7) {
             return false;
           }
@@ -2047,9 +2029,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Nest */ 8 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Nest */ 8) {
             return false;
           }
@@ -2057,9 +2036,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Case */ 9 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Case */ 9) {
             return false;
           }
@@ -2067,9 +2043,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* No_case */ 10 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* No_case */ 10) {
             return false;
           }
@@ -2077,21 +2050,18 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Intersection */ 11 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Intersection */ 11) {
-            return false;
-          } else {
+          if (x2.TAG === /* Intersection */ 11) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Complement */ 12 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Complement */ 12) {
-            return false;
-          } else {
+          if (x2.TAG === /* Complement */ 12) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Difference */ 13 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Difference */ 13) {
             return false;
           }
@@ -2102,9 +2072,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._1;
           continue;
         case /* Pmark */ 14 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Pmark */ 14) {
             return false;
           }
@@ -2160,73 +2127,71 @@ function merge_sequences(_param) {
       return /* [] */ 0;
     }
     const l$p = param.hd;
-    if (!/* tag */ (typeof l$p !== "object" && typeof l$p !== "function")) {
-      switch (l$p.TAG) {
-        case /* Sequence */ 1 :
-          const match = l$p._0;
-          if (match) {
-            const y = match.tl;
-            const x = match.hd;
-            const r$p = merge_sequences(param.tl);
-            let exit = 0;
-            if (r$p) {
-              const match$1 = r$p.hd;
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Sequence */ 1) {
+    switch (l$p.TAG) {
+      case /* Sequence */ 1 :
+        const match = l$p._0;
+        if (match) {
+          const y = match.tl;
+          const x = match.hd;
+          const r$p = merge_sequences(param.tl);
+          let exit = 0;
+          if (r$p) {
+            const match$1 = r$p.hd;
+            if (match$1.TAG === /* Sequence */ 1) {
+              const match$2 = match$1._0;
+              if (match$2) {
+                if (equal$2(x, match$2.hd)) {
+                  return {
+                    hd: {
+                      TAG: /* Sequence */ 1,
+                      _0: {
+                        hd: x,
+                        tl: {
+                          hd: {
+                            TAG: /* Alternative */ 2,
+                            _0: {
+                              hd: sequence(y),
+                              tl: {
+                                hd: sequence(match$2.tl),
+                                tl: /* [] */ 0
+                              }
+                            }
+                          },
+                          tl: /* [] */ 0
+                        }
+                      }
+                    },
+                    tl: r$p.tl
+                  };
+                }
                 exit = 2;
               } else {
-                const match$2 = match$1._0;
-                if (match$2) {
-                  if (equal$2(x, match$2.hd)) {
-                    return {
-                      hd: {
-                        TAG: /* Sequence */ 1,
-                        _0: {
-                          hd: x,
-                          tl: {
-                            hd: {
-                              TAG: /* Alternative */ 2,
-                              _0: {
-                                hd: sequence(y),
-                                tl: {
-                                  hd: sequence(match$2.tl),
-                                  tl: /* [] */ 0
-                                }
-                              }
-                            },
-                            tl: /* [] */ 0
-                          }
-                        }
-                      },
-                      tl: r$p.tl
-                    };
-                  }
-                  exit = 2;
-                } else {
-                  exit = 2;
-                }
+                exit = 2;
               }
             } else {
               exit = 2;
             }
-            if (exit === 2) {
-              return {
-                hd: {
-                  TAG: /* Sequence */ 1,
-                  _0: {
-                    hd: x,
-                    tl: y
-                  }
-                },
-                tl: r$p
-              };
-            }
-            
+          } else {
+            exit = 2;
           }
-          break;
-        case /* Alternative */ 2 :
-          _param = Stdlib.$at(l$p._0, param.tl);
-          continue;
-      }
+          if (exit === 2) {
+            return {
+              hd: {
+                TAG: /* Sequence */ 1,
+                _0: {
+                  hd: x,
+                  tl: y
+                }
+              },
+              tl: r$p
+            };
+          }
+          
+        }
+        break;
+      case /* Alternative */ 2 :
+        _param = Stdlib.$at(l$p._0, param.tl);
+        continue;
     }
     return {
       hd: l$p,
@@ -2522,16 +2487,6 @@ function case_insens(s) {
 }
 
 function as_set(s) {
-  if (/* tag */ typeof s !== "object" && typeof s !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "re.ml",
-          747,
-          13
-        ]
-      });
-  }
   if (s.TAG === /* Set */ 0) {
     return s._0;
   }

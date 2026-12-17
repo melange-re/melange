@@ -5280,20 +5280,12 @@ function newty2(level, desc) {
 
 function is_Tvar(param) {
   const match = param.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tvar */ 0) {
-    return false;
-  } else {
-    return true;
-  }
+  return match.TAG === /* Tvar */ 0;
 }
 
 function is_Tunivar(param) {
   const match = param.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tunivar */ 9) {
-    return false;
-  } else {
-    return true;
-  }
+  return match.TAG === /* Tunivar */ 9;
 }
 
 const dummy_method = "*dummy method*";
@@ -5317,9 +5309,6 @@ function repr(_t) {
   while (true) {
     const t = _t;
     const t$p = t.desc;
-    if (/* tag */ typeof t$p !== "object" && typeof t$p !== "function") {
-      return t;
-    }
     switch (t$p.TAG) {
       case /* Tfield */ 5 :
         if (!Caml_obj.caml_equal(field_kind_repr(t$p._1), /* Fabsent */ 1)) {
@@ -5402,7 +5391,7 @@ function row_repr_aux(_ll, _row) {
     const row = _row;
     const ll = _ll;
     const row$p = repr(row.row_more).desc;
-    if (!/* tag */ (typeof row$p !== "object" && typeof row$p !== "function") && row$p.TAG === /* Tvariant */ 8) {
+    if (row$p.TAG === /* Tvariant */ 8) {
       const f = row.row_fields;
       _row = row$p._0;
       _ll = Caml_obj.caml_equal(f, /* [] */ 0) ? ll : ({
@@ -5440,10 +5429,10 @@ function row_field(tag, row) {
     }
     const match$1 = repr(row.row_more);
     const row$p = match$1.desc;
-    if (/* tag */ typeof row$p !== "object" && typeof row$p !== "function" || row$p.TAG !== /* Tvariant */ 8) {
-      return /* Rabsent */ 0;
-    } else {
+    if (row$p.TAG === /* Tvariant */ 8) {
       return row_field(tag, row$p._0);
+    } else {
+      return /* Rabsent */ 0;
     }
   };
 }
@@ -5453,9 +5442,6 @@ function row_more(_row) {
     const row = _row;
     const ty = repr(row.row_more);
     const row$p = ty.desc;
-    if (/* tag */ typeof row$p !== "object" && typeof row$p !== "function") {
-      return ty;
-    }
     if (row$p.TAG !== /* Tvariant */ 8) {
       return ty;
     }
@@ -5523,9 +5509,6 @@ function hash_variant(s) {
 function proxy(ty) {
   const ty0 = repr(ty);
   const row = ty0.desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    return ty0;
-  }
   switch (row.TAG) {
     case /* Tobject */ 4 :
       let _ty = row._0;
@@ -5571,18 +5554,12 @@ function proxy(ty) {
 
 function has_constr_row(t) {
   const row = repr(t).desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    return false;
-  }
   switch (row.TAG) {
     case /* Tobject */ 4 :
       let _t = row._0;
       while (true) {
         const t$1 = _t;
         const match = repr(t$1).desc;
-        if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-          return false;
-        }
         switch (match.TAG) {
           case /* Tconstr */ 3 :
             return true;
@@ -5596,11 +5573,7 @@ function has_constr_row(t) {
     case /* Tvariant */ 8 :
       const match$1 = row_more(row._0);
       const match$2 = match$1.desc;
-      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" || match$2.TAG !== /* Tconstr */ 3) {
-        return false;
-      } else {
-        return true;
-      }
+      return match$2.TAG === /* Tconstr */ 3;
     default:
       return false;
   }
@@ -5617,9 +5590,6 @@ function is_row_name(s) {
 
 function is_constr_row(t) {
   const match = t.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return false;
-  }
   if (match.TAG !== /* Tconstr */ 3) {
     return false;
   }
@@ -5681,9 +5651,6 @@ function iter_row(f, _row) {
 
 function iter_type_expr(f, ty) {
   const l = ty.desc;
-  if (/* tag */ typeof l !== "object" && typeof l !== "function") {
-    return;
-  }
   switch (l.TAG) {
     case /* Tarrow */ 1 :
       Curry._1(f, l._1);
@@ -5855,9 +5822,6 @@ function it_type_kind(it, cl) {
 function it_do_type_expr(it, ty) {
   iter_type_expr(Curry._1(it.it_type_expr, it), ty);
   const row = ty.desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    return;
-  }
   switch (row.TAG) {
     case /* Tobject */ 4 :
       const match = row._1.contents;
@@ -6074,22 +6038,20 @@ function copy_type_desc(_keep_namesOpt, f, _ty) {
           while (true) {
             const ty = _ty;
             const ty$1 = ty.desc;
-            if (!/* tag */ (typeof ty$1 !== "object" && typeof ty$1 !== "function")) {
-              switch (ty$1.TAG) {
-                case /* Ttuple */ 2 :
-                  const match = ty$1._0;
-                  if (match) {
-                    _ty = match.hd;
-                    continue;
-                  }
-                  break;
-                case /* Tlink */ 6 :
-                  _ty = ty$1._0;
+            switch (ty$1.TAG) {
+              case /* Ttuple */ 2 :
+                const match = ty$1._0;
+                if (match) {
+                  _ty = match.hd;
                   continue;
-                case /* Tsubst */ 7 :
-                case /* Tunivar */ 9 :
-                  return ty;
-              }
+                }
+                break;
+              case /* Tlink */ 6 :
+                _ty = ty$1._0;
+                continue;
+              case /* Tsubst */ 7 :
+              case /* Tunivar */ 9 :
+                return ty;
             }
             throw new Caml_js_exceptions.MelangeError("Assert_failure", {
                 MEL_EXN_ID: "Assert_failure",
@@ -6453,13 +6415,7 @@ function link_type(ty, ty$p) {
     _0: ty$p
   };
   const match = ty$p.desc;
-  if (/* tag */ typeof desc !== "object" && typeof desc !== "function") {
-    return;
-  }
   if (desc.TAG !== /* Tvar */ 0) {
-    return;
-  }
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
     return;
   }
   if (match.TAG !== /* Tvar */ 0) {
@@ -6859,9 +6815,6 @@ function free_vars(ty) {
       }
       ty$1.level = pivot_level - ty$1.level | 0;
       const row = ty$1.desc;
-      if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-        return iter_type_expr(loop, ty$1);
-      }
       switch (row.TAG) {
         case /* Tvar */ 0 :
           ret.contents = add$3(ty$1, ret.contents);
@@ -8193,7 +8146,7 @@ function extension(loc, attrs, a) {
 
 function force_poly(t) {
   const match = t.ptyp_desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Ptyp_poly */ 8) {
+  if (match.TAG === /* Ptyp_poly */ 8) {
     return t;
   }
   return poly(t.ptyp_loc, undefined, /* [] */ 0, t);
@@ -10641,9 +10594,6 @@ function newpersty(desc) {
 }
 
 function norm(d) {
-  if (/* tag */ typeof d !== "object" && typeof d !== "function") {
-    return d;
-  }
   switch (d.TAG) {
     case /* Tvar */ 0 :
       if (d._0 !== undefined) {
@@ -10672,19 +10622,15 @@ function typexp(s, ty) {
   const ty$1 = repr(ty);
   const desc = ty$1.desc;
   let exit = 0;
-  if (/* tag */ typeof desc !== "object" && typeof desc !== "function") {
-    exit = 1;
-  } else {
-    switch (desc.TAG) {
-      case /* Tsubst */ 7 :
-        return desc._0;
-      case /* Tvar */ 0 :
-      case /* Tunivar */ 9 :
-        exit = 2;
-        break;
-      default:
-        exit = 1;
-    }
+  switch (desc.TAG) {
+    case /* Tsubst */ 7 :
+      return desc._0;
+    case /* Tvar */ 0 :
+    case /* Tunivar */ 9 :
+      exit = 2;
+      break;
+    default:
+      exit = 1;
   }
   switch (exit) {
     case 1 :
@@ -10703,188 +10649,184 @@ function typexp(s, ty) {
       };
       let tmp;
       let exit$1 = 0;
-      if (/* tag */ typeof desc$1 !== "object" && typeof desc$1 !== "function") {
-        exit$1 = 3;
-      } else {
-        switch (desc$1.TAG) {
-          case /* Tconstr */ 3 :
-            tmp = {
-              TAG: /* Tconstr */ 3,
-              _0: type_path(s, desc$1._0),
-              _1: Stdlib__List.map((function (param) {
-                return typexp(s, param);
-              }), desc$1._1),
-              _2: {
-                contents: /* Mnil */ 0
-              }
-            };
-            break;
-          case /* Tobject */ 4 :
-            const match = desc$1._1.contents;
-            tmp = {
-              TAG: /* Tobject */ 4,
-              _0: typexp(s, desc$1._0),
-              _1: {
-                contents: match !== undefined ? [
-                    type_path(s, match[0]),
-                    Stdlib__List.map((function (param) {
-                      return typexp(s, param);
-                    }), match[1])
-                  ] : undefined
-              }
-            };
-            break;
-          case /* Tfield */ 5 :
-            const m = desc$1._0;
-            if (s === identity && ty$1.level < 100000000 && m === dummy_method) {
-              tmp = {
-                TAG: /* Tfield */ 5,
-                _0: m,
-                _1: desc$1._1,
-                _2: desc$1._2,
-                _3: typexp(s, desc$1._3)
-              };
-            } else if (Caml_obj.caml_equal(field_kind_repr(desc$1._1), /* Fabsent */ 1)) {
-              tmp = {
-                TAG: /* Tlink */ 6,
-                _0: typexp(s, desc$1._3)
-              };
-            } else {
-              exit$1 = 3;
+      switch (desc$1.TAG) {
+        case /* Tconstr */ 3 :
+          tmp = {
+            TAG: /* Tconstr */ 3,
+            _0: type_path(s, desc$1._0),
+            _1: Stdlib__List.map((function (param) {
+              return typexp(s, param);
+            }), desc$1._1),
+            _2: {
+              contents: /* Mnil */ 0
             }
-            break;
-          case /* Tvariant */ 8 :
-            const row = row_repr_aux(/* [] */ 0, desc$1._0);
-            const more = repr(row.row_more);
-            const match$1 = more.desc;
-            let exit$2 = 0;
-            if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tsubst */ 7) {
-              exit$2 = 4;
-            } else {
-              const match$2 = match$1._0.desc;
-              if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" || match$2.TAG !== /* Ttuple */ 2) {
-                exit$2 = 4;
-              } else {
-                const match$3 = match$2._0;
-                if (match$3) {
-                  const match$4 = match$3.tl;
-                  if (match$4 && !match$4.tl) {
-                    const ty2 = match$4.hd;
-                    ty$1.desc = {
-                      TAG: /* Tsubst */ 7,
-                      _0: ty2
-                    };
-                    tmp = {
-                      TAG: /* Tlink */ 6,
-                      _0: ty2
-                    };
-                  } else {
-                    exit$2 = 4;
-                  }
+          };
+          break;
+        case /* Tobject */ 4 :
+          const match = desc$1._1.contents;
+          tmp = {
+            TAG: /* Tobject */ 4,
+            _0: typexp(s, desc$1._0),
+            _1: {
+              contents: match !== undefined ? [
+                  type_path(s, match[0]),
+                  Stdlib__List.map((function (param) {
+                    return typexp(s, param);
+                  }), match[1])
+                ] : undefined
+            }
+          };
+          break;
+        case /* Tfield */ 5 :
+          const m = desc$1._0;
+          if (s === identity && ty$1.level < 100000000 && m === dummy_method) {
+            tmp = {
+              TAG: /* Tfield */ 5,
+              _0: m,
+              _1: desc$1._1,
+              _2: desc$1._2,
+              _3: typexp(s, desc$1._3)
+            };
+          } else if (Caml_obj.caml_equal(field_kind_repr(desc$1._1), /* Fabsent */ 1)) {
+            tmp = {
+              TAG: /* Tlink */ 6,
+              _0: typexp(s, desc$1._3)
+            };
+          } else {
+            exit$1 = 3;
+          }
+          break;
+        case /* Tvariant */ 8 :
+          const row = row_repr_aux(/* [] */ 0, desc$1._0);
+          const more = repr(row.row_more);
+          const match$1 = more.desc;
+          let exit$2 = 0;
+          if (match$1.TAG === /* Tsubst */ 7) {
+            const match$2 = match$1._0.desc;
+            if (match$2.TAG === /* Ttuple */ 2) {
+              const match$3 = match$2._0;
+              if (match$3) {
+                const match$4 = match$3.tl;
+                if (match$4 && !match$4.tl) {
+                  const ty2 = match$4.hd;
+                  ty$1.desc = {
+                    TAG: /* Tsubst */ 7,
+                    _0: ty2
+                  };
+                  tmp = {
+                    TAG: /* Tlink */ 6,
+                    _0: ty2
+                  };
                 } else {
                   exit$2 = 4;
                 }
-              }
-            }
-            if (exit$2 === 4) {
-              let dup = true;
-              if (!s.for_saving) {
-                let tmp$1 = true;
-                if (more.level !== 100000000) {
-                  let tmp$2 = true;
-                  if (!static_row(row)) {
-                    const match$5 = more.desc;
-                    let tmp$3;
-                    tmp$3 = /* tag */ typeof match$5 !== "object" && typeof match$5 !== "function" || match$5.TAG !== /* Tconstr */ 3 ? false : true;
-                    tmp$2 = tmp$3;
-                  }
-                  tmp$1 = tmp$2;
-                }
-                dup = tmp$1;
-              }
-              const ty$2 = more.desc;
-              let more$p;
-              let exit$3 = 0;
-              if (/* tag */ typeof ty$2 !== "object" && typeof ty$2 !== "function") {
-                more$p = typexp(s, more);
               } else {
-                switch (ty$2.TAG) {
-                  case /* Tconstr */ 3 :
-                    more$p = typexp(s, more);
-                    break;
-                  case /* Tsubst */ 7 :
-                    more$p = ty$2._0;
-                    break;
-                  case /* Tvar */ 0 :
-                  case /* Tunivar */ 9 :
-                    exit$3 = 5;
-                    break;
-                  default:
-                    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                        MEL_EXN_ID: "Assert_failure",
-                        _1: [
-                          "jscomp/test/ocaml_typedtree_test.ml",
-                          9179,
-                          23
-                        ]
-                      });
-                }
+                exit$2 = 4;
               }
-              if (exit$3 === 5) {
-                save_desc(more, more.desc);
-                more$p = s.for_saving ? newpersty(norm(more.desc)) : (
-                    dup && is_Tvar(more) ? newty2(100000000, more.desc) : more
-                  );
-              }
-              more.desc = {
-                TAG: /* Tsubst */ 7,
-                _0: newty2(100000000, {
-                  TAG: /* Ttuple */ 2,
-                  _0: {
-                    hd: more$p,
-                    tl: {
-                      hd: ty$p,
-                      tl: /* [] */ 0
-                    }
-                  }
-                })
-              };
-              const row$1 = copy_row((function (param) {
-                return typexp(s, param);
-              }), true, row, !dup, more$p);
-              const match$6 = row$1.row_name;
-              tmp = match$6 !== undefined ? ({
-                  TAG: /* Tvariant */ 8,
-                  _0: {
-                    row_fields: row$1.row_fields,
-                    row_more: row$1.row_more,
-                    row_bound: row$1.row_bound,
-                    row_closed: row$1.row_closed,
-                    row_fixed: row$1.row_fixed,
-                    row_name: [
-                      type_path(s, match$6[0]),
-                      match$6[1]
-                    ]
-                  }
-                }) : ({
-                  TAG: /* Tvariant */ 8,
-                  _0: row$1
-                });
+            } else {
+              exit$2 = 4;
             }
-            break;
-          case /* Tpackage */ 11 :
-            tmp = {
-              TAG: /* Tpackage */ 11,
-              _0: modtype_path(s, desc$1._0),
-              _1: desc$1._1,
-              _2: Stdlib__List.map((function (param) {
-                return typexp(s, param);
-              }), desc$1._2)
+          } else {
+            exit$2 = 4;
+          }
+          if (exit$2 === 4) {
+            let dup = true;
+            if (!s.for_saving) {
+              let tmp$1 = true;
+              if (more.level !== 100000000) {
+                let tmp$2 = true;
+                if (!static_row(row)) {
+                  const match$5 = more.desc;
+                  let tmp$3;
+                  tmp$3 = match$5.TAG === /* Tconstr */ 3;
+                  tmp$2 = tmp$3;
+                }
+                tmp$1 = tmp$2;
+              }
+              dup = tmp$1;
+            }
+            const ty$2 = more.desc;
+            let more$p;
+            let exit$3 = 0;
+            if (/* tag */ typeof ty$2 !== "object" && typeof ty$2 !== "function") {
+              more$p = typexp(s, more);
+            } else {
+              switch (ty$2.TAG) {
+                case /* Tconstr */ 3 :
+                  more$p = typexp(s, more);
+                  break;
+                case /* Tsubst */ 7 :
+                  more$p = ty$2._0;
+                  break;
+                case /* Tvar */ 0 :
+                case /* Tunivar */ 9 :
+                  exit$3 = 5;
+                  break;
+                default:
+                  throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+                      MEL_EXN_ID: "Assert_failure",
+                      _1: [
+                        "jscomp/test/ocaml_typedtree_test.ml",
+                        9179,
+                        23
+                      ]
+                    });
+              }
+            }
+            if (exit$3 === 5) {
+              save_desc(more, more.desc);
+              more$p = s.for_saving ? newpersty(norm(more.desc)) : (
+                  dup && is_Tvar(more) ? newty2(100000000, more.desc) : more
+                );
+            }
+            more.desc = {
+              TAG: /* Tsubst */ 7,
+              _0: newty2(100000000, {
+                TAG: /* Ttuple */ 2,
+                _0: {
+                  hd: more$p,
+                  tl: {
+                    hd: ty$p,
+                    tl: /* [] */ 0
+                  }
+                }
+              })
             };
-            break;
-          default:
-            exit$1 = 3;
-        }
+            const row$1 = copy_row((function (param) {
+              return typexp(s, param);
+            }), true, row, !dup, more$p);
+            const match$6 = row$1.row_name;
+            tmp = match$6 !== undefined ? ({
+                TAG: /* Tvariant */ 8,
+                _0: {
+                  row_fields: row$1.row_fields,
+                  row_more: row$1.row_more,
+                  row_bound: row$1.row_bound,
+                  row_closed: row$1.row_closed,
+                  row_fixed: row$1.row_fixed,
+                  row_name: [
+                    type_path(s, match$6[0]),
+                    match$6[1]
+                  ]
+                }
+              }) : ({
+                TAG: /* Tvariant */ 8,
+                _0: row$1
+              });
+          }
+          break;
+        case /* Tpackage */ 11 :
+          tmp = {
+            TAG: /* Tpackage */ 11,
+            _0: modtype_path(s, desc$1._0),
+            _1: desc$1._1,
+            _2: Stdlib__List.map((function (param) {
+              return typexp(s, param);
+            }), desc$1._2)
+          };
+          break;
+        default:
+          exit$1 = 3;
       }
       if (exit$1 === 3) {
         tmp = copy_type_desc(undefined, (function (param) {
@@ -12823,16 +12765,6 @@ function mark_type_path(env, path) {
 function ty_path(t) {
   const match = repr(t);
   const match$1 = match.desc;
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          10564,
-          9
-        ]
-      });
-  }
   if (match$1.TAG === /* Tconstr */ 3) {
     return match$1._0;
   }
@@ -13266,11 +13198,7 @@ function add_gadt_instance_level(lv, env) {
 
 function is_Tlink(param) {
   const match = param.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tlink */ 6) {
-    return false;
-  } else {
-    return true;
-  }
+  return match.TAG === /* Tlink */ 6;
 }
 
 function gadt_instance_level(env, t) {
@@ -13346,11 +13274,10 @@ function add_gadt_instance_chain(env, lv, t) {
     }
     set_typeset(r, add$3(t$1, r.contents));
     const match = t$1.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tconstr */ 3) {
-      return;
-    } else {
+    if (match.TAG === /* Tconstr */ 3) {
       return may(add_instance, find_expans(/* Private */ 0, match._0, match._2.contents));
     }
+    
   };
   add_instance(t);
 }
@@ -13393,9 +13320,7 @@ function scrape_alias(env, path, mty) {
 
 function constructors_of_type(ty_path, decl) {
   const cstrs = decl.type_kind;
-  if (/* tag */ typeof cstrs !== "object" && typeof cstrs !== "function" || cstrs.TAG !== /* Type_variant */ 1) {
-    return /* [] */ 0;
-  } else {
+  if (cstrs.TAG === /* Type_variant */ 1) {
     let cstrs$1 = cstrs._0;
     let ty_res = newty2(100000000, {
       TAG: /* Tconstr */ 3,
@@ -13614,14 +13539,14 @@ function constructors_of_type(ty_path, decl) {
         tl: /* [] */ 0
       }
     };
+  } else {
+    return /* [] */ 0;
   }
 }
 
 function labels_of_type(ty_path, decl) {
   const match = decl.type_kind;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Type_record */ 0) {
-    return /* [] */ 0;
-  } else {
+  if (match.TAG === /* Type_record */ 0) {
     let ty_res = newty2(100000000, {
       TAG: /* Tconstr */ 3,
       _0: ty_path,
@@ -13666,6 +13591,8 @@ function labels_of_type(ty_path, decl) {
       };
     };
     return describe_labels(0, lbls);
+  } else {
+    return /* [] */ 0;
   }
 }
 
@@ -13688,7 +13615,7 @@ function prefix_idents(root, pos, sub, param) {
       };
       const match$1 = match._1.val_kind;
       let nextpos;
-      nextpos = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Val_prim */ 0 ? pos + 1 | 0 : pos;
+      nextpos = match$1.TAG === /* Val_prim */ 0 ? pos : pos + 1 | 0;
       const match$2 = prefix_idents(root, nextpos, sub, param.tl);
       return [
         {
@@ -14066,10 +13993,10 @@ function components_of_module_maker(param) {
               pos.contents
             ], c.comp_values);
             const match = decl.val_kind;
-            if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Val_prim */ 0) {
-              pos.contents = pos.contents + 1 | 0;
+            if (match.TAG === /* Val_prim */ 0) {
               return;
             } else {
+              pos.contents = pos.contents + 1 | 0;
               return;
             }
           case /* Sig_type */ 1 :
@@ -23263,132 +23190,126 @@ function directive_parse(token_with_comments, lexbuf) {
             return true;
           }
           let exit$1 = 0;
-          if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function" || lhs.TAG !== /* Dir_string */ 3) {
-            exit$1 = 2;
-          } else {
+          if (lhs.TAG === /* Dir_string */ 3) {
             const curr_loc = curr(lexbuf);
             const rhs = value_of_token(curr_loc, token());
             let exit$2 = 0;
-            if (/* tag */ typeof rhs !== "object" && typeof rhs !== "function") {
-              exit$2 = 3;
-            } else {
-              if (rhs.TAG === /* Dir_string */ 3) {
-                let lhs$1 = lhs._0;
-                let str = rhs._0;
-                const last_index = str.length - 1 | 0;
-                if (last_index < 0) {
-                  throw new Caml_js_exceptions.MelangeError($$Error$4, {
-                      MEL_EXN_ID: $$Error$4,
-                      _1: {
-                        TAG: /* Illegal_semver */ 6,
-                        _0: str
-                      },
-                      _2: curr_loc
-                    });
-                }
-                const v = str.charCodeAt(0);
-                let match;
-                let exit$3 = 0;
-                if (v !== 94) {
-                  if (v >= 63) {
-                    if (v !== 126) {
-                      exit$3 = 1;
-                    } else {
-                      match = [
-                        "Approximate",
-                        semantic_version_parse(str, 1, last_index)
-                      ];
-                    }
-                  } else if (v >= 60) {
-                    switch (v) {
-                      case 60 :
-                        if (last_index === 0) {
-                          throw new Caml_js_exceptions.MelangeError($$Error$4, {
-                              MEL_EXN_ID: $$Error$4,
-                              _1: {
-                                TAG: /* Illegal_semver */ 6,
-                                _0: str
-                              },
-                              _2: curr_loc
-                            });
-                        }
-                        match = str[1] === "=" ? [
-                            "Le",
-                            semantic_version_parse(str, 2, last_index)
-                          ] : [
-                            "Lt",
-                            semantic_version_parse(str, 1, last_index)
-                          ];
-                        break;
-                      case 61 :
-                        exit$3 = 1;
-                        break;
-                      case 62 :
-                        if (last_index === 0) {
-                          throw new Caml_js_exceptions.MelangeError($$Error$4, {
-                              MEL_EXN_ID: $$Error$4,
-                              _1: {
-                                TAG: /* Illegal_semver */ 6,
-                                _0: str
-                              },
-                              _2: curr_loc
-                            });
-                        }
-                        match = str[1] === "=" ? [
-                            "Ge",
-                            semantic_version_parse(str, 2, last_index)
-                          ] : [
-                            "Gt",
-                            semantic_version_parse(str, 1, last_index)
-                          ];
-                        break;
-                    }
-                  } else {
+            if (rhs.TAG === /* Dir_string */ 3) {
+              let lhs$1 = lhs._0;
+              let str = rhs._0;
+              const last_index = str.length - 1 | 0;
+              if (last_index < 0) {
+                throw new Caml_js_exceptions.MelangeError($$Error$4, {
+                    MEL_EXN_ID: $$Error$4,
+                    _1: {
+                      TAG: /* Illegal_semver */ 6,
+                      _0: str
+                    },
+                    _2: curr_loc
+                  });
+              }
+              const v = str.charCodeAt(0);
+              let match;
+              let exit$3 = 0;
+              if (v !== 94) {
+                if (v >= 63) {
+                  if (v !== 126) {
                     exit$3 = 1;
+                  } else {
+                    match = [
+                      "Approximate",
+                      semantic_version_parse(str, 1, last_index)
+                    ];
+                  }
+                } else if (v >= 60) {
+                  switch (v) {
+                    case 60 :
+                      if (last_index === 0) {
+                        throw new Caml_js_exceptions.MelangeError($$Error$4, {
+                            MEL_EXN_ID: $$Error$4,
+                            _1: {
+                              TAG: /* Illegal_semver */ 6,
+                              _0: str
+                            },
+                            _2: curr_loc
+                          });
+                      }
+                      match = str[1] === "=" ? [
+                          "Le",
+                          semantic_version_parse(str, 2, last_index)
+                        ] : [
+                          "Lt",
+                          semantic_version_parse(str, 1, last_index)
+                        ];
+                      break;
+                    case 61 :
+                      exit$3 = 1;
+                      break;
+                    case 62 :
+                      if (last_index === 0) {
+                        throw new Caml_js_exceptions.MelangeError($$Error$4, {
+                            MEL_EXN_ID: $$Error$4,
+                            _1: {
+                              TAG: /* Illegal_semver */ 6,
+                              _0: str
+                            },
+                            _2: curr_loc
+                          });
+                      }
+                      match = str[1] === "=" ? [
+                          "Ge",
+                          semantic_version_parse(str, 2, last_index)
+                        ] : [
+                          "Gt",
+                          semantic_version_parse(str, 1, last_index)
+                        ];
+                      break;
                   }
                 } else {
-                  match = [
-                    "Compatible",
-                    semantic_version_parse(str, 1, last_index)
-                  ];
+                  exit$3 = 1;
                 }
-                if (exit$3 === 1) {
-                  match = [
-                    "Exact",
-                    semantic_version_parse(str, 0, last_index)
-                  ];
-                }
-                const version = match[1][0];
-                const major = version[0];
-                const pred = match[0];
-                const match$1 = semantic_version_parse(lhs$1, 0, lhs$1.length - 1 | 0);
-                const lversion = match$1[0];
-                if (pred === "Ge") {
-                  return Caml_obj.caml_greaterequal(lversion, version);
-                }
-                if (pred === "Gt") {
-                  return Caml_obj.caml_greaterthan(lversion, version);
-                }
-                if (pred === "Le") {
-                  return Caml_obj.caml_lessequal(lversion, version);
-                }
-                if (pred === "Lt") {
-                  return Caml_obj.caml_lessthan(lversion, version);
-                }
-                if (pred === "Exact") {
-                  return Caml_obj.caml_equal(lversion, version);
-                }
-                const l_major = lversion[0];
-                if (pred === "Compatible") {
-                  return major === l_major;
-                } else if (major === l_major) {
-                  return version[1] === lversion[1];
-                } else {
-                  return false;
-                }
+              } else {
+                match = [
+                  "Compatible",
+                  semantic_version_parse(str, 1, last_index)
+                ];
               }
-              exit$2 = 3;
+              if (exit$3 === 1) {
+                match = [
+                  "Exact",
+                  semantic_version_parse(str, 0, last_index)
+                ];
+              }
+              const version = match[1][0];
+              const major = version[0];
+              const pred = match[0];
+              const match$1 = semantic_version_parse(lhs$1, 0, lhs$1.length - 1 | 0);
+              const lversion = match$1[0];
+              if (pred === "Ge") {
+                return Caml_obj.caml_greaterequal(lversion, version);
+              }
+              if (pred === "Gt") {
+                return Caml_obj.caml_greaterthan(lversion, version);
+              }
+              if (pred === "Le") {
+                return Caml_obj.caml_lessequal(lversion, version);
+              }
+              if (pred === "Lt") {
+                return Caml_obj.caml_lessthan(lversion, version);
+              }
+              if (pred === "Exact") {
+                return Caml_obj.caml_equal(lversion, version);
+              }
+              const l_major = lversion[0];
+              if (pred === "Compatible") {
+                return major === l_major;
+              } else if (major === l_major) {
+                return version[1] === lversion[1];
+              } else {
+                return false;
+              }
             }
+            exit$2 = 3;
             if (exit$2 === 3) {
               throw new Caml_js_exceptions.MelangeError($$Error$4, {
                   MEL_EXN_ID: $$Error$4,
@@ -23401,6 +23322,8 @@ function directive_parse(token_with_comments, lexbuf) {
                 });
             }
             
+          } else {
+            exit$1 = 2;
           }
           if (exit$1 === 2) {
             throw new Caml_js_exceptions.MelangeError($$Error$4, {
@@ -23556,13 +23479,6 @@ function directive_parse(token_with_comments, lexbuf) {
           }
           const t = token();
           const loc = curr(lexbuf);
-          if (/* tag */ typeof t !== "object" && typeof t !== "function") {
-            throw new Caml_js_exceptions.MelangeError($$Error$4, {
-                MEL_EXN_ID: $$Error$4,
-                _1: /* Unexpected_token_in_conditional */ 4,
-                _2: loc
-              });
-          }
           if (t.TAG === /* UIDENT */ 17) {
             const s = t._0;
             if (calc) {
@@ -23600,7 +23516,7 @@ function directive_parse(token_with_comments, lexbuf) {
           const value_v = query(curr_loc, curr_token._0);
           return token_op(calc, (function (e) {
             push(e);
-            if (!/* tag */ (typeof value_v !== "object" && typeof value_v !== "function") && value_v.TAG === /* Dir_bool */ 0) {
+            if (value_v.TAG === /* Dir_bool */ 0) {
               return value_v._0;
             }
             const ty = type_of_directive(value_v);
@@ -23682,10 +23598,10 @@ function directive_parse(token_with_comments, lexbuf) {
 }
 
 function is_elif(i) {
-  if (/* tag */ typeof i !== "object" && typeof i !== "function" || !(i.TAG === /* LIDENT */ 11 && i._0 === "elif")) {
-    return false;
+  if (i.TAG === /* LIDENT */ 11) {
+    return i._0 === "elif";
   } else {
-    return true;
+    return false;
   }
 }
 
@@ -25742,11 +25658,7 @@ function wrap$1(parsing_fun, lexbuf) {
   catch (raw_err){
     const err = Caml_js_exceptions.internalToOCamlException(raw_err);
     if (err.MEL_EXN_ID === $$Error$4) {
-      let tmp = err._1;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-        throw raw_err;
-      }
-      if (tmp.TAG === /* Illegal_character */ 0) {
+      if (err._1.TAG === /* Illegal_character */ 0) {
         if (input_name.contents === "//toplevel//") {
           skip_phrase(lexbuf);
           throw raw_err;
@@ -25754,18 +25666,16 @@ function wrap$1(parsing_fun, lexbuf) {
         throw raw_err;
       }
       throw raw_err;
-    } else {
-      if (err.MEL_EXN_ID === $$Error$3) {
-        if (input_name.contents === "//toplevel//") {
-          maybe_skip_phrase(lexbuf);
-          throw raw_err;
-        }
+    }
+    if (err.MEL_EXN_ID === $$Error$3) {
+      if (input_name.contents === "//toplevel//") {
+        maybe_skip_phrase(lexbuf);
         throw raw_err;
       }
-      if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
-        throw raw_err;
-      }
-      
+      throw raw_err;
+    }
+    if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
+      throw raw_err;
     }
     const loc = curr(lexbuf);
     if (input_name.contents === "//toplevel//") {
@@ -25782,9 +25692,6 @@ function wrap$1(parsing_fun, lexbuf) {
 }
 
 function iter_pattern_desc(f, patl) {
-  if (/* tag */ typeof patl !== "object" && typeof patl !== "function") {
-    return;
-  }
   switch (patl.TAG) {
     case /* Tpat_construct */ 4 :
       return Stdlib__List.iter(f, patl._2);
@@ -25809,9 +25716,6 @@ function iter_pattern_desc(f, patl) {
 }
 
 function map_pattern_desc(f, d) {
-  if (/* tag */ typeof d !== "object" && typeof d !== "function") {
-    return d;
-  }
   switch (d.TAG) {
     case /* Tpat_alias */ 1 :
       return {
@@ -25886,9 +25790,6 @@ function bound_idents(_pat) {
   while (true) {
     const pat = _pat;
     const d = pat.pat_desc;
-    if (/* tag */ typeof d !== "object" && typeof d !== "function") {
-      return iter_pattern_desc(bound_idents, d);
-    }
     switch (d.TAG) {
       case /* Tpat_var */ 0 :
         idents.contents = {
@@ -25944,58 +25845,56 @@ function let_bound_idents(pat) {
 
 function alpha_pat(env, p) {
   const d = p.pat_desc;
-  if (!/* tag */ (typeof d !== "object" && typeof d !== "function")) {
-    switch (d.TAG) {
-      case /* Tpat_var */ 0 :
-        let tmp;
-        try {
-          tmp = {
-            TAG: /* Tpat_var */ 0,
-            _0: Stdlib__List.assoc(d._0, env),
-            _1: d._1
-          };
+  switch (d.TAG) {
+    case /* Tpat_var */ 0 :
+      let tmp;
+      try {
+        tmp = {
+          TAG: /* Tpat_var */ 0,
+          _0: Stdlib__List.assoc(d._0, env),
+          _1: d._1
+        };
+      }
+      catch (raw_exn){
+        const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+        if (exn.MEL_EXN_ID === Stdlib.Not_found) {
+          tmp = /* Tpat_any */ 0;
+        } else {
+          throw raw_exn;
         }
-        catch (raw_exn){
-          const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-          if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-            tmp = /* Tpat_any */ 0;
-          } else {
-            throw raw_exn;
-          }
-        }
+      }
+      return {
+        pat_desc: tmp,
+        pat_loc: p.pat_loc,
+        pat_extra: p.pat_extra,
+        pat_type: p.pat_type,
+        pat_env: p.pat_env,
+        pat_attributes: p.pat_attributes
+      };
+    case /* Tpat_alias */ 1 :
+      const new_p = alpha_pat(env, d._0);
+      try {
         return {
-          pat_desc: tmp,
+          pat_desc: {
+            TAG: /* Tpat_alias */ 1,
+            _0: new_p,
+            _1: Stdlib__List.assoc(d._1, env),
+            _2: d._2
+          },
           pat_loc: p.pat_loc,
           pat_extra: p.pat_extra,
           pat_type: p.pat_type,
           pat_env: p.pat_env,
           pat_attributes: p.pat_attributes
         };
-      case /* Tpat_alias */ 1 :
-        const new_p = alpha_pat(env, d._0);
-        try {
-          return {
-            pat_desc: {
-              TAG: /* Tpat_alias */ 1,
-              _0: new_p,
-              _1: Stdlib__List.assoc(d._1, env),
-              _2: d._2
-            },
-            pat_loc: p.pat_loc,
-            pat_extra: p.pat_extra,
-            pat_type: p.pat_type,
-            pat_env: p.pat_env,
-            pat_attributes: p.pat_attributes
-          };
+      }
+      catch (raw_exn$1){
+        const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
+        if (exn$1.MEL_EXN_ID === Stdlib.Not_found) {
+          return new_p;
         }
-        catch (raw_exn$1){
-          const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
-          if (exn$1.MEL_EXN_ID === Stdlib.Not_found) {
-            return new_p;
-          }
-          throw raw_exn$1;
-        }
-    }
+        throw raw_exn$1;
+      }
   }
   return {
     pat_desc: map_pattern_desc((function (param) {
@@ -26614,79 +26513,75 @@ function TypedtreeMap_MakeMap(funarg) {
     const pat$1 = Curry._1(funarg.enter_pattern, pat);
     const list = pat$1.pat_desc;
     let pat_desc;
-    if (/* tag */ typeof list !== "object" && typeof list !== "function") {
-      pat_desc = pat$1.pat_desc;
-    } else {
-      switch (list.TAG) {
-        case /* Tpat_alias */ 1 :
-          const pat1 = map_pattern(list._0);
-          pat_desc = {
-            TAG: /* Tpat_alias */ 1,
-            _0: pat1,
-            _1: list._1,
-            _2: list._2
-          };
-          break;
-        case /* Tpat_tuple */ 3 :
-          pat_desc = {
-            TAG: /* Tpat_tuple */ 3,
-            _0: Stdlib__List.map(map_pattern, list._0)
-          };
-          break;
-        case /* Tpat_construct */ 4 :
-          pat_desc = {
-            TAG: /* Tpat_construct */ 4,
-            _0: list._0,
-            _1: list._1,
-            _2: Stdlib__List.map(map_pattern, list._2)
-          };
-          break;
-        case /* Tpat_variant */ 5 :
-          const pato = list._1;
-          const pato$1 = pato !== undefined ? map_pattern(pato) : pato;
-          pat_desc = {
-            TAG: /* Tpat_variant */ 5,
-            _0: list._0,
-            _1: pato$1,
-            _2: list._2
-          };
-          break;
-        case /* Tpat_record */ 6 :
-          pat_desc = {
-            TAG: /* Tpat_record */ 6,
-            _0: Stdlib__List.map((function (param) {
-              return [
-                param[0],
-                param[1],
-                map_pattern(param[2])
-              ];
-            }), list._0),
-            _1: list._1
-          };
-          break;
-        case /* Tpat_array */ 7 :
-          pat_desc = {
-            TAG: /* Tpat_array */ 7,
-            _0: Stdlib__List.map(map_pattern, list._0)
-          };
-          break;
-        case /* Tpat_or */ 8 :
-          pat_desc = {
-            TAG: /* Tpat_or */ 8,
-            _0: map_pattern(list._0),
-            _1: map_pattern(list._1),
-            _2: list._2
-          };
-          break;
-        case /* Tpat_lazy */ 9 :
-          pat_desc = {
-            TAG: /* Tpat_lazy */ 9,
-            _0: map_pattern(list._0)
-          };
-          break;
-        default:
-          pat_desc = pat$1.pat_desc;
-      }
+    switch (list.TAG) {
+      case /* Tpat_alias */ 1 :
+        const pat1 = map_pattern(list._0);
+        pat_desc = {
+          TAG: /* Tpat_alias */ 1,
+          _0: pat1,
+          _1: list._1,
+          _2: list._2
+        };
+        break;
+      case /* Tpat_tuple */ 3 :
+        pat_desc = {
+          TAG: /* Tpat_tuple */ 3,
+          _0: Stdlib__List.map(map_pattern, list._0)
+        };
+        break;
+      case /* Tpat_construct */ 4 :
+        pat_desc = {
+          TAG: /* Tpat_construct */ 4,
+          _0: list._0,
+          _1: list._1,
+          _2: Stdlib__List.map(map_pattern, list._2)
+        };
+        break;
+      case /* Tpat_variant */ 5 :
+        const pato = list._1;
+        const pato$1 = pato !== undefined ? map_pattern(pato) : pato;
+        pat_desc = {
+          TAG: /* Tpat_variant */ 5,
+          _0: list._0,
+          _1: pato$1,
+          _2: list._2
+        };
+        break;
+      case /* Tpat_record */ 6 :
+        pat_desc = {
+          TAG: /* Tpat_record */ 6,
+          _0: Stdlib__List.map((function (param) {
+            return [
+              param[0],
+              param[1],
+              map_pattern(param[2])
+            ];
+          }), list._0),
+          _1: list._1
+        };
+        break;
+      case /* Tpat_array */ 7 :
+        pat_desc = {
+          TAG: /* Tpat_array */ 7,
+          _0: Stdlib__List.map(map_pattern, list._0)
+        };
+        break;
+      case /* Tpat_or */ 8 :
+        pat_desc = {
+          TAG: /* Tpat_or */ 8,
+          _0: map_pattern(list._0),
+          _1: map_pattern(list._1),
+          _2: list._2
+        };
+        break;
+      case /* Tpat_lazy */ 9 :
+        pat_desc = {
+          TAG: /* Tpat_lazy */ 9,
+          _0: map_pattern(list._0)
+        };
+        break;
+      default:
+        pat_desc = pat$1.pat_desc;
     }
     const pat_extra = Stdlib__List.map(map_pat_extra, pat$1.pat_extra);
     return Curry._1(funarg.leave_pattern, {
@@ -28305,16 +28200,6 @@ function is_datatype(decl) {
 
 function object_fields(ty) {
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          30296,
-          27
-        ]
-      });
-  }
   if (match.TAG === /* Tobject */ 4) {
     return match._0;
   }
@@ -28335,12 +28220,6 @@ function flatten_fields(ty) {
       const l = _l;
       const ty$1 = repr(ty);
       const match = ty$1.desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return [
-          l,
-          ty$1
-        ];
-      }
       if (match.TAG !== /* Tfield */ 5) {
         return [
           l,
@@ -28472,9 +28351,6 @@ function object_row(_ty) {
     const ty = _ty;
     const ty$1 = repr(ty);
     const match = ty$1.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return ty$1;
-    }
     switch (match.TAG) {
       case /* Tobject */ 4 :
         _ty = match._0;
@@ -28490,9 +28366,6 @@ function object_row(_ty) {
 
 function opened_object(ty) {
   const match = object_row(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return false;
-  }
   switch (match.TAG) {
     case /* Tvar */ 0 :
     case /* Tconstr */ 3 :
@@ -28505,41 +28378,17 @@ function opened_object(ty) {
 
 function concrete_object(ty) {
   const match = object_row(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tvar */ 0) {
-    return true;
-  } else {
-    return false;
-  }
+  return match.TAG !== /* Tvar */ 0;
 }
 
 function close_object(ty) {
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          30363,
-          25
-        ]
-      });
-  }
   if (match.TAG === /* Tobject */ 4) {
     let _ty = match._0;
     while (true) {
       const ty$1 = _ty;
       const ty$2 = repr(ty$1);
       const match$1 = ty$2.desc;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "jscomp/test/ocaml_typedtree_test.ml",
-              30359,
-              30
-            ]
-          });
-      }
       switch (match$1.TAG) {
         case /* Tvar */ 0 :
           return link_type(ty$2, newty2(ty$2.level, /* Tnil */ 0));
@@ -28570,32 +28419,12 @@ function close_object(ty) {
 
 function row_variable(ty) {
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          30377,
-          23
-        ]
-      });
-  }
   if (match.TAG === /* Tobject */ 4) {
     let _ty = match._0;
     while (true) {
       const ty$1 = _ty;
       const ty$2 = repr(ty$1);
       const match$1 = ty$2.desc;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "jscomp/test/ocaml_typedtree_test.ml",
-              30373,
-              30
-            ]
-          });
-      }
       switch (match$1.TAG) {
         case /* Tvar */ 0 :
           return ty$2;
@@ -28626,16 +28455,6 @@ function row_variable(ty) {
 
 function set_object_name(id, rv, params, ty) {
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          30387,
-          6
-        ]
-      });
-  }
   if (match.TAG === /* Tobject */ 4) {
     return set_name(match._1, [
       {
@@ -28660,16 +28479,6 @@ function set_object_name(id, rv, params, ty) {
 
 function hide_private_methods(ty) {
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          30409,
-          6
-        ]
-      });
-  }
   if (match.TAG === /* Tobject */ 4) {
     match._1.contents = undefined;
     const match$1 = flatten_fields(match._0);
@@ -28857,9 +28666,6 @@ function closed_schema_rec(_ty) {
     const level = ty$1.level;
     ty$1.level = pivot_level - level | 0;
     const row = ty$1.desc;
-    if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-      return iter_type_expr(closed_schema_rec, ty$1);
-    }
     switch (row.TAG) {
       case /* Tvar */ 0 :
         if (level !== 100000000) {
@@ -28925,11 +28731,6 @@ function free_vars_rec(_real, _ty) {
     ty$1.level = pivot_level - ty$1.level | 0;
     const match = ty$1.desc;
     const match$1 = really_closed.contents;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return iter_type_expr((function (param) {
-        return free_vars_rec(true, param);
-      }), ty$1);
-    }
     switch (match.TAG) {
       case /* Tvar */ 0 :
         free_variables.contents = {
@@ -29175,7 +28976,7 @@ function iter_generalize(tyl, ty) {
   }
   set_level(ty$1, 100000000);
   const match = ty$1.desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Tconstr */ 3) {
+  if (match.TAG === /* Tconstr */ 3) {
     iter_abbrev((function (param) {
       return iter_generalize(tyl, param);
     }), match._2.contents);
@@ -29208,7 +29009,7 @@ function generalize_structure(var_level, ty) {
   if (ty$1.level > current_level.contents) {
     const match = ty$1.desc;
     let tmp$1;
-    tmp$1 = /* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tconstr */ 3 ? true : !is_object_type(match._0) && (match._2.contents = /* Mnil */ 0, true);
+    tmp$1 = match.TAG === /* Tconstr */ 3 ? !is_object_type(match._0) && (match._2.contents = /* Mnil */ 0, true) : true;
     tmp = tmp$1;
   }
   if (tmp) {
@@ -29233,9 +29034,6 @@ function generalize_spine(_ty) {
       return;
     }
     const match = ty$1.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return;
-    }
     switch (match.TAG) {
       case /* Tarrow */ 1 :
         set_level(ty$1, 100000000);
@@ -29342,58 +29140,98 @@ function update_level(env, level, _ty) {
         });
     }
     const row = ty$1.desc;
-    if (!/* tag */ (typeof row !== "object" && typeof row !== "function")) {
-      switch (row.TAG) {
-        case /* Tconstr */ 3 :
-          const p = row._0;
-          if (level < get_level(env, p)) {
-            try {
-              link_type(ty$1, Curry._2(forward_try_expand_once.contents, env, ty$1));
-              return update_level(env, level, ty$1);
-            }
-            catch (raw_exn){
-              const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-              if (exn.MEL_EXN_ID === Cannot_expand) {
-                if (level < get_level(env, p)) {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: {
-                        hd: [
-                          ty$1,
-                          newty2(level, {
-                            TAG: /* Tvar */ 0,
-                            _0: undefined
-                          })
-                        ],
-                        tl: /* [] */ 0
-                      }
-                    });
-                }
-                return iter_type_expr((function (param) {
-                  return update_level(env, level, param);
-                }), ty$1);
+    switch (row.TAG) {
+      case /* Tconstr */ 3 :
+        const p = row._0;
+        if (level < get_level(env, p)) {
+          try {
+            link_type(ty$1, Curry._2(forward_try_expand_once.contents, env, ty$1));
+            return update_level(env, level, ty$1);
+          }
+          catch (raw_exn){
+            const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+            if (exn.MEL_EXN_ID === Cannot_expand) {
+              if (level < get_level(env, p)) {
+                throw new Caml_js_exceptions.MelangeError(Unify, {
+                    MEL_EXN_ID: Unify,
+                    _1: {
+                      hd: [
+                        ty$1,
+                        newty2(level, {
+                          TAG: /* Tvar */ 0,
+                          _0: undefined
+                        })
+                      ],
+                      tl: /* [] */ 0
+                    }
+                  });
               }
-              throw raw_exn;
+              return iter_type_expr((function (param) {
+                return update_level(env, level, param);
+              }), ty$1);
             }
+            throw raw_exn;
           }
-          break;
-        case /* Tobject */ 4 :
-          const nm = row._1;
-          const match = nm.contents;
-          if (match !== undefined && level < get_level(env, match[0])) {
-            set_name(nm, undefined);
-            _ty = ty$1;
-            continue;
-          }
-          break;
-        case /* Tfield */ 5 :
-          const ty1 = row._2;
-          if (row._0 === dummy_method && repr(ty1).level > level) {
+        }
+        break;
+      case /* Tobject */ 4 :
+        const nm = row._1;
+        const match = nm.contents;
+        if (match !== undefined && level < get_level(env, match[0])) {
+          set_name(nm, undefined);
+          _ty = ty$1;
+          continue;
+        }
+        break;
+      case /* Tfield */ 5 :
+        const ty1 = row._2;
+        if (row._0 === dummy_method && repr(ty1).level > level) {
+          throw new Caml_js_exceptions.MelangeError(Unify, {
+              MEL_EXN_ID: Unify,
+              _1: {
+                hd: [
+                  ty1,
+                  newty2(level, {
+                    TAG: /* Tvar */ 0,
+                    _0: undefined
+                  })
+                ],
+                tl: /* [] */ 0
+              }
+            });
+        }
+        break;
+      case /* Tvariant */ 8 :
+        const row$1 = row_repr_aux(/* [] */ 0, row._0);
+        const match$1 = row$1.row_name;
+        if (match$1 !== undefined && level < get_level(env, match$1[0])) {
+          log_type(ty$1);
+          ty$1.desc = {
+            TAG: /* Tvariant */ 8,
+            _0: {
+              row_fields: row$1.row_fields,
+              row_more: row$1.row_more,
+              row_bound: row$1.row_bound,
+              row_closed: row$1.row_closed,
+              row_fixed: row$1.row_fixed,
+              row_name: undefined
+            }
+          };
+        }
+        set_level(ty$1, level);
+        return iter_type_expr((function (param) {
+          return update_level(env, level, param);
+        }), ty$1);
+      case /* Tpackage */ 11 :
+        const p$1 = row._0;
+        if (level < get_level(env, p$1)) {
+          const p$p = normalize_package_path(env, p$1);
+          if (same(p$1, p$p)) {
             throw new Caml_js_exceptions.MelangeError(Unify, {
                 MEL_EXN_ID: Unify,
                 _1: {
                   hd: [
-                    ty1,
+                    ty$1,
                     newty2(level, {
                       TAG: /* Tvar */ 0,
                       _0: undefined
@@ -29403,59 +29241,17 @@ function update_level(env, level, _ty) {
                 }
               });
           }
-          break;
-        case /* Tvariant */ 8 :
-          const row$1 = row_repr_aux(/* [] */ 0, row._0);
-          const match$1 = row$1.row_name;
-          if (match$1 !== undefined && level < get_level(env, match$1[0])) {
-            log_type(ty$1);
-            ty$1.desc = {
-              TAG: /* Tvariant */ 8,
-              _0: {
-                row_fields: row$1.row_fields,
-                row_more: row$1.row_more,
-                row_bound: row$1.row_bound,
-                row_closed: row$1.row_closed,
-                row_fixed: row$1.row_fixed,
-                row_name: undefined
-              }
-            };
-          }
-          set_level(ty$1, level);
-          return iter_type_expr((function (param) {
-            return update_level(env, level, param);
-          }), ty$1);
-        case /* Tpackage */ 11 :
-          const p$1 = row._0;
-          if (level < get_level(env, p$1)) {
-            const p$p = normalize_package_path(env, p$1);
-            if (same(p$1, p$p)) {
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: {
-                    hd: [
-                      ty$1,
-                      newty2(level, {
-                        TAG: /* Tvar */ 0,
-                        _0: undefined
-                      })
-                    ],
-                    tl: /* [] */ 0
-                  }
-                });
-            }
-            log_type(ty$1);
-            ty$1.desc = {
-              TAG: /* Tpackage */ 11,
-              _0: p$p,
-              _1: row._1,
-              _2: row._2
-            };
-            _ty = ty$1;
-            continue;
-          }
-          break;
-      }
+          log_type(ty$1);
+          ty$1.desc = {
+            TAG: /* Tpackage */ 11,
+            _0: p$p,
+            _1: row._1,
+            _2: row._2
+          };
+          _ty = ty$1;
+          continue;
+        }
+        break;
     }
     set_level(ty$1, level);
     return iter_type_expr((function (param) {
@@ -29486,11 +29282,6 @@ function generalize_expansive(env, var_level, _ty) {
     }
     set_level(ty$1, 100000000);
     const match = ty$1.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return iter_type_expr((function (param) {
-        return generalize_expansive(env, var_level, param);
-      }), ty$1);
-    }
     switch (match.TAG) {
       case /* Tarrow */ 1 :
         generalize_contravariant(env)(var_level, match._1);
@@ -29616,9 +29407,6 @@ function limited_generalize(ty0, ty) {
     set_level(ty, 100000000);
     Stdlib__List.iter(generalize_parents, Stdlib__Hashtbl.find(graph, idx)[1].contents);
     const row = ty.desc;
-    if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-      return;
-    }
     if (row.TAG !== /* Tvariant */ 8) {
       return;
     }
@@ -29678,7 +29466,7 @@ function compute_univars(ty) {
   const node_univars = TypeHash.create(17);
   const add_univar = function (univ, inv) {
     const match = inv.inv_type.desc;
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Tpoly */ 10 && Stdlib__List.memq(univ, Stdlib__List.map(repr, match._1))) {
+    if (match.TAG === /* Tpoly */ 10 && Stdlib__List.memq(univ, Stdlib__List.map(repr, match._1))) {
       return;
     }
     try {
@@ -29761,14 +29549,10 @@ function copy(env, partial, keep_names, ty) {
   const ty$1 = repr(ty);
   const ty$2 = ty$1.desc;
   let exit = 0;
-  if (/* tag */ typeof ty$2 !== "object" && typeof ty$2 !== "function") {
-    exit = 1;
-  } else {
-    if (ty$2.TAG === /* Tsubst */ 7) {
-      return ty$2._0;
-    }
-    exit = 1;
+  if (ty$2.TAG === /* Tsubst */ 7) {
+    return ty$2._0;
   }
+  exit = 1;
   if (exit === 1) {
     if (ty$1.level !== 100000000 && partial === undefined) {
       return ty$1;
@@ -29818,211 +29602,207 @@ function copy(env, partial, keep_names, ty) {
       _0: t
     };
     let tmp;
-    if (/* tag */ typeof desc !== "object" && typeof desc !== "function") {
-      tmp = copy_type_desc(keep_names, copy$1, desc);
-    } else {
-      switch (desc.TAG) {
-        case /* Tconstr */ 3 :
-          const tl = desc._1;
-          const p = desc._0;
-          const abbrevs = proper_abbrevs(p, tl, abbreviations.contents);
-          const ty$3 = find_repr(p, abbrevs.contents);
-          let exit$1 = 0;
-          if (ty$3 !== undefined && repr(ty$3) !== t) {
-            tmp = {
+    switch (desc.TAG) {
+      case /* Tconstr */ 3 :
+        const tl = desc._1;
+        const p = desc._0;
+        const abbrevs = proper_abbrevs(p, tl, abbreviations.contents);
+        const ty$3 = find_repr(p, abbrevs.contents);
+        let exit$1 = 0;
+        if (ty$3 !== undefined && repr(ty$3) !== t) {
+          tmp = {
+            TAG: /* Tlink */ 6,
+            _0: ty$3
+          };
+        } else {
+          exit$1 = 2;
+        }
+        if (exit$1 === 2) {
+          const abbrev = abbreviations.contents.contents;
+          let tmp$1;
+          tmp$1 = /* tag */ typeof abbrev !== "object" && typeof abbrev !== "function" || abbrev.TAG !== /* Mcons */ 0 ? abbrev : ({
+              TAG: /* Mlink */ 1,
+              _0: abbreviations.contents
+            });
+          tmp = {
+            TAG: /* Tconstr */ 3,
+            _0: p,
+            _1: Stdlib__List.map(copy$1, tl),
+            _2: {
+              contents: tmp$1
+            }
+          };
+        }
+        break;
+      case /* Tobject */ 4 :
+        tmp = partial !== undefined ? ({
+            TAG: /* Tobject */ 4,
+            _0: copy$1(desc._0),
+            _1: {
+              contents: undefined
+            }
+          }) : copy_type_desc(keep_names, copy$1, desc);
+        break;
+      case /* Tfield */ 5 :
+        const r = field_kind_repr(desc._1);
+        if (/* tag */ typeof r !== "object" && typeof r !== "function") {
+          tmp = r === /* Fpresent */ 0 ? copy_type_desc(undefined, copy$1, desc) : ({
               TAG: /* Tlink */ 6,
-              _0: ty$3
-            };
-          } else {
-            exit$1 = 2;
-          }
-          if (exit$1 === 2) {
-            const abbrev = abbreviations.contents.contents;
-            let tmp$1;
-            tmp$1 = /* tag */ typeof abbrev !== "object" && typeof abbrev !== "function" || abbrev.TAG !== /* Mcons */ 0 ? abbrev : ({
-                TAG: /* Mlink */ 1,
-                _0: abbreviations.contents
-              });
-            tmp = {
-              TAG: /* Tconstr */ 3,
-              _0: p,
-              _1: Stdlib__List.map(copy$1, tl),
-              _2: {
-                contents: tmp$1
-              }
-            };
-          }
-          break;
-        case /* Tobject */ 4 :
-          tmp = partial !== undefined ? ({
-              TAG: /* Tobject */ 4,
-              _0: copy$1(desc._0),
-              _1: {
-                contents: undefined
-              }
-            }) : copy_type_desc(keep_names, copy$1, desc);
-          break;
-        case /* Tfield */ 5 :
-          const r = field_kind_repr(desc._1);
-          if (/* tag */ typeof r !== "object" && typeof r !== "function") {
-            tmp = r === /* Fpresent */ 0 ? copy_type_desc(undefined, copy$1, desc) : ({
-                TAG: /* Tlink */ 6,
-                _0: copy$1(desc._3)
-              });
-          } else {
-            dup_kind(r._0);
-            tmp = copy_type_desc(undefined, copy$1, desc);
-          }
-          break;
-        case /* Tvariant */ 8 :
-          const row = row_repr_aux(/* [] */ 0, desc._0);
-          const more = repr(row.row_more);
-          const match = more.desc;
-          let exit$2 = 0;
-          if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tsubst */ 7) {
-            exit$2 = 2;
-          } else {
-            const match$1 = match._0.desc;
-            if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Ttuple */ 2) {
-              exit$2 = 2;
-            } else {
-              const match$2 = match$1._0;
-              if (match$2) {
-                const match$3 = match$2.tl;
-                if (match$3 && !match$3.tl) {
-                  const ty2 = match$3.hd;
-                  ty$1.desc = {
-                    TAG: /* Tsubst */ 7,
-                    _0: ty2
-                  };
-                  tmp = {
-                    TAG: /* Tlink */ 6,
-                    _0: ty2
-                  };
-                } else {
-                  exit$2 = 2;
-                }
+              _0: copy$1(desc._3)
+            });
+        } else {
+          dup_kind(r._0);
+          tmp = copy_type_desc(undefined, copy$1, desc);
+        }
+        break;
+      case /* Tvariant */ 8 :
+        const row = row_repr_aux(/* [] */ 0, desc._0);
+        const more = repr(row.row_more);
+        const match = more.desc;
+        let exit$2 = 0;
+        if (match.TAG === /* Tsubst */ 7) {
+          const match$1 = match._0.desc;
+          if (match$1.TAG === /* Ttuple */ 2) {
+            const match$2 = match$1._0;
+            if (match$2) {
+              const match$3 = match$2.tl;
+              if (match$3 && !match$3.tl) {
+                const ty2 = match$3.hd;
+                ty$1.desc = {
+                  TAG: /* Tsubst */ 7,
+                  _0: ty2
+                };
+                tmp = {
+                  TAG: /* Tlink */ 6,
+                  _0: ty2
+                };
               } else {
                 exit$2 = 2;
               }
+            } else {
+              exit$2 = 2;
+            }
+          } else {
+            exit$2 = 2;
+          }
+        } else {
+          exit$2 = 2;
+        }
+        if (exit$2 === 2) {
+          const keep = more.level !== 100000000;
+          const ty$4 = more.desc;
+          let more$p;
+          let exit$3 = 0;
+          if (/* tag */ typeof ty$4 !== "object" && typeof ty$4 !== "function") {
+            exit$3 = 3;
+          } else {
+            switch (ty$4.TAG) {
+              case /* Tconstr */ 3 :
+                exit$3 = 3;
+                break;
+              case /* Tsubst */ 7 :
+                more$p = ty$4._0;
+                break;
+              case /* Tvar */ 0 :
+              case /* Tunivar */ 9 :
+                exit$3 = 4;
+                break;
+              default:
+                throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+                    MEL_EXN_ID: "Assert_failure",
+                    _1: [
+                      "jscomp/test/ocaml_typedtree_test.ml",
+                      31059,
+                      24
+                    ]
+                  });
             }
           }
-          if (exit$2 === 2) {
-            const keep = more.level !== 100000000;
-            const ty$4 = more.desc;
-            let more$p;
-            let exit$3 = 0;
-            if (/* tag */ typeof ty$4 !== "object" && typeof ty$4 !== "function") {
-              exit$3 = 3;
-            } else {
-              switch (ty$4.TAG) {
-                case /* Tconstr */ 3 :
-                  exit$3 = 3;
-                  break;
-                case /* Tsubst */ 7 :
-                  more$p = ty$4._0;
-                  break;
-                case /* Tvar */ 0 :
-                case /* Tunivar */ 9 :
-                  exit$3 = 4;
-                  break;
-                default:
-                  throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                      MEL_EXN_ID: "Assert_failure",
-                      _1: [
-                        "jscomp/test/ocaml_typedtree_test.ml",
-                        31059,
-                        24
-                      ]
-                    });
-              }
-            }
-            switch (exit$3) {
-              case 3 :
-                if (keep) {
-                  save_desc(more, more.desc);
-                }
-                more$p = copy$1(more);
-                break;
-              case 4 :
+          switch (exit$3) {
+            case 3 :
+              if (keep) {
                 save_desc(more, more.desc);
-                more$p = keep ? more : newty2(current_level.contents, more.desc);
-                break;
-            }
-            const match$4 = repr(more$p);
-            const match$5 = match$4.desc;
-            let row$1;
-            row$1 = /* tag */ typeof match$5 !== "object" && typeof match$5 !== "function" || !(match$5.TAG === /* Tconstr */ 3 && !row.row_fixed) ? row : ({
-                row_fields: row.row_fields,
-                row_more: row.row_more,
-                row_bound: row.row_bound,
-                row_closed: row.row_closed,
-                row_fixed: true,
-                row_name: row.row_name
-              });
-            let match$6;
-            if (partial !== undefined && !partial[1]) {
-              let more$p$1;
-              if (more.id !== more$p.id) {
-                more$p$1 = more$p;
-              } else {
-                const lv$1 = keep ? more.level : current_level.contents;
-                more$p$1 = newty2(lv$1, {
-                  TAG: /* Tvar */ 0,
-                  _0: undefined
-                });
               }
-              const not_reither = function (param) {
-                const match = row_field_repr_aux(/* [] */ 0, param[1]);
-                if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG === /* Rpresent */ 0) {
-                  return true;
-                } else {
-                  return false;
-                }
-              };
-              match$6 = row$1.row_closed && !row$1.row_fixed && is_empty$2(Curry._1(partial[0], ty$1)) && !Stdlib__List.for_all(not_reither, row$1.row_fields) ? [
-                  more$p$1,
-                  {
-                    row_fields: Stdlib__List.filter(not_reither, row$1.row_fields),
-                    row_more: more$p$1,
-                    row_bound: undefined,
-                    row_closed: false,
-                    row_fixed: false,
-                    row_name: undefined
-                  }
-                ] : [
-                  more$p$1,
-                  row$1
-                ];
+              more$p = copy$1(more);
+              break;
+            case 4 :
+              save_desc(more, more.desc);
+              more$p = keep ? more : newty2(current_level.contents, more.desc);
+              break;
+          }
+          const match$4 = repr(more$p);
+          const match$5 = match$4.desc;
+          let row$1;
+          row$1 = match$5.TAG === /* Tconstr */ 3 && !row.row_fixed ? ({
+              row_fields: row.row_fields,
+              row_more: row.row_more,
+              row_bound: row.row_bound,
+              row_closed: row.row_closed,
+              row_fixed: true,
+              row_name: row.row_name
+            }) : row;
+          let match$6;
+          if (partial !== undefined && !partial[1]) {
+            let more$p$1;
+            if (more.id !== more$p.id) {
+              more$p$1 = more$p;
             } else {
-              match$6 = [
-                more$p,
+              const lv$1 = keep ? more.level : current_level.contents;
+              more$p$1 = newty2(lv$1, {
+                TAG: /* Tvar */ 0,
+                _0: undefined
+              });
+            }
+            const not_reither = function (param) {
+              const match = row_field_repr_aux(/* [] */ 0, param[1]);
+              if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+                return true;
+              } else {
+                return match.TAG === /* Rpresent */ 0;
+              }
+            };
+            match$6 = row$1.row_closed && !row$1.row_fixed && is_empty$2(Curry._1(partial[0], ty$1)) && !Stdlib__List.for_all(not_reither, row$1.row_fields) ? [
+                more$p$1,
+                {
+                  row_fields: Stdlib__List.filter(not_reither, row$1.row_fields),
+                  row_more: more$p$1,
+                  row_bound: undefined,
+                  row_closed: false,
+                  row_fixed: false,
+                  row_name: undefined
+                }
+              ] : [
+                more$p$1,
                 row$1
               ];
-            }
-            const more$p$2 = match$6[0];
-            more.desc = {
-              TAG: /* Tsubst */ 7,
-              _0: newty2(100000000, {
-                TAG: /* Ttuple */ 2,
-                _0: {
-                  hd: more$p$2,
-                  tl: {
-                    hd: t,
-                    tl: /* [] */ 0
-                  }
-                }
-              })
-            };
-            tmp = {
-              TAG: /* Tvariant */ 8,
-              _0: copy_row(copy$1, true, match$6[1], keep, more$p$2)
-            };
+          } else {
+            match$6 = [
+              more$p,
+              row$1
+            ];
           }
-          break;
-        default:
-          tmp = copy_type_desc(keep_names, copy$1, desc);
-      }
+          const more$p$2 = match$6[0];
+          more.desc = {
+            TAG: /* Tsubst */ 7,
+            _0: newty2(100000000, {
+              TAG: /* Ttuple */ 2,
+              _0: {
+                hd: more$p$2,
+                tl: {
+                  hd: t,
+                  tl: /* [] */ 0
+                }
+              }
+            })
+          };
+          tmp = {
+            TAG: /* Tvariant */ 8,
+            _0: copy_row(copy$1, true, match$6[1], keep, more$p$2)
+          };
+        }
+        break;
+      default:
+        tmp = copy_type_desc(keep_names, copy$1, desc);
     }
     t.desc = tmp;
     return t;
@@ -30132,11 +29912,11 @@ function instance_constructor(in_pattern, cstr) {
       const match = repr(existential);
       const match$1 = match.desc;
       let name;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tvar */ 0) {
-        name = "ex";
-      } else {
+      if (match$1.TAG === /* Tvar */ 0) {
         const name$1 = match$1._0;
         name = name$1 !== undefined ? name$1 : "ex";
+      } else {
+        name = "ex";
       }
       const match$2 = enter_type(get_new_abstract_name(name), decl, env.contents);
       env.contents = match$2[1];
@@ -30357,21 +30137,17 @@ function copy_sep(fixed, free, bound, visited, ty) {
       const match$1 = ty$1.desc;
       let visited$1;
       let exit = 0;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        visited$1 = visited;
-      } else {
-        switch (match$1.TAG) {
-          case /* Tarrow */ 1 :
-          case /* Ttuple */ 2 :
-          case /* Tconstr */ 3 :
-          case /* Tobject */ 4 :
-          case /* Tvariant */ 8 :
-          case /* Tpackage */ 11 :
-            exit = 1;
-            break;
-          default:
-            visited$1 = visited;
-        }
+      switch (match$1.TAG) {
+        case /* Tarrow */ 1 :
+        case /* Ttuple */ 2 :
+        case /* Tconstr */ 3 :
+        case /* Tobject */ 4 :
+        case /* Tvariant */ 8 :
+        case /* Tpackage */ 11 :
+          exit = 1;
+          break;
+        default:
+          visited$1 = visited;
       }
       if (exit === 1) {
         visited$1 = {
@@ -30390,46 +30166,42 @@ function copy_sep(fixed, free, bound, visited, ty) {
       };
       const row0 = ty$1.desc;
       let tmp;
-      if (/* tag */ typeof row0 !== "object" && typeof row0 !== "function") {
-        tmp = copy_type_desc(undefined, copy_rec, ty$1.desc);
-      } else {
-        switch (row0.TAG) {
-          case /* Tvariant */ 8 :
-            const row = row_repr_aux(/* [] */ 0, row0._0);
-            const more = repr(row.row_more);
-            const keep = is_Tvar(more) && more.level !== 100000000;
-            const more$p = copy_rec(more);
-            const fixed$p = fixed && is_Tvar(repr(more$p));
-            const row$1 = copy_row(copy_rec, fixed$p, row, keep, more$p);
-            tmp = {
-              TAG: /* Tvariant */ 8,
-              _0: row$1
-            };
-            break;
-          case /* Tpoly */ 10 :
-            const tl = Stdlib__List.map(repr, row0._1);
-            const tl$p = Stdlib__List.map((function (t) {
-              return newty2(current_level.contents, t.desc);
-            }), tl);
-            const bound$1 = Stdlib.$at(tl, bound);
-            const visited$2 = Stdlib.$at(Stdlib__List.map2((function (ty, t) {
-              return [
-                ty,
-                [
-                  t,
-                  bound$1
-                ]
-              ];
-            }), tl, tl$p), visited$1);
-            tmp = {
-              TAG: /* Tpoly */ 10,
-              _0: copy_sep(fixed, free, bound$1, visited$2, row0._0),
-              _1: tl$p
-            };
-            break;
-          default:
-            tmp = copy_type_desc(undefined, copy_rec, ty$1.desc);
-        }
+      switch (row0.TAG) {
+        case /* Tvariant */ 8 :
+          const row = row_repr_aux(/* [] */ 0, row0._0);
+          const more = repr(row.row_more);
+          const keep = is_Tvar(more) && more.level !== 100000000;
+          const more$p = copy_rec(more);
+          const fixed$p = fixed && is_Tvar(repr(more$p));
+          const row$1 = copy_row(copy_rec, fixed$p, row, keep, more$p);
+          tmp = {
+            TAG: /* Tvariant */ 8,
+            _0: row$1
+          };
+          break;
+        case /* Tpoly */ 10 :
+          const tl = Stdlib__List.map(repr, row0._1);
+          const tl$p = Stdlib__List.map((function (t) {
+            return newty2(current_level.contents, t.desc);
+          }), tl);
+          const bound$1 = Stdlib.$at(tl, bound);
+          const visited$2 = Stdlib.$at(Stdlib__List.map2((function (ty, t) {
+            return [
+              ty,
+              [
+                t,
+                bound$1
+              ]
+            ];
+          }), tl, tl$p), visited$1);
+          tmp = {
+            TAG: /* Tpoly */ 10,
+            _0: copy_sep(fixed, free, bound$1, visited$2, row0._0),
+            _1: tl$p
+          };
+          break;
+        default:
+          tmp = copy_type_desc(undefined, copy_rec, ty$1.desc);
       }
       t$1.desc = tmp;
       return t$1;
@@ -30443,16 +30215,6 @@ function instance_poly(keep_namesOpt, fixed, univars, sch) {
   const univars$1 = Stdlib__List.map(repr, univars);
   const copy_var = function (ty) {
     const name = ty.desc;
-    if (/* tag */ typeof name !== "object" && typeof name !== "function") {
-      throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-          MEL_EXN_ID: "Assert_failure",
-          _1: [
-            "jscomp/test/ocaml_typedtree_test.ml",
-            31319,
-            11
-          ]
-        });
-    }
     if (name.TAG === /* Tunivar */ 9) {
       if (keep_names) {
         return newty2(current_level.contents, {
@@ -30499,10 +30261,10 @@ function instance_label(fixed, lbl) {
   let match;
   let exit = 0;
   const match$1 = ty.desc;
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tpoly */ 10) {
-    exit = 1;
-  } else {
+  if (match$1.TAG === /* Tpoly */ 10) {
     match = instance_poly(undefined, fixed, match$1._1, match$1._0);
+  } else {
+    exit = 1;
   }
   if (exit === 1) {
     match = [
@@ -30540,16 +30302,6 @@ function subst(env, level, priv, abbrev, ty, params, args, body) {
     const body0 = newvar(undefined, undefined);
     if (ty !== undefined) {
       const match = ty.desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "jscomp/test/ocaml_typedtree_test.ml",
-              31359,
-              8
-            ]
-          });
-      }
       if (match.TAG === /* Tconstr */ 3) {
         const path = match._0;
         const abbrev$1 = proper_abbrevs(path, match._1, abbrev);
@@ -30602,16 +30354,6 @@ function check_abbrev_env(env) {
 function expand_abbrev_gen(kind, find_type_expansion, env, ty) {
   check_abbrev_env(env);
   const match = ty.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          31468,
-          6
-        ]
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     const abbrev = match._2;
     const args = match._1;
@@ -30650,7 +30392,7 @@ function expand_abbrev_gen(kind, find_type_expansion, env, ty) {
     const ty$p = subst(env, level, kind, abbrev, ty, match$1[0], args, match$1[1]);
     const ty$2 = repr(ty$p);
     const row = ty$2.desc;
-    if (!/* tag */ (typeof row !== "object" && typeof row !== "function") && row.TAG === /* Tvariant */ 8) {
+    if (row.TAG === /* Tvariant */ 8) {
       const row$1 = row._0;
       if (static_row(row$1)) {
         ty$2.desc = {
@@ -30760,11 +30502,6 @@ function safe_abbrev(env, ty) {
 function try_expand_once(env, ty) {
   const ty$1 = repr(ty);
   const match = ty$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError(Cannot_expand, {
-        MEL_EXN_ID: Cannot_expand
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     return repr(expand_abbrev(env)(ty$1));
   }
@@ -30844,11 +30581,6 @@ forward_try_expand_once.contents = try_expand_safe;
 function extract_concrete_typedecl(env, ty) {
   const ty$1 = repr(ty);
   const match = ty$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-        MEL_EXN_ID: Stdlib.Not_found
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     const p = match._0;
     const decl = find_type_full(p, env)[0];
@@ -30891,11 +30623,6 @@ function expand_abbrev_opt(param, param$1) {
 function try_expand_once_opt(env, ty) {
   const ty$1 = repr(ty);
   const match = ty$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError(Cannot_expand, {
-        MEL_EXN_ID: Cannot_expand
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     return repr(expand_abbrev_opt(env, ty$1));
   }
@@ -30939,16 +30666,6 @@ function expand_head_opt(env, ty) {
 
 function enforce_constraints(env, ty) {
   const match = ty.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          31586,
-          6
-        ]
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     const level = ty.level;
     try {
@@ -30983,9 +30700,6 @@ function enforce_constraints(env, ty) {
 function full_expand(env, ty) {
   const ty$1 = repr(expand_head(env, ty));
   const match = ty$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return ty$1;
-  }
   if (match.TAG !== /* Tobject */ 4) {
     return ty$1;
   }
@@ -31052,9 +30766,6 @@ function generic_private_abbrev(env, path) {
 
 function is_contractive(env, ty) {
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return true;
-  }
   if (match.TAG !== /* Tconstr */ 3) {
     return true;
   }
@@ -31084,81 +30795,75 @@ function occur_rec(env, visited, ty0, ty) {
   }
   const occur_ok = recursive_types.contents && is_contractive(env, ty);
   const match = ty.desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    switch (match.TAG) {
-      case /* Tconstr */ 3 :
-        try {
-          if (occur_ok || Stdlib__List.memq(ty, visited)) {
-            throw new Caml_js_exceptions.MelangeError(Occur, {
-                MEL_EXN_ID: Occur
-              });
-          }
-          const partial_arg = {
-            hd: ty,
-            tl: visited
-          };
-          return iter_type_expr((function (param) {
-            return occur_rec(env, partial_arg, ty0, param);
-          }), ty);
+  switch (match.TAG) {
+    case /* Tconstr */ 3 :
+      try {
+        if (occur_ok || Stdlib__List.memq(ty, visited)) {
+          throw new Caml_js_exceptions.MelangeError(Occur, {
+              MEL_EXN_ID: Occur
+            });
         }
-        catch (raw_exn){
-          const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-          if (exn.MEL_EXN_ID === Occur) {
-            try {
-              const ty$p = try_expand_head$1(try_expand_once, env, ty);
-              if (ty$p === ty0 || Stdlib__List.memq(ty$p, visited)) {
-                throw new Caml_js_exceptions.MelangeError(Occur, {
-                    MEL_EXN_ID: Occur
-                  });
-              }
-              const match$1 = ty$p.desc;
-              let exit = 0;
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+        const partial_arg = {
+          hd: ty,
+          tl: visited
+        };
+        return iter_type_expr((function (param) {
+          return occur_rec(env, partial_arg, ty0, param);
+        }), ty);
+      }
+      catch (raw_exn){
+        const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+        if (exn.MEL_EXN_ID === Occur) {
+          try {
+            const ty$p = try_expand_head$1(try_expand_once, env, ty);
+            if (ty$p === ty0 || Stdlib__List.memq(ty$p, visited)) {
+              throw new Caml_js_exceptions.MelangeError(Occur, {
+                  MEL_EXN_ID: Occur
+                });
+            }
+            const match$1 = ty$p.desc;
+            let exit = 0;
+            switch (match$1.TAG) {
+              case /* Tobject */ 4 :
+              case /* Tvariant */ 8 :
+                return;
+              default:
                 exit = 2;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tobject */ 4 :
-                  case /* Tvariant */ 8 :
-                    return;
-                  default:
-                    exit = 2;
-                }
-              }
-              if (exit === 2) {
-                if (recursive_types.contents && is_contractive(env, ty$p)) {
-                  return;
-                }
-                const partial_arg$1 = {
-                  hd: ty$p,
-                  tl: visited
-                };
-                return iter_type_expr((function (param) {
-                  return occur_rec(env, partial_arg$1, ty0, param);
-                }), ty$p);
-              }
-              
             }
-            catch (raw_exn$1){
-              const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
-              if (exn$1.MEL_EXN_ID === Cannot_expand) {
-                if (occur_ok) {
-                  return;
-                }
-                throw new Caml_js_exceptions.MelangeError(Occur, {
-                    MEL_EXN_ID: Occur
-                  });
+            if (exit === 2) {
+              if (recursive_types.contents && is_contractive(env, ty$p)) {
+                return;
               }
-              throw raw_exn$1;
+              const partial_arg$1 = {
+                hd: ty$p,
+                tl: visited
+              };
+              return iter_type_expr((function (param) {
+                return occur_rec(env, partial_arg$1, ty0, param);
+              }), ty$p);
             }
-          } else {
-            throw raw_exn;
+            
           }
+          catch (raw_exn$1){
+            const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
+            if (exn$1.MEL_EXN_ID === Cannot_expand) {
+              if (occur_ok) {
+                return;
+              }
+              throw new Caml_js_exceptions.MelangeError(Occur, {
+                  MEL_EXN_ID: Occur
+                });
+            }
+            throw raw_exn$1;
+          }
+        } else {
+          throw raw_exn;
         }
-        break;
-      case /* Tobject */ 4 :
-      case /* Tvariant */ 8 :
-        return;
-    }
+      }
+      break;
+    case /* Tobject */ 4 :
+    case /* Tvariant */ 8 :
+      return;
   }
   if (!occur_ok) {
     return iter_type_expr((function (param) {
@@ -31326,11 +31031,6 @@ function occur_univar(env, ty) {
         return;
       }
       const match = ty$1.desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return iter_type_expr((function (param) {
-          return occur_rec(bound, param);
-        }), ty$1);
-      }
       switch (match.TAG) {
         case /* Tconstr */ 3 :
           if (!match._1) {
@@ -31434,9 +31134,6 @@ function univars_escape(env, univar_pairs, vl, ty) {
       }
       visited.contents = add$3(t$1, visited.contents);
       const match = t$1.desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return iter_type_expr(occur, t$1);
-      }
       switch (match.TAG) {
         case /* Tconstr */ 3 :
           if (!match._1) {
@@ -31698,9 +31395,6 @@ function reify(env, t) {
     }
     visited.contents = add$3(ty$1, visited.contents);
     const o = ty$1.desc;
-    if (/* tag */ typeof o !== "object" && typeof o !== "function") {
-      return iter_type_expr(iterator, ty$1);
-    }
     switch (o.TAG) {
       case /* Tvar */ 0 :
         const o$1 = o._0;
@@ -31721,16 +31415,6 @@ function reify(env, t) {
           } else {
             const m = r.row_more;
             const o$2 = m.desc;
-            if (/* tag */ typeof o$2 !== "object" && typeof o$2 !== "function") {
-              throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                  MEL_EXN_ID: "Assert_failure",
-                  _1: [
-                    "jscomp/test/ocaml_typedtree_test.ml",
-                    31999,
-                    19
-                  ]
-                });
-            }
             if (o$2.TAG === /* Tvar */ 0) {
               const o$3 = o$2._0;
               const name$1 = o$3 !== undefined ? o$3 : "ex";
@@ -31799,9 +31483,6 @@ function non_aliasable(p, decl) {
 function expands_to_datatype(env, ty) {
   const ty$1 = repr(ty);
   const match = ty$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return false;
-  }
   if (match.TAG !== /* Tconstr */ 3) {
     return false;
   }
@@ -31882,50 +31563,40 @@ function mcomp(type_pairs, env, _t1, _t2) {
     const match$1 = t2$1.desc;
     let exit = 0;
     let exit$1 = 0;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      exit$1 = 2;
-    } else {
-      switch (match.TAG) {
-        case /* Tvar */ 0 :
-          return;
-        case /* Tconstr */ 3 :
-          if (match._1) {
-            exit$1 = 2;
-          } else if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit = 1;
-          } else {
-            switch (match$1.TAG) {
-              case /* Tvar */ 0 :
-                exit$1 = 2;
-                break;
-              case /* Tconstr */ 3 :
-                if (match$1._1) {
-                  exit = 1;
-                } else {
-                  if (same(match._0, match$1._0)) {
-                    return;
-                  }
-                  exit = 1;
-                }
-                break;
-              default:
-                exit = 1;
-            }
-          }
-          break;
-        default:
+    switch (match.TAG) {
+      case /* Tvar */ 0 :
+        return;
+      case /* Tconstr */ 3 :
+        if (match._1) {
           exit$1 = 2;
-      }
+        } else {
+          switch (match$1.TAG) {
+            case /* Tvar */ 0 :
+              exit$1 = 2;
+              break;
+            case /* Tconstr */ 3 :
+              if (match$1._1) {
+                exit = 1;
+              } else {
+                if (same(match._0, match$1._0)) {
+                  return;
+                }
+                exit = 1;
+              }
+              break;
+            default:
+              exit = 1;
+          }
+        }
+        break;
+      default:
+        exit$1 = 2;
     }
     if (exit$1 === 2) {
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        exit = 1;
-      } else {
-        if (match$1.TAG === /* Tvar */ 0) {
-          return;
-        }
-        exit = 1;
+      if (match$1.TAG === /* Tvar */ 0) {
+        return;
       }
+      exit = 1;
     }
     if (exit === 1) {
       const t1$p = expand_head_opt(env, t1$1);
@@ -31968,12 +31639,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
           } else {
             switch (match$2.TAG) {
               case /* Tvar */ 0 :
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Tvar */ 0 :
                     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -31996,12 +31661,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 break;
               case /* Tarrow */ 1 :
                 const l1 = match$2._0;
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Tarrow */ 1 :
                     const l2 = match$3._0;
@@ -32026,12 +31685,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 }
                 break;
               case /* Ttuple */ 2 :
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Ttuple */ 2 :
                     return mcomp_list(type_pairs, env, match$2._0, match$3._0);
@@ -32047,110 +31700,81 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 break;
               case /* Tconstr */ 3 :
                 const p1 = match$2._0;
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  p = p1;
-                  exit$2 = 2;
-                } else {
-                  if (match$3.TAG === /* Tconstr */ 3) {
-                    let p2 = match$3._0;
-                    let tl1 = match$2._1;
-                    let tl2 = match$3._1;
-                    try {
-                      const decl = find_type_full(p1, env)[0];
-                      const decl$p = find_type_full(p2, env)[0];
-                      if (same(p1, p2)) {
-                        let inj;
-                        try {
-                          inj = Stdlib__List.map(Types_Variance.mem(/* Inj */ 3), find_type_full(p1, env)[0].type_variance);
-                        }
-                        catch (raw_exn$1){
-                          const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
-                          if (exn$1.MEL_EXN_ID === Stdlib.Not_found) {
-                            inj = Stdlib__List.map((function (param) {
-                              return false;
-                            }), tl1);
-                          } else {
-                            throw raw_exn$1;
-                          }
-                        }
-                        return Stdlib__List.iter2((function (i, param) {
-                          if (i) {
-                            return mcomp(type_pairs, env, param[0], param[1]);
-                          }
-                          
-                        }), inj, Stdlib__List.combine(tl1, tl2));
+                if (match$3.TAG === /* Tconstr */ 3) {
+                  let p2 = match$3._0;
+                  let tl1 = match$2._1;
+                  let tl2 = match$3._1;
+                  try {
+                    const decl = find_type_full(p1, env)[0];
+                    const decl$p = find_type_full(p2, env)[0];
+                    if (same(p1, p2)) {
+                      let inj;
+                      try {
+                        inj = Stdlib__List.map(Types_Variance.mem(/* Inj */ 3), find_type_full(p1, env)[0].type_variance);
                       }
-                      if (non_aliasable(p1, decl) && non_aliasable(p2, decl$p)) {
+                      catch (raw_exn$1){
+                        const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
+                        if (exn$1.MEL_EXN_ID === Stdlib.Not_found) {
+                          inj = Stdlib__List.map((function (param) {
+                            return false;
+                          }), tl1);
+                        } else {
+                          throw raw_exn$1;
+                        }
+                      }
+                      return Stdlib__List.iter2((function (i, param) {
+                        if (i) {
+                          return mcomp(type_pairs, env, param[0], param[1]);
+                        }
+                        
+                      }), inj, Stdlib__List.combine(tl1, tl2));
+                    }
+                    if (non_aliasable(p1, decl) && non_aliasable(p2, decl$p)) {
+                      throw new Caml_js_exceptions.MelangeError(Unify, {
+                          MEL_EXN_ID: Unify,
+                          _1: /* [] */ 0
+                        });
+                    }
+                    const match$4 = decl.type_kind;
+                    const match$5 = decl$p.type_kind;
+                    let exit$4 = 0;
+                    if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
+                      if (match$4 === /* Type_abstract */ 0) {
+                        let exit$5 = 0;
+                        if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
+                          if (match$5 === /* Type_abstract */ 0) {
+                            return;
+                          }
+                          exit$5 = 2;
+                        } else {
+                          exit$5 = 2;
+                        }
+                        if (exit$5 === 2) {
+                          if (!non_aliasable(p1, decl)) {
+                            return;
+                          }
+                          exit$4 = 1;
+                        }
+                        
+                      } else if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
+                        if (match$5 !== /* Type_abstract */ 0) {
+                          return mcomp_list(type_pairs, env, tl1, tl2);
+                        }
+                        exit$4 = 1;
+                      } else {
+                        if (match$5.TAG === /* Type_record */ 0) {
+                          throw new Caml_js_exceptions.MelangeError(Unify, {
+                              MEL_EXN_ID: Unify,
+                              _1: /* [] */ 0
+                            });
+                        }
                         throw new Caml_js_exceptions.MelangeError(Unify, {
                             MEL_EXN_ID: Unify,
                             _1: /* [] */ 0
                           });
                       }
-                      const match$4 = decl.type_kind;
-                      const match$5 = decl$p.type_kind;
-                      let exit$4 = 0;
-                      if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-                        if (match$4 === /* Type_abstract */ 0) {
-                          let exit$5 = 0;
-                          if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
-                            if (match$5 === /* Type_abstract */ 0) {
-                              return;
-                            }
-                            exit$5 = 2;
-                          } else {
-                            exit$5 = 2;
-                          }
-                          if (exit$5 === 2) {
-                            if (!non_aliasable(p1, decl)) {
-                              return;
-                            }
-                            exit$4 = 1;
-                          }
-                          
-                        } else if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
-                          if (match$5 !== /* Type_abstract */ 0) {
-                            return mcomp_list(type_pairs, env, tl1, tl2);
-                          }
-                          exit$4 = 1;
-                        } else {
-                          if (match$5.TAG === /* Type_record */ 0) {
-                            throw new Caml_js_exceptions.MelangeError(Unify, {
-                                MEL_EXN_ID: Unify,
-                                _1: /* [] */ 0
-                              });
-                          }
-                          throw new Caml_js_exceptions.MelangeError(Unify, {
-                              MEL_EXN_ID: Unify,
-                              _1: /* [] */ 0
-                            });
-                        }
-                      } else if (match$4.TAG === /* Type_record */ 0) {
-                        if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
-                          if (match$5 === /* Type_abstract */ 0) {
-                            exit$4 = 1;
-                          } else {
-                            throw new Caml_js_exceptions.MelangeError(Unify, {
-                                MEL_EXN_ID: Unify,
-                                _1: /* [] */ 0
-                              });
-                          }
-                        } else {
-                          if (match$5.TAG === /* Type_record */ 0) {
-                            if (match$4._1 === match$5._1) {
-                              mcomp_list(type_pairs, env, tl1, tl2);
-                              return mcomp_record_description(type_pairs, env)(match$4._0, match$5._0);
-                            }
-                            throw new Caml_js_exceptions.MelangeError(Unify, {
-                                MEL_EXN_ID: Unify,
-                                _1: /* [] */ 0
-                              });
-                          }
-                          throw new Caml_js_exceptions.MelangeError(Unify, {
-                              MEL_EXN_ID: Unify,
-                              _1: /* [] */ 0
-                            });
-                        }
-                      } else if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
+                    } else if (match$4.TAG === /* Type_record */ 0) {
+                      if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
                         if (match$5 === /* Type_abstract */ 0) {
                           exit$4 = 1;
                         } else {
@@ -32161,92 +31785,110 @@ function mcomp(type_pairs, env, _t1, _t2) {
                         }
                       } else {
                         if (match$5.TAG === /* Type_record */ 0) {
+                          if (match$4._1 === match$5._1) {
+                            mcomp_list(type_pairs, env, tl1, tl2);
+                            return mcomp_record_description(type_pairs, env)(match$4._0, match$5._0);
+                          }
                           throw new Caml_js_exceptions.MelangeError(Unify, {
                               MEL_EXN_ID: Unify,
                               _1: /* [] */ 0
                             });
                         }
-                        mcomp_list(type_pairs, env, tl1, tl2);
-                        let xs = match$4._0;
-                        let ys = match$5._0;
-                        let _x = xs;
-                        let _y = ys;
-                        while (true) {
-                          const y = _y;
-                          const x = _x;
-                          if (x) {
-                            if (y) {
-                              const c2 = y.hd;
-                              const c1 = x.hd;
-                              mcomp_type_option(type_pairs, env, c1.cd_res, c2.cd_res);
-                              mcomp_list(type_pairs, env, c1.cd_args, c2.cd_args);
-                              if (c1.cd_id.name === c2.cd_id.name) {
-                                _y = y.tl;
-                                _x = x.tl;
-                                continue;
-                              }
-                              throw new Caml_js_exceptions.MelangeError(Unify, {
-                                  MEL_EXN_ID: Unify,
-                                  _1: /* [] */ 0
-                                });
+                        throw new Caml_js_exceptions.MelangeError(Unify, {
+                            MEL_EXN_ID: Unify,
+                            _1: /* [] */ 0
+                          });
+                      }
+                    } else if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
+                      if (match$5 === /* Type_abstract */ 0) {
+                        exit$4 = 1;
+                      } else {
+                        throw new Caml_js_exceptions.MelangeError(Unify, {
+                            MEL_EXN_ID: Unify,
+                            _1: /* [] */ 0
+                          });
+                      }
+                    } else {
+                      if (match$5.TAG === /* Type_record */ 0) {
+                        throw new Caml_js_exceptions.MelangeError(Unify, {
+                            MEL_EXN_ID: Unify,
+                            _1: /* [] */ 0
+                          });
+                      }
+                      mcomp_list(type_pairs, env, tl1, tl2);
+                      let xs = match$4._0;
+                      let ys = match$5._0;
+                      let _x = xs;
+                      let _y = ys;
+                      while (true) {
+                        const y = _y;
+                        const x = _x;
+                        if (x) {
+                          if (y) {
+                            const c2 = y.hd;
+                            const c1 = x.hd;
+                            mcomp_type_option(type_pairs, env, c1.cd_res, c2.cd_res);
+                            mcomp_list(type_pairs, env, c1.cd_args, c2.cd_args);
+                            if (c1.cd_id.name === c2.cd_id.name) {
+                              _y = y.tl;
+                              _x = x.tl;
+                              continue;
                             }
                             throw new Caml_js_exceptions.MelangeError(Unify, {
                                 MEL_EXN_ID: Unify,
                                 _1: /* [] */ 0
                               });
                           }
-                          if (!y) {
+                          throw new Caml_js_exceptions.MelangeError(Unify, {
+                              MEL_EXN_ID: Unify,
+                              _1: /* [] */ 0
+                            });
+                        }
+                        if (!y) {
+                          return;
+                        }
+                        throw new Caml_js_exceptions.MelangeError(Unify, {
+                            MEL_EXN_ID: Unify,
+                            _1: /* [] */ 0
+                          });
+                      };
+                    }
+                    if (exit$4 === 1) {
+                      if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
+                        if (match$5 === /* Type_abstract */ 0) {
+                          if (!non_aliasable(p2, decl$p)) {
                             return;
                           }
                           throw new Caml_js_exceptions.MelangeError(Unify, {
                               MEL_EXN_ID: Unify,
                               _1: /* [] */ 0
                             });
-                        };
-                      }
-                      if (exit$4 === 1) {
-                        if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
-                          if (match$5 === /* Type_abstract */ 0) {
-                            if (!non_aliasable(p2, decl$p)) {
-                              return;
-                            }
-                            throw new Caml_js_exceptions.MelangeError(Unify, {
-                                MEL_EXN_ID: Unify,
-                                _1: /* [] */ 0
-                              });
-                          }
-                          throw new Caml_js_exceptions.MelangeError(Unify, {
-                              MEL_EXN_ID: Unify,
-                              _1: /* [] */ 0
-                            });
-                        } else {
-                          throw new Caml_js_exceptions.MelangeError(Unify, {
-                              MEL_EXN_ID: Unify,
-                              _1: /* [] */ 0
-                            });
                         }
+                        throw new Caml_js_exceptions.MelangeError(Unify, {
+                            MEL_EXN_ID: Unify,
+                            _1: /* [] */ 0
+                          });
+                      } else {
+                        throw new Caml_js_exceptions.MelangeError(Unify, {
+                            MEL_EXN_ID: Unify,
+                            _1: /* [] */ 0
+                          });
                       }
-                      
                     }
-                    catch (raw_exn$2){
-                      const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn$2);
-                      if (exn$2.MEL_EXN_ID === Stdlib.Not_found) {
-                        return;
-                      }
-                      throw raw_exn$2;
-                    }
+                    
                   }
-                  p = p1;
-                  exit$2 = 2;
+                  catch (raw_exn$2){
+                    const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn$2);
+                    if (exn$2.MEL_EXN_ID === Stdlib.Not_found) {
+                      return;
+                    }
+                    throw raw_exn$2;
+                  }
                 }
+                p = p1;
+                exit$2 = 2;
                 break;
               case /* Tobject */ 4 :
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Tconstr */ 3 :
                     exit$3 = 3;
@@ -32261,12 +31903,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 }
                 break;
               case /* Tfield */ 5 :
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Tconstr */ 3 :
                     exit$3 = 3;
@@ -32285,12 +31921,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 exit$3 = 3;
                 break;
               case /* Tvariant */ 8 :
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Tconstr */ 3 :
                     exit$3 = 3;
@@ -32449,12 +32079,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 }
                 break;
               case /* Tunivar */ 9 :
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Tconstr */ 3 :
                     exit$3 = 3;
@@ -32475,12 +32099,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 if (tl1$1) {
                   exit$6 = 4;
                 } else {
-                  if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                    throw new Caml_js_exceptions.MelangeError(Unify, {
-                        MEL_EXN_ID: Unify,
-                        _1: /* [] */ 0
-                      });
-                  }
                   switch (match$3.TAG) {
                     case /* Tconstr */ 3 :
                       exit$3 = 3;
@@ -32502,12 +32120,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                   }
                 }
                 if (exit$6 === 4) {
-                  if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                    throw new Caml_js_exceptions.MelangeError(Unify, {
-                        MEL_EXN_ID: Unify,
-                        _1: /* [] */ 0
-                      });
-                  }
                   switch (match$3.TAG) {
                     case /* Tconstr */ 3 :
                       exit$3 = 3;
@@ -32525,12 +32137,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
                 }
                 break;
               case /* Tpackage */ 11 :
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 switch (match$3.TAG) {
                   case /* Tconstr */ 3 :
                     exit$3 = 3;
@@ -32547,12 +32153,6 @@ function mcomp(type_pairs, env, _t1, _t2) {
             }
           }
           if (exit$3 === 3) {
-            if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: /* [] */ 0
-                });
-            }
             if (match$3.TAG === /* Tconstr */ 3) {
               p = match$3._0;
               exit$2 = 2;
@@ -32990,9 +32590,7 @@ function unify_eq(env, t1, t2) {
 function make_rowvar(level, use1, rest1, use2, rest2) {
   const set_name = function (ty, name) {
     const match = ty.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function" || !(match.TAG === /* Tvar */ 0 && match._0 === undefined)) {
-      return;
-    } else {
+    if (match.TAG === /* Tvar */ 0 && match._0 === undefined) {
       log_type(ty);
       ty.desc = {
         TAG: /* Tvar */ 0,
@@ -33000,26 +32598,25 @@ function make_rowvar(level, use1, rest1, use2, rest2) {
       };
       return;
     }
+    
   };
   const match = rest1.desc;
   const match$1 = rest2.desc;
   let name;
   let exit = 0;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tvar */ 0) {
-    exit = 1;
-  } else {
+  if (match.TAG === /* Tvar */ 0) {
     const name1 = match._0;
     if (name1 !== undefined) {
       let exit$1 = 0;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tvar */ 0) {
-        exit$1 = 2;
-      } else {
+      if (match$1.TAG === /* Tvar */ 0) {
         const name2 = match$1._0;
         if (name2 !== undefined) {
           name = rest1.level <= rest2.level ? name1 : name2;
         } else {
           exit$1 = 2;
         }
+      } else {
+        exit$1 = 2;
       }
       if (exit$1 === 2) {
         if (use2) {
@@ -33031,11 +32628,11 @@ function make_rowvar(level, use1, rest1, use2, rest2) {
     } else {
       exit = 1;
     }
+  } else {
+    exit = 1;
   }
   if (exit === 1) {
-    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tvar */ 0) {
-      name = undefined;
-    } else {
+    if (match$1.TAG === /* Tvar */ 0) {
       const name$1 = match$1._0;
       if (name$1 !== undefined) {
         if (use1) {
@@ -33045,6 +32642,8 @@ function make_rowvar(level, use1, rest1, use2, rest2) {
       } else {
         name = undefined;
       }
+    } else {
+      name = undefined;
     }
   }
   if (use1) {
@@ -33111,101 +32710,89 @@ function unify(env, t1, t2) {
     const match = t1$1.desc;
     const match$1 = t2$1.desc;
     let exit = 0;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      exit = 1;
-    } else {
-      switch (match.TAG) {
-        case /* Tvar */ 0 :
-          let exit$1 = 0;
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || !(match$1.TAG === /* Tconstr */ 3 && deep_occur(t1$1, t2$1))) {
-            exit$1 = 2;
-          } else {
-            unify2(env, t1$1, t2$1);
-          }
-          if (exit$1 === 2) {
-            occur(env.contents, t1$1, t2$1);
-            occur_univar(env.contents, t2$1);
-            link_type(t1$1, t2$1);
-            update_level(env.contents, t1$1.level, t2$1);
-          }
-          break;
-        case /* Tconstr */ 3 :
-          const p1 = match._0;
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            unify2(env, t1$1, t2$1);
-          } else {
-            switch (match$1.TAG) {
-              case /* Tvar */ 0 :
-                if (deep_occur(t2$1, t1$1)) {
-                  unify2(env, t1$1, t2$1);
-                } else {
-                  exit = 1;
-                }
-                break;
-              case /* Tconstr */ 3 :
-                if (match._1 || match$1._1) {
-                  unify2(env, t1$1, t2$1);
-                } else {
-                  const p2 = match$1._0;
-                  if (same(p1, p2) && !(has_cached_expansion(p1, match._2.contents) || has_cached_expansion(p2, match$1._2.contents))) {
-                    update_level(env.contents, t1$1.level, t2$1);
-                    link_type(t1$1, t2$1);
-                  } else if (env.contents.local_constraints && is_newtype(env.contents, p1) && is_newtype(env.contents, p2)) {
-                    try {
-                      if (Caml_obj.caml_lessthan(find_newtype_level(env.contents, p1), find_newtype_level(env.contents, p2))) {
-                        unify(env, t1$1, try_expand_once(env.contents, t2$1));
-                      } else {
-                        unify(env, try_expand_once(env.contents, t1$1), t2$1);
-                      }
-                    }
-                    catch (raw_exn){
-                      const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-                      if (exn.MEL_EXN_ID === Cannot_expand) {
-                        unify2(env, t1$1, t2$1);
-                      } else {
-                        throw raw_exn;
-                      }
-                    }
-                  } else {
-                    unify2(env, t1$1, t2$1);
-                  }
-                }
-                break;
-              default:
-                unify2(env, t1$1, t2$1);
+    switch (match.TAG) {
+      case /* Tvar */ 0 :
+        let exit$1 = 0;
+        if (match$1.TAG === /* Tconstr */ 3 && deep_occur(t1$1, t2$1)) {
+          unify2(env, t1$1, t2$1);
+        } else {
+          exit$1 = 2;
+        }
+        if (exit$1 === 2) {
+          occur(env.contents, t1$1, t2$1);
+          occur_univar(env.contents, t2$1);
+          link_type(t1$1, t2$1);
+          update_level(env.contents, t1$1.level, t2$1);
+        }
+        break;
+      case /* Tconstr */ 3 :
+        const p1 = match._0;
+        switch (match$1.TAG) {
+          case /* Tvar */ 0 :
+            if (deep_occur(t2$1, t1$1)) {
+              unify2(env, t1$1, t2$1);
+            } else {
+              exit = 1;
             }
-          }
-          break;
-        case /* Tunivar */ 9 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            unify2(env, t1$1, t2$1);
-          } else {
-            switch (match$1.TAG) {
-              case /* Tvar */ 0 :
-                exit = 1;
-                break;
-              case /* Tunivar */ 9 :
-                unify_univar(t1$1, t2$1, univar_pairs.contents);
+            break;
+          case /* Tconstr */ 3 :
+            if (match._1 || match$1._1) {
+              unify2(env, t1$1, t2$1);
+            } else {
+              const p2 = match$1._0;
+              if (same(p1, p2) && !(has_cached_expansion(p1, match._2.contents) || has_cached_expansion(p2, match$1._2.contents))) {
                 update_level(env.contents, t1$1.level, t2$1);
                 link_type(t1$1, t2$1);
-                break;
-              default:
+              } else if (env.contents.local_constraints && is_newtype(env.contents, p1) && is_newtype(env.contents, p2)) {
+                try {
+                  if (Caml_obj.caml_lessthan(find_newtype_level(env.contents, p1), find_newtype_level(env.contents, p2))) {
+                    unify(env, t1$1, try_expand_once(env.contents, t2$1));
+                  } else {
+                    unify(env, try_expand_once(env.contents, t1$1), t2$1);
+                  }
+                }
+                catch (raw_exn){
+                  const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+                  if (exn.MEL_EXN_ID === Cannot_expand) {
+                    unify2(env, t1$1, t2$1);
+                  } else {
+                    throw raw_exn;
+                  }
+                }
+              } else {
                 unify2(env, t1$1, t2$1);
+              }
             }
-          }
-          break;
-        default:
-          exit = 1;
-      }
+            break;
+          default:
+            unify2(env, t1$1, t2$1);
+        }
+        break;
+      case /* Tunivar */ 9 :
+        switch (match$1.TAG) {
+          case /* Tvar */ 0 :
+            exit = 1;
+            break;
+          case /* Tunivar */ 9 :
+            unify_univar(t1$1, t2$1, univar_pairs.contents);
+            update_level(env.contents, t1$1.level, t2$1);
+            link_type(t1$1, t2$1);
+            break;
+          default:
+            unify2(env, t1$1, t2$1);
+        }
+        break;
+      default:
+        exit = 1;
     }
     if (exit === 1) {
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tvar */ 0) {
-        unify2(env, t1$1, t2$1);
-      } else {
+      if (match$1.TAG === /* Tvar */ 0) {
         occur(env.contents, t2$1, t1$1);
         occur_univar(env.contents, t1$1);
         link_type(t2$1, t1$1);
         update_level(env.contents, t2$1.level, t1$1);
+      } else {
+        unify2(env, t1$1, t2$1);
       }
     }
     return reset_trace_gadt_instances(reset_tracing);
@@ -33280,10 +32867,10 @@ function unify2(env, t1, t2) {
   if (principal.contents && (find_lowest_level(t1$p) < lv || find_lowest_level(t2$p) < lv)) {
     const match$2 = t1$1.desc;
     let tmp;
-    tmp = /* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" || !(match$2.TAG === /* Tconstr */ 3 && !match$2._1) ? t1$1 : t1$p;
+    tmp = match$2.TAG === /* Tconstr */ 3 && !match$2._1 ? t1$p : t1$1;
     const match$3 = t2$1.desc;
     let tmp$1;
-    tmp$1 = /* tag */ typeof match$3 !== "object" && typeof match$3 !== "function" || !(match$3.TAG === /* Tconstr */ 3 && !match$3._1) ? t2$1 : t2$p;
+    tmp$1 = match$3.TAG === /* Tconstr */ 3 && !match$3._1 ? t2$p : t2$1;
     match$1 = [
       tmp,
       tmp$1
@@ -33325,60 +32912,44 @@ function unify3(env, t1, t1$p, t2, t2$p) {
   const create_recursion = t2 !== t2$p && deep_occur(t1$p, t2);
   let exit = 0;
   let exit$1 = 0;
-  if (/* tag */ typeof d1 !== "object" && typeof d1 !== "function") {
-    exit$1 = 2;
-  } else {
-    switch (d1.TAG) {
-      case /* Tvar */ 0 :
-        occur(env.contents, t1$p, t2);
-        occur_univar(env.contents, t2);
-        return link_type(t1$p, t2);
-      case /* Tfield */ 5 :
-        if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
+  switch (d1.TAG) {
+    case /* Tvar */ 0 :
+      occur(env.contents, t1$p, t2);
+      occur_univar(env.contents, t2);
+      return link_type(t1$p, t2);
+    case /* Tfield */ 5 :
+      switch (d2.TAG) {
+        case /* Tvar */ 0 :
+          exit$1 = 2;
+          break;
+        case /* Tfield */ 5 :
+          return unify_fields(env, t1$p, t2$p);
+        default:
           exit = 1;
-        } else {
-          switch (d2.TAG) {
-            case /* Tvar */ 0 :
-              exit$1 = 2;
-              break;
-            case /* Tfield */ 5 :
-              return unify_fields(env, t1$p, t2$p);
-            default:
-              exit = 1;
-          }
-        }
-        break;
-      case /* Tunivar */ 9 :
-        if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
+      }
+      break;
+    case /* Tunivar */ 9 :
+      switch (d2.TAG) {
+        case /* Tvar */ 0 :
+          exit$1 = 2;
+          break;
+        case /* Tunivar */ 9 :
+          unify_univar(t1$p, t2$p, univar_pairs.contents);
+          return link_type(t1$p, t2$p);
+        default:
           exit = 1;
-        } else {
-          switch (d2.TAG) {
-            case /* Tvar */ 0 :
-              exit$1 = 2;
-              break;
-            case /* Tunivar */ 9 :
-              unify_univar(t1$p, t2$p, univar_pairs.contents);
-              return link_type(t1$p, t2$p);
-            default:
-              exit = 1;
-          }
-        }
-        break;
-      default:
-        exit$1 = 2;
-    }
+      }
+      break;
+    default:
+      exit$1 = 2;
   }
   if (exit$1 === 2) {
-    if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-      exit = 1;
-    } else {
-      if (d2.TAG === /* Tvar */ 0) {
-        occur(env.contents, t2$p, t1);
-        occur_univar(env.contents, t1);
-        return link_type(t2$p, t1);
-      }
-      exit = 1;
+    if (d2.TAG === /* Tvar */ 0) {
+      occur(env.contents, t2$p, t1);
+      occur_univar(env.contents, t1);
+      return link_type(t2$p, t1);
     }
+    exit = 1;
   }
   if (exit === 1) {
     const match = umode.contents;
@@ -33419,12 +32990,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
         switch (d1.TAG) {
           case /* Tarrow */ 1 :
             const l1 = d1._0;
-            if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: /* [] */ 0
-                });
-            }
             switch (d2.TAG) {
               case /* Tarrow */ 1 :
                 const l2 = d2._0;
@@ -33465,12 +33030,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
             }
             break;
           case /* Ttuple */ 2 :
-            if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: /* [] */ 0
-                });
-            }
             switch (d2.TAG) {
               case /* Ttuple */ 2 :
                 unify_list(env, d1._0, d2._0);
@@ -33488,9 +33047,7 @@ function unify3(env, t1, t1$p, t2, t2$p) {
           case /* Tconstr */ 3 :
             const p1 = d1._0;
             let exit$6 = 0;
-            if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function" || d2.TAG !== /* Tconstr */ 3) {
-              exit$6 = 6;
-            } else {
+            if (d2.TAG === /* Tconstr */ 3) {
               const tl2 = d2._1;
               const tl1 = d1._1;
               if (same(p1, d2._0)) {
@@ -33562,6 +33119,8 @@ function unify3(env, t1, t1$p, t2, t2$p) {
               } else {
                 exit$6 = 6;
               }
+            } else {
+              exit$6 = 6;
             }
             if (exit$6 === 6) {
               switch (p1.TAG) {
@@ -33571,9 +33130,7 @@ function unify3(env, t1, t1$p, t2, t2$p) {
                   } else {
                     const p = p1._0;
                     let exit$7 = 0;
-                    if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function" || d2.TAG !== /* Tconstr */ 3) {
-                      exit$7 = 7;
-                    } else {
+                    if (d2.TAG === /* Tconstr */ 3) {
                       const path$p = d2._0;
                       switch (path$p.TAG) {
                         case /* Pident */ 0 :
@@ -33595,6 +33152,8 @@ function unify3(env, t1, t1$p, t2, t2$p) {
                           exit$7 = 7;
                           break;
                       }
+                    } else {
+                      exit$7 = 7;
                     }
                     if (exit$7 === 7) {
                       if (is_newtype(env.contents, p1) && generate_equations.contents) {
@@ -33615,12 +33174,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
             }
             break;
           case /* Tobject */ 4 :
-            if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: /* [] */ 0
-                });
-            }
             switch (d2.TAG) {
               case /* Tconstr */ 3 :
                 exit$4 = 5;
@@ -33628,7 +33181,7 @@ function unify3(env, t1, t1$p, t2, t2$p) {
               case /* Tobject */ 4 :
                 unify_fields(env, d1._0, d2._0);
                 const match$4 = repr(t2$p).desc;
-                if (!/* tag */ (typeof match$4 !== "object" && typeof match$4 !== "function") && match$4.TAG === /* Tobject */ 4) {
+                if (match$4.TAG === /* Tobject */ 4) {
                   let exit$8 = 0;
                   const match$5 = match$4._1.contents;
                   if (match$5 !== undefined) {
@@ -33688,12 +33241,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
             break;
           case /* Tvariant */ 8 :
             const row1 = d1._0;
-            if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: /* [] */ 0
-                });
-            }
             switch (d2.TAG) {
               case /* Tconstr */ 3 :
                 exit$4 = 5;
@@ -33737,12 +33284,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
             if (tl1$1) {
               exit$9 = 6;
             } else {
-              if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               switch (d2.TAG) {
                 case /* Tconstr */ 3 :
                   exit$4 = 5;
@@ -33762,12 +33303,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
               }
             }
             if (exit$9 === 6) {
-              if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               switch (d2.TAG) {
                 case /* Tconstr */ 3 :
                   exit$4 = 5;
@@ -33787,12 +33322,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
             break;
           case /* Tpackage */ 11 :
             const tl1$2 = d1._2;
-            if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function") {
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: /* [] */ 0
-                });
-            }
             switch (d2.TAG) {
               case /* Tconstr */ 3 :
                 exit$4 = 5;
@@ -33833,9 +33362,7 @@ function unify3(env, t1, t1$p, t2, t2$p) {
         }
       }
       if (exit$4 === 5) {
-        if (/* tag */ typeof d2 !== "object" && typeof d2 !== "function" || d2.TAG !== /* Tconstr */ 3) {
-          exit$3 = 4;
-        } else {
+        if (d2.TAG === /* Tconstr */ 3) {
           const path = d2._0;
           switch (path.TAG) {
             case /* Pident */ 0 :
@@ -33851,15 +33378,11 @@ function unify3(env, t1, t1$p, t2, t2$p) {
               exit$2 = 2;
               break;
           }
+        } else {
+          exit$3 = 4;
         }
       }
       if (exit$3 === 4) {
-        if (/* tag */ typeof d1 !== "object" && typeof d1 !== "function") {
-          throw new Caml_js_exceptions.MelangeError(Unify, {
-              MEL_EXN_ID: Unify,
-              _1: /* [] */ 0
-            });
-        }
         if (d1.TAG === /* Tconstr */ 3) {
           exit$2 = 2;
         } else {
@@ -33917,9 +33440,6 @@ function unify3(env, t1, t1$p, t2, t2$p) {
         return;
       }
       const match$8 = t2.desc;
-      if (/* tag */ typeof match$8 !== "object" && typeof match$8 !== "function") {
-        return;
-      }
       if (match$8.TAG !== /* Tconstr */ 3) {
         return;
       }
@@ -34525,11 +34045,6 @@ function unify_var(env, t1, t2) {
     return;
   }
   const match = t1$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return unify$1({
-      contents: env
-    }, t1$1, t2$1);
-  }
   if (match.TAG !== /* Tvar */ 0) {
     return unify$1({
       contents: env
@@ -34585,12 +34100,6 @@ function expand_head_trace(env, t) {
 function filter_arrow(env, t, l) {
   const t$1 = expand_head_trace(env, t);
   const match = t$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError(Unify, {
-        MEL_EXN_ID: Unify,
-        _1: /* [] */ 0
-      });
-  }
   switch (match.TAG) {
     case /* Tvar */ 0 :
       const lv = t$1.level;
@@ -34639,12 +34148,6 @@ function filter_method_field(env, name, priv, _ty) {
     const ty = _ty;
     const ty$1 = expand_head_trace(env, ty);
     const match = ty$1.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      throw new Caml_js_exceptions.MelangeError(Unify, {
-          MEL_EXN_ID: Unify,
-          _1: /* [] */ 0
-        });
-    }
     switch (match.TAG) {
       case /* Tvar */ 0 :
         const level = ty$1.level;
@@ -34694,12 +34197,6 @@ function filter_method_field(env, name, priv, _ty) {
 function filter_method(env, name, priv, ty) {
   const ty$1 = expand_head_trace(env, ty);
   const match = ty$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError(Unify, {
-        MEL_EXN_ID: Unify,
-        _1: /* [] */ 0
-      });
-  }
   switch (match.TAG) {
     case /* Tvar */ 0 :
       const ty1 = newvar(undefined, undefined);
@@ -34750,9 +34247,6 @@ function moregen_occur(env, level, ty) {
     }
     ty$1.level = pivot_level - ty$1.level | 0;
     const row = ty$1.desc;
-    if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-      return iter_type_expr(occur, ty$1);
-    }
     if (row.TAG !== /* Tvariant */ 8) {
       return iter_type_expr(occur, ty$1);
     }
@@ -34846,31 +34340,27 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
     const match = t1$1.desc;
     const match$1 = t2$1.desc;
     let exit = 0;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      exit = 1;
-    } else {
-      switch (match.TAG) {
-        case /* Tvar */ 0 :
-          if (may_instantiate(inst_nongen, t1$1)) {
-            moregen_occur(env, t1$1.level, t2$1);
-            occur(env, t1$1, t2$1);
-            return link_type(t1$1, t2$1);
+    switch (match.TAG) {
+      case /* Tvar */ 0 :
+        if (may_instantiate(inst_nongen, t1$1)) {
+          moregen_occur(env, t1$1.level, t2$1);
+          occur(env, t1$1, t2$1);
+          return link_type(t1$1, t2$1);
+        }
+        exit = 1;
+        break;
+      case /* Tconstr */ 3 :
+        if (match._1 || !(match$1.TAG === /* Tconstr */ 3 && !match$1._1)) {
+          exit = 1;
+        } else {
+          if (same(match._0, match$1._0)) {
+            return;
           }
           exit = 1;
-          break;
-        case /* Tconstr */ 3 :
-          if (match._1 || /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || !(match$1.TAG === /* Tconstr */ 3 && !match$1._1)) {
-            exit = 1;
-          } else {
-            if (same(match._0, match$1._0)) {
-              return;
-            }
-            exit = 1;
-          }
-          break;
-        default:
-          exit = 1;
-      }
+        }
+        break;
+      default:
+        exit = 1;
     }
     if (exit === 1) {
       const t1$p = expand_head(env, t1$1);
@@ -34915,12 +34405,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tarrow */ 1 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tarrow */ 1) {
                 const l2 = match$3._0;
                 const l1 = match$2._0;
@@ -34938,12 +34422,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Ttuple */ 2 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Ttuple */ 2) {
                 return moregen_list(inst_nongen, type_pairs, env, match$2._0, match$3._0);
               }
@@ -34952,12 +34430,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tconstr */ 3 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tconstr */ 3) {
                 if (same(match$2._0, match$3._0)) {
                   return moregen_list(inst_nongen, type_pairs, env, match$2._1, match$3._1);
@@ -34972,12 +34444,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tobject */ 4 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tobject */ 4) {
                 return moregen_fields(inst_nongen, type_pairs, env, match$2._0, match$3._0);
               }
@@ -34986,12 +34452,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tfield */ 5 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tfield */ 5) {
                 return moregen_fields(inst_nongen, type_pairs, env, t1$p$1, t2$p$1);
               }
@@ -35006,12 +34466,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tvariant */ 8 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tvariant */ 8) {
                 let row1 = match$2._0;
                 let row2 = match$3._0;
@@ -35044,15 +34498,7 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                 const match$7 = rm2.desc;
                 let exit$1 = 0;
                 let exit$2 = 0;
-                if (/* tag */ typeof match$6 !== "object" && typeof match$6 !== "function" || match$6.TAG !== /* Tunivar */ 9) {
-                  exit$2 = 2;
-                } else {
-                  if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function") {
-                    throw new Caml_js_exceptions.MelangeError(Unify, {
-                        MEL_EXN_ID: Unify,
-                        _1: /* [] */ 0
-                      });
-                  }
+                if (match$6.TAG === /* Tunivar */ 9) {
                   if (match$7.TAG === /* Tunivar */ 9) {
                     unify_univar(rm1, rm2, univar_pairs.contents);
                   } else {
@@ -35061,19 +34507,17 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                         _1: /* [] */ 0
                       });
                   }
+                } else {
+                  exit$2 = 2;
                 }
                 if (exit$2 === 2) {
-                  if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function") {
-                    exit$1 = 1;
-                  } else {
-                    if (match$7.TAG === /* Tunivar */ 9) {
-                      throw new Caml_js_exceptions.MelangeError(Unify, {
-                          MEL_EXN_ID: Unify,
-                          _1: /* [] */ 0
-                        });
-                    }
-                    exit$1 = 1;
+                  if (match$7.TAG === /* Tunivar */ 9) {
+                    throw new Caml_js_exceptions.MelangeError(Unify, {
+                        MEL_EXN_ID: Unify,
+                        _1: /* [] */ 0
+                      });
                   }
+                  exit$1 = 1;
                 }
                 if (exit$1 === 1 && !static_row(row1$1)) {
                   if (may_inst) {
@@ -35090,34 +34534,20 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                     });
                     moregen_occur(env, rm1.level, ext);
                     link_type(rm1, ext);
-                  } else {
-                    if (/* tag */ typeof match$6 !== "object" && typeof match$6 !== "function") {
-                      throw new Caml_js_exceptions.MelangeError(Unify, {
-                          MEL_EXN_ID: Unify,
-                          _1: /* [] */ 0
-                        });
-                    }
-                    if (match$6.TAG === /* Tconstr */ 3) {
-                      if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function") {
-                        throw new Caml_js_exceptions.MelangeError(Unify, {
-                            MEL_EXN_ID: Unify,
-                            _1: /* [] */ 0
-                          });
-                      }
-                      if (match$7.TAG === /* Tconstr */ 3) {
-                        moregen(inst_nongen, type_pairs, env, rm1, rm2);
-                      } else {
-                        throw new Caml_js_exceptions.MelangeError(Unify, {
-                            MEL_EXN_ID: Unify,
-                            _1: /* [] */ 0
-                          });
-                      }
+                  } else if (match$6.TAG === /* Tconstr */ 3) {
+                    if (match$7.TAG === /* Tconstr */ 3) {
+                      moregen(inst_nongen, type_pairs, env, rm1, rm2);
                     } else {
                       throw new Caml_js_exceptions.MelangeError(Unify, {
                           MEL_EXN_ID: Unify,
                           _1: /* [] */ 0
                         });
                     }
+                  } else {
+                    throw new Caml_js_exceptions.MelangeError(Unify, {
+                        MEL_EXN_ID: Unify,
+                        _1: /* [] */ 0
+                      });
                   }
                 }
                 return Stdlib__List.iter((function (param) {
@@ -35284,12 +34714,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tunivar */ 9 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tunivar */ 9) {
                 return unify_univar(t1$p$1, t2$p$1, univar_pairs.contents);
               }
@@ -35303,32 +34727,18 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
               let exit$3 = 0;
               if (tl1) {
                 exit$3 = 2;
+              } else if (match$3.TAG === /* Tpoly */ 10) {
+                if (!match$3._1) {
+                  return moregen(inst_nongen, type_pairs, env, t1$2, match$3._0);
+                }
+                exit$3 = 2;
               } else {
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
-                if (match$3.TAG === /* Tpoly */ 10) {
-                  if (!match$3._1) {
-                    return moregen(inst_nongen, type_pairs, env, t1$2, match$3._0);
-                  }
-                  exit$3 = 2;
-                } else {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
+                throw new Caml_js_exceptions.MelangeError(Unify, {
+                    MEL_EXN_ID: Unify,
+                    _1: /* [] */ 0
+                  });
               }
               if (exit$3 === 2) {
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 if (match$3.TAG === /* Tpoly */ 10) {
                   return enter_poly(env, univar_pairs, t1$2, tl1, match$3._0, match$3._1, (function (param, param$1) {
                     return moregen(inst_nongen, type_pairs, env, param, param$1);
@@ -35341,12 +34751,6 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
               }
               break;
             case /* Tpackage */ 11 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tpackage */ 11) {
                 try {
                   return unify_package(env, (function (param, param$1) {
@@ -35498,11 +34902,6 @@ function rigidify_rec(vars, _ty) {
     }
     ty$1.level = pivot_level - ty$1.level | 0;
     const row = ty$1.desc;
-    if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-      return iter_type_expr((function (param) {
-        return rigidify_rec(vars, param);
-      }), ty$1);
-    }
     switch (row.TAG) {
       case /* Tvar */ 0 :
         if (!Stdlib__List.memq(ty$1, vars.contents)) {
@@ -35610,11 +35009,11 @@ function expand_head_rigid(env, ty) {
 function normalize_subst(subst) {
   if (Stdlib__List.exists((function (param) {
       const match = param[0].desc;
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Tlink */ 6) {
+      if (match.TAG === /* Tlink */ 6) {
         return true;
       }
       const match$1 = param[1].desc;
-      return /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tlink */ 6 ? false : true;
+      return match$1.TAG === /* Tlink */ 6;
     }), subst.contents)) {
     subst.contents = Stdlib__List.map((function (param) {
       return [
@@ -35682,61 +35081,57 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
     const match = t1$1.desc;
     const match$1 = t2$1.desc;
     let exit = 0;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      exit = 1;
-    } else {
-      switch (match.TAG) {
-        case /* Tvar */ 0 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || !(match$1.TAG === /* Tvar */ 0 && rename)) {
-            exit = 1;
-          } else {
-            try {
-              normalize_subst(subst);
-              if (Stdlib__List.assq(t1$1, subst.contents) === t2$1) {
-                return;
-              }
-              throw new Caml_js_exceptions.MelangeError(Unify, {
-                  MEL_EXN_ID: Unify,
-                  _1: /* [] */ 0
-                });
-            }
-            catch (raw_exn){
-              const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-              if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-                if (Stdlib__List.exists((function (param) {
-                    return param[1] === t2$1;
-                  }), subst.contents)) {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
-                subst.contents = {
-                  hd: [
-                    t1$1,
-                    t2$1
-                  ],
-                  tl: subst.contents
-                };
-                return;
-              }
-              throw raw_exn;
-            }
-          }
-          break;
-        case /* Tconstr */ 3 :
-          if (match._1 || /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || !(match$1.TAG === /* Tconstr */ 3 && !match$1._1)) {
-            exit = 1;
-          } else {
-            if (same(match._0, match$1._0)) {
+    switch (match.TAG) {
+      case /* Tvar */ 0 :
+        if (match$1.TAG === /* Tvar */ 0 && rename) {
+          try {
+            normalize_subst(subst);
+            if (Stdlib__List.assq(t1$1, subst.contents) === t2$1) {
               return;
             }
-            exit = 1;
+            throw new Caml_js_exceptions.MelangeError(Unify, {
+                MEL_EXN_ID: Unify,
+                _1: /* [] */ 0
+              });
           }
-          break;
-        default:
+          catch (raw_exn){
+            const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+            if (exn.MEL_EXN_ID === Stdlib.Not_found) {
+              if (Stdlib__List.exists((function (param) {
+                  return param[1] === t2$1;
+                }), subst.contents)) {
+                throw new Caml_js_exceptions.MelangeError(Unify, {
+                    MEL_EXN_ID: Unify,
+                    _1: /* [] */ 0
+                  });
+              }
+              subst.contents = {
+                hd: [
+                  t1$1,
+                  t2$1
+                ],
+                tl: subst.contents
+              };
+              return;
+            }
+            throw raw_exn;
+          }
+        } else {
           exit = 1;
-      }
+        }
+        break;
+      case /* Tconstr */ 3 :
+        if (match._1 || !(match$1.TAG === /* Tconstr */ 3 && !match$1._1)) {
+          exit = 1;
+        } else {
+          if (same(match._0, match$1._0)) {
+            return;
+          }
+          exit = 1;
+        }
+        break;
+      default:
+        exit = 1;
     }
     if (exit === 1) {
       const t1$p = expand_head_rigid(env, t1$1);
@@ -35772,12 +35167,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
           }
           switch (match$2.TAG) {
             case /* Tvar */ 0 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tvar */ 0) {
                 if (rename) {
                   try {
@@ -35825,12 +35214,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   });
               }
             case /* Tarrow */ 1 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tarrow */ 1) {
                 const l2 = match$3._0;
                 const l1 = match$2._0;
@@ -35848,12 +35231,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Ttuple */ 2 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Ttuple */ 2) {
                 return eqtype_list(rename, type_pairs, subst, env, match$2._0, match$3._0);
               }
@@ -35862,12 +35239,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tconstr */ 3 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tconstr */ 3) {
                 if (same(match$2._0, match$3._0)) {
                   return eqtype_list(rename, type_pairs, subst, env, match$2._1, match$3._1);
@@ -35882,12 +35253,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tobject */ 4 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tobject */ 4) {
                 return eqtype_fields(rename, type_pairs, subst, env, match$2._0, match$3._0);
               }
@@ -35896,12 +35261,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tfield */ 5 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tfield */ 5) {
                 return eqtype_fields(rename, type_pairs, subst, env, t1$p$1, t2$p$1);
               }
@@ -35916,12 +35275,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tvariant */ 8 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tvariant */ 8) {
                 let row1 = match$2._0;
                 let _row2 = match$3._0;
@@ -35929,7 +35282,7 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   const row2 = _row2;
                   const match$4 = expand_head_rigid(env, row_more(row2));
                   const row2$1 = match$4.desc;
-                  if (!/* tag */ (typeof row2$1 !== "object" && typeof row2$1 !== "function") && row2$1.TAG === /* Tvariant */ 8) {
+                  if (row2$1.TAG === /* Tvariant */ 8) {
                     _row2 = row2$1._0;
                     continue;
                   }
@@ -36100,12 +35453,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   _1: /* [] */ 0
                 });
             case /* Tunivar */ 9 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tunivar */ 9) {
                 return unify_univar(t1$p$1, t2$p$1, univar_pairs.contents);
               }
@@ -36119,32 +35466,18 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
               let exit$1 = 0;
               if (tl1) {
                 exit$1 = 2;
+              } else if (match$3.TAG === /* Tpoly */ 10) {
+                if (!match$3._1) {
+                  return eqtype(rename, type_pairs, subst, env, t1$2, match$3._0);
+                }
+                exit$1 = 2;
               } else {
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
-                if (match$3.TAG === /* Tpoly */ 10) {
-                  if (!match$3._1) {
-                    return eqtype(rename, type_pairs, subst, env, t1$2, match$3._0);
-                  }
-                  exit$1 = 2;
-                } else {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
+                throw new Caml_js_exceptions.MelangeError(Unify, {
+                    MEL_EXN_ID: Unify,
+                    _1: /* [] */ 0
+                  });
               }
               if (exit$1 === 2) {
-                if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError(Unify, {
-                      MEL_EXN_ID: Unify,
-                      _1: /* [] */ 0
-                    });
-                }
                 if (match$3.TAG === /* Tpoly */ 10) {
                   return enter_poly(env, univar_pairs, t1$2, tl1, match$3._0, match$3._1, (function (param, param$1) {
                     return eqtype(rename, type_pairs, subst, env, param, param$1);
@@ -36157,12 +35490,6 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
               }
               break;
             case /* Tpackage */ 11 :
-              if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Unify, {
-                    MEL_EXN_ID: Unify,
-                    _1: /* [] */ 0
-                  });
-              }
               if (match$3.TAG === /* Tpackage */ 11) {
                 try {
                   return unify_package(env, (function (param, param$1) {
@@ -36242,7 +35569,7 @@ function eqtype_fields(rename, type_pairs, subst, env, ty1, _ty2) {
     }
     const match$2 = expand_head_rigid(env, rest2);
     const match$3 = match$2.desc;
-    if (!/* tag */ (typeof match$3 !== "object" && typeof match$3 !== "function") && match$3.TAG === /* Tobject */ 4) {
+    if (match$3.TAG === /* Tobject */ 4) {
       _ty2 = match$3._0;
       continue;
     }
@@ -37058,10 +36385,6 @@ function filter_visited(_l) {
       return /* [] */ 0;
     }
     const match = l.hd.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      _l = l.tl;
-      continue;
-    }
     switch (match.TAG) {
       case /* Tobject */ 4 :
       case /* Tvariant */ 8 :
@@ -37111,11 +36434,6 @@ function find_cltype_for_path(env, p) {
   const ty = cl_abbr.type_manifest;
   if (ty !== undefined) {
     const match$1 = repr(ty).desc;
-    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-      throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-          MEL_EXN_ID: Stdlib.Not_found
-        });
-    }
     if (match$1.TAG === /* Tobject */ 4) {
       const match$2 = match$1._1.contents;
       if (match$2 !== undefined) {
@@ -37136,16 +36454,15 @@ function find_cltype_for_path(env, p) {
     throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
         MEL_EXN_ID: Stdlib.Not_found
       });
-  } else {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          33719,
-          12
-        ]
-      });
   }
+  throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+      MEL_EXN_ID: "Assert_failure",
+      _1: [
+        "jscomp/test/ocaml_typedtree_test.ml",
+        33719,
+        12
+      ]
+    });
 }
 
 function build_subtype(env, visited, loops, posi, level, t) {
@@ -37260,11 +36577,6 @@ function build_subtype(env, visited, loops, posi, level, t) {
         const level$p = pred_expand(level);
         try {
           const match$2 = t$p$1.desc;
-          if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-            throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                MEL_EXN_ID: Stdlib.Not_found
-              });
-          }
           if (match$2.TAG === /* Tobject */ 4) {
             if (posi && !opened_object(t$p$1)) {
               const match$3 = find_cltype_for_path(env, p);
@@ -37272,11 +36584,6 @@ function build_subtype(env, visited, loops, posi, level, t) {
               const ty$1 = repr(ty);
               const match$4 = ty$1.desc;
               let match$5;
-              if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                    MEL_EXN_ID: Stdlib.Not_found
-                  });
-              }
               if (match$4.TAG === /* Tobject */ 4) {
                 const match$6 = match$4._1.contents;
                 if (match$6 !== undefined) {
@@ -37710,465 +37017,254 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
         let exit$2 = 0;
         let exit$3 = 0;
         let exit$4 = 0;
-        if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-          exit$4 = 6;
-        } else {
-          switch (match.TAG) {
-            case /* Tvar */ 0 :
-              exit = 2;
-              break;
-            case /* Tarrow */ 1 :
-              const u1 = match._2;
-              const t1$2 = match._1;
-              const l1 = match._0;
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                exit = 1;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tvar */ 0 :
-                    exit$4 = 6;
-                    break;
-                  case /* Tarrow */ 1 :
-                    const u2 = match$1._2;
-                    const t2$2 = match$1._1;
-                    const l2 = match$1._0;
-                    if (l1 === l2 || classic.contents && !(is_optional(l1) || is_optional(l2))) {
-                      const cstrs$1 = subtype_rec(env, {
-                        hd: [
-                          t2$2,
-                          t1$2
-                        ],
-                        tl: trace
-                      }, t2$2, t1$2, cstrs);
-                      _cstrs = cstrs$1;
-                      _t2 = u2;
-                      _t1 = u1;
-                      _trace = {
-                        hd: [
-                          u1,
-                          u2
-                        ],
-                        tl: trace
-                      };
-                      continue;
-                    }
-                    exit = 1;
-                    break;
-                  case /* Tconstr */ 3 :
-                    exit$2 = 4;
-                    break;
-                  default:
-                    exit = 1;
-                }
-              }
-              break;
-            case /* Ttuple */ 2 :
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                exit = 1;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tvar */ 0 :
-                    exit$4 = 6;
-                    break;
-                  case /* Ttuple */ 2 :
-                    let tl1 = match._0;
-                    let tl2 = match$1._0;
-                    if (Stdlib__List.length(tl1) !== Stdlib__List.length(tl2)) {
-                      subtype_error(env, trace);
-                    }
-                    return Stdlib__List.fold_left2((function (cstrs, t1, t2) {
-                      return subtype_rec(env, {
-                        hd: [
-                          t1,
-                          t2
-                        ],
-                        tl: trace
-                      }, t1, t2, cstrs);
-                    }), cstrs, tl1, tl2);
-                  case /* Tconstr */ 3 :
-                    exit$2 = 4;
-                    break;
-                  default:
-                    exit = 1;
-                }
-              }
-              break;
-            case /* Tconstr */ 3 :
-              if (match._1) {
+        switch (match.TAG) {
+          case /* Tvar */ 0 :
+            exit = 2;
+            break;
+          case /* Tarrow */ 1 :
+            const u1 = match._2;
+            const t1$2 = match._1;
+            const l1 = match._0;
+            switch (match$1.TAG) {
+              case /* Tvar */ 0 :
                 exit$4 = 6;
-              } else if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                exit$3 = 5;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tvar */ 0 :
-                    exit$4 = 6;
-                    break;
-                  case /* Tconstr */ 3 :
-                    if (match$1._1) {
-                      exit$3 = 5;
-                    } else {
-                      if (same(match._0, match$1._0)) {
-                        return cstrs;
-                      }
-                      exit$3 = 5;
-                    }
-                    break;
-                  default:
-                    exit$3 = 5;
+                break;
+              case /* Tarrow */ 1 :
+                const u2 = match$1._2;
+                const t2$2 = match$1._1;
+                const l2 = match$1._0;
+                if (l1 === l2 || classic.contents && !(is_optional(l1) || is_optional(l2))) {
+                  const cstrs$1 = subtype_rec(env, {
+                    hd: [
+                      t2$2,
+                      t1$2
+                    ],
+                    tl: trace
+                  }, t2$2, t1$2, cstrs);
+                  _cstrs = cstrs$1;
+                  _t2 = u2;
+                  _t1 = u1;
+                  _trace = {
+                    hd: [
+                      u1,
+                      u2
+                    ],
+                    tl: trace
+                  };
+                  continue;
                 }
-              }
-              break;
-            case /* Tobject */ 4 :
-              const f1 = match._0;
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
                 exit = 1;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tvar */ 0 :
-                    exit$4 = 6;
-                    break;
-                  case /* Tconstr */ 3 :
-                    exit$2 = 4;
-                    break;
-                  case /* Tobject */ 4 :
-                    const f2 = match$1._0;
-                    if (is_Tvar(object_row(f1)) && is_Tvar(object_row(f2))) {
-                      return {
-                        hd: [
-                          trace,
-                          t1$1,
-                          t2$1,
-                          univar_pairs.contents
-                        ],
-                        tl: cstrs
-                      };
-                    } else {
-                      const match$2 = flatten_fields(f1);
-                      const rest1 = match$2[1];
-                      const match$3 = flatten_fields(f2);
-                      const rest2 = match$3[1];
-                      const match$4 = associate_fields(match$2[0], match$3[0]);
-                      const miss2 = match$4[2];
-                      const miss1 = match$4[1];
-                      const cstrs$2 = Caml_obj.caml_equal(rest2.desc, /* Tnil */ 0) ? cstrs : (
-                          Caml_obj.caml_equal(miss1, /* [] */ 0) ? subtype_rec(env, {
-                              hd: [
-                                rest1,
-                                rest2
-                              ],
-                              tl: trace
-                            }, rest1, rest2, cstrs) : ({
-                              hd: [
-                                trace,
-                                build_fields(repr(f1).level)(miss1, rest1),
-                                rest2,
-                                univar_pairs.contents
-                              ],
-                              tl: cstrs
-                            })
-                        );
-                      let cstrs$3;
-                      if (Caml_obj.caml_equal(miss2, /* [] */ 0)) {
-                        cstrs$3 = cstrs$2;
-                      } else {
-                        const apply_arg = repr(f2).level;
-                        const apply_arg$1 = newvar(undefined, undefined);
-                        cstrs$3 = {
+                break;
+              case /* Tconstr */ 3 :
+                exit$2 = 4;
+                break;
+              default:
+                exit = 1;
+            }
+            break;
+          case /* Ttuple */ 2 :
+            switch (match$1.TAG) {
+              case /* Tvar */ 0 :
+                exit$4 = 6;
+                break;
+              case /* Ttuple */ 2 :
+                let tl1 = match._0;
+                let tl2 = match$1._0;
+                if (Stdlib__List.length(tl1) !== Stdlib__List.length(tl2)) {
+                  subtype_error(env, trace);
+                }
+                return Stdlib__List.fold_left2((function (cstrs, t1, t2) {
+                  return subtype_rec(env, {
+                    hd: [
+                      t1,
+                      t2
+                    ],
+                    tl: trace
+                  }, t1, t2, cstrs);
+                }), cstrs, tl1, tl2);
+              case /* Tconstr */ 3 :
+                exit$2 = 4;
+                break;
+              default:
+                exit = 1;
+            }
+            break;
+          case /* Tconstr */ 3 :
+            if (match._1) {
+              exit$4 = 6;
+            } else {
+              switch (match$1.TAG) {
+                case /* Tvar */ 0 :
+                  exit$4 = 6;
+                  break;
+                case /* Tconstr */ 3 :
+                  if (match$1._1) {
+                    exit$3 = 5;
+                  } else {
+                    if (same(match._0, match$1._0)) {
+                      return cstrs;
+                    }
+                    exit$3 = 5;
+                  }
+                  break;
+                default:
+                  exit$3 = 5;
+              }
+            }
+            break;
+          case /* Tobject */ 4 :
+            const f1 = match._0;
+            switch (match$1.TAG) {
+              case /* Tvar */ 0 :
+                exit$4 = 6;
+                break;
+              case /* Tconstr */ 3 :
+                exit$2 = 4;
+                break;
+              case /* Tobject */ 4 :
+                const f2 = match$1._0;
+                if (is_Tvar(object_row(f1)) && is_Tvar(object_row(f2))) {
+                  return {
+                    hd: [
+                      trace,
+                      t1$1,
+                      t2$1,
+                      univar_pairs.contents
+                    ],
+                    tl: cstrs
+                  };
+                } else {
+                  const match$2 = flatten_fields(f1);
+                  const rest1 = match$2[1];
+                  const match$3 = flatten_fields(f2);
+                  const rest2 = match$3[1];
+                  const match$4 = associate_fields(match$2[0], match$3[0]);
+                  const miss2 = match$4[2];
+                  const miss1 = match$4[1];
+                  const cstrs$2 = Caml_obj.caml_equal(rest2.desc, /* Tnil */ 0) ? cstrs : (
+                      Caml_obj.caml_equal(miss1, /* [] */ 0) ? subtype_rec(env, {
                           hd: [
-                            trace,
                             rest1,
-                            build_fields(apply_arg)(miss2, apply_arg$1),
-                            univar_pairs.contents
-                          ],
-                          tl: cstrs$2
-                        };
-                      }
-                      return Stdlib__List.fold_left((function (cstrs, param) {
-                        const t2 = param[4];
-                        const t1 = param[2];
-                        return subtype_rec(env, {
-                          hd: [
-                            t1,
-                            t2
+                            rest2
                           ],
                           tl: trace
-                        }, t1, t2, cstrs);
-                      }), cstrs$3, match$4[0]);
-                    }
-                  default:
-                    exit = 1;
+                        }, rest1, rest2, cstrs) : ({
+                          hd: [
+                            trace,
+                            build_fields(repr(f1).level)(miss1, rest1),
+                            rest2,
+                            univar_pairs.contents
+                          ],
+                          tl: cstrs
+                        })
+                    );
+                  let cstrs$3;
+                  if (Caml_obj.caml_equal(miss2, /* [] */ 0)) {
+                    cstrs$3 = cstrs$2;
+                  } else {
+                    const apply_arg = repr(f2).level;
+                    const apply_arg$1 = newvar(undefined, undefined);
+                    cstrs$3 = {
+                      hd: [
+                        trace,
+                        rest1,
+                        build_fields(apply_arg)(miss2, apply_arg$1),
+                        univar_pairs.contents
+                      ],
+                      tl: cstrs$2
+                    };
+                  }
+                  return Stdlib__List.fold_left((function (cstrs, param) {
+                    const t2 = param[4];
+                    const t1 = param[2];
+                    return subtype_rec(env, {
+                      hd: [
+                        t1,
+                        t2
+                      ],
+                      tl: trace
+                    }, t1, t2, cstrs);
+                  }), cstrs$3, match$4[0]);
                 }
-              }
-              break;
-            case /* Tvariant */ 8 :
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+              default:
                 exit = 1;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tvar */ 0 :
-                    exit$4 = 6;
-                    break;
-                  case /* Tconstr */ 3 :
-                    exit$2 = 4;
-                    break;
-                  case /* Tvariant */ 8 :
-                    try {
-                      let row1 = match._0;
-                      let row2 = match$1._0;
-                      const row1$1 = row_repr_aux(/* [] */ 0, row1);
-                      const row2$1 = row_repr_aux(/* [] */ 0, row2);
-                      const match$5 = merge_row_fields(row1$1.row_fields, row2$1.row_fields);
-                      const pairs = match$5[2];
-                      const r1 = match$5[0];
-                      const more1 = repr(row1$1.row_more);
-                      const more2 = repr(row2$1.row_more);
-                      const match$6 = more1.desc;
-                      const match$7 = more2.desc;
-                      let exit$5 = 0;
-                      if (/* tag */ typeof match$6 !== "object" && typeof match$6 !== "function") {
+            }
+            break;
+          case /* Tvariant */ 8 :
+            switch (match$1.TAG) {
+              case /* Tvar */ 0 :
+                exit$4 = 6;
+                break;
+              case /* Tconstr */ 3 :
+                exit$2 = 4;
+                break;
+              case /* Tvariant */ 8 :
+                try {
+                  let row1 = match._0;
+                  let row2 = match$1._0;
+                  const row1$1 = row_repr_aux(/* [] */ 0, row1);
+                  const row2$1 = row_repr_aux(/* [] */ 0, row2);
+                  const match$5 = merge_row_fields(row1$1.row_fields, row2$1.row_fields);
+                  const pairs = match$5[2];
+                  const r1 = match$5[0];
+                  const more1 = repr(row1$1.row_more);
+                  const more2 = repr(row2$1.row_more);
+                  const match$6 = more1.desc;
+                  const match$7 = more2.desc;
+                  let exit$5 = 0;
+                  if (/* tag */ typeof match$6 !== "object" && typeof match$6 !== "function") {
+                    exit$5 = 1;
+                  } else {
+                    switch (match$6.TAG) {
+                      case /* Tvar */ 0 :
                         exit$5 = 1;
-                      } else {
-                        switch (match$6.TAG) {
-                          case /* Tvar */ 0 :
-                            exit$5 = 1;
-                            break;
-                          case /* Tconstr */ 3 :
-                            if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function" || match$7.TAG !== /* Tconstr */ 3) {
-                              exit$5 = 1;
-                            } else {
-                              if (same(match$6._0, match$7._0)) {
-                                return subtype_rec(env, {
-                                  hd: [
-                                    more1,
-                                    more2
-                                  ],
-                                  tl: trace
-                                }, more1, more2, cstrs);
-                              }
-                              exit$5 = 1;
-                            }
-                            break;
-                          case /* Tunivar */ 9 :
-                            if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function") {
-                              throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                  MEL_EXN_ID: Stdlib.Exit
-                                });
-                            }
-                            if (match$7.TAG === /* Tunivar */ 9) {
-                              if (row1$1.row_closed === row2$1.row_closed && Caml_obj.caml_equal(r1, /* [] */ 0) && Caml_obj.caml_equal(match$5[1], /* [] */ 0)) {
-                                const cstrs$4 = subtype_rec(env, {
-                                  hd: [
-                                    more1,
-                                    more2
-                                  ],
-                                  tl: trace
-                                }, more1, more2, cstrs);
-                                return Stdlib__List.fold_left((function (cstrs, param) {
-                                  const match = row_field_repr_aux(/* [] */ 0, param[1]);
-                                  const match$1 = row_field_repr_aux(/* [] */ 0, param[2]);
-                                  let t1;
-                                  let t2;
-                                  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-                                    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                                      return cstrs;
-                                    }
-                                    if (match$1.TAG === /* Rpresent */ 0) {
-                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                          MEL_EXN_ID: Stdlib.Exit
-                                        });
-                                    }
-                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                        MEL_EXN_ID: Stdlib.Exit
-                                      });
-                                  } else if (match.TAG === /* Rpresent */ 0) {
-                                    const t1$1 = match._0;
-                                    if (t1$1 !== undefined) {
-                                      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                      if (match$1.TAG === /* Rpresent */ 0) {
-                                        const t2$1 = match$1._0;
-                                        if (t2$1 !== undefined) {
-                                          t1 = t1$1;
-                                          t2 = t2$1;
-                                        } else {
-                                          throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                              MEL_EXN_ID: Stdlib.Exit
-                                            });
-                                        }
-                                      } else {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                    } else {
-                                      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                      if (match$1.TAG === /* Rpresent */ 0) {
-                                        if (match$1._0 !== undefined) {
-                                          throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                              MEL_EXN_ID: Stdlib.Exit
-                                            });
-                                        }
-                                        return cstrs;
-                                      }
-                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                          MEL_EXN_ID: Stdlib.Exit
-                                        });
-                                    }
-                                  } else if (match._0) {
-                                    if (match._1) {
-                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                          MEL_EXN_ID: Stdlib.Exit
-                                        });
-                                    }
-                                    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                          MEL_EXN_ID: Stdlib.Exit
-                                        });
-                                    }
-                                    if (match$1.TAG === /* Rpresent */ 0) {
-                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                          MEL_EXN_ID: Stdlib.Exit
-                                        });
-                                    }
-                                    if (match$1._0) {
-                                      if (match$1._1) {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                      return cstrs;
-                                    }
-                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                        MEL_EXN_ID: Stdlib.Exit
-                                      });
-                                  } else {
-                                    const match$2 = match._1;
-                                    if (match$2) {
-                                      if (match$2.tl) {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                      if (match$1.TAG === /* Rpresent */ 0) {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                      if (match$1._0) {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                      const match$3 = match$1._1;
-                                      if (match$3) {
-                                        if (match$3.tl) {
-                                          throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                              MEL_EXN_ID: Stdlib.Exit
-                                            });
-                                        }
-                                        t1 = match$2.hd;
-                                        t2 = match$3.hd;
-                                      } else {
-                                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                            MEL_EXN_ID: Stdlib.Exit
-                                          });
-                                      }
-                                    } else {
-                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                          MEL_EXN_ID: Stdlib.Exit
-                                        });
-                                    }
-                                  }
-                                  return subtype_rec(env, {
-                                    hd: [
-                                      t1,
-                                      t2
-                                    ],
-                                    tl: trace
-                                  }, t1, t2, cstrs);
-                                }), cstrs$4, pairs);
-                              }
-                              throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                  MEL_EXN_ID: Stdlib.Exit
-                                });
-                            }
-                            throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                MEL_EXN_ID: Stdlib.Exit
-                              });
-                          default:
-                            throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                MEL_EXN_ID: Stdlib.Exit
-                              });
-                        }
-                      }
-                      if (exit$5 === 1) {
-                        let exit$6 = 0;
-                        if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function") {
-                          exit$6 = 2;
-                        } else {
-                          switch (match$7.TAG) {
-                            case /* Tvar */ 0 :
-                            case /* Tconstr */ 3 :
-                              exit$6 = 2;
-                              break;
-                            default:
-                              throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                  MEL_EXN_ID: Stdlib.Exit
-                                });
+                        break;
+                      case /* Tconstr */ 3 :
+                        if (match$7.TAG === /* Tconstr */ 3) {
+                          if (same(match$6._0, match$7._0)) {
+                            return subtype_rec(env, {
+                              hd: [
+                                more1,
+                                more2
+                              ],
+                              tl: trace
+                            }, more1, more2, cstrs);
                           }
+                          exit$5 = 1;
+                        } else {
+                          exit$5 = 1;
                         }
-                        if (exit$6 === 2) {
-                          if (row1$1.row_closed && Caml_obj.caml_equal(r1, /* [] */ 0)) {
+                        break;
+                      case /* Tunivar */ 9 :
+                        if (match$7.TAG === /* Tunivar */ 9) {
+                          if (row1$1.row_closed === row2$1.row_closed && Caml_obj.caml_equal(r1, /* [] */ 0) && Caml_obj.caml_equal(match$5[1], /* [] */ 0)) {
+                            const cstrs$4 = subtype_rec(env, {
+                              hd: [
+                                more1,
+                                more2
+                              ],
+                              tl: trace
+                            }, more1, more2, cstrs);
                             return Stdlib__List.fold_left((function (cstrs, param) {
                               const match = row_field_repr_aux(/* [] */ 0, param[1]);
                               const match$1 = row_field_repr_aux(/* [] */ 0, param[2]);
+                              let t1;
+                              let t2;
                               if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-                                return cstrs;
-                              }
-                              if (match.TAG === /* Rpresent */ 0) {
-                                const t1 = match._0;
-                                if (t1 !== undefined) {
-                                  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                        MEL_EXN_ID: Stdlib.Exit
-                                      });
-                                  }
-                                  if (match$1.TAG === /* Rpresent */ 0) {
-                                    const t2 = match$1._0;
-                                    if (t2 !== undefined) {
-                                      return subtype_rec(env, {
-                                        hd: [
-                                          t1,
-                                          t2
-                                        ],
-                                        tl: trace
-                                      }, t1, t2, cstrs);
-                                    }
-                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                        MEL_EXN_ID: Stdlib.Exit
-                                      });
-                                  }
+                                if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                                  return cstrs;
+                                }
+                                if (match$1.TAG === /* Rpresent */ 0) {
                                   throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                                       MEL_EXN_ID: Stdlib.Exit
                                     });
                                 }
-                                
-                              } else if (!match._0) {
-                                const match$2 = match._1;
-                                if (match$2) {
-                                  const t1$1 = match$2.hd;
+                                throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                    MEL_EXN_ID: Stdlib.Exit
+                                  });
+                              } else if (match.TAG === /* Rpresent */ 0) {
+                                const t1$1 = match._0;
+                                if (t1$1 !== undefined) {
                                   if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
                                     throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                                         MEL_EXN_ID: Stdlib.Exit
@@ -38177,56 +37273,304 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
                                   if (match$1.TAG === /* Rpresent */ 0) {
                                     const t2$1 = match$1._0;
                                     if (t2$1 !== undefined) {
-                                      return subtype_rec(env, {
-                                        hd: [
-                                          t1$1,
-                                          t2$1
-                                        ],
-                                        tl: trace
-                                      }, t1$1, t2$1, cstrs);
+                                      t1 = t1$1;
+                                      t2 = t2$1;
+                                    } else {
+                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                          MEL_EXN_ID: Stdlib.Exit
+                                        });
                                     }
+                                  } else {
                                     throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                                         MEL_EXN_ID: Stdlib.Exit
                                       });
                                   }
+                                } else {
+                                  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                        MEL_EXN_ID: Stdlib.Exit
+                                      });
+                                  }
+                                  if (match$1.TAG === /* Rpresent */ 0) {
+                                    if (match$1._0 !== undefined) {
+                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                          MEL_EXN_ID: Stdlib.Exit
+                                        });
+                                    }
+                                    return cstrs;
+                                  }
                                   throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                                       MEL_EXN_ID: Stdlib.Exit
                                     });
+                                }
+                              } else if (match._0) {
+                                if (match._1) {
+                                  throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                      MEL_EXN_ID: Stdlib.Exit
+                                    });
+                                }
+                                if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                                  throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                      MEL_EXN_ID: Stdlib.Exit
+                                    });
+                                }
+                                if (match$1.TAG === /* Rpresent */ 0) {
+                                  throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                      MEL_EXN_ID: Stdlib.Exit
+                                    });
+                                }
+                                if (match$1._0) {
+                                  if (match$1._1) {
+                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                        MEL_EXN_ID: Stdlib.Exit
+                                      });
+                                  }
+                                  return cstrs;
+                                }
+                                throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                    MEL_EXN_ID: Stdlib.Exit
+                                  });
+                              } else {
+                                const match$2 = match._1;
+                                if (match$2) {
+                                  if (match$2.tl) {
+                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                        MEL_EXN_ID: Stdlib.Exit
+                                      });
+                                  }
+                                  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                        MEL_EXN_ID: Stdlib.Exit
+                                      });
+                                  }
+                                  if (match$1.TAG === /* Rpresent */ 0) {
+                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                        MEL_EXN_ID: Stdlib.Exit
+                                      });
+                                  }
+                                  if (match$1._0) {
+                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                        MEL_EXN_ID: Stdlib.Exit
+                                      });
+                                  }
+                                  const match$3 = match$1._1;
+                                  if (match$3) {
+                                    if (match$3.tl) {
+                                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                          MEL_EXN_ID: Stdlib.Exit
+                                        });
+                                    }
+                                    t1 = match$2.hd;
+                                    t2 = match$3.hd;
+                                  } else {
+                                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                        MEL_EXN_ID: Stdlib.Exit
+                                      });
+                                  }
                                 } else {
                                   throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                                       MEL_EXN_ID: Stdlib.Exit
                                     });
                                 }
                               }
+                              return subtype_rec(env, {
+                                hd: [
+                                  t1,
+                                  t2
+                                ],
+                                tl: trace
+                              }, t1, t2, cstrs);
+                            }), cstrs$4, pairs);
+                          }
+                          throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                              MEL_EXN_ID: Stdlib.Exit
+                            });
+                        }
+                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                            MEL_EXN_ID: Stdlib.Exit
+                          });
+                      default:
+                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                            MEL_EXN_ID: Stdlib.Exit
+                          });
+                    }
+                  }
+                  if (exit$5 === 1) {
+                    let exit$6 = 0;
+                    if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function") {
+                      exit$6 = 2;
+                    } else {
+                      switch (match$7.TAG) {
+                        case /* Tvar */ 0 :
+                        case /* Tconstr */ 3 :
+                          exit$6 = 2;
+                          break;
+                        default:
+                          throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                              MEL_EXN_ID: Stdlib.Exit
+                            });
+                      }
+                    }
+                    if (exit$6 === 2) {
+                      if (row1$1.row_closed && Caml_obj.caml_equal(r1, /* [] */ 0)) {
+                        return Stdlib__List.fold_left((function (cstrs, param) {
+                          const match = row_field_repr_aux(/* [] */ 0, param[1]);
+                          const match$1 = row_field_repr_aux(/* [] */ 0, param[2]);
+                          if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+                            return cstrs;
+                          }
+                          if (match.TAG === /* Rpresent */ 0) {
+                            const t1 = match._0;
+                            if (t1 !== undefined) {
                               if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
                                 throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                                     MEL_EXN_ID: Stdlib.Exit
                                   });
                               }
                               if (match$1.TAG === /* Rpresent */ 0) {
-                                if (match$1._0 !== undefined) {
-                                  throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                                      MEL_EXN_ID: Stdlib.Exit
-                                    });
+                                const t2 = match$1._0;
+                                if (t2 !== undefined) {
+                                  return subtype_rec(env, {
+                                    hd: [
+                                      t1,
+                                      t2
+                                    ],
+                                    tl: trace
+                                  }, t1, t2, cstrs);
                                 }
-                                return cstrs;
+                                throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                    MEL_EXN_ID: Stdlib.Exit
+                                  });
                               }
                               throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                                   MEL_EXN_ID: Stdlib.Exit
                                 });
-                            }), cstrs, pairs);
+                            }
+                            
+                          } else if (!match._0) {
+                            const match$2 = match._1;
+                            if (match$2) {
+                              const t1$1 = match$2.hd;
+                              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                                throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                    MEL_EXN_ID: Stdlib.Exit
+                                  });
+                              }
+                              if (match$1.TAG === /* Rpresent */ 0) {
+                                const t2$1 = match$1._0;
+                                if (t2$1 !== undefined) {
+                                  return subtype_rec(env, {
+                                    hd: [
+                                      t1$1,
+                                      t2$1
+                                    ],
+                                    tl: trace
+                                  }, t1$1, t2$1, cstrs);
+                                }
+                                throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                    MEL_EXN_ID: Stdlib.Exit
+                                  });
+                              }
+                              throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                  MEL_EXN_ID: Stdlib.Exit
+                                });
+                            } else {
+                              throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                  MEL_EXN_ID: Stdlib.Exit
+                                });
+                            }
+                          }
+                          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                            throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                MEL_EXN_ID: Stdlib.Exit
+                              });
+                          }
+                          if (match$1.TAG === /* Rpresent */ 0) {
+                            if (match$1._0 !== undefined) {
+                              throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                                  MEL_EXN_ID: Stdlib.Exit
+                                });
+                            }
+                            return cstrs;
                           }
                           throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                               MEL_EXN_ID: Stdlib.Exit
                             });
-                        }
-                        
+                        }), cstrs, pairs);
                       }
-                      
+                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                          MEL_EXN_ID: Stdlib.Exit
+                        });
                     }
-                    catch (raw_exn$1){
-                      const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
-                      if (exn$1.MEL_EXN_ID === Stdlib.Exit) {
+                    
+                  }
+                  
+                }
+                catch (raw_exn$1){
+                  const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
+                  if (exn$1.MEL_EXN_ID === Stdlib.Exit) {
+                    return {
+                      hd: [
+                        trace,
+                        t1$1,
+                        t2$1,
+                        univar_pairs.contents
+                      ],
+                      tl: cstrs
+                    };
+                  }
+                  throw raw_exn$1;
+                }
+              default:
+                exit = 1;
+            }
+            break;
+          case /* Tpoly */ 10 :
+            const tl1$1 = match._1;
+            const u1$1 = match._0;
+            let exit$7 = 0;
+            if (tl1$1) {
+              exit$7 = 7;
+            } else {
+              switch (match$1.TAG) {
+                case /* Tvar */ 0 :
+                  exit$4 = 6;
+                  break;
+                case /* Tconstr */ 3 :
+                  exit$2 = 4;
+                  break;
+                case /* Tpoly */ 10 :
+                  if (match$1._1) {
+                    exit$7 = 7;
+                  } else {
+                    _t2 = match$1._0;
+                    _t1 = u1$1;
+                    continue;
+                  }
+                  break;
+                default:
+                  exit = 1;
+              }
+            }
+            if (exit$7 === 7) {
+              switch (match$1.TAG) {
+                case /* Tvar */ 0 :
+                  exit$4 = 6;
+                  break;
+                case /* Tconstr */ 3 :
+                  exit$2 = 4;
+                  break;
+                case /* Tpoly */ 10 :
+                  const u2$1 = match$1._0;
+                  if (match$1._1) {
+                    try {
+                      return enter_poly(env, univar_pairs, u1$1, tl1$1, u2$1, match$1._1, (function (t1, t2) {
+                        return subtype_rec(env, trace, t1, t2, cstrs);
+                      }));
+                    }
+                    catch (raw_exn$2){
+                      const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn$2);
+                      if (exn$2.MEL_EXN_ID === Unify) {
                         return {
                           hd: [
                             trace,
@@ -38237,215 +37581,137 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
                           tl: cstrs
                         };
                       }
-                      throw raw_exn$1;
+                      throw raw_exn$2;
                     }
-                  default:
-                    exit = 1;
-                }
-              }
-              break;
-            case /* Tpoly */ 10 :
-              const tl1$1 = match._1;
-              const u1$1 = match._0;
-              let exit$7 = 0;
-              if (tl1$1) {
-                exit$7 = 7;
-              } else if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                exit = 1;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tvar */ 0 :
-                    exit$4 = 6;
-                    break;
-                  case /* Tconstr */ 3 :
-                    exit$2 = 4;
-                    break;
-                  case /* Tpoly */ 10 :
-                    if (match$1._1) {
-                      exit$7 = 7;
-                    } else {
-                      _t2 = match$1._0;
-                      _t1 = u1$1;
-                      continue;
-                    }
-                    break;
-                  default:
-                    exit = 1;
-                }
-              }
-              if (exit$7 === 7) {
-                if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                  } else {
+                    const match$8 = instance_poly(undefined, false, tl1$1, u1$1);
+                    _t2 = u2$1;
+                    _t1 = match$8[1];
+                    continue;
+                  }
+                default:
                   exit = 1;
-                } else {
-                  switch (match$1.TAG) {
-                    case /* Tvar */ 0 :
-                      exit$4 = 6;
-                      break;
-                    case /* Tconstr */ 3 :
-                      exit$2 = 4;
-                      break;
-                    case /* Tpoly */ 10 :
-                      const u2$1 = match$1._0;
-                      if (match$1._1) {
-                        try {
-                          return enter_poly(env, univar_pairs, u1$1, tl1$1, u2$1, match$1._1, (function (t1, t2) {
-                            return subtype_rec(env, trace, t1, t2, cstrs);
-                          }));
-                        }
-                        catch (raw_exn$2){
-                          const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn$2);
-                          if (exn$2.MEL_EXN_ID === Unify) {
-                            return {
-                              hd: [
-                                trace,
-                                t1$1,
-                                t2$1,
-                                univar_pairs.contents
-                              ],
-                              tl: cstrs
-                            };
-                          }
-                          throw raw_exn$2;
-                        }
-                      } else {
-                        const match$8 = instance_poly(undefined, false, tl1$1, u1$1);
-                        _t2 = u2$1;
-                        _t1 = match$8[1];
-                        continue;
-                      }
-                    default:
-                      exit = 1;
+              }
+            }
+            break;
+          case /* Tpackage */ 11 :
+            const tl1$2 = match._2;
+            const nl1 = match._1;
+            const p1 = match._0;
+            switch (match$1.TAG) {
+              case /* Tvar */ 0 :
+                exit$4 = 6;
+                break;
+              case /* Tconstr */ 3 :
+                exit$2 = 4;
+                break;
+              case /* Tpackage */ 11 :
+                const tl2$1 = match$1._2;
+                const nl2 = match$1._1;
+                const p2 = match$1._0;
+                try {
+                  const ntl1 = complete_type_list(undefined, env, nl2, t1$1.level, {
+                    TAG: /* Mty_ident */ 0,
+                    _0: p1
+                  }, nl1, tl1$2);
+                  const ntl2 = complete_type_list(true, env, nl1, t2$1.level, {
+                    TAG: /* Mty_ident */ 0,
+                    _0: p2
+                  }, nl2, tl2$1);
+                  const cstrs$p = Stdlib__List.map((function (param) {
+                    return [
+                      trace,
+                      Stdlib__List.assoc(param[0], ntl1),
+                      param[1],
+                      univar_pairs.contents
+                    ];
+                  }), ntl2);
+                  if (eq_package_path(env, p1, p2)) {
+                    return Stdlib.$at(cstrs$p, cstrs);
+                  }
+                  const snap = snapshot();
+                  try {
+                    Stdlib__List.iter((function (param) {
+                      unify$2(env, param[1], param[2]);
+                    }), cstrs$p);
+                    if (Curry._7(package_subtype.contents, env, p1, nl1, tl1$2, p2, nl2, tl2$1)) {
+                      backtrack(snap);
+                      return Stdlib.$at(cstrs$p, cstrs);
+                    }
+                    throw new Caml_js_exceptions.MelangeError(Unify, {
+                        MEL_EXN_ID: Unify,
+                        _1: /* [] */ 0
+                      });
+                  }
+                  catch (raw_exn$3){
+                    const exn$3 = Caml_js_exceptions.internalToOCamlException(raw_exn$3);
+                    if (exn$3.MEL_EXN_ID === Unify) {
+                      backtrack(snap);
+                      throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
+                          MEL_EXN_ID: Stdlib.Not_found
+                        });
+                    }
+                    throw raw_exn$3;
                   }
                 }
-              }
-              break;
-            case /* Tpackage */ 11 :
-              const tl1$2 = match._2;
-              const nl1 = match._1;
-              const p1 = match._0;
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                exit = 1;
-              } else {
-                switch (match$1.TAG) {
-                  case /* Tvar */ 0 :
-                    exit$4 = 6;
-                    break;
-                  case /* Tconstr */ 3 :
-                    exit$2 = 4;
-                    break;
-                  case /* Tpackage */ 11 :
-                    const tl2$1 = match$1._2;
-                    const nl2 = match$1._1;
-                    const p2 = match$1._0;
-                    try {
-                      const ntl1 = complete_type_list(undefined, env, nl2, t1$1.level, {
-                        TAG: /* Mty_ident */ 0,
-                        _0: p1
-                      }, nl1, tl1$2);
-                      const ntl2 = complete_type_list(true, env, nl1, t2$1.level, {
-                        TAG: /* Mty_ident */ 0,
-                        _0: p2
-                      }, nl2, tl2$1);
-                      const cstrs$p = Stdlib__List.map((function (param) {
-                        return [
-                          trace,
-                          Stdlib__List.assoc(param[0], ntl1),
-                          param[1],
-                          univar_pairs.contents
-                        ];
-                      }), ntl2);
-                      if (eq_package_path(env, p1, p2)) {
-                        return Stdlib.$at(cstrs$p, cstrs);
-                      }
-                      const snap = snapshot();
-                      try {
-                        Stdlib__List.iter((function (param) {
-                          unify$2(env, param[1], param[2]);
-                        }), cstrs$p);
-                        if (Curry._7(package_subtype.contents, env, p1, nl1, tl1$2, p2, nl2, tl2$1)) {
-                          backtrack(snap);
-                          return Stdlib.$at(cstrs$p, cstrs);
-                        }
-                        throw new Caml_js_exceptions.MelangeError(Unify, {
-                            MEL_EXN_ID: Unify,
-                            _1: /* [] */ 0
-                          });
-                      }
-                      catch (raw_exn$3){
-                        const exn$3 = Caml_js_exceptions.internalToOCamlException(raw_exn$3);
-                        if (exn$3.MEL_EXN_ID === Unify) {
-                          backtrack(snap);
-                          throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                              MEL_EXN_ID: Stdlib.Not_found
-                            });
-                        }
-                        throw raw_exn$3;
-                      }
-                    }
-                    catch (raw_exn$4){
-                      const exn$4 = Caml_js_exceptions.internalToOCamlException(raw_exn$4);
-                      if (exn$4.MEL_EXN_ID === Stdlib.Not_found) {
-                        return {
-                          hd: [
-                            trace,
-                            t1$1,
-                            t2$1,
-                            univar_pairs.contents
-                          ],
-                          tl: cstrs
-                        };
-                      }
-                      throw raw_exn$4;
-                    }
-                  default:
-                    exit = 1;
+                catch (raw_exn$4){
+                  const exn$4 = Caml_js_exceptions.internalToOCamlException(raw_exn$4);
+                  if (exn$4.MEL_EXN_ID === Stdlib.Not_found) {
+                    return {
+                      hd: [
+                        trace,
+                        t1$1,
+                        t2$1,
+                        univar_pairs.contents
+                      ],
+                      tl: cstrs
+                    };
+                  }
+                  throw raw_exn$4;
                 }
-              }
-              break;
-            default:
-              exit$4 = 6;
-          }
+              default:
+                exit = 1;
+            }
+            break;
+          default:
+            exit$4 = 6;
         }
         if (exit$4 === 6) {
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tvar */ 0) {
-            exit$3 = 5;
-          } else {
+          if (match$1.TAG === /* Tvar */ 0) {
             exit = 2;
+          } else {
+            exit$3 = 5;
           }
         }
         if (exit$3 === 5) {
-          if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tconstr */ 3) {
-            exit$2 = 4;
-          } else {
+          if (match.TAG === /* Tconstr */ 3) {
             if (generic_abbrev(env, match._0) && safe_abbrev(env, t1$1)) {
               _t2 = t2$1;
               _t1 = expand_abbrev(env)(t1$1);
               continue;
             }
             exit$2 = 4;
+          } else {
+            exit$2 = 4;
           }
         }
         if (exit$2 === 4) {
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tconstr */ 3) {
-            exit$1 = 3;
-          } else {
+          if (match$1.TAG === /* Tconstr */ 3) {
             if (generic_abbrev(env, match$1._0) && safe_abbrev(env, t2$1)) {
               _t2 = expand_abbrev(env)(t2$1);
               _t1 = t1$1;
               continue;
             }
             exit$1 = 3;
+          } else {
+            exit$1 = 3;
           }
         }
         if (exit$1 === 3) {
-          if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tconstr */ 3) {
-            exit = 1;
-          } else {
+          if (match.TAG === /* Tconstr */ 3) {
             const p1$1 = match._0;
             let exit$8 = 0;
-            if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || !(match$1.TAG === /* Tconstr */ 3 && same(p1$1, match$1._0))) {
-              exit$8 = 4;
-            } else {
+            if (match$1.TAG === /* Tconstr */ 3 && same(p1$1, match$1._0)) {
               try {
                 const decl = find_type_full(p1$1, env)[0];
                 return Stdlib__List.fold_left2((function (cstrs, v, param) {
@@ -38513,6 +37779,8 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
                 }
                 throw raw_exn$5;
               }
+            } else {
+              exit$8 = 4;
             }
             if (exit$8 === 4) {
               if (generic_private_abbrev(env, p1$1)) {
@@ -38523,6 +37791,8 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
               exit = 1;
             }
             
+          } else {
+            exit = 1;
           }
         }
         switch (exit) {
@@ -38617,9 +37887,6 @@ function unalias_object(ty) {
 function unalias(ty) {
   const ty$1 = repr(ty);
   const row = ty$1.desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    return newty2(ty$1.level, ty$1.desc);
-  }
   switch (row.TAG) {
     case /* Tobject */ 4 :
       const ty$2 = row._0;
@@ -38652,10 +37919,10 @@ function unalias(ty) {
 
 function arity(ty) {
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tarrow */ 1) {
-    return 0;
-  } else {
+  if (match.TAG === /* Tarrow */ 1) {
     return 1 + arity(match._2) | 0;
+  } else {
+    return 0;
   }
 }
 
@@ -38663,9 +37930,6 @@ function cyclic_abbrev(env, id, ty) {
   const check_cycle = function (seen, ty) {
     const ty$1 = repr(ty);
     const match = ty$1.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return false;
-    }
     if (match.TAG !== /* Tconstr */ 3) {
       return false;
     }
@@ -38705,144 +37969,142 @@ function normalize_type_rec(env, visited, ty) {
   }
   visited.contents = add$3(ty$1, visited.contents);
   const row = ty$1.desc;
-  if (!/* tag */ (typeof row !== "object" && typeof row !== "function")) {
-    switch (row.TAG) {
-      case /* Tobject */ 4 :
-        const nm = row._1;
-        const match = nm.contents;
-        if (match !== undefined) {
-          const match$1 = match[1];
-          if (match$1) {
-            const l = match$1.tl;
-            const v = match$1.hd;
-            const n = match[0];
-            if (deep_occur(ty$1, newty2(100000000, {
-                TAG: /* Ttuple */ 2,
-                _0: l
-              }))) {
-              set_name(nm, undefined);
+  switch (row.TAG) {
+    case /* Tobject */ 4 :
+      const nm = row._1;
+      const match = nm.contents;
+      if (match !== undefined) {
+        const match$1 = match[1];
+        if (match$1) {
+          const l = match$1.tl;
+          const v = match$1.hd;
+          const n = match[0];
+          if (deep_occur(ty$1, newty2(100000000, {
+              TAG: /* Ttuple */ 2,
+              _0: l
+            }))) {
+            set_name(nm, undefined);
+          } else {
+            const v$p = repr(v);
+            const match$2 = v$p.desc;
+            let exit = 0;
+            if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
+              log_type(ty$1);
+              ty$1.desc = {
+                TAG: /* Tconstr */ 3,
+                _0: n,
+                _1: l,
+                _2: {
+                  contents: /* Mnil */ 0
+                }
+              };
             } else {
-              const v$p = repr(v);
-              const match$2 = v$p.desc;
-              let exit = 0;
-              if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-                log_type(ty$1);
-                ty$1.desc = {
-                  TAG: /* Tconstr */ 3,
-                  _0: n,
-                  _1: l,
-                  _2: {
-                    contents: /* Mnil */ 0
-                  }
-                };
-              } else {
-                switch (match$2.TAG) {
-                  case /* Tvar */ 0 :
-                  case /* Tunivar */ 9 :
-                    exit = 1;
-                    break;
-                  default:
-                    set_name(nm, undefined);
-                }
+              switch (match$2.TAG) {
+                case /* Tvar */ 0 :
+                case /* Tunivar */ 9 :
+                  exit = 1;
+                  break;
+                default:
+                  set_name(nm, undefined);
               }
-              if (exit === 1) {
-                if (v$p !== v) {
-                  set_name(nm, [
-                    n,
-                    {
-                      hd: v$p,
-                      tl: l
-                    }
-                  ]);
-                }
-                
+            }
+            if (exit === 1) {
+              if (v$p !== v) {
+                set_name(nm, [
+                  n,
+                  {
+                    hd: v$p,
+                    tl: l
+                  }
+                ]);
               }
               
             }
-          } else {
-            fatal_error("Ctype.normalize_type_rec");
+            
           }
+        } else {
+          fatal_error("Ctype.normalize_type_rec");
         }
-        const fi = repr(row._0);
-        if (fi.level >= 0) {
-          const match$3 = flatten_fields(fi);
-          const fi$p = build_fields(fi.level)(match$3[0], match$3[1]);
-          log_type(ty$1);
-          fi.desc = fi$p.desc;
-        }
-        break;
-      case /* Tvariant */ 8 :
-        const row$1 = row_repr_aux(/* [] */ 0, row._0);
-        const fields = Stdlib__List.map((function (param) {
-          const f0 = param[1];
-          const f = row_field_repr_aux(/* [] */ 0, f0);
-          let tmp;
-          if (/* tag */ typeof f !== "object" && typeof f !== "function" || f.TAG === /* Rpresent */ 0) {
-            tmp = f;
-          } else {
-            const match = f._1;
-            if (match) {
-              const tyl = match.tl;
-              if (tyl) {
-                const tyl$p = Stdlib__List.fold_left((function (tyl, ty) {
-                  if (Stdlib__List.exists((function (ty$p) {
-                      return equal$5(env, false, {
-                        hd: ty,
-                        tl: /* [] */ 0
-                      }, {
-                        hd: ty$p,
-                        tl: /* [] */ 0
-                      });
-                    }), tyl)) {
-                    return tyl;
-                  } else {
-                    return {
+      }
+      const fi = repr(row._0);
+      if (fi.level >= 0) {
+        const match$3 = flatten_fields(fi);
+        const fi$p = build_fields(fi.level)(match$3[0], match$3[1]);
+        log_type(ty$1);
+        fi.desc = fi$p.desc;
+      }
+      break;
+    case /* Tvariant */ 8 :
+      const row$1 = row_repr_aux(/* [] */ 0, row._0);
+      const fields = Stdlib__List.map((function (param) {
+        const f0 = param[1];
+        const f = row_field_repr_aux(/* [] */ 0, f0);
+        let tmp;
+        if (/* tag */ typeof f !== "object" && typeof f !== "function" || f.TAG === /* Rpresent */ 0) {
+          tmp = f;
+        } else {
+          const match = f._1;
+          if (match) {
+            const tyl = match.tl;
+            if (tyl) {
+              const tyl$p = Stdlib__List.fold_left((function (tyl, ty) {
+                if (Stdlib__List.exists((function (ty$p) {
+                    return equal$5(env, false, {
                       hd: ty,
-                      tl: tyl
-                    };
-                  }
-                }), {
-                  hd: match.hd,
-                  tl: /* [] */ 0
-                }, tyl);
-                tmp = f !== f0 || Stdlib__List.length(tyl$p) < Stdlib__List.length(tyl) ? ({
-                    TAG: /* Reither */ 1,
-                    _0: f._0,
-                    _1: Stdlib__List.rev(tyl$p),
-                    _2: f._2,
-                    _3: f._3
-                  }) : f;
-              } else {
-                tmp = f;
-              }
+                      tl: /* [] */ 0
+                    }, {
+                      hd: ty$p,
+                      tl: /* [] */ 0
+                    });
+                  }), tyl)) {
+                  return tyl;
+                } else {
+                  return {
+                    hd: ty,
+                    tl: tyl
+                  };
+                }
+              }), {
+                hd: match.hd,
+                tl: /* [] */ 0
+              }, tyl);
+              tmp = f !== f0 || Stdlib__List.length(tyl$p) < Stdlib__List.length(tyl) ? ({
+                  TAG: /* Reither */ 1,
+                  _0: f._0,
+                  _1: Stdlib__List.rev(tyl$p),
+                  _2: f._2,
+                  _3: f._3
+                }) : f;
             } else {
               tmp = f;
             }
+          } else {
+            tmp = f;
           }
-          return [
-            param[0],
-            tmp
-          ];
-        }), row$1.row_fields);
-        const fields$1 = Stdlib__List.sort((function (param, param$1) {
-          return Caml.caml_string_compare(param[0], param$1[0]);
-        }), Stdlib__List.filter((function (param) {
-          return Caml_obj.caml_notequal(param[1], /* Rabsent */ 0);
-        }), fields));
-        log_type(ty$1);
-        ty$1.desc = {
-          TAG: /* Tvariant */ 8,
-          _0: {
-            row_fields: fields$1,
-            row_more: row$1.row_more,
-            row_bound: row$1.row_bound,
-            row_closed: row$1.row_closed,
-            row_fixed: row$1.row_fixed,
-            row_name: row$1.row_name
-          }
-        };
-        break;
-    }
+        }
+        return [
+          param[0],
+          tmp
+        ];
+      }), row$1.row_fields);
+      const fields$1 = Stdlib__List.sort((function (param, param$1) {
+        return Caml.caml_string_compare(param[0], param$1[0]);
+      }), Stdlib__List.filter((function (param) {
+        return Caml_obj.caml_notequal(param[1], /* Rabsent */ 0);
+      }), fields));
+      log_type(ty$1);
+      ty$1.desc = {
+        TAG: /* Tvariant */ 8,
+        _0: {
+          row_fields: fields$1,
+          row_more: row$1.row_more,
+          row_bound: row$1.row_bound,
+          row_closed: row$1.row_closed,
+          row_fixed: row$1.row_fixed,
+          row_name: row$1.row_name
+        }
+      };
+      break;
   }
   iter_type_expr((function (param) {
     return normalize_type_rec(env, visited, param);
@@ -38864,19 +38126,15 @@ function nondep_type_rec(env, id, _ty) {
     const ty = _ty;
     const ty$1 = ty.desc;
     let exit = 0;
-    if (/* tag */ typeof ty$1 !== "object" && typeof ty$1 !== "function") {
-      exit = 1;
-    } else {
-      switch (ty$1.TAG) {
-        case /* Tlink */ 6 :
-          _ty = ty$1._0;
-          continue;
-        case /* Tvar */ 0 :
-        case /* Tunivar */ 9 :
-          return ty;
-        default:
-          exit = 1;
-      }
+    switch (ty$1.TAG) {
+      case /* Tlink */ 6 :
+        _ty = ty$1._0;
+        continue;
+      case /* Tvar */ 0 :
+      case /* Tunivar */ 9 :
+        return ty;
+      default:
+        exit = 1;
     }
     if (exit === 1) {
       try {
@@ -38893,133 +38151,129 @@ function nondep_type_rec(env, id, _ty) {
           const row = ty.desc;
           let tmp;
           let exit$1 = 0;
-          if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-            exit$1 = 2;
-          } else {
-            switch (row.TAG) {
-              case /* Tconstr */ 3 :
-                const p = row._0;
-                if (isfree(id, p)) {
-                  try {
-                    const apply_arg = newty2(ty.level, ty.desc);
-                    tmp = {
-                      TAG: /* Tlink */ 6,
-                      _0: nondep_type_rec(env, id, expand_abbrev(env)(apply_arg))
-                    };
-                  }
-                  catch (raw_exn$1){
-                    const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
-                    if (exn$1.MEL_EXN_ID === Cannot_expand) {
-                      throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                          MEL_EXN_ID: Stdlib.Not_found
-                        });
-                    }
-                    if (exn$1.MEL_EXN_ID === Unify) {
-                      throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                          MEL_EXN_ID: Stdlib.Not_found
-                        });
-                    }
-                    throw raw_exn$1;
-                  }
-                } else {
-                  tmp = {
-                    TAG: /* Tconstr */ 3,
-                    _0: p,
-                    _1: Stdlib__List.map((function (param) {
-                      return nondep_type_rec(env, id, param);
-                    }), row._1),
-                    _2: {
-                      contents: /* Mnil */ 0
-                    }
-                  };
-                }
-                break;
-              case /* Tobject */ 4 :
-                const match = row._1.contents;
-                let tmp$1;
-                if (match !== undefined) {
-                  const p$1 = match[0];
-                  tmp$1 = isfree(id, p$1) ? undefined : [
-                      p$1,
-                      Stdlib__List.map((function (param) {
-                        return nondep_type_rec(env, id, param);
-                      }), match[1])
-                    ];
-                } else {
-                  tmp$1 = undefined;
-                }
-                tmp = {
-                  TAG: /* Tobject */ 4,
-                  _0: nondep_type_rec(env, id, row._0),
-                  _1: {
-                    contents: tmp$1
-                  }
-                };
-                break;
-              case /* Tvariant */ 8 :
-                const row$1 = row_repr_aux(/* [] */ 0, row._0);
-                const more = repr(row$1.row_more);
+          switch (row.TAG) {
+            case /* Tconstr */ 3 :
+              const p = row._0;
+              if (isfree(id, p)) {
                 try {
-                  const ty2 = TypeHash.find(nondep_variants, more);
-                  TypeHash.add(nondep_hash, ty, ty2);
+                  const apply_arg = newty2(ty.level, ty.desc);
                   tmp = {
                     TAG: /* Tlink */ 6,
-                    _0: ty2
+                    _0: nondep_type_rec(env, id, expand_abbrev(env)(apply_arg))
                   };
                 }
-                catch (raw_exn$2){
-                  const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn$2);
-                  if (exn$2.MEL_EXN_ID === Stdlib.Not_found) {
-                    TypeHash.add(nondep_variants, more, ty$p);
-                    const $$static = static_row(row$1);
-                    const more$p = $$static ? newty2(100000000, /* Tnil */ 0) : more;
-                    const row$2 = copy_row((function (param) {
-                      return nondep_type_rec(env, id, param);
-                    }), true, row$1, true, more$p);
-                    const match$1 = row$2.row_name;
-                    tmp = match$1 !== undefined && isfree(id, match$1[0]) ? ({
-                        TAG: /* Tvariant */ 8,
-                        _0: {
-                          row_fields: row$2.row_fields,
-                          row_more: row$2.row_more,
-                          row_bound: row$2.row_bound,
-                          row_closed: row$2.row_closed,
-                          row_fixed: row$2.row_fixed,
-                          row_name: undefined
-                        }
-                      }) : ({
-                        TAG: /* Tvariant */ 8,
-                        _0: row$2
-                      });
-                  } else {
-                    throw raw_exn$2;
-                  }
-                }
-                break;
-              case /* Tpackage */ 11 :
-                const p$2 = row._0;
-                if (isfree(id, p$2)) {
-                  const p$p = normalize_package_path(env, p$2);
-                  if (isfree(id, p$p)) {
+                catch (raw_exn$1){
+                  const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
+                  if (exn$1.MEL_EXN_ID === Cannot_expand) {
                     throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
                         MEL_EXN_ID: Stdlib.Not_found
                       });
                   }
-                  tmp = {
-                    TAG: /* Tpackage */ 11,
-                    _0: p$p,
-                    _1: row._1,
-                    _2: Stdlib__List.map((function (param) {
-                      return nondep_type_rec(env, id, param);
-                    }), row._2)
-                  };
-                } else {
-                  exit$1 = 2;
+                  if (exn$1.MEL_EXN_ID === Unify) {
+                    throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
+                        MEL_EXN_ID: Stdlib.Not_found
+                      });
+                  }
+                  throw raw_exn$1;
                 }
-                break;
-              default:
+              } else {
+                tmp = {
+                  TAG: /* Tconstr */ 3,
+                  _0: p,
+                  _1: Stdlib__List.map((function (param) {
+                    return nondep_type_rec(env, id, param);
+                  }), row._1),
+                  _2: {
+                    contents: /* Mnil */ 0
+                  }
+                };
+              }
+              break;
+            case /* Tobject */ 4 :
+              const match = row._1.contents;
+              let tmp$1;
+              if (match !== undefined) {
+                const p$1 = match[0];
+                tmp$1 = isfree(id, p$1) ? undefined : [
+                    p$1,
+                    Stdlib__List.map((function (param) {
+                      return nondep_type_rec(env, id, param);
+                    }), match[1])
+                  ];
+              } else {
+                tmp$1 = undefined;
+              }
+              tmp = {
+                TAG: /* Tobject */ 4,
+                _0: nondep_type_rec(env, id, row._0),
+                _1: {
+                  contents: tmp$1
+                }
+              };
+              break;
+            case /* Tvariant */ 8 :
+              const row$1 = row_repr_aux(/* [] */ 0, row._0);
+              const more = repr(row$1.row_more);
+              try {
+                const ty2 = TypeHash.find(nondep_variants, more);
+                TypeHash.add(nondep_hash, ty, ty2);
+                tmp = {
+                  TAG: /* Tlink */ 6,
+                  _0: ty2
+                };
+              }
+              catch (raw_exn$2){
+                const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn$2);
+                if (exn$2.MEL_EXN_ID === Stdlib.Not_found) {
+                  TypeHash.add(nondep_variants, more, ty$p);
+                  const $$static = static_row(row$1);
+                  const more$p = $$static ? newty2(100000000, /* Tnil */ 0) : more;
+                  const row$2 = copy_row((function (param) {
+                    return nondep_type_rec(env, id, param);
+                  }), true, row$1, true, more$p);
+                  const match$1 = row$2.row_name;
+                  tmp = match$1 !== undefined && isfree(id, match$1[0]) ? ({
+                      TAG: /* Tvariant */ 8,
+                      _0: {
+                        row_fields: row$2.row_fields,
+                        row_more: row$2.row_more,
+                        row_bound: row$2.row_bound,
+                        row_closed: row$2.row_closed,
+                        row_fixed: row$2.row_fixed,
+                        row_name: undefined
+                      }
+                    }) : ({
+                      TAG: /* Tvariant */ 8,
+                      _0: row$2
+                    });
+                } else {
+                  throw raw_exn$2;
+                }
+              }
+              break;
+            case /* Tpackage */ 11 :
+              const p$2 = row._0;
+              if (isfree(id, p$2)) {
+                const p$p = normalize_package_path(env, p$2);
+                if (isfree(id, p$p)) {
+                  throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
+                      MEL_EXN_ID: Stdlib.Not_found
+                    });
+                }
+                tmp = {
+                  TAG: /* Tpackage */ 11,
+                  _0: p$p,
+                  _1: row._1,
+                  _2: Stdlib__List.map((function (param) {
+                    return nondep_type_rec(env, id, param);
+                  }), row._2)
+                };
+              } else {
                 exit$1 = 2;
-            }
+              }
+              break;
+            default:
+              exit$1 = 2;
           }
           if (exit$1 === 2) {
             tmp = copy_type_desc(undefined, (function (param) {
@@ -39193,11 +38447,6 @@ function nondep_extension_constructor(env, mid, ext) {
       });
       const ty$p = nondep_type_rec(env, mid, ty);
       const match$1 = repr(ty$p).desc;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-            MEL_EXN_ID: Stdlib.Not_found
-          });
-      }
       if (match$1.TAG === /* Tconstr */ 3) {
         match = [
           match$1._0,
@@ -39374,11 +38623,6 @@ function collapse_conj(env, visited, ty) {
     tl: visited
   };
   const row = ty$1.desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    return iter_type_expr((function (param) {
-      return collapse_conj(env, visited$1, param);
-    }), ty$1);
-  }
   if (row.TAG !== /* Tvariant */ 8) {
     return iter_type_expr((function (param) {
       return collapse_conj(env, visited$1, param);
@@ -39640,9 +38884,6 @@ function print_typlist(print_elem, sep, ppf, _param) {
 }
 
 function print_out_type(ppf, ty) {
-  if (/* tag */ typeof ty !== "object" && typeof ty !== "function") {
-    return print_out_type_1(ppf, ty);
-  }
   switch (ty.TAG) {
     case /* Otyp_alias */ 0 :
       return Curry._3(Stdlib__Format.fprintf(ppf)({
@@ -39735,9 +38976,6 @@ function print_out_type(ppf, ty) {
 }
 
 function print_out_type_1(ppf, ty) {
-  if (/* tag */ typeof ty !== "object" && typeof ty !== "function") {
-    return print_out_type_2(ppf, ty);
-  }
   if (ty.TAG !== /* Otyp_arrow */ 1) {
     return print_out_type_2(ppf, ty);
   }
@@ -39755,9 +38993,6 @@ function print_out_type_1(ppf, ty) {
 }
 
 function print_out_type_2(ppf, tyl) {
-  if (/* tag */ typeof tyl !== "object" && typeof tyl !== "function") {
-    return print_simple_out_type(ppf, tyl);
-  }
   if (tyl.TAG !== /* Otyp_tuple */ 9) {
     return print_simple_out_type(ppf, tyl);
   }
@@ -39794,9 +39029,6 @@ function print_out_type_2(ppf, tyl) {
 }
 
 function print_simple_out_type(ppf, s) {
-  if (/* tag */ typeof s !== "object" && typeof s !== "function") {
-    return;
-  }
   switch (s.TAG) {
     case /* Otyp_class */ 2 :
       const apply_arg = s._0 ? "_" : "";
@@ -39881,9 +39113,7 @@ function print_simple_out_type(ppf, s) {
                 const tyl = s._1;
                 if (tyl) {
                   const match$2 = tyl.hd;
-                  if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" || match$2.TAG !== /* Otyp_variant */ 11) {
-                    exit = 2;
-                  } else {
+                  if (match$2.TAG === /* Otyp_variant */ 11) {
                     const match$3 = match$2._1;
                     if (match$3.TAG === /* Ovar_fields */ 0) {
                       const match$4 = match$3._0;
@@ -39895,7 +39125,7 @@ function print_simple_out_type(ppf, s) {
                           const make = function (tys, result) {
                             if (tys) {
                               const single = tys.hd;
-                              if (!/* tag */ (typeof single !== "object" && typeof single !== "function") && single.TAG === /* Otyp_tuple */ 9) {
+                              if (single.TAG === /* Otyp_tuple */ 9) {
                                 if (tys.tl) {
                                   throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
                                       MEL_EXN_ID: Stdlib.Not_found
@@ -40014,6 +39244,8 @@ function print_simple_out_type(ppf, s) {
                     } else {
                       exit = 2;
                     }
+                  } else {
+                    exit = 2;
                   }
                 } else {
                   exit = 2;
@@ -40026,9 +39258,7 @@ function print_simple_out_type(ppf, s) {
               const tyl$1 = s._1;
               if (tyl$1) {
                 const match$7 = tyl$1.hd;
-                if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function" || match$7.TAG !== /* Otyp_variant */ 11) {
-                  exit = 2;
-                } else {
+                if (match$7.TAG === /* Otyp_variant */ 11) {
                   const match$8 = match$7._1;
                   if (match$8.TAG === /* Ovar_fields */ 0) {
                     const match$9 = match$8._0;
@@ -40055,7 +39285,7 @@ function print_simple_out_type(ppf, s) {
                           }
                           if (tys) {
                             const single = tys.hd;
-                            if (!/* tag */ (typeof single !== "object" && typeof single !== "function") && single.TAG === /* Otyp_tuple */ 9) {
+                            if (single.TAG === /* Otyp_tuple */ 9) {
                               if (tys.tl) {
                                 throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
                                     MEL_EXN_ID: Stdlib.Not_found
@@ -40242,6 +39472,8 @@ function print_simple_out_type(ppf, s) {
                   } else {
                     exit = 2;
                   }
+                } else {
+                  exit = 2;
                 }
               } else {
                 exit = 2;
@@ -41386,7 +40618,7 @@ const out_type_extension = {
 };
 
 function print_out_functor(ppf, m) {
-  if (!/* tag */ (typeof m !== "object" && typeof m !== "function") && m.TAG === /* Omty_functor */ 0) {
+  if (m.TAG === /* Omty_functor */ 0) {
     const mty_arg = m._1;
     if (mty_arg !== undefined) {
       return Curry._5(Stdlib__Format.fprintf(ppf)({
@@ -42418,7 +41650,7 @@ function print_out_sig_item(ppf, param) {
     case /* Osig_module */ 4 :
       const name$1 = param._0;
       const id = param._1;
-      if (!/* tag */ (typeof id !== "object" && typeof id !== "function") && id.TAG === /* Omty_alias */ 3) {
+      if (id.TAG === /* Omty_alias */ 3) {
         return Curry._3(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -42739,9 +41971,6 @@ function print_out_sig_item(ppf, param) {
         }), type_parameter, match.hd, apply_arg$3);
       };
       const print_manifest = function (ppf, param) {
-        if (/* tag */ typeof param !== "object" && typeof param !== "function") {
-          return;
-        }
         if (param.TAG !== /* Otyp_manifest */ 4) {
           return;
         }
@@ -42792,7 +42021,7 @@ function print_out_sig_item(ppf, param) {
       };
       const match = td.otype_type;
       let ty;
-      ty = /* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Otyp_manifest */ 4 ? td.otype_type : match._1;
+      ty = match.TAG === /* Otyp_manifest */ 4 ? match._1 : td.otype_type;
       const print_private = function (ppf, param) {
         if (param === /* Private */ 0) {
           return Stdlib__Format.fprintf(ppf)({
@@ -43738,9 +42967,6 @@ function safe_repr(_v, _t) {
     const t = _t;
     const v = _v;
     const t$1 = t.desc;
-    if (/* tag */ typeof t$1 !== "object" && typeof t$1 !== "function") {
-      return t;
-    }
     if (t$1.TAG !== /* Tlink */ 6) {
       return t;
     }
@@ -45446,15 +44672,6 @@ function normalize_type_path(cacheOpt, env, p) {
     const params = Stdlib__List.map(repr, match[0]);
     const ty = repr(match[1]);
     const match$1 = ty.desc;
-    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-      return [
-        p,
-        {
-          TAG: /* Nth */ 0,
-          _0: index(params, ty)
-        }
-      ];
-    }
     if (match$1.TAG !== /* Tconstr */ 3) {
       return [
         p,
@@ -45741,9 +44958,6 @@ function reset_names(param) {
 
 function add_named_var(ty) {
   const match = ty.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return;
-  }
   switch (match.TAG) {
     case /* Tvar */ 0 :
     case /* Tunivar */ 9 :
@@ -45793,17 +45007,13 @@ function name_of_type(t) {
       const match = t.desc;
       let name;
       let exit = 0;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        name = new_name();
-      } else {
-        switch (match.TAG) {
-          case /* Tvar */ 0 :
-          case /* Tunivar */ 9 :
-            exit = 1;
-            break;
-          default:
-            name = new_name();
-        }
+      switch (match.TAG) {
+        case /* Tvar */ 0 :
+        case /* Tunivar */ 9 :
+          exit = 1;
+          break;
+        default:
+          name = new_name();
       }
       if (exit === 1) {
         const name$1 = match._0;
@@ -45890,9 +45100,6 @@ function add_alias(ty) {
 
 function aliasable(ty) {
   const match = ty.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return true;
-  }
   switch (match.TAG) {
     case /* Tconstr */ 3 :
       return !is_nth(best_type_path(match._0)[1]);
@@ -46106,17 +45313,17 @@ function tree_of_typexp(sch, ty) {
         let t1;
         if (is_optional(l)) {
           const match = repr(ty1).desc;
-          if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tconstr */ 3) {
-            t1 = {
-              TAG: /* Otyp_stuff */ 7,
-              _0: "<hidden>"
-            };
-          } else {
+          if (match.TAG === /* Tconstr */ 3) {
             const match$1 = match._1;
             t1 = match$1 && !(match$1.tl || !same(match._0, path_option)) ? tree_of_typexp(sch, match$1.hd) : ({
                 TAG: /* Otyp_stuff */ 7,
                 _0: "<hidden>"
               });
+          } else {
+            t1 = {
+              TAG: /* Otyp_stuff */ 7,
+              _0: "<hidden>"
+            };
           }
         } else {
           t1 = tree_of_typexp(sch, ty1);
@@ -46202,14 +45409,14 @@ function tree_of_typexp(sch, ty) {
             let exit = 0;
             if (args) {
               const match$5 = args.hd;
-              if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function" || !(match$5.TAG === /* Otyp_constr */ 3 && !(args.tl || !is_nth(s$1)))) {
-                exit = 2;
-              } else {
+              if (match$5.TAG === /* Otyp_constr */ 3 && !(args.tl || !is_nth(s$1))) {
                 inh = {
                   TAG: /* Ovar_name */ 1,
                   _0: match$5._0,
                   _1: match$5._1
                 };
+              } else {
+                exit = 2;
               }
             } else {
               exit = 2;
@@ -46558,9 +45765,6 @@ function tree_of_type_decl(id, decl) {
     const vars = free_variables$1(undefined, ty);
     Stdlib__List.iter((function (ty) {
       const match = ty.desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return;
-      }
       if (match.TAG !== /* Tvar */ 0) {
         return;
       }
@@ -46584,9 +45788,7 @@ function tree_of_type_decl(id, decl) {
     const match = repr(ty$1);
     const row = match.desc;
     let ty$2;
-    if (/* tag */ typeof row !== "object" && typeof row !== "function" || row.TAG !== /* Tvariant */ 8) {
-      ty$2 = ty$1;
-    } else {
+    if (row.TAG === /* Tvariant */ 8) {
       const row$1 = row_repr_aux(/* [] */ 0, row._0);
       const match$1 = row$1.row_name;
       if (match$1 !== undefined) {
@@ -46613,6 +45815,8 @@ function tree_of_type_decl(id, decl) {
       } else {
         ty$2 = ty$1;
       }
+    } else {
+      ty$2 = ty$1;
     }
     mark_loops(ty$2);
     ty_manifest = ty$2;
@@ -46633,10 +45837,10 @@ function tree_of_type_decl(id, decl) {
     }), cstrs._0);
   }
   const type_param = function (param) {
-    if (/* tag */ typeof param !== "object" && typeof param !== "function" || param.TAG !== /* Otyp_var */ 10) {
-      return "?";
-    } else {
+    if (param.TAG === /* Otyp_var */ 10) {
       return param._1;
+    } else {
+      return "?";
     }
   };
   const type_defined = function (decl) {
@@ -46744,10 +45948,10 @@ function tree_of_extension_constructor(id, ext, es) {
   may(mark_loops, ext.ext_ret_type);
   const ty_params$1 = Stdlib__List.map((function (ty) {
     let param = tree_of_typexp(false, ty);
-    if (/* tag */ typeof param !== "object" && typeof param !== "function" || param.TAG !== /* Otyp_var */ 10) {
-      return "?";
-    } else {
+    if (param.TAG === /* Otyp_var */ 10) {
       return param._1;
+    } else {
+      return "?";
     }
   }), ty_params);
   const name$1 = id.name;
@@ -46812,7 +46016,7 @@ function tree_of_value_description(id, decl) {
   const ty = tree_of_type_scheme(decl.val_type);
   const p = decl.val_kind;
   let prims;
-  prims = /* tag */ typeof p !== "object" && typeof p !== "function" || p.TAG !== /* Val_prim */ 0 ? /* [] */ 0 : description_list(p._0);
+  prims = p.TAG === /* Val_prim */ 0 ? description_list(p._0) : /* [] */ 0;
   return {
     TAG: /* Osig_value */ 6,
     _0: id$1,
@@ -46841,15 +46045,15 @@ function method_type(param) {
     ];
   }
   const match$2 = match$1.desc;
-  if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" || match$2.TAG !== /* Tpoly */ 10) {
-    return [
-      match$1,
-      /* [] */ 0
-    ];
-  } else {
+  if (match$2.TAG === /* Tpoly */ 10) {
     return [
       match$2._0,
       match$2._1
+    ];
+  } else {
+    return [
+      match$1,
+      /* [] */ 0
     ];
   }
 }
@@ -46997,15 +46201,15 @@ function tree_of_class_type(sch, params, _sign) {
         if (is_optional(l)) {
           const match$1 = repr(ty).desc;
           let exit = 0;
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tconstr */ 3) {
-            exit = 1;
-          } else {
+          if (match$1.TAG === /* Tconstr */ 3) {
             const match$2 = match$1._1;
             if (match$2 && !(match$2.tl || !same(match$1._0, path_option))) {
               ty$1 = match$2.hd;
             } else {
               exit = 1;
             }
+          } else {
+            exit = 1;
           }
           if (exit === 1) {
             ty$1 = newconstr({
@@ -47037,7 +46241,7 @@ function class_type$2(ppf, cty) {
 function tree_of_class_param(param, variance) {
   const match = tree_of_typexp(true, param);
   let tmp;
-  tmp = /* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Otyp_var */ 10 ? "?" : match._1;
+  tmp = match.TAG === /* Otyp_var */ 10 ? match._1 : "?";
   return [
     tmp,
     is_Tvar(repr(param)) ? [
@@ -47489,13 +46693,7 @@ function same_path(t, t$p) {
   }
   const match = t$1.desc;
   const match$1 = t$p$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return false;
-  }
   if (match.TAG !== /* Tconstr */ 3) {
-    return false;
-  }
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
     return false;
   }
   if (match$1.TAG !== /* Tconstr */ 3) {
@@ -47844,9 +47042,6 @@ function type_path_list(ppf, param) {
 function hide_variant_name(t) {
   const t$1 = repr(t);
   const row = t$1.desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    return t;
-  }
   if (row.TAG !== /* Tvariant */ 8) {
     return t;
   }
@@ -47889,12 +47084,6 @@ function may_prepare_expansion(compact, param) {
   const t$p = param[1];
   const t = param[0];
   const match = repr(t$p).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return prepare_expansion([
-      t,
-      t$p
-    ]);
-  }
   switch (match.TAG) {
     case /* Tobject */ 4 :
     case /* Tvariant */ 8 :
@@ -47972,18 +47161,14 @@ function has_explanation(unif, t3, t4) {
   let exit = 0;
   let exit$1 = 0;
   if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-      exit = 2;
-    } else {
-      switch (match$1.TAG) {
-        case /* Tvar */ 0 :
-          exit$1 = 3;
-          break;
-        case /* Tconstr */ 3 :
-          return true;
-        default:
-          exit = 2;
-      }
+    switch (match$1.TAG) {
+      case /* Tvar */ 0 :
+        exit$1 = 3;
+        break;
+      case /* Tconstr */ 3 :
+        return true;
+      default:
+        exit = 2;
     }
   } else {
     switch (match.TAG) {
@@ -48039,9 +47224,6 @@ function has_explanation(unif, t3, t4) {
         }
         break;
       case /* Tvariant */ 8 :
-        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-          return false;
-        }
         switch (match$1.TAG) {
           case /* Tvar */ 0 :
             exit$1 = 3;
@@ -48057,23 +47239,15 @@ function has_explanation(unif, t3, t4) {
     }
   }
   if (exit$1 === 3) {
-    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-      exit = 2;
-    } else {
-      if (match$1.TAG === /* Tvar */ 0) {
-        return true;
-      }
-      exit = 2;
+    if (match$1.TAG === /* Tvar */ 0) {
+      return true;
     }
+    exit = 2;
   }
   if (exit === 2 && !/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG !== /* Tconstr */ 3) {
     return false;
   }
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tfield */ 5) {
-    return false;
-  } else {
-    return true;
-  }
+  return match$1.TAG === /* Tfield */ 5;
 }
 
 function mismatch(unif, param) {
@@ -48119,9 +47293,6 @@ function explanation(unif, mis, ppf) {
     let exit$3 = 0;
     let exit$4 = 0;
     if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        return;
-      }
       switch (match$1.TAG) {
         case /* Tvar */ 0 :
           exit$4 = 9;
@@ -48138,92 +47309,85 @@ function explanation(unif, mis, ppf) {
     } else {
       switch (match.TAG) {
         case /* Tvar */ 0 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit$1 = 5;
-          } else {
-            switch (match$1.TAG) {
-              case /* Ttuple */ 2 :
-                exit$1 = match$1._0 ? 5 : 3;
-                break;
-              case /* Tconstr */ 3 :
-                const p = match$1._0;
-                if (unif && t3.level < binding_time(p)) {
-                  return Curry._2(Stdlib__Format.fprintf(ppf)({
-                    TAG: /* Format */ 0,
+          switch (match$1.TAG) {
+            case /* Ttuple */ 2 :
+              exit$1 = match$1._0 ? 5 : 3;
+              break;
+            case /* Tconstr */ 3 :
+              const p = match$1._0;
+              if (unif && t3.level < binding_time(p)) {
+                return Curry._2(Stdlib__Format.fprintf(ppf)({
+                  TAG: /* Format */ 0,
+                  _0: {
+                    TAG: /* Formatting_lit */ 17,
                     _0: {
-                      TAG: /* Formatting_lit */ 17,
+                      TAG: /* Break */ 0,
+                      _0: "@,",
+                      _1: 0,
+                      _2: 0
+                    },
+                    _1: {
+                      TAG: /* Formatting_gen */ 18,
                       _0: {
-                        TAG: /* Break */ 0,
-                        _0: "@,",
-                        _1: 0,
-                        _2: 0
+                        TAG: /* Open_box */ 1,
+                        _0: {
+                          TAG: /* Format */ 0,
+                          _0: /* End_of_format */ 0,
+                          _1: ""
+                        }
                       },
                       _1: {
-                        TAG: /* Formatting_gen */ 18,
-                        _0: {
-                          TAG: /* Open_box */ 1,
-                          _0: {
-                            TAG: /* Format */ 0,
-                            _0: /* End_of_format */ 0,
-                            _1: ""
-                          }
-                        },
+                        TAG: /* String_literal */ 11,
+                        _0: "The type constructor",
                         _1: {
-                          TAG: /* String_literal */ 11,
-                          _0: "The type constructor",
+                          TAG: /* Formatting_lit */ 17,
+                          _0: {
+                            TAG: /* Break */ 0,
+                            _0: "@;<1 2>",
+                            _1: 1,
+                            _2: 2
+                          },
                           _1: {
-                            TAG: /* Formatting_lit */ 17,
+                            TAG: /* Alpha */ 15,
                             _0: {
-                              TAG: /* Break */ 0,
-                              _0: "@;<1 2>",
-                              _1: 1,
-                              _2: 2
-                            },
-                            _1: {
-                              TAG: /* Alpha */ 15,
+                              TAG: /* Formatting_lit */ 17,
                               _0: {
-                                TAG: /* Formatting_lit */ 17,
-                                _0: {
-                                  TAG: /* Break */ 0,
-                                  _0: "@ ",
-                                  _1: 1,
-                                  _2: 0
-                                },
+                                TAG: /* Break */ 0,
+                                _0: "@ ",
+                                _1: 1,
+                                _2: 0
+                              },
+                              _1: {
+                                TAG: /* String_literal */ 11,
+                                _0: "would escape its scope",
                                 _1: {
-                                  TAG: /* String_literal */ 11,
-                                  _0: "would escape its scope",
-                                  _1: {
-                                    TAG: /* Formatting_lit */ 17,
-                                    _0: /* Close_box */ 0,
-                                    _1: /* End_of_format */ 0
-                                  }
+                                  TAG: /* Formatting_lit */ 17,
+                                  _0: /* Close_box */ 0,
+                                  _1: /* End_of_format */ 0
                                 }
                               }
                             }
                           }
                         }
                       }
-                    },
-                    _1: "@,@[The type constructor@;<1 2>%a@ would escape its scope@]"
-                  }), path, p);
-                }
-                exit$1 = 5;
-                break;
-              case /* Tunivar */ 9 :
-                exit$1 = 4;
-                break;
-              default:
-                exit$1 = 5;
-            }
+                    }
+                  },
+                  _1: "@,@[The type constructor@;<1 2>%a@ would escape its scope@]"
+                }), path, p);
+              }
+              exit$1 = 5;
+              break;
+            case /* Tunivar */ 9 :
+              exit$1 = 4;
+              break;
+            default:
+              exit$1 = 5;
           }
           break;
         case /* Ttuple */ 2 :
           if (match._0) {
             exit$4 = 9;
           } else {
-            if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-              return;
-            }
             switch (match$1.TAG) {
               case /* Tvar */ 0 :
                 exit$1 = 3;
@@ -48314,9 +47478,6 @@ function explanation(unif, mis, ppf) {
           }
           break;
         case /* Tvariant */ 8 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            return;
-          }
           switch (match$1.TAG) {
             case /* Tvar */ 0 :
               exit$4 = 9;
@@ -48550,9 +47711,6 @@ function explanation(unif, mis, ppf) {
           }
           break;
         case /* Tunivar */ 9 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            return;
-          }
           switch (match$1.TAG) {
             case /* Tvar */ 0 :
               exit$1 = 4;
@@ -48569,18 +47727,18 @@ function explanation(unif, mis, ppf) {
       }
     }
     if (exit$4 === 9) {
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tvar */ 0) {
-        exit$3 = 8;
-      } else {
+      if (match$1.TAG === /* Tvar */ 0) {
         exit$1 = 5;
+      } else {
+        exit$3 = 8;
       }
     }
     if (exit$3 === 8) {
-      if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tfield */ 5) {
-        exit$2 = 7;
-      } else {
+      if (match.TAG === /* Tfield */ 5) {
         lab = match._0;
         exit$1 = 6;
+      } else {
+        exit$2 = 7;
       }
     }
     if (exit$2 === 7) {
@@ -49049,11 +48207,10 @@ function path_same_name(_p1, _p2) {
 function type_same_name(t1, t2) {
   const match = repr(t1).desc;
   const match$1 = repr(t2).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || !(match.TAG === /* Tconstr */ 3 && !(/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tconstr */ 3))) {
-    return;
-  } else {
+  if (match.TAG === /* Tconstr */ 3 && match$1.TAG === /* Tconstr */ 3) {
     return path_same_name(best_type_path(match._0)[0], best_type_path(match$1._0)[0]);
   }
+  
 }
 
 function trace_same_names(_param) {
@@ -49855,9 +49012,6 @@ function private_flags(decl1, decl2) {
 
 function is_absrow(env, ty) {
   const match = ty.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return false;
-  }
   if (match.TAG !== /* Tconstr */ 3) {
     return false;
   }
@@ -49865,9 +49019,6 @@ function is_absrow(env, ty) {
     case /* Pident */ 0 :
       const match$1 = expand_head(env, ty);
       const match$2 = match$1.desc;
-      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-        return false;
-      }
       switch (match$2.TAG) {
         case /* Tobject */ 4 :
         case /* Tvariant */ 8 :
@@ -49886,184 +49037,182 @@ function type_manifest(env, ty1, params1, ty2, params2, priv2) {
   const ty2$p = expand_head(env, ty2);
   const match = ty1$p.desc;
   const match$1 = ty2$p.desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    switch (match.TAG) {
-      case /* Tobject */ 4 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1.TAG === /* Tobject */ 4) {
-          const fi2 = match$1._0;
-          if (is_absrow(env, flatten_fields(fi2)[1])) {
-            const match$2 = flatten_fields(fi2);
-            if (!equal$5(env, true, {
-                hd: ty1,
-                tl: params1
-              }, {
-                hd: match$2[1],
-                tl: params2
-              })) {
-              return false;
-            }
-            const match$3 = flatten_fields(match._0);
-            const match$4 = match$3[1].desc;
-            let tmp;
-            if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-              tmp = true;
-            } else {
-              switch (match$4.TAG) {
-                case /* Tvar */ 0 :
-                case /* Tconstr */ 3 :
-                  tmp = true;
-                  break;
-                default:
-                  tmp = false;
-              }
-            }
-            if (!tmp) {
-              return false;
-            }
-            const match$5 = associate_fields(match$3[0], match$2[0]);
-            if (!Caml_obj.caml_equal(match$5[2], /* [] */ 0)) {
-              return false;
-            }
-            const match$6 = Stdlib__List.split(Stdlib__List.map((function (param) {
-              return [
-                param[2],
-                param[4]
-              ];
-            }), match$5[0]));
-            return equal$5(env, true, Stdlib.$at(params1, match$6[0]), Stdlib.$at(params2, match$6[1]));
+  switch (match.TAG) {
+    case /* Tobject */ 4 :
+      if (match$1.TAG === /* Tobject */ 4) {
+        const fi2 = match$1._0;
+        if (is_absrow(env, flatten_fields(fi2)[1])) {
+          const match$2 = flatten_fields(fi2);
+          if (!equal$5(env, true, {
+              hd: ty1,
+              tl: params1
+            }, {
+              hd: match$2[1],
+              tl: params2
+            })) {
+            return false;
           }
-          
+          const match$3 = flatten_fields(match._0);
+          const match$4 = match$3[1].desc;
+          let tmp;
+          if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
+            tmp = true;
+          } else {
+            switch (match$4.TAG) {
+              case /* Tvar */ 0 :
+              case /* Tconstr */ 3 :
+                tmp = true;
+                break;
+              default:
+                tmp = false;
+            }
+          }
+          if (!tmp) {
+            return false;
+          }
+          const match$5 = associate_fields(match$3[0], match$2[0]);
+          if (!Caml_obj.caml_equal(match$5[2], /* [] */ 0)) {
+            return false;
+          }
+          const match$6 = Stdlib__List.split(Stdlib__List.map((function (param) {
+            return [
+              param[2],
+              param[4]
+            ];
+          }), match$5[0]));
+          return equal$5(env, true, Stdlib.$at(params1, match$6[0]), Stdlib.$at(params2, match$6[1]));
         }
-        break;
-      case /* Tvariant */ 8 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1.TAG === /* Tvariant */ 8) {
-          const row2 = match$1._0;
-          if (is_absrow(env, row_more(row2))) {
-            const row1 = row_repr_aux(/* [] */ 0, match._0);
-            const row2$1 = row_repr_aux(/* [] */ 0, row2);
-            if (!equal$5(env, true, {
-                hd: ty1,
-                tl: params1
-              }, {
-                hd: row2$1.row_more,
-                tl: params2
-              })) {
-              return false;
+        
+      }
+      break;
+    case /* Tvariant */ 8 :
+      if (match$1.TAG === /* Tvariant */ 8) {
+        const row2 = match$1._0;
+        if (is_absrow(env, row_more(row2))) {
+          const row1 = row_repr_aux(/* [] */ 0, match._0);
+          const row2$1 = row_repr_aux(/* [] */ 0, row2);
+          if (!equal$5(env, true, {
+              hd: ty1,
+              tl: params1
+            }, {
+              hd: row2$1.row_more,
+              tl: params2
+            })) {
+            return false;
+          }
+          const match$7 = row1.row_more;
+          const match$8 = match$7.desc;
+          let tmp$1;
+          if (/* tag */ typeof match$8 !== "object" && typeof match$8 !== "function") {
+            tmp$1 = true;
+          } else {
+            switch (match$8.TAG) {
+              case /* Tvar */ 0 :
+              case /* Tconstr */ 3 :
+                tmp$1 = true;
+                break;
+              default:
+                tmp$1 = false;
             }
-            const match$7 = row1.row_more;
-            const match$8 = match$7.desc;
-            let tmp$1;
-            if (/* tag */ typeof match$8 !== "object" && typeof match$8 !== "function") {
-              tmp$1 = true;
-            } else {
-              switch (match$8.TAG) {
-                case /* Tvar */ 0 :
-                case /* Tconstr */ 3 :
-                  tmp$1 = true;
-                  break;
-                default:
-                  tmp$1 = false;
+          }
+          if (!tmp$1) {
+            return false;
+          }
+          const match$9 = merge_row_fields(row1.row_fields, row2$1.row_fields);
+          if (!(!row2$1.row_closed || row1.row_closed && Caml_obj.caml_equal(filter_row_fields(false, match$9[0]), /* [] */ 0))) {
+            return false;
+          }
+          if (!Stdlib__List.for_all((function (param) {
+              const match = row_field_repr_aux(/* [] */ 0, param[1]);
+              if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+                return true;
+              } else {
+                return match.TAG !== /* Rpresent */ 0;
               }
-            }
-            if (!tmp$1) {
-              return false;
-            }
-            const match$9 = merge_row_fields(row1.row_fields, row2$1.row_fields);
-            if (!(!row2$1.row_closed || row1.row_closed && Caml_obj.caml_equal(filter_row_fields(false, match$9[0]), /* [] */ 0))) {
-              return false;
-            }
-            if (!Stdlib__List.for_all((function (param) {
-                const match = row_field_repr_aux(/* [] */ 0, param[1]);
-                if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Rpresent */ 0) {
+            }), match$9[1])) {
+            return false;
+          }
+          const to_equal = {
+            contents: Stdlib__List.combine(params1, params2)
+          };
+          if (!Stdlib__List.for_all((function (param) {
+              const match = row_field_repr_aux(/* [] */ 0, param[1]);
+              const match$1 = row_field_repr_aux(/* [] */ 0, param[2]);
+              if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+                if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
                   return true;
                 } else {
-                  return false;
+                  return match$1.TAG !== /* Rpresent */ 0;
                 }
-              }), match$9[1])) {
-              return false;
-            }
-            const to_equal = {
-              contents: Stdlib__List.combine(params1, params2)
-            };
-            if (!Stdlib__List.for_all((function (param) {
-                const match = row_field_repr_aux(/* [] */ 0, param[1]);
-                const match$1 = row_field_repr_aux(/* [] */ 0, param[2]);
-                if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-                  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Rpresent */ 0) {
+              }
+              if (match.TAG === /* Rpresent */ 0) {
+                const t1 = match._0;
+                if (t1 === undefined) {
+                  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                    return false;
+                  } else if (match$1.TAG === /* Rpresent */ 0) {
+                    return match$1._0 === undefined;
+                  } else if (match$1._0 && !match$1._1) {
                     return true;
                   } else {
                     return false;
                   }
                 }
-                if (match.TAG === /* Rpresent */ 0) {
-                  const t1 = match._0;
-                  if (t1 === undefined) {
-                    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                      return false;
-                    } else if (match$1.TAG === /* Rpresent */ 0) {
-                      return match$1._0 === undefined;
-                    } else if (match$1._0 && !match$1._1) {
-                      return true;
-                    } else {
-                      return false;
-                    }
-                  }
-                  let t2;
-                  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-                    return false;
-                  }
-                  if (match$1.TAG === /* Rpresent */ 0) {
-                    const t2$1 = match$1._0;
-                    if (t2$1 === undefined) {
-                      return false;
-                    }
-                    t2 = t2$1;
-                  } else {
-                    if (match$1._0) {
-                      return false;
-                    }
-                    const match$2 = match$1._1;
-                    if (!match$2) {
-                      return false;
-                    }
-                    if (match$2.tl) {
-                      return false;
-                    }
-                    t2 = match$2.hd;
-                  }
-                  to_equal.contents = {
-                    hd: [
-                      t1,
-                      t2
-                    ],
-                    tl: to_equal.contents
-                  };
-                  return true;
-                }
-                const tl1 = match._1;
+                let t2;
                 if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
                   return false;
                 }
                 if (match$1.TAG === /* Rpresent */ 0) {
-                  return false;
-                }
-                const tl2 = match$1._1;
-                if (Stdlib__List.length(tl1) === Stdlib__List.length(tl2) && match._0 === match$1._0) {
-                  to_equal.contents = Stdlib.$at(Stdlib__List.combine(tl1, tl2), to_equal.contents);
-                  return true;
+                  const t2$1 = match$1._0;
+                  if (t2$1 === undefined) {
+                    return false;
+                  }
+                  t2 = t2$1;
                 } else {
-                  return false;
+                  if (match$1._0) {
+                    return false;
+                  }
+                  const match$2 = match$1._1;
+                  if (!match$2) {
+                    return false;
+                  }
+                  if (match$2.tl) {
+                    return false;
+                  }
+                  t2 = match$2.hd;
                 }
-              }), match$9[2])) {
-              return false;
-            }
-            const match$10 = Stdlib__List.split(to_equal.contents);
-            return equal$5(env, true, match$10[0], match$10[1]);
+                to_equal.contents = {
+                  hd: [
+                    t1,
+                    t2
+                  ],
+                  tl: to_equal.contents
+                };
+                return true;
+              }
+              const tl1 = match._1;
+              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+                return false;
+              }
+              if (match$1.TAG === /* Rpresent */ 0) {
+                return false;
+              }
+              const tl2 = match$1._1;
+              if (Stdlib__List.length(tl1) === Stdlib__List.length(tl2) && match._0 === match$1._0) {
+                to_equal.contents = Stdlib.$at(Stdlib__List.combine(tl1, tl2), to_equal.contents);
+                return true;
+              } else {
+                return false;
+              }
+            }), match$9[2])) {
+            return false;
           }
-          
+          const match$10 = Stdlib__List.split(to_equal.contents);
+          return equal$5(env, true, match$10[0], match$10[1]);
         }
-        break;
-    }
+        
+      }
+      break;
   }
   const check_super = function (ty1) {
     if (equal$5(env, true, {
@@ -51233,7 +50382,7 @@ function type_paths_sig(_env, p, _pos, _sg) {
       case /* Sig_value */ 0 :
         const match$1 = match._1.val_kind;
         let pos$p;
-        pos$p = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Val_prim */ 0 ? pos + 1 | 0 : pos;
+        pos$p = match$1.TAG === /* Val_prim */ 0 ? pos : pos + 1 | 0;
         _sg = sg.tl;
         _pos = pos$p;
         continue;
@@ -52250,15 +51399,8 @@ function value_descriptions(env, cxt, subst, id, vd1, vd2) {
     if (moregeneral(env, true, vd1.val_type, vd2$1.val_type)) {
       const match = vd1.val_kind;
       const match$1 = vd2$1.val_kind;
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Val_prim */ 0) {
+      if (match.TAG === /* Val_prim */ 0) {
         const p1 = match._0;
-        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-          return {
-            TAG: /* Tcoerce_primitive */ 2,
-            _0: id,
-            _1: p1
-          };
-        }
         if (match$1.TAG !== /* Val_prim */ 0) {
           return {
             TAG: /* Tcoerce_primitive */ 2,
@@ -52273,20 +51415,16 @@ function value_descriptions(env, cxt, subst, id, vd1, vd2) {
             MEL_EXN_ID: Dont_match
           });
       }
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        return /* Tcoerce_none */ 0;
-      }
       if (match$1.TAG !== /* Val_prim */ 0) {
         return /* Tcoerce_none */ 0;
       }
       throw new Caml_js_exceptions.MelangeError(Dont_match, {
           MEL_EXN_ID: Dont_match
         });
-    } else {
-      throw new Caml_js_exceptions.MelangeError(Dont_match, {
-          MEL_EXN_ID: Dont_match
-        });
     }
+    throw new Caml_js_exceptions.MelangeError(Dont_match, {
+        MEL_EXN_ID: Dont_match
+      });
   }
   catch (raw_exn){
     const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
@@ -52577,12 +51715,7 @@ function item_ident_name(param) {
 function is_runtime_component(param) {
   switch (param.TAG) {
     case /* Sig_value */ 0 :
-      let tmp = param._1.val_kind;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" || tmp.TAG !== /* Val_prim */ 0) {
-        return true;
-      } else {
-        return false;
-      }
+      return param._1.val_kind.TAG !== /* Val_prim */ 0;
     case /* Sig_typext */ 2 :
     case /* Sig_module */ 3 :
     case /* Sig_class */ 5 :
@@ -53072,7 +52205,9 @@ function signature_components(old_env, env, cxt, subst, paired) {
         const valdecl2 = match$2._1;
         const cc = value_descriptions(env, cxt, subst, match$1._0, match$1._1, valdecl2);
         const p = valdecl2.val_kind;
-        if (/* tag */ typeof p !== "object" && typeof p !== "function" || p.TAG !== /* Val_prim */ 0) {
+        if (p.TAG === /* Val_prim */ 0) {
+          return comps_rec(rem);
+        } else {
           return {
             hd: [
               pos,
@@ -53080,8 +52215,6 @@ function signature_components(old_env, env, cxt, subst, paired) {
             ],
             tl: comps_rec(rem)
           };
-        } else {
-          return comps_rec(rem);
         }
       }
       break;
@@ -54786,10 +53919,10 @@ function is_absent(tag, row) {
 
 function is_absent_pat(p) {
   const match = p.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tpat_variant */ 5) {
-    return false;
-  } else {
+  if (match.TAG === /* Tpat_variant */ 5) {
     return is_absent(match._0, match._2);
+  } else {
+    return false;
   }
 }
 
@@ -54907,105 +54040,76 @@ function compat(_p, _q) {
     const match = p.pat_desc;
     const match$1 = q.pat_desc;
     let exit = 0;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      exit = 1;
-    } else {
-      switch (match.TAG) {
-        case /* Tpat_alias */ 1 :
-          _p = match._0;
-          continue;
-        case /* Tpat_constant */ 2 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit = 1;
-          } else {
-            switch (match$1.TAG) {
-              case /* Tpat_var */ 0 :
-              case /* Tpat_alias */ 1 :
-                exit = 1;
-                break;
-              case /* Tpat_constant */ 2 :
-                return const_compare(match._0, match$1._0) === 0;
-              case /* Tpat_or */ 8 :
-                exit = 2;
-                break;
-              default:
-                exit = 3;
-            }
-          }
-          break;
-        case /* Tpat_tuple */ 3 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit = 1;
-          } else {
-            switch (match$1.TAG) {
-              case /* Tpat_var */ 0 :
-              case /* Tpat_alias */ 1 :
-                exit = 1;
-                break;
-              case /* Tpat_tuple */ 3 :
-                return compats(match._0, match$1._0);
-              case /* Tpat_or */ 8 :
-                exit = 2;
-                break;
-              default:
-                exit = 3;
-            }
-          }
-          break;
-        case /* Tpat_construct */ 4 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit = 1;
-          } else {
-            switch (match$1.TAG) {
-              case /* Tpat_var */ 0 :
-              case /* Tpat_alias */ 1 :
-                exit = 1;
-                break;
-              case /* Tpat_construct */ 4 :
-                if (equal_tag(match._1.cstr_tag, match$1._1.cstr_tag)) {
-                  return compats(match._2, match$1._2);
-                } else {
-                  return false;
-                }
-              case /* Tpat_or */ 8 :
-                exit = 2;
-                break;
-              default:
-                exit = 3;
-            }
-          }
-          break;
-        case /* Tpat_variant */ 5 :
-          const p1 = match._1;
-          const l1 = match._0;
-          if (p1 !== undefined) {
-            if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+    switch (match.TAG) {
+      case /* Tpat_alias */ 1 :
+        _p = match._0;
+        continue;
+      case /* Tpat_constant */ 2 :
+        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+          exit = 1;
+        } else {
+          switch (match$1.TAG) {
+            case /* Tpat_var */ 0 :
+            case /* Tpat_alias */ 1 :
               exit = 1;
-            } else {
-              switch (match$1.TAG) {
-                case /* Tpat_var */ 0 :
-                case /* Tpat_alias */ 1 :
-                  exit = 1;
-                  break;
-                case /* Tpat_variant */ 5 :
-                  const p2 = match$1._1;
-                  if (p2 === undefined) {
-                    return false;
-                  }
-                  if (l1 !== match$1._0) {
-                    return false;
-                  }
-                  _q = p2;
-                  _p = p1;
-                  continue;
-                case /* Tpat_or */ 8 :
-                  exit = 2;
-                  break;
-                default:
-                  exit = 3;
+              break;
+            case /* Tpat_constant */ 2 :
+              return const_compare(match._0, match$1._0) === 0;
+            case /* Tpat_or */ 8 :
+              exit = 2;
+              break;
+            default:
+              exit = 3;
+          }
+        }
+        break;
+      case /* Tpat_tuple */ 3 :
+        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+          exit = 1;
+        } else {
+          switch (match$1.TAG) {
+            case /* Tpat_var */ 0 :
+            case /* Tpat_alias */ 1 :
+              exit = 1;
+              break;
+            case /* Tpat_tuple */ 3 :
+              return compats(match._0, match$1._0);
+            case /* Tpat_or */ 8 :
+              exit = 2;
+              break;
+            default:
+              exit = 3;
+          }
+        }
+        break;
+      case /* Tpat_construct */ 4 :
+        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+          exit = 1;
+        } else {
+          switch (match$1.TAG) {
+            case /* Tpat_var */ 0 :
+            case /* Tpat_alias */ 1 :
+              exit = 1;
+              break;
+            case /* Tpat_construct */ 4 :
+              if (equal_tag(match._1.cstr_tag, match$1._1.cstr_tag)) {
+                return compats(match._2, match$1._2);
+              } else {
+                return false;
               }
-            }
-          } else if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+            case /* Tpat_or */ 8 :
+              exit = 2;
+              break;
+            default:
+              exit = 3;
+          }
+        }
+        break;
+      case /* Tpat_variant */ 5 :
+        const p1 = match._1;
+        const l1 = match._0;
+        if (p1 !== undefined) {
+          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
             exit = 1;
           } else {
             switch (match$1.TAG) {
@@ -55014,88 +54118,113 @@ function compat(_p, _q) {
                 exit = 1;
                 break;
               case /* Tpat_variant */ 5 :
-                if (match$1._1 !== undefined) {
-                  return false;
-                } else {
-                  return l1 === match$1._0;
-                }
-              case /* Tpat_or */ 8 :
-                exit = 2;
-                break;
-              default:
-                exit = 3;
-            }
-          }
-          break;
-        case /* Tpat_record */ 6 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit = 1;
-          } else {
-            switch (match$1.TAG) {
-              case /* Tpat_var */ 0 :
-              case /* Tpat_alias */ 1 :
-                exit = 1;
-                break;
-              case /* Tpat_record */ 6 :
-                const match$2 = records_args(match._0, match$1._0);
-                return compats(match$2[0], match$2[1]);
-              case /* Tpat_or */ 8 :
-                exit = 2;
-                break;
-              default:
-                exit = 3;
-            }
-          }
-          break;
-        case /* Tpat_array */ 7 :
-          const ps = match._0;
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit = 1;
-          } else {
-            switch (match$1.TAG) {
-              case /* Tpat_var */ 0 :
-              case /* Tpat_alias */ 1 :
-                exit = 1;
-                break;
-              case /* Tpat_array */ 7 :
-                const qs = match$1._0;
-                if (Stdlib__List.length(ps) === Stdlib__List.length(qs)) {
-                  return compats(ps, qs);
-                } else {
+                const p2 = match$1._1;
+                if (p2 === undefined) {
                   return false;
                 }
-              case /* Tpat_or */ 8 :
-                exit = 2;
-                break;
-              default:
-                exit = 3;
-            }
-          }
-          break;
-        case /* Tpat_lazy */ 9 :
-          if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-            exit = 1;
-          } else {
-            switch (match$1.TAG) {
-              case /* Tpat_var */ 0 :
-              case /* Tpat_alias */ 1 :
-                exit = 1;
-                break;
-              case /* Tpat_or */ 8 :
-                exit = 2;
-                break;
-              case /* Tpat_lazy */ 9 :
-                _q = match$1._0;
-                _p = match._0;
+                if (l1 !== match$1._0) {
+                  return false;
+                }
+                _q = p2;
+                _p = p1;
                 continue;
+              case /* Tpat_or */ 8 :
+                exit = 2;
+                break;
               default:
                 exit = 3;
             }
           }
-          break;
-        default:
+        } else if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
           exit = 1;
-      }
+        } else {
+          switch (match$1.TAG) {
+            case /* Tpat_var */ 0 :
+            case /* Tpat_alias */ 1 :
+              exit = 1;
+              break;
+            case /* Tpat_variant */ 5 :
+              if (match$1._1 !== undefined) {
+                return false;
+              } else {
+                return l1 === match$1._0;
+              }
+            case /* Tpat_or */ 8 :
+              exit = 2;
+              break;
+            default:
+              exit = 3;
+          }
+        }
+        break;
+      case /* Tpat_record */ 6 :
+        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+          exit = 1;
+        } else {
+          switch (match$1.TAG) {
+            case /* Tpat_var */ 0 :
+            case /* Tpat_alias */ 1 :
+              exit = 1;
+              break;
+            case /* Tpat_record */ 6 :
+              const match$2 = records_args(match._0, match$1._0);
+              return compats(match$2[0], match$2[1]);
+            case /* Tpat_or */ 8 :
+              exit = 2;
+              break;
+            default:
+              exit = 3;
+          }
+        }
+        break;
+      case /* Tpat_array */ 7 :
+        const ps = match._0;
+        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+          exit = 1;
+        } else {
+          switch (match$1.TAG) {
+            case /* Tpat_var */ 0 :
+            case /* Tpat_alias */ 1 :
+              exit = 1;
+              break;
+            case /* Tpat_array */ 7 :
+              const qs = match$1._0;
+              if (Stdlib__List.length(ps) === Stdlib__List.length(qs)) {
+                return compats(ps, qs);
+              } else {
+                return false;
+              }
+            case /* Tpat_or */ 8 :
+              exit = 2;
+              break;
+            default:
+              exit = 3;
+          }
+        }
+        break;
+      case /* Tpat_lazy */ 9 :
+        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+          exit = 1;
+        } else {
+          switch (match$1.TAG) {
+            case /* Tpat_var */ 0 :
+            case /* Tpat_alias */ 1 :
+              exit = 1;
+              break;
+            case /* Tpat_or */ 8 :
+              exit = 2;
+              break;
+            case /* Tpat_lazy */ 9 :
+              _q = match$1._0;
+              _p = match._0;
+              continue;
+            default:
+              exit = 3;
+          }
+        }
+        break;
+      default:
+        exit = 1;
     }
     switch (exit) {
       case 1 :
@@ -55189,10 +54318,10 @@ function clean_copy(ty) {
 function get_type_path(ty, tenv) {
   const ty$1 = repr(expand_head(tenv, clean_copy(ty)));
   const match = ty$1.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tconstr */ 3) {
-    return fatal_error("Parmatch.get_type_path");
-  } else {
+  if (match.TAG === /* Tconstr */ 3) {
     return match._0;
+  } else {
+    return fatal_error("Parmatch.get_type_path");
   }
 }
 
@@ -55939,9 +55068,6 @@ function pretty_val(ppf, v) {
 
 function pretty_car(ppf, v) {
   const match = v.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return pretty_val(ppf, v);
-  }
   if (match.TAG !== /* Tpat_construct */ 4) {
     return pretty_val(ppf, v);
   }
@@ -55974,9 +55100,6 @@ function pretty_car(ppf, v) {
 
 function pretty_cdr(ppf, v) {
   const match = v.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return pretty_val(ppf, v);
-  }
   if (match.TAG !== /* Tpat_construct */ 4) {
     return pretty_val(ppf, v);
   }
@@ -56017,9 +55140,6 @@ function pretty_cdr(ppf, v) {
 
 function pretty_arg(ppf, v) {
   const match = v.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return pretty_val(ppf, v);
-  }
   switch (match.TAG) {
     case /* Tpat_construct */ 4 :
       if (!match._2) {
@@ -56054,9 +55174,7 @@ function pretty_arg(ppf, v) {
 
 function pretty_or(ppf, v) {
   const match = v.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tpat_or */ 8) {
-    return pretty_val(ppf, v);
-  } else {
+  if (match.TAG === /* Tpat_or */ 8) {
     return Curry._4(Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
       _0: {
@@ -56081,6 +55199,8 @@ function pretty_or(ppf, v) {
       },
       _1: "%a|@,%a"
     }), pretty_or, match._0, pretty_or, match._1);
+  } else {
+    return pretty_val(ppf, v);
   }
 }
 
@@ -56213,93 +55333,91 @@ function top_pretty(ppf, v) {
 function simple_match(p1, p2) {
   const match = p1.pat_desc;
   const match$1 = p2.pat_desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    switch (match.TAG) {
-      case /* Tpat_constant */ 2 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_var */ 0 :
-              break;
-            case /* Tpat_constant */ 2 :
-              return const_compare(match._0, match$1._0) === 0;
-            default:
-              return false;
-          }
+  switch (match.TAG) {
+    case /* Tpat_constant */ 2 :
+      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        switch (match$1.TAG) {
+          case /* Tpat_var */ 0 :
+            break;
+          case /* Tpat_constant */ 2 :
+            return const_compare(match._0, match$1._0) === 0;
+          default:
+            return false;
         }
-        break;
-      case /* Tpat_tuple */ 3 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_var */ 0 :
-              break;
-            case /* Tpat_tuple */ 3 :
-              return true;
-            default:
-              return false;
-          }
+      }
+      break;
+    case /* Tpat_tuple */ 3 :
+      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        switch (match$1.TAG) {
+          case /* Tpat_var */ 0 :
+            break;
+          case /* Tpat_tuple */ 3 :
+            return true;
+          default:
+            return false;
         }
-        break;
-      case /* Tpat_construct */ 4 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_var */ 0 :
-              break;
-            case /* Tpat_construct */ 4 :
-              return equal_tag(match._1.cstr_tag, match$1._1.cstr_tag);
-            default:
-              return false;
-          }
+      }
+      break;
+    case /* Tpat_construct */ 4 :
+      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        switch (match$1.TAG) {
+          case /* Tpat_var */ 0 :
+            break;
+          case /* Tpat_construct */ 4 :
+            return equal_tag(match._1.cstr_tag, match$1._1.cstr_tag);
+          default:
+            return false;
         }
-        break;
-      case /* Tpat_variant */ 5 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_var */ 0 :
-              break;
-            case /* Tpat_variant */ 5 :
-              return match._0 === match$1._0;
-            default:
-              return false;
-          }
+      }
+      break;
+    case /* Tpat_variant */ 5 :
+      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        switch (match$1.TAG) {
+          case /* Tpat_var */ 0 :
+            break;
+          case /* Tpat_variant */ 5 :
+            return match._0 === match$1._0;
+          default:
+            return false;
         }
-        break;
-      case /* Tpat_record */ 6 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_var */ 0 :
-              break;
-            case /* Tpat_record */ 6 :
-              return true;
-            default:
-              return false;
-          }
+      }
+      break;
+    case /* Tpat_record */ 6 :
+      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        switch (match$1.TAG) {
+          case /* Tpat_var */ 0 :
+            break;
+          case /* Tpat_record */ 6 :
+            return true;
+          default:
+            return false;
         }
-        break;
-      case /* Tpat_array */ 7 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_var */ 0 :
-              break;
-            case /* Tpat_array */ 7 :
-              return Stdlib__List.length(match._0) === Stdlib__List.length(match$1._0);
-            default:
-              return false;
-          }
+      }
+      break;
+    case /* Tpat_array */ 7 :
+      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        switch (match$1.TAG) {
+          case /* Tpat_var */ 0 :
+            break;
+          case /* Tpat_array */ 7 :
+            return Stdlib__List.length(match._0) === Stdlib__List.length(match$1._0);
+          default:
+            return false;
         }
-        break;
-      case /* Tpat_lazy */ 9 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_var */ 0 :
-              break;
-            case /* Tpat_lazy */ 9 :
-              return true;
-            default:
-              return false;
-          }
+      }
+      break;
+    case /* Tpat_lazy */ 9 :
+      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        switch (match$1.TAG) {
+          case /* Tpat_var */ 0 :
+            break;
+          case /* Tpat_lazy */ 9 :
+            return true;
+          default:
+            return false;
         }
-        break;
-    }
+      }
+      break;
   }
   if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG === /* Tpat_var */ 0) {
     return true;
@@ -56377,9 +55495,6 @@ function simple_match_args(p1, _p2) {
       }
     }
     const args$1 = p1.pat_desc;
-    if (/* tag */ typeof args$1 !== "object" && typeof args$1 !== "function") {
-      return /* [] */ 0;
-    }
     switch (args$1.TAG) {
       case /* Tpat_tuple */ 3 :
         return Stdlib__List.map((function (param) {
@@ -56739,34 +55854,32 @@ function filter_one(q, pss) {
       }
       const p = match.hd;
       const match$1 = p.pat_desc;
-      if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-        switch (match$1.TAG) {
-          case /* Tpat_alias */ 1 :
-            _param = {
+      switch (match$1.TAG) {
+        case /* Tpat_alias */ 1 :
+          _param = {
+            hd: {
+              hd: match$1._0,
+              tl: match.tl
+            },
+            tl: param.tl
+          };
+          continue;
+        case /* Tpat_or */ 8 :
+          const ps = match.tl;
+          _param = {
+            hd: {
+              hd: match$1._0,
+              tl: ps
+            },
+            tl: {
               hd: {
-                hd: match$1._0,
-                tl: match.tl
-              },
-              tl: param.tl
-            };
-            continue;
-          case /* Tpat_or */ 8 :
-            const ps = match.tl;
-            _param = {
-              hd: {
-                hd: match$1._0,
+                hd: match$1._1,
                 tl: ps
               },
-              tl: {
-                hd: {
-                  hd: match$1._1,
-                  tl: ps
-                },
-                tl: param.tl
-              }
-            };
-            continue;
-        }
+              tl: param.tl
+            }
+          };
+          continue;
       }
       const pss = param.tl;
       if (simple_match(q, p)) {
@@ -56934,18 +56047,14 @@ function filter_all(pat0, pss) {
   const match = pat0.pat_desc;
   let tmp;
   let exit = 0;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    tmp = /* [] */ 0;
-  } else {
-    switch (match.TAG) {
-      case /* Tpat_tuple */ 3 :
-      case /* Tpat_record */ 6 :
-      case /* Tpat_lazy */ 9 :
-        exit = 1;
-        break;
-      default:
-        tmp = /* [] */ 0;
-    }
+  switch (match.TAG) {
+    case /* Tpat_tuple */ 3 :
+    case /* Tpat_record */ 6 :
+    case /* Tpat_lazy */ 9 :
+      exit = 1;
+      break;
+    default:
+      tmp = /* [] */ 0;
   }
   if (exit === 1) {
     tmp = {
@@ -57126,16 +56235,6 @@ function close_variant(env, row) {
 function row_of_pat(pat) {
   const match = expand_head(pat.pat_env, pat.pat_type);
   const row = match.desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          39637,
-          9
-        ]
-      });
-  }
   if (row.TAG === /* Tvariant */ 8) {
     return row_repr_aux(/* [] */ 0, row._0);
   }
@@ -57151,16 +56250,6 @@ function row_of_pat(pat) {
 
 function generalized_constructor(x) {
   const match = x[0].pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          39648,
-          9
-        ]
-      });
-  }
   if (match.TAG === /* Tpat_construct */ 4) {
     return match._1.cstr_generalized;
   }
@@ -57202,9 +56291,6 @@ function full_match(ignore_generalized, closing, env) {
   }
   const p = env.hd[0];
   const match = p.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return fatal_error("Parmatch.full_match");
-  }
   switch (match.TAG) {
     case /* Tpat_constant */ 2 :
       if (match._0.TAG === /* Const_char */ 1) {
@@ -57225,16 +56311,6 @@ function full_match(ignore_generalized, closing, env) {
     case /* Tpat_variant */ 5 :
       const fields = Stdlib__List.map((function (param) {
         const match = param[0].pat_desc;
-        if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "jscomp/test/ocaml_typedtree_test.ml",
-                39675,
-                17
-              ]
-            });
-        }
         if (match.TAG === /* Tpat_variant */ 5) {
           return match._0;
         }
@@ -57285,9 +56361,6 @@ function full_match_gadt(env) {
     return true;
   }
   const match = env.hd[0].pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return true;
-  }
   if (match.TAG !== /* Tpat_construct */ 4) {
     return true;
   }
@@ -57304,9 +56377,6 @@ function should_extend(ext, env) {
   }
   const p = env.hd[0];
   const match = p.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return false;
-  }
   if (match.TAG !== /* Tpat_construct */ 4) {
     return false;
   }
@@ -57421,16 +56491,12 @@ function get_variant_constructors(env, _ty) {
   while (true) {
     const ty = _ty;
     const match = repr(ty).desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return fatal_error("Parmatch.get_variant_constructors");
-    }
     if (match.TAG !== /* Tconstr */ 3) {
       return fatal_error("Parmatch.get_variant_constructors");
     }
     const path = match._0;
     const match$1 = find_type_full(path, env)[0];
-    let tmp = match$1.type_kind;
-    if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function") && tmp.TAG === /* Type_variant */ 1) {
+    if (match$1.type_kind.TAG === /* Type_variant */ 1) {
       return find_type_full(path, env)[1][0];
     }
     if (match$1.type_manifest === undefined) {
@@ -57462,9 +56528,6 @@ function map_filter(f, _param) {
 
 function complete_constrs(p, all_tags) {
   const match = p.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return fatal_error("Parmatch.complete_constr");
-  }
   if (match.TAG !== /* Tpat_construct */ 4) {
     return fatal_error("Parmatch.complete_constr");
   }
@@ -57502,15 +56565,12 @@ function build_other(ext, env) {
   }
   const p = env.hd[0];
   const args = p.pat_desc;
-  if (/* tag */ typeof args !== "object" && typeof args !== "function") {
-    return omega;
-  }
   switch (args.TAG) {
     case /* Tpat_constant */ 2 :
       switch (args._0.TAG) {
         case /* Const_int */ 0 :
           return build_other_constant((function (param) {
-            if (!/* tag */ (typeof param !== "object" && typeof param !== "function") && param.TAG === /* Tpat_constant */ 2) {
+            if (param.TAG === /* Tpat_constant */ 2) {
               const i = param._0;
               if (i.TAG === /* Const_int */ 0) {
                 return i._0;
@@ -57539,7 +56599,7 @@ function build_other(ext, env) {
         case /* Const_char */ 1 :
           const all_chars = Stdlib__List.map((function (param) {
             const match = param[0].pat_desc;
-            if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Tpat_constant */ 2) {
+            if (match.TAG === /* Tpat_constant */ 2) {
               const c = match._0;
               if (c.TAG === /* Const_char */ 1) {
                 return c._0;
@@ -57627,7 +56687,7 @@ function build_other(ext, env) {
           };
         case /* Const_string */ 2 :
           return build_other_constant((function (param) {
-            if (!/* tag */ (typeof param !== "object" && typeof param !== "function") && param.TAG === /* Tpat_constant */ 2) {
+            if (param.TAG === /* Tpat_constant */ 2) {
               const match = param._0;
               if (match.TAG === /* Const_string */ 2) {
                 return match._0.length;
@@ -57656,7 +56716,7 @@ function build_other(ext, env) {
           }), p, env);
         case /* Const_float */ 3 :
           return build_other_constant((function (param) {
-            if (!/* tag */ (typeof param !== "object" && typeof param !== "function") && param.TAG === /* Tpat_constant */ 2) {
+            if (param.TAG === /* Tpat_constant */ 2) {
               const f = param._0;
               if (f.TAG === /* Const_float */ 3) {
                 return Caml_format.caml_float_of_string(f._0);
@@ -57684,7 +56744,7 @@ function build_other(ext, env) {
           }), p, env);
         case /* Const_int32 */ 4 :
           return build_other_constant((function (param) {
-            if (!/* tag */ (typeof param !== "object" && typeof param !== "function") && param.TAG === /* Tpat_constant */ 2) {
+            if (param.TAG === /* Tpat_constant */ 2) {
               const i = param._0;
               if (i.TAG === /* Const_int32 */ 4) {
                 return i._0;
@@ -57710,7 +56770,7 @@ function build_other(ext, env) {
           }), 0, Stdlib__Int32.succ, p, env);
         case /* Const_int64 */ 5 :
           return build_other_constant((function (param) {
-            if (!/* tag */ (typeof param !== "object" && typeof param !== "function") && param.TAG === /* Tpat_constant */ 2) {
+            if (param.TAG === /* Tpat_constant */ 2) {
               const i = param._0;
               if (i.TAG === /* Const_int64 */ 5) {
                 return i._0;
@@ -57801,10 +56861,10 @@ function build_other(ext, env) {
           const all_tags = Stdlib__List.map((function (param) {
             let param$1 = param[0];
             const match = param$1.pat_desc;
-            if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tpat_construct */ 4) {
-              return fatal_error("Parmatch.get_tag");
-            } else {
+            if (match.TAG === /* Tpat_construct */ 4) {
               return match._1.cstr_tag;
+            } else {
+              return fatal_error("Parmatch.get_tag");
             }
           }), env);
           return pat_of_constrs(p, complete_constrs(p, all_tags));
@@ -57816,16 +56876,6 @@ function build_other(ext, env) {
       const r = args._2;
       const tags = Stdlib__List.map((function (param) {
         const match = param[0].pat_desc;
-        if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "jscomp/test/ocaml_typedtree_test.ml",
-                39836,
-                23
-              ]
-            });
-        }
         if (match.TAG === /* Tpat_variant */ 5) {
           return match._0;
         }
@@ -57883,16 +56933,6 @@ function build_other(ext, env) {
     case /* Tpat_array */ 7 :
       const all_lengths = Stdlib__List.map((function (param) {
         const args = param[0].pat_desc;
-        if (/* tag */ typeof args !== "object" && typeof args !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "jscomp/test/ocaml_typedtree_test.ml",
-                39928,
-                15
-              ]
-            });
-        }
         if (args.TAG === /* Tpat_array */ 7) {
           return Stdlib__List.length(args._0);
         }
@@ -57925,15 +56965,14 @@ function build_other(ext, env) {
 function build_other_gadt(ext, env) {
   if (env) {
     const p = env.hd[0];
-    let tmp = p.pat_desc;
-    if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function") && tmp.TAG === /* Tpat_construct */ 4) {
+    if (p.pat_desc.TAG === /* Tpat_construct */ 4) {
       const all_tags = Stdlib__List.map((function (param) {
         let param$1 = param[0];
         const match = param$1.pat_desc;
-        if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tpat_construct */ 4) {
-          return fatal_error("Parmatch.get_tag");
-        } else {
+        if (match.TAG === /* Tpat_construct */ 4) {
           return match._1.cstr_tag;
+        } else {
+          return fatal_error("Parmatch.get_tag");
         }
       }), env);
       const cnstrs = complete_constrs(p, all_tags);
@@ -57957,9 +56996,6 @@ function has_instance(_p) {
   while (true) {
     const p = _p;
     const p$1 = p.pat_desc;
-    if (/* tag */ typeof p$1 !== "object" && typeof p$1 !== "function") {
-      return true;
-    }
     switch (p$1.TAG) {
       case /* Tpat_construct */ 4 :
         return has_instances(p$1._2);
@@ -58403,8 +57439,7 @@ function pressure_variants(_tdefs, _pss) {
       const ok = full ? try_non_omega(constrs) : try_non_omega(filter_all(q0, mark_partial(pss)));
       if (constrs) {
         const p = constrs.hd[0];
-        let tmp = p.pat_desc;
-        if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function") && tmp.TAG === /* Tpat_variant */ 5 && tdefs !== undefined) {
+        if (p.pat_desc.TAG === /* Tpat_variant */ 5 && tdefs !== undefined) {
           const row = row_of_pat(p);
           if (row_fixed(row) || pressure_variants(undefined, filter_extra(pss))) {
             
@@ -58433,9 +57468,6 @@ function unalias$1(_p) {
   while (true) {
     const p = _p;
     const match = p.pat_desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return p;
-    }
     if (match.TAG !== /* Tpat_alias */ 1) {
       return p;
     }
@@ -58471,16 +57503,6 @@ function or_args(_p) {
   while (true) {
     const p = _p;
     const match = p.pat_desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-          MEL_EXN_ID: "Assert_failure",
-          _1: [
-            "jscomp/test/ocaml_typedtree_test.ml",
-            40316,
-            23
-          ]
-        });
-    }
     switch (match.TAG) {
       case /* Tpat_alias */ 1 :
         _p = match._0;
@@ -58585,46 +57607,44 @@ function filter_one$1(q, rs) {
       if (match) {
         const p = match.hd;
         const match$1 = p.pat_desc;
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_alias */ 1 :
-              _rs = {
+        switch (match$1.TAG) {
+          case /* Tpat_alias */ 1 :
+            _rs = {
+              hd: {
+                no_ors: r.no_ors,
+                ors: r.ors,
+                active: {
+                  hd: match$1._0,
+                  tl: match.tl
+                }
+              },
+              tl: rem
+            };
+            continue;
+          case /* Tpat_or */ 8 :
+            const ps = match.tl;
+            _rs = {
+              hd: {
+                no_ors: r.no_ors,
+                ors: r.ors,
+                active: {
+                  hd: match$1._0,
+                  tl: ps
+                }
+              },
+              tl: {
                 hd: {
                   no_ors: r.no_ors,
                   ors: r.ors,
                   active: {
-                    hd: match$1._0,
-                    tl: match.tl
-                  }
-                },
-                tl: rem
-              };
-              continue;
-            case /* Tpat_or */ 8 :
-              const ps = match.tl;
-              _rs = {
-                hd: {
-                  no_ors: r.no_ors,
-                  ors: r.ors,
-                  active: {
-                    hd: match$1._0,
+                    hd: match$1._1,
                     tl: ps
                   }
                 },
-                tl: {
-                  hd: {
-                    no_ors: r.no_ors,
-                    ors: r.ors,
-                    active: {
-                      hd: match$1._1,
-                      tl: ps
-                    }
-                  },
-                  tl: rem
-                }
-              };
-              continue;
-          }
+                tl: rem
+              }
+            };
+            continue;
         }
         if (simple_match(q, p)) {
           return {
@@ -58935,66 +57955,57 @@ function le_pat(_p, _q) {
         _p = match._0;
         continue;
       case /* Tpat_constant */ 2 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_alias */ 1 :
-              exit = 2;
-              break;
-            case /* Tpat_constant */ 2 :
-              return const_compare(match._0, match$1._0) === 0;
-          }
+        switch (match$1.TAG) {
+          case /* Tpat_alias */ 1 :
+            exit = 2;
+            break;
+          case /* Tpat_constant */ 2 :
+            return const_compare(match._0, match$1._0) === 0;
         }
         break;
       case /* Tpat_tuple */ 3 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_alias */ 1 :
-              exit = 2;
-              break;
-            case /* Tpat_tuple */ 3 :
-              return le_pats(match._0, match$1._0);
-          }
+        switch (match$1.TAG) {
+          case /* Tpat_alias */ 1 :
+            exit = 2;
+            break;
+          case /* Tpat_tuple */ 3 :
+            return le_pats(match._0, match$1._0);
         }
         break;
       case /* Tpat_construct */ 4 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_alias */ 1 :
-              exit = 2;
-              break;
-            case /* Tpat_construct */ 4 :
-              if (equal_tag(match._1.cstr_tag, match$1._1.cstr_tag)) {
-                return le_pats(match._2, match$1._2);
-              } else {
-                return false;
-              }
-          }
+        switch (match$1.TAG) {
+          case /* Tpat_alias */ 1 :
+            exit = 2;
+            break;
+          case /* Tpat_construct */ 4 :
+            if (equal_tag(match._1.cstr_tag, match$1._1.cstr_tag)) {
+              return le_pats(match._2, match$1._2);
+            } else {
+              return false;
+            }
         }
         break;
       case /* Tpat_variant */ 5 :
         const p1 = match._1;
         const l1 = match._0;
         if (p1 !== undefined) {
-          if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-            switch (match$1.TAG) {
-              case /* Tpat_alias */ 1 :
-                exit = 2;
-                break;
-              case /* Tpat_variant */ 5 :
-                const p2 = match$1._1;
-                if (p2 === undefined) {
-                  return false;
-                }
-                if (l1 !== match$1._0) {
-                  return false;
-                }
-                _q = p2;
-                _p = p1;
-                continue;
-            }
+          switch (match$1.TAG) {
+            case /* Tpat_alias */ 1 :
+              exit = 2;
+              break;
+            case /* Tpat_variant */ 5 :
+              const p2 = match$1._1;
+              if (p2 === undefined) {
+                return false;
+              }
+              if (l1 !== match$1._0) {
+                return false;
+              }
+              _q = p2;
+              _p = p1;
+              continue;
           }
-          
-        } else if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+        } else {
           switch (match$1.TAG) {
             case /* Tpat_alias */ 1 :
               exit = 2;
@@ -59009,52 +58020,46 @@ function le_pat(_p, _q) {
         }
         break;
       case /* Tpat_record */ 6 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_alias */ 1 :
-              exit = 2;
-              break;
-            case /* Tpat_record */ 6 :
-              const match$2 = records_args(match._0, match$1._0);
-              return le_pats(match$2[0], match$2[1]);
-          }
+        switch (match$1.TAG) {
+          case /* Tpat_alias */ 1 :
+            exit = 2;
+            break;
+          case /* Tpat_record */ 6 :
+            const match$2 = records_args(match._0, match$1._0);
+            return le_pats(match$2[0], match$2[1]);
         }
         break;
       case /* Tpat_array */ 7 :
         const ps = match._0;
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_alias */ 1 :
-              exit = 2;
-              break;
-            case /* Tpat_array */ 7 :
-              const qs = match$1._0;
-              if (Stdlib__List.length(ps) === Stdlib__List.length(qs)) {
-                return le_pats(ps, qs);
-              } else {
-                return false;
-              }
-          }
+        switch (match$1.TAG) {
+          case /* Tpat_alias */ 1 :
+            exit = 2;
+            break;
+          case /* Tpat_array */ 7 :
+            const qs = match$1._0;
+            if (Stdlib__List.length(ps) === Stdlib__List.length(qs)) {
+              return le_pats(ps, qs);
+            } else {
+              return false;
+            }
         }
         break;
       case /* Tpat_or */ 8 :
         exit = 2;
         break;
       case /* Tpat_lazy */ 9 :
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
-          switch (match$1.TAG) {
-            case /* Tpat_alias */ 1 :
-              exit = 2;
-              break;
-            case /* Tpat_lazy */ 9 :
-              _q = match$1._0;
-              _p = match._0;
-              continue;
-          }
+        switch (match$1.TAG) {
+          case /* Tpat_alias */ 1 :
+            exit = 2;
+            break;
+          case /* Tpat_lazy */ 9 :
+            _q = match$1._0;
+            _p = match._0;
+            continue;
         }
         break;
     }
-    if (exit === 2 && !/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1.TAG === /* Tpat_alias */ 1) {
+    if (exit === 2 && match$1.TAG === /* Tpat_alias */ 1) {
       _q = match$1._0;
       continue;
     }
@@ -59209,44 +58214,42 @@ function do_filter_one(q, pss) {
       }
       const p = match$1.hd;
       const match$2 = p.pat_desc;
-      if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function")) {
-        switch (match$2.TAG) {
-          case /* Tpat_alias */ 1 :
-            _param = {
+      switch (match$2.TAG) {
+        case /* Tpat_alias */ 1 :
+          _param = {
+            hd: [
+              {
+                hd: match$2._0,
+                tl: match$1.tl
+              },
+              match[1]
+            ],
+            tl: param.tl
+          };
+          continue;
+        case /* Tpat_or */ 8 :
+          const loc = match[1];
+          const ps = match$1.tl;
+          _param = {
+            hd: [
+              {
+                hd: match$2._0,
+                tl: ps
+              },
+              loc
+            ],
+            tl: {
               hd: [
                 {
-                  hd: match$2._0,
-                  tl: match$1.tl
-                },
-                match[1]
-              ],
-              tl: param.tl
-            };
-            continue;
-          case /* Tpat_or */ 8 :
-            const loc = match[1];
-            const ps = match$1.tl;
-            _param = {
-              hd: [
-                {
-                  hd: match$2._0,
+                  hd: match$2._1,
                   tl: ps
                 },
                 loc
               ],
-              tl: {
-                hd: [
-                  {
-                    hd: match$2._1,
-                    tl: ps
-                  },
-                  loc
-                ],
-                tl: param.tl
-              }
-            };
-            continue;
-        }
+              tl: param.tl
+            }
+          };
+          continue;
       }
       const pss = param.tl;
       if (simple_match(q, p)) {
@@ -59388,12 +58391,6 @@ function conv(typed) {
     while (true) {
       const pat = _pat;
       const lst = pat.pat_desc;
-      if (/* tag */ typeof lst !== "object" && typeof lst !== "function") {
-        return {
-          hd: mk$1(undefined, undefined, /* Ppat_any */ 0),
-          tl: /* [] */ 0
-        };
-      }
       switch (lst.TAG) {
         case /* Tpat_alias */ 1 :
           _pat = lst._0;
@@ -59567,10 +58564,10 @@ function do_check_partial(pred, exhaust, loc, casel, pss) {
     const match$3 = v.pat_desc;
     let errmsg;
     let exit = 0;
-    if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function" || !(match$3.TAG === /* Tpat_construct */ 4 && match$3._1.cstr_name === "*extension*")) {
-      exit = 1;
-    } else {
+    if (match$3.TAG === /* Tpat_construct */ 4 && match$3._1.cstr_name === "*extension*") {
       errmsg = "_\nMatching over values of extensible variant types must include\na wild card pattern in order to be exhaustive.";
+    } else {
+      exit = 1;
     }
     if (exit === 1) {
       try {
@@ -59630,9 +58627,6 @@ function collect_paths_from_pat(_r, _p) {
     const p = _p;
     const r = _r;
     const p$1 = p.pat_desc;
-    if (/* tag */ typeof p$1 !== "object" && typeof p$1 !== "function") {
-      return r;
-    }
     switch (p$1.TAG) {
       case /* Tpat_construct */ 4 :
         switch (p$1._1.cstr_tag.TAG) {
@@ -60787,11 +59781,6 @@ function transl_type(env, policy, styp) {
             const ty = decl.type_manifest;
             if (ty !== undefined) {
               const row = repr(ty).desc;
-              if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                    MEL_EXN_ID: Stdlib.Not_found
-                  });
-              }
               switch (row.TAG) {
                 case /* Tconstr */ 3 :
                   _decl = find_type_full(row._0, env)[0];
@@ -60939,16 +59928,6 @@ function transl_type(env, policy, styp) {
       }
       const row = ty$6.desc;
       let ty$7;
-      if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "jscomp/test/ocaml_typedtree_test.ml",
-              41749,
-              10
-            ]
-          });
-      }
       switch (row.TAG) {
         case /* Tobject */ 4 :
           const match$4 = flatten_fields(row._0);
@@ -61125,31 +60104,29 @@ function transl_type(env, policy, styp) {
           const t$3 = instance(undefined, env, t$2);
           const px = proxy(t$3);
           const match$5 = px.desc;
-          if (!/* tag */ (typeof match$5 !== "object" && typeof match$5 !== "function")) {
-            switch (match$5.TAG) {
-              case /* Tvar */ 0 :
-                if (match$5._0 !== undefined) {
-                  
-                } else {
-                  log_type(px);
-                  px.desc = {
-                    TAG: /* Tvar */ 0,
-                    _0: alias
-                  };
-                }
-                break;
-              case /* Tunivar */ 9 :
-                if (match$5._0 !== undefined) {
-                  
-                } else {
-                  log_type(px);
-                  px.desc = {
-                    TAG: /* Tunivar */ 9,
-                    _0: alias
-                  };
-                }
-                break;
-            }
+          switch (match$5.TAG) {
+            case /* Tvar */ 0 :
+              if (match$5._0 !== undefined) {
+                
+              } else {
+                log_type(px);
+                px.desc = {
+                  TAG: /* Tvar */ 0,
+                  _0: alias
+                };
+              }
+              break;
+            case /* Tunivar */ 9 :
+              if (match$5._0 !== undefined) {
+                
+              } else {
+                log_type(px);
+                px.desc = {
+                  TAG: /* Tunivar */ 9,
+                  _0: alias
+                };
+              }
+              break;
           }
           cty = {
             ctyp_desc: ty$9.ctyp_desc,
@@ -61315,10 +60292,10 @@ function transl_type(env, policy, styp) {
         const match = repr(cty.ctyp_type);
         const match$1 = match.desc;
         let nm;
-        nm = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tconstr */ 3 ? undefined : [
+        nm = match$1.TAG === /* Tconstr */ 3 ? [
             match$1._0,
             match$1._1
-          ];
+          ] : undefined;
         try {
           Stdlib__Hashtbl.iter((function (param, param$1) {
             throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
@@ -61339,35 +60316,31 @@ function transl_type(env, policy, styp) {
         let fl;
         let exit$1 = 0;
         const row = match$2.desc;
-        if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-          exit$1 = 1;
-        } else {
-          switch (row.TAG) {
-            case /* Tvar */ 0 :
-              if (nm !== undefined) {
-                throw new Caml_js_exceptions.MelangeError($$Error$6, {
-                    MEL_EXN_ID: $$Error$6,
-                    _1: sty$1.ptyp_loc,
-                    _2: env,
-                    _3: {
-                      TAG: /* Unbound_type_constructor_2 */ 2,
-                      _0: nm[0]
-                    }
-                  });
-              }
+        switch (row.TAG) {
+          case /* Tvar */ 0 :
+            if (nm !== undefined) {
+              throw new Caml_js_exceptions.MelangeError($$Error$6, {
+                  MEL_EXN_ID: $$Error$6,
+                  _1: sty$1.ptyp_loc,
+                  _2: env,
+                  _3: {
+                    TAG: /* Unbound_type_constructor_2 */ 2,
+                    _0: nm[0]
+                  }
+                });
+            }
+            exit$1 = 1;
+            break;
+          case /* Tvariant */ 8 :
+            const row$1 = row._0;
+            if (static_row(row$1)) {
+              fl = row_repr_aux(/* [] */ 0, row$1).row_fields;
+            } else {
               exit$1 = 1;
-              break;
-            case /* Tvariant */ 8 :
-              const row$1 = row._0;
-              if (static_row(row$1)) {
-                fl = row_repr_aux(/* [] */ 0, row$1).row_fields;
-              } else {
-                exit$1 = 1;
-              }
-              break;
-            default:
-              exit$1 = 1;
-          }
+            }
+            break;
+          default:
+            exit$1 = 1;
         }
         if (exit$1 === 1) {
           throw new Caml_js_exceptions.MelangeError($$Error$6, {
@@ -61524,7 +60497,7 @@ function transl_type(env, policy, styp) {
           return tyl;
         }
         const name = v.desc;
-        if (!/* tag */ (typeof name !== "object" && typeof name !== "function") && name.TAG === /* Tvar */ 0 && v.level === 100000000) {
+        if (name.TAG === /* Tvar */ 0 && v.level === 100000000) {
           v.desc = {
             TAG: /* Tunivar */ 9,
             _0: name._0
@@ -61615,9 +60588,6 @@ function make_fixed_univars(ty) {
   }
   mark_type_node(ty$1);
   const row = ty$1.desc;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    return iter_type_expr(make_fixed_univars, ty$1);
-  }
   if (row.TAG !== /* Tvariant */ 8) {
     return iter_type_expr(make_fixed_univars, ty$1);
   }
@@ -61774,9 +60744,7 @@ function transl_simple_type_univars(env, styp) {
   const univs = Stdlib__List.fold_left((function (acc, v) {
     const v$1 = repr(v);
     const name = v$1.desc;
-    if (/* tag */ typeof name !== "object" && typeof name !== "function" || !(name.TAG === /* Tvar */ 0 && v$1.level === 100000000)) {
-      return acc;
-    } else {
+    if (name.TAG === /* Tvar */ 0 && v$1.level === 100000000) {
       v$1.desc = {
         TAG: /* Tunivar */ 9,
         _0: name._0
@@ -61785,6 +60753,8 @@ function transl_simple_type_univars(env, styp) {
         hd: v$1,
         tl: acc
       };
+    } else {
+      return acc;
     }
   }), /* [] */ 0, pre_univars.contents);
   const ty = typ.ctyp_type;
@@ -63085,7 +62055,7 @@ function option_some(texp) {
 function extract_option_type(env, ty) {
   const match = expand_head(env, ty);
   const match$1 = match.desc;
-  if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1.TAG === /* Tconstr */ 3) {
+  if (match$1.TAG === /* Tconstr */ 3) {
     const match$2 = match$1._1;
     if (match$2 && !match$2.tl && same(match$1._0, path_option)) {
       return match$2.hd;
@@ -63105,11 +62075,6 @@ function extract_option_type(env, ty) {
 function extract_concrete_record(env, ty) {
   const match = extract_concrete_typedecl(env, ty);
   const match$1 = match[2].type_kind;
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-    throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-        MEL_EXN_ID: Stdlib.Not_found
-      });
-  }
   if (match$1.TAG === /* Type_record */ 0) {
     return [
       match[0],
@@ -63358,9 +62323,6 @@ function unify_pat(env, pat, expected_ty) {
 
 function finalize_variant(pat) {
   const match = pat.pat_desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    return;
-  }
   if (match.TAG !== /* Tpat_variant */ 5) {
     return;
   }
@@ -63368,16 +62330,6 @@ function finalize_variant(pat) {
   const match$1 = expand_head(pat.pat_env, pat.pat_type);
   const row = match$1.desc;
   let row$1;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          42725,
-          15
-        ]
-      });
-  }
   if (row.TAG === /* Tvariant */ 8) {
     const row$2 = row._0;
     match._2.contents = row$2;
@@ -63460,11 +62412,7 @@ function iter_pattern(f, p) {
 function has_variants(p) {
   try {
     iter_pattern((function (param) {
-      let tmp = param.pat_desc;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-        return;
-      }
-      if (tmp.TAG !== /* Tpat_variant */ 5) {
+      if (param.pat_desc.TAG !== /* Tpat_variant */ 5) {
         return;
       }
       throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
@@ -63662,9 +62610,6 @@ function build_as_type(env, _p) {
   while (true) {
     const p = _p;
     const pl = p.pat_desc;
-    if (/* tag */ typeof pl !== "object" && typeof pl !== "function") {
-      return p.pat_type;
-    }
     switch (pl.TAG) {
       case /* Tpat_alias */ 1 :
         _p = pl._0;
@@ -63758,7 +62703,7 @@ function build_as_type(env, _p) {
             if (Stdlib__List.mem_assoc(lbl.lbl_pos, ppl)) {
               const match$1 = repr(lbl.lbl_arg).desc;
               let tmp$1;
-              tmp$1 = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tpoly */ 10 ? true : false;
+              tmp$1 = match$1.TAG !== /* Tpoly */ 10;
               tmp = tmp$1;
             }
             refinable = tmp;
@@ -63832,15 +62777,15 @@ function build_or_pat(env, loc, lid) {
   const row = ty.desc;
   let row0;
   let exit = 0;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function" || row.TAG !== /* Tvariant */ 8) {
-    exit = 1;
-  } else {
+  if (row.TAG === /* Tvariant */ 8) {
     const row$1 = row._0;
     if (static_row(row$1)) {
       row0 = row$1;
     } else {
       exit = 1;
     }
+  } else {
+    exit = 1;
   }
   if (exit === 1) {
     throw new Caml_js_exceptions.MelangeError($$Error$7, {
@@ -64046,9 +62991,6 @@ function expand_path(env, _p) {
       if (ty !== undefined) {
         const match = repr(ty);
         const match$1 = match.desc;
-        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-          return p;
-        }
         if (match$1.TAG !== /* Tconstr */ 3) {
           return p;
         }
@@ -64078,9 +63020,6 @@ function wrap_disambiguate(kind, ty, f, x) {
     const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
     if (exn.MEL_EXN_ID === $$Error$7) {
       const match = exn._3;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        throw raw_exn;
-      }
       if (match.TAG === /* Wrong_name */ 13) {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
             MEL_EXN_ID: $$Error$7,
@@ -64097,9 +63036,8 @@ function wrap_disambiguate(kind, ty, f, x) {
           });
       }
       throw raw_exn;
-    } else {
-      throw raw_exn;
     }
+    throw raw_exn;
   }
 }
 
@@ -64107,16 +63045,6 @@ const type_kind = "record";
 
 function get_type_path$1(env, d) {
   const match = d.lbl_res.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          42965,
-          11
-        ]
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     return match._0;
   }
@@ -64412,9 +63340,6 @@ function disambiguate_lid_a_list(loc, closed, env, opath, lid_a_list) {
     contents: ""
   };
   const warn = function (loc, msg) {
-    if (/* tag */ typeof msg !== "object" && typeof msg !== "function") {
-      return prerr_warning(loc, msg);
-    }
     switch (msg.TAG) {
       case /* Not_principal */ 8 :
         w_pr.contents = true;
@@ -64680,16 +63605,6 @@ const type_kind$1 = "variant";
 
 function get_type_path$2(env, d) {
   const match = d.cstr_res.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          42965,
-          11
-        ]
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     return match._0;
   }
@@ -64934,16 +63849,6 @@ function unify_head_only(loc, env, ty, constr) {
   const match = instance_constructor(undefined, constr);
   const ty_res = match[1];
   const match$1 = repr(ty_res).desc;
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          43255,
-          9
-        ]
-      });
-  }
   if (match$1.TAG === /* Tconstr */ 3) {
     ty_res.desc = {
       TAG: /* Tconstr */ 3,
@@ -65490,14 +64395,9 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
       const sp$1 = name._0;
       let exit$1 = 0;
       const name$3 = sp$1.ppat_desc;
-      if (/* tag */ typeof name$3 !== "object" && typeof name$3 !== "function" || name$3.TAG !== /* Ppat_var */ 0) {
-        exit$1 = 1;
-      } else {
+      if (name$3.TAG === /* Ppat_var */ 0) {
         const sty = name._1;
-        let tmp = sty.ptyp_desc;
-        if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" || tmp.TAG !== /* Ptyp_poly */ 8) {
-          exit$1 = 1;
-        } else {
+        if (sty.ptyp_desc.TAG === /* Ptyp_poly */ 8) {
           const lloc = sp$1.ppat_loc;
           const name$4 = name$3._0;
           const match$5 = transl_simple_type_delayed(env.contents, sty);
@@ -65509,16 +64409,6 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
             tl: pattern_force.contents
           };
           const match$6 = ty$1.desc;
-          if (/* tag */ typeof match$6 !== "object" && typeof match$6 !== "function") {
-            throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                MEL_EXN_ID: "Assert_failure",
-                _1: [
-                  "jscomp/test/ocaml_typedtree_test.ml",
-                  43318,
-                  13
-                ]
-              });
-          }
           if (match$6.TAG === /* Tpoly */ 10) {
             begin_def();
             const match$7 = instance_poly(true, false, match$6._1, match$6._0);
@@ -65560,6 +64450,9 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
               ]
             });
         }
+        exit$1 = 1;
+      } else {
+        exit$1 = 1;
       }
       if (exit$1 === 1) {
         begin_def();
@@ -65588,36 +64481,32 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
         ];
         const match$9 = p$2.pat_desc;
         let exit$2 = 0;
-        if (/* tag */ typeof match$9 !== "object" && typeof match$9 !== "function") {
-          exit$2 = 2;
-        } else {
-          if (match$9.TAG === /* Tpat_var */ 0) {
-            return {
-              pat_desc: {
-                TAG: /* Tpat_alias */ 1,
-                _0: {
-                  pat_desc: /* Tpat_any */ 0,
-                  pat_loc: p$2.pat_loc,
-                  pat_extra: p$2.pat_extra,
-                  pat_type: p$2.pat_type,
-                  pat_env: p$2.pat_env,
-                  pat_attributes: /* [] */ 0
-                },
-                _1: match$9._0,
-                _2: match$9._1
+        if (match$9.TAG === /* Tpat_var */ 0) {
+          return {
+            pat_desc: {
+              TAG: /* Tpat_alias */ 1,
+              _0: {
+                pat_desc: /* Tpat_any */ 0,
+                pat_loc: p$2.pat_loc,
+                pat_extra: p$2.pat_extra,
+                pat_type: p$2.pat_type,
+                pat_env: p$2.pat_env,
+                pat_attributes: /* [] */ 0
               },
-              pat_loc: p$2.pat_loc,
-              pat_extra: {
-                hd: extra,
-                tl: /* [] */ 0
-              },
-              pat_type: ty$3,
-              pat_env: p$2.pat_env,
-              pat_attributes: p$2.pat_attributes
-            };
-          }
-          exit$2 = 2;
+              _1: match$9._0,
+              _2: match$9._1
+            },
+            pat_loc: p$2.pat_loc,
+            pat_extra: {
+              hd: extra,
+              tl: /* [] */ 0
+            },
+            pat_type: ty$3,
+            pat_env: p$2.pat_env,
+            pat_attributes: p$2.pat_attributes
+          };
         }
+        exit$2 = 2;
         if (exit$2 === 2) {
           return {
             pat_desc: p$2.pat_desc,
@@ -66213,9 +65102,6 @@ function approx_type(env, _sty) {
   while (true) {
     const sty = _sty;
     const args = sty.ptyp_desc;
-    if (/* tag */ typeof args !== "object" && typeof args !== "function") {
-      return newvar(undefined, undefined);
-    }
     switch (args.TAG) {
       case /* Ptyp_arrow */ 1 :
         const p = args._0;
@@ -66411,12 +65297,6 @@ function list_labels(env, ty) {
         ];
       }
       const match = ty.desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return [
-          Stdlib__List.rev(ls),
-          is_Tvar(ty)
-        ];
-      }
       if (match.TAG !== /* Tarrow */ 1) {
         return [
           Stdlib__List.rev(ls),
@@ -66453,15 +65333,15 @@ function check_univars(env, expans, kind, exp, ty_expected, vars) {
       contents: /* [] */ 0
     }, t$1);
     const name = t$1.desc;
-    if (/* tag */ typeof name !== "object" && typeof name !== "function" || !(name.TAG === /* Tvar */ 0 && t$1.level === 100000000)) {
-      return false;
-    } else {
+    if (name.TAG === /* Tvar */ 0 && t$1.level === 100000000) {
       log_type(t$1);
       t$1.desc = {
         TAG: /* Tunivar */ 9,
         _0: name._0
       };
       return true;
+    } else {
+      return false;
     }
   }), vars$2);
   if (Stdlib__List.length(vars$2) === Stdlib__List.length(vars$p)) {
@@ -66500,18 +65380,16 @@ function check_univars(env, expans, kind, exp, ty_expected, vars) {
 function check_application_result(env, statement, exp) {
   const loc = exp.exp_loc;
   const match = expand_head(env, exp.exp_type).desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    switch (match.TAG) {
-      case /* Tvar */ 0 :
+  switch (match.TAG) {
+    case /* Tvar */ 0 :
+      return;
+    case /* Tarrow */ 1 :
+      return prerr_warning(exp.exp_loc, /* Partial_application */ 2);
+    case /* Tconstr */ 3 :
+      if (same(match._0, path_unit)) {
         return;
-      case /* Tarrow */ 1 :
-        return prerr_warning(exp.exp_loc, /* Partial_application */ 2);
-      case /* Tconstr */ 3 :
-        if (same(match._0, path_unit)) {
-          return;
-        }
-        break;
-    }
+      }
+      break;
   }
   if (statement) {
     return prerr_warning(loc, /* Statement_type */ 4);
@@ -66573,9 +65451,6 @@ function contains_variant_either(ty) {
     }
     mark_type_node(ty$1);
     const row = ty$1.desc;
-    if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-      return iter_type_expr(loop, ty$1);
-    }
     if (row.TAG !== /* Tvariant */ 8) {
       return iter_type_expr(loop, ty$1);
     }
@@ -66613,9 +65488,6 @@ function contains_variant_either(ty) {
 
 function iter_ppat(f, p) {
   const pats = p.ppat_desc;
-  if (/* tag */ typeof pats !== "object" && typeof pats !== "function") {
-    return;
-  }
   switch (pats.TAG) {
     case /* Ppat_construct */ 5 :
     case /* Ppat_variant */ 6 :
@@ -66643,9 +65515,6 @@ function iter_ppat(f, p) {
 function contains_polymorphic_variant(p) {
   const loop = function (p) {
     const match = p.ppat_desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return iter_ppat(loop, p);
-    }
     switch (match.TAG) {
       case /* Ppat_variant */ 6 :
       case /* Ppat_type */ 11 :
@@ -66672,9 +65541,6 @@ function contains_polymorphic_variant(p) {
 function contains_gadt(env, p) {
   const loop = function (p) {
     const match = p.ppat_desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return iter_ppat(loop, p);
-    }
     if (match.TAG !== /* Ppat_construct */ 5) {
       return iter_ppat(loop, p);
     }
@@ -66714,9 +65580,6 @@ function contains_gadt(env, p) {
 function check_absent_variant(env) {
   const partial_arg = function (pat) {
     const match = pat.pat_desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return;
-    }
     if (match.TAG !== /* Tpat_variant */ 5) {
       return;
     }
@@ -66995,9 +65858,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       };
       const match$4 = ty_exp.desc;
       let is_format;
-      if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function" || !(match$4.TAG === /* Tconstr */ 3 && same(match$4._0, fmt6_path))) {
-        is_format = false;
-      } else {
+      if (match$4.TAG === /* Tconstr */ 3 && same(match$4._0, fmt6_path)) {
         if (principal.contents && ty_exp.level !== 100000000) {
           prerr_warning(loc, {
             TAG: /* Not_principal */ 8,
@@ -67005,6 +65866,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           });
         }
         is_format = true;
+      } else {
+        is_format = false;
       }
       if (!is_format) {
         return rue({
@@ -67217,9 +66080,6 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             return;
           }
           const match = ty.desc;
-          if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-            return;
-          }
           if (match.TAG !== /* Tarrow */ 1) {
             return;
           }
@@ -67288,7 +66148,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           }
           const c = param.hd;
           const p = c.pc_lhs.ppat_desc;
-          if (!/* tag */ (typeof p !== "object" && typeof p !== "function") && p.TAG === /* Ppat_exception */ 14) {
+          if (p.TAG === /* Ppat_exception */ 14) {
             _param = param.tl;
             _ec = {
               hd: {
@@ -67545,18 +66405,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const match$19 = expand_head(env, ty_expected0);
         if (sarg$1 !== undefined) {
           const row = match$18.desc;
-          if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-            throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                MEL_EXN_ID: Stdlib.Not_found
-              });
-          }
           if (row.TAG === /* Tvariant */ 8) {
             const row0 = match$19.desc;
-            if (/* tag */ typeof row0 !== "object" && typeof row0 !== "function") {
-              throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-                  MEL_EXN_ID: Stdlib.Not_found
-                });
-            }
             if (row0.TAG === /* Tvariant */ 8) {
               const row$1 = row_repr_aux(/* [] */ 0, row._0);
               const match$20 = row_field_repr_aux(/* [] */ 0, Stdlib__List.assoc(l$1, row$1.row_fields));
@@ -68156,50 +67006,45 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const match$34 = self_coercion.contents;
         const match$35 = repr(ty$p$2).desc;
         let exit$2 = 0;
-        if (match$33.TAG === /* Texp_ident */ 0) {
-          let tmp$2 = match$33._2.val_kind;
-          if (/* tag */ typeof tmp$2 !== "object" && typeof tmp$2 !== "function" || !(tmp$2.TAG === /* Val_self */ 2 && match$34 && !(/* tag */ typeof match$35 !== "object" && typeof match$35 !== "function" || match$35.TAG !== /* Tconstr */ 3))) {
-            exit$2 = 1;
+        if (match$33.TAG === /* Texp_ident */ 0 && match$33._2.val_kind.TAG === /* Val_self */ 2 && match$34 && match$35.TAG === /* Tconstr */ 3) {
+          const match$36 = match$34.hd;
+          const r = match$36[1];
+          if (same(match$36[0], match$35._0)) {
+            r.contents = {
+              hd: loc,
+              tl: r.contents
+            };
+            Curry._1(force, undefined);
           } else {
-            const match$36 = match$34.hd;
-            const r = match$36[1];
-            if (same(match$36[0], match$35._0)) {
-              r.contents = {
-                hd: loc,
-                tl: r.contents
-              };
-              Curry._1(force, undefined);
-            } else {
-              exit$2 = 1;
-            }
+            exit$2 = 1;
           }
         } else {
           exit$2 = 1;
         }
         if (exit$2 === 1) {
           if (Caml_obj.caml_equal(free_variables$1(Caml_option.some(env), arg$4.exp_type), /* [] */ 0) && Caml_obj.caml_equal(free_variables$1(Caml_option.some(env), ty$p$2), /* [] */ 0)) {
-            let tmp$3 = false;
+            let tmp$2 = false;
             if (!gen) {
               const snap = snapshot();
               const match$37 = enlarge_type(env, ty$p$2);
-              let tmp$4;
+              let tmp$3;
               try {
                 Curry._1(force, undefined);
                 unify$2(env, arg$4.exp_type, match$37[0]);
-                tmp$4 = true;
+                tmp$3 = true;
               }
               catch (raw_exn$3){
                 const exn$3 = Caml_js_exceptions.internalToOCamlException(raw_exn$3);
                 if (exn$3.MEL_EXN_ID === Unify) {
                   backtrack(snap);
-                  tmp$4 = false;
+                  tmp$3 = false;
                 } else {
                   throw raw_exn$3;
                 }
               }
-              tmp$3 = tmp$4;
+              tmp$2 = tmp$3;
             }
-            if (!tmp$3) {
+            if (!tmp$2) {
               try {
                 const force$p = subtype(env, arg$4.exp_type, ty$p$2);
                 Curry._1(force, undefined);
@@ -68297,151 +67142,137 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         if (match$39.TAG === /* Texp_ident */ 0) {
           const match$41 = match$39._2.val_kind;
           const lid$5 = match$39._1;
-          if (/* tag */ typeof match$41 !== "object" && typeof match$41 !== "function") {
-            exit$3 = 1;
-          } else {
-            switch (match$41.TAG) {
-              case /* Val_self */ 2 :
-                const match$42 = filter_self_method(env, met, /* Private */ 0, match$41._0, match$41._3);
-                const typ = match$42[1];
-                if (is_Tvar(repr(typ))) {
-                  prerr_warning(loc, {
-                    TAG: /* Undeclared_virtual_method */ 7,
-                    _0: met
-                  });
-                }
-                match$40 = [
-                  {
-                    TAG: /* Tmeth_val */ 1,
-                    _0: match$42[0]
-                  },
-                  undefined,
-                  typ
-                ];
-                break;
-              case /* Val_anc */ 3 :
-                const cl_num = match$41._1;
-                let method_id;
-                try {
-                  method_id = Stdlib__List.assoc(met, match$41._0);
-                }
-                catch (raw_exn$5){
-                  const exn$5 = Caml_js_exceptions.internalToOCamlException(raw_exn$5);
-                  if (exn$5.MEL_EXN_ID === Stdlib.Not_found) {
-                    throw new Caml_js_exceptions.MelangeError($$Error$7, {
-                        MEL_EXN_ID: $$Error$7,
-                        _1: e.pexp_loc,
-                        _2: env,
-                        _3: {
-                          TAG: /* Undefined_inherited_method */ 17,
-                          _0: met
-                        }
-                      });
-                  }
-                  throw raw_exn$5;
-                }
-                const match$43 = lookup_value$1({
-                  TAG: /* Lident */ 0,
-                  _0: "selfpat-" + cl_num
-                }, env);
-                const match$44 = lookup_value$1({
-                  TAG: /* Lident */ 0,
-                  _0: "self-" + cl_num
-                }, env);
-                const desc$3 = match$43[1];
-                const match$45 = desc$3.val_kind;
-                if (/* tag */ typeof match$45 !== "object" && typeof match$45 !== "function") {
-                  throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                      MEL_EXN_ID: "Assert_failure",
-                      _1: [
-                        "jscomp/test/ocaml_typedtree_test.ml",
-                        44747,
-                        18
-                      ]
+          switch (match$41.TAG) {
+            case /* Val_self */ 2 :
+              const match$42 = filter_self_method(env, met, /* Private */ 0, match$41._0, match$41._3);
+              const typ = match$42[1];
+              if (is_Tvar(repr(typ))) {
+                prerr_warning(loc, {
+                  TAG: /* Undeclared_virtual_method */ 7,
+                  _0: met
+                });
+              }
+              match$40 = [
+                {
+                  TAG: /* Tmeth_val */ 1,
+                  _0: match$42[0]
+                },
+                undefined,
+                typ
+              ];
+              break;
+            case /* Val_anc */ 3 :
+              const cl_num = match$41._1;
+              let method_id;
+              try {
+                method_id = Stdlib__List.assoc(met, match$41._0);
+              }
+              catch (raw_exn$5){
+                const exn$5 = Caml_js_exceptions.internalToOCamlException(raw_exn$5);
+                if (exn$5.MEL_EXN_ID === Stdlib.Not_found) {
+                  throw new Caml_js_exceptions.MelangeError($$Error$7, {
+                      MEL_EXN_ID: $$Error$7,
+                      _1: e.pexp_loc,
+                      _2: env,
+                      _3: {
+                        TAG: /* Undefined_inherited_method */ 17,
+                        _0: met
+                      }
                     });
                 }
-                if (match$45.TAG === /* Val_self */ 2) {
-                  const match$46 = filter_self_method(env, met, /* Private */ 0, match$45._0, match$45._3);
-                  const typ$1 = match$46[1];
-                  const method_type = newvar(undefined, undefined);
-                  const match$47 = filter_arrow(env, method_type, "");
-                  unify$2(env, match$47[0], desc$3.val_type);
-                  unify$2(env, match$47[1], instance(undefined, env, typ$1));
-                  const exp_0 = {
-                    exp_desc: {
-                      TAG: /* Texp_ident */ 0,
-                      _0: {
-                        TAG: /* Pident */ 0,
-                        _0: method_id
-                      },
-                      _1: lid$5,
-                      _2: {
-                        val_type: method_type,
-                        val_kind: /* Val_reg */ 0,
-                        val_loc: none,
-                        val_attributes: /* [] */ 0
-                      }
+                throw raw_exn$5;
+              }
+              const match$43 = lookup_value$1({
+                TAG: /* Lident */ 0,
+                _0: "selfpat-" + cl_num
+              }, env);
+              const match$44 = lookup_value$1({
+                TAG: /* Lident */ 0,
+                _0: "self-" + cl_num
+              }, env);
+              const desc$3 = match$43[1];
+              const match$45 = desc$3.val_kind;
+              if (match$45.TAG === /* Val_self */ 2) {
+                const match$46 = filter_self_method(env, met, /* Private */ 0, match$45._0, match$45._3);
+                const typ$1 = match$46[1];
+                const method_type = newvar(undefined, undefined);
+                const match$47 = filter_arrow(env, method_type, "");
+                unify$2(env, match$47[0], desc$3.val_type);
+                unify$2(env, match$47[1], instance(undefined, env, typ$1));
+                const exp_0 = {
+                  exp_desc: {
+                    TAG: /* Texp_ident */ 0,
+                    _0: {
+                      TAG: /* Pident */ 0,
+                      _0: method_id
                     },
-                    exp_loc: loc,
-                    exp_extra: /* [] */ 0,
-                    exp_type: method_type,
-                    exp_env: env,
-                    exp_attributes: /* [] */ 0
-                  };
-                  const exp_1 = {
-                    hd: [
-                      "",
-                      {
-                        exp_desc: {
-                          TAG: /* Texp_ident */ 0,
-                          _0: match$44[0],
-                          _1: lid$5,
-                          _2: desc$3
-                        },
-                        exp_loc: obj.exp_loc,
-                        exp_extra: /* [] */ 0,
-                        exp_type: desc$3.val_type,
-                        exp_env: env,
-                        exp_attributes: /* [] */ 0
-                      },
-                      /* Required */ 0
-                    ],
-                    tl: /* [] */ 0
-                  };
-                  const exp$1 = {
-                    TAG: /* Texp_apply */ 4,
-                    _0: exp_0,
-                    _1: exp_1
-                  };
-                  match$40 = [
+                    _1: lid$5,
+                    _2: {
+                      val_type: method_type,
+                      val_kind: /* Val_reg */ 0,
+                      val_loc: none,
+                      val_attributes: /* [] */ 0
+                    }
+                  },
+                  exp_loc: loc,
+                  exp_extra: /* [] */ 0,
+                  exp_type: method_type,
+                  exp_env: env,
+                  exp_attributes: /* [] */ 0
+                };
+                const exp_1 = {
+                  hd: [
+                    "",
                     {
-                      TAG: /* Tmeth_name */ 0,
-                      _0: met
-                    },
-                    re({
-                      exp_desc: exp$1,
-                      exp_loc: loc,
+                      exp_desc: {
+                        TAG: /* Texp_ident */ 0,
+                        _0: match$44[0],
+                        _1: lid$5,
+                        _2: desc$3
+                      },
+                      exp_loc: obj.exp_loc,
                       exp_extra: /* [] */ 0,
-                      exp_type: typ$1,
+                      exp_type: desc$3.val_type,
                       exp_env: env,
                       exp_attributes: /* [] */ 0
-                    }),
-                    typ$1
-                  ];
-                } else {
-                  throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                      MEL_EXN_ID: "Assert_failure",
-                      _1: [
-                        "jscomp/test/ocaml_typedtree_test.ml",
-                        44747,
-                        18
-                      ]
-                    });
-                }
-                break;
-              default:
-                exit$3 = 1;
-            }
+                    },
+                    /* Required */ 0
+                  ],
+                  tl: /* [] */ 0
+                };
+                const exp$1 = {
+                  TAG: /* Texp_apply */ 4,
+                  _0: exp_0,
+                  _1: exp_1
+                };
+                match$40 = [
+                  {
+                    TAG: /* Tmeth_name */ 0,
+                    _0: met
+                  },
+                  re({
+                    exp_desc: exp$1,
+                    exp_loc: loc,
+                    exp_extra: /* [] */ 0,
+                    exp_type: typ$1,
+                    exp_env: env,
+                    exp_attributes: /* [] */ 0
+                  }),
+                  typ$1
+                ];
+              } else {
+                throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+                    MEL_EXN_ID: "Assert_failure",
+                    _1: [
+                      "jscomp/test/ocaml_typedtree_test.ml",
+                      44747,
+                      18
+                    ]
+                  });
+              }
+              break;
+            default:
+              exit$3 = 1;
           }
         } else {
           exit$3 = 1;
@@ -68464,16 +67295,6 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const ty$6 = repr(typ$2);
         const match$48 = ty$6.desc;
         let typ$3;
-        if (/* tag */ typeof match$48 !== "object" && typeof match$48 !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "jscomp/test/ocaml_typedtree_test.ml",
-                44773,
-                14
-              ]
-            });
-        }
         switch (match$48.TAG) {
           case /* Tvar */ 0 :
             const ty$p$3 = newvar(undefined, undefined);
@@ -68579,44 +67400,40 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const desc$4 = match$50[1];
         const match$51 = desc$4.val_kind;
         let exit$4 = 0;
-        if (/* tag */ typeof match$51 !== "object" && typeof match$51 !== "function") {
-          exit$4 = 1;
-        } else {
-          if (match$51.TAG === /* Val_ivar */ 1) {
-            if (match$51._0 === /* Immutable */ 0) {
-              throw new Caml_js_exceptions.MelangeError($$Error$7, {
-                  MEL_EXN_ID: $$Error$7,
-                  _1: loc,
-                  _2: env,
-                  _3: {
-                    TAG: /* Instance_variable_not_mutable */ 22,
-                    _0: true,
-                    _1: lab.txt
-                  }
-                });
-            }
-            const newval = type_expect(undefined, env, lid._1, instance(undefined, env, desc$4.val_type));
-            const match$52 = lookup_value$1({
-              TAG: /* Lident */ 0,
-              _0: "self-" + match$51._1
-            }, env);
-            return rue({
-              exp_desc: {
-                TAG: /* Texp_setinstvar */ 21,
-                _0: match$52[0],
-                _1: match$50[0],
-                _2: lab,
-                _3: newval
-              },
-              exp_loc: loc,
-              exp_extra: /* [] */ 0,
-              exp_type: instance_def(type_unit),
-              exp_env: env,
-              exp_attributes: sexp.pexp_attributes
-            });
+        if (match$51.TAG === /* Val_ivar */ 1) {
+          if (match$51._0 === /* Immutable */ 0) {
+            throw new Caml_js_exceptions.MelangeError($$Error$7, {
+                MEL_EXN_ID: $$Error$7,
+                _1: loc,
+                _2: env,
+                _3: {
+                  TAG: /* Instance_variable_not_mutable */ 22,
+                  _0: true,
+                  _1: lab.txt
+                }
+              });
           }
-          exit$4 = 1;
+          const newval = type_expect(undefined, env, lid._1, instance(undefined, env, desc$4.val_type));
+          const match$52 = lookup_value$1({
+            TAG: /* Lident */ 0,
+            _0: "self-" + match$51._1
+          }, env);
+          return rue({
+            exp_desc: {
+              TAG: /* Texp_setinstvar */ 21,
+              _0: match$52[0],
+              _1: match$50[0],
+              _2: lab,
+              _3: newval
+            },
+            exp_loc: loc,
+            exp_extra: /* [] */ 0,
+            exp_type: instance_def(type_unit),
+            exp_env: env,
+            exp_attributes: sexp.pexp_attributes
+          });
         }
+        exit$4 = 1;
         if (exit$4 === 1) {
           throw new Caml_js_exceptions.MelangeError($$Error$7, {
               MEL_EXN_ID: $$Error$7,
@@ -68696,16 +67513,6 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       }
       const match$54 = match$53[0][1];
       const match$55 = match$54.val_kind;
-      if (/* tag */ typeof match$55 !== "object" && typeof match$55 !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "jscomp/test/ocaml_typedtree_test.ml",
-              44857,
-              10
-            ]
-          });
-      }
       if (match$55.TAG === /* Val_self */ 2) {
         const vars = match$55._1;
         const type_override = function (param) {
@@ -68870,16 +67677,6 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       }
       const match$59 = expand_head(env, ty$11).desc;
       let exp$2;
-      if (/* tag */ typeof match$59 !== "object" && typeof match$59 !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "jscomp/test/ocaml_typedtree_test.ml",
-              44963,
-              15
-            ]
-          });
-      }
       switch (match$59.TAG) {
         case /* Tvar */ 0 :
           const exp$3 = type_exp(env, sbody$1);
@@ -69014,9 +67811,6 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         }
         Stdlib__Hashtbl.add(seen, t.id, undefined);
         const match = t.desc;
-        if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-          return iter_type_expr(replace, t);
-        }
         if (match.TAG !== /* Tconstr */ 3) {
           return iter_type_expr(replace, t);
         }
@@ -69058,17 +67852,6 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const match$63 = expand_head(env, instance(undefined, env, ty_expected));
       const match$64 = match$63.desc;
       let match$65;
-      if (/* tag */ typeof match$64 !== "object" && typeof match$64 !== "function") {
-        throw new Caml_js_exceptions.MelangeError($$Error$7, {
-            MEL_EXN_ID: $$Error$7,
-            _1: loc,
-            _2: env,
-            _3: {
-              TAG: /* Not_a_packed_module */ 32,
-              _0: ty_expected
-            }
-          });
-      }
       switch (match$64.TAG) {
         case /* Tvar */ 0 :
           throw new Caml_js_exceptions.MelangeError($$Error$7, {
@@ -69176,23 +67959,19 @@ function type_function(in_function, loc, attrs, env, ty_expected, l, caselist) {
       const ty = expand_head(env, ty_expected);
       let exit = 0;
       const match$2 = ty.desc;
-      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-        exit = 1;
-      } else {
-        if (match$2.TAG === /* Tarrow */ 1) {
-          throw new Caml_js_exceptions.MelangeError($$Error$7, {
-              MEL_EXN_ID: $$Error$7,
-              _1: loc,
-              _2: env,
-              _3: {
-                TAG: /* Abstract_wrong_label */ 27,
-                _0: l,
-                _1: ty
-              }
-            });
-        }
-        exit = 1;
+      if (match$2.TAG === /* Tarrow */ 1) {
+        throw new Caml_js_exceptions.MelangeError($$Error$7, {
+            MEL_EXN_ID: $$Error$7,
+            _1: loc,
+            _2: env,
+            _3: {
+              TAG: /* Abstract_wrong_label */ 27,
+              _0: l,
+              _1: ty
+            }
+          });
       }
+      exit = 1;
       if (exit === 1) {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
             MEL_EXN_ID: $$Error$7,
@@ -69577,17 +68356,13 @@ function type_application(env, funct, sargs) {
       const match$1 = expand_head(env, ty_fun0);
       let exit = 0;
       const match$2 = match.desc;
-      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" || match$2.TAG !== /* Tarrow */ 1) {
-        exit = 1;
-      } else {
+      if (match$2.TAG === /* Tarrow */ 1) {
         const ty_fun$1 = match$2._2;
         const ty = match$2._1;
         const l = match$2._0;
         const lv = match.level;
         const match$3 = match$1.desc;
-        if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function" || match$3.TAG !== /* Tarrow */ 1) {
-          exit = 1;
-        } else {
+        if (match$3.TAG === /* Tarrow */ 1) {
           const ty0 = match$3._1;
           if ((Caml_obj.caml_notequal(sargs, /* [] */ 0) || Caml_obj.caml_notequal(more_sargs, /* [] */ 0)) && Caml_obj.caml_equal(commu_repr(match$2._3), /* Cok */ 0)) {
             const may_warn = function (loc, w) {
@@ -69766,7 +68541,11 @@ function type_application(env, funct, sargs) {
             continue;
           }
           exit = 1;
+        } else {
+          exit = 1;
         }
+      } else {
+        exit = 1;
       }
       if (exit === 1) {
         let exit$1 = 0;
@@ -69825,90 +68604,82 @@ function type_application(env, funct, sargs) {
             const td = ty_fun$3.desc;
             let match$12;
             let exit$2 = 0;
-            if (/* tag */ typeof td !== "object" && typeof td !== "function") {
-              exit$2 = 1;
-            } else {
-              switch (td.TAG) {
-                case /* Tvar */ 0 :
-                  const t1 = newvar(undefined, undefined);
-                  const t2 = newvar(undefined, undefined);
-                  const not_identity = function (param) {
-                    if (param.TAG !== /* Texp_ident */ 0) {
-                      return true;
-                    }
-                    const match = param._2.val_kind;
-                    if (/* tag */ typeof match !== "object" && typeof match !== "function" || !(match.TAG === /* Val_prim */ 0 && match._0.prim_name === "%identity")) {
-                      return true;
-                    } else {
-                      return false;
-                    }
-                  };
-                  if (ty_fun$3.level >= t1.level && not_identity(funct.exp_desc)) {
-                    prerr_warning(sarg1.pexp_loc, /* Unused_argument */ 9);
+            switch (td.TAG) {
+              case /* Tvar */ 0 :
+                const t1 = newvar(undefined, undefined);
+                const t2 = newvar(undefined, undefined);
+                const not_identity = function (param) {
+                  if (param.TAG !== /* Texp_ident */ 0) {
+                    return true;
                   }
-                  unify$2(env, ty_fun$3, newty2(current_level.contents, {
-                    TAG: /* Tarrow */ 1,
-                    _0: l1,
-                    _1: t1,
-                    _2: t2,
-                    _3: {
-                      TAG: /* Clink */ 0,
-                      _0: {
-                        contents: /* Cunknown */ 1
-                      }
-                    }
-                  }));
-                  match$12 = [
-                    t1,
-                    t2
-                  ];
-                  break;
-                case /* Tarrow */ 1 :
-                  const l$1 = td._0;
-                  if (l$1 === l1 || classic.contents && l1 === "" && !is_optional(l$1)) {
-                    match$12 = [
-                      td._1,
-                      td._2
-                    ];
+                  const match = param._2.val_kind;
+                  if (match.TAG === /* Val_prim */ 0) {
+                    return match._0.prim_name !== "%identity";
                   } else {
-                    exit$2 = 1;
+                    return true;
                   }
-                  break;
-                default:
+                };
+                if (ty_fun$3.level >= t1.level && not_identity(funct.exp_desc)) {
+                  prerr_warning(sarg1.pexp_loc, /* Unused_argument */ 9);
+                }
+                unify$2(env, ty_fun$3, newty2(current_level.contents, {
+                  TAG: /* Tarrow */ 1,
+                  _0: l1,
+                  _1: t1,
+                  _2: t2,
+                  _3: {
+                    TAG: /* Clink */ 0,
+                    _0: {
+                      contents: /* Cunknown */ 1
+                    }
+                  }
+                }));
+                match$12 = [
+                  t1,
+                  t2
+                ];
+                break;
+              case /* Tarrow */ 1 :
+                const l$1 = td._0;
+                if (l$1 === l1 || classic.contents && l1 === "" && !is_optional(l$1)) {
+                  match$12 = [
+                    td._1,
+                    td._2
+                  ];
+                } else {
                   exit$2 = 1;
-              }
+                }
+                break;
+              default:
+                exit$2 = 1;
             }
             if (exit$2 === 1) {
               let ty_fun$4;
-              ty_fun$4 = /* tag */ typeof td !== "object" && typeof td !== "function" || td.TAG !== /* Tarrow */ 1 ? ty_fun$3 : newty2(current_level.contents, td);
+              ty_fun$4 = td.TAG === /* Tarrow */ 1 ? newty2(current_level.contents, td) : ty_fun$3;
               const ty_res = result_type(Stdlib.$at(omitted, ignored.contents), ty_fun$4);
               const match$13 = ty_res.desc;
               let exit$3 = 0;
-              if (/* tag */ typeof match$13 !== "object" && typeof match$13 !== "function") {
-                exit$3 = 2;
-              } else {
-                if (match$13.TAG === /* Tarrow */ 1) {
-                  if (classic.contents || !has_label(l1, ty_fun$4)) {
-                    throw new Caml_js_exceptions.MelangeError($$Error$7, {
-                        MEL_EXN_ID: $$Error$7,
-                        _1: sarg1.pexp_loc,
-                        _2: env,
-                        _3: {
-                          TAG: /* Apply_wrong_label */ 9,
-                          _0: l1,
-                          _1: ty_res
-                        }
-                      });
-                  }
+              if (match$13.TAG === /* Tarrow */ 1) {
+                if (classic.contents || !has_label(l1, ty_fun$4)) {
                   throw new Caml_js_exceptions.MelangeError($$Error$7, {
                       MEL_EXN_ID: $$Error$7,
-                      _1: funct.exp_loc,
+                      _1: sarg1.pexp_loc,
                       _2: env,
-                      _3: /* Incoherent_label_order */ 1
+                      _3: {
+                        TAG: /* Apply_wrong_label */ 9,
+                        _0: l1,
+                        _1: ty_res
+                      }
                     });
                 }
-                exit$3 = 2;
+                throw new Caml_js_exceptions.MelangeError($$Error$7, {
+                    MEL_EXN_ID: $$Error$7,
+                    _1: funct.exp_loc,
+                    _2: env,
+                    _3: /* Incoherent_label_order */ 1
+                  });
               }
+              exit$3 = 2;
               if (exit$3 === 2) {
                 throw new Caml_js_exceptions.MelangeError($$Error$7, {
                     MEL_EXN_ID: $$Error$7,
@@ -69952,23 +68723,21 @@ function type_application(env, funct, sargs) {
   const match$1 = funct.exp_desc;
   if (match$1.TAG === /* Texp_ident */ 0) {
     const match$2 = match$1._2.val_kind;
-    if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function") && match$2.TAG === /* Val_prim */ 0 && match$2._0.prim_name === "%ignore" && sargs) {
+    if (match$2.TAG === /* Val_prim */ 0 && match$2._0.prim_name === "%ignore" && sargs) {
       const match$3 = sargs.hd;
       if (match$3[0] === "" && !sargs.tl) {
         const match$4 = filter_arrow(env, instance(undefined, env, funct.exp_type), "");
         const exp = type_expect(undefined, env, match$3[1], match$4[0]);
         const match$5 = expand_head(env, exp.exp_type).desc;
-        if (!/* tag */ (typeof match$5 !== "object" && typeof match$5 !== "function")) {
-          switch (match$5.TAG) {
-            case /* Tvar */ 0 :
-              add_delayed_check(function (param) {
-                check_application_result(env, false, exp);
-              });
-              break;
-            case /* Tarrow */ 1 :
-              prerr_warning(exp.exp_loc, /* Partial_application */ 2);
-              break;
-          }
+        switch (match$5.TAG) {
+          case /* Tvar */ 0 :
+            add_delayed_check(function (param) {
+              check_application_result(env, false, exp);
+            });
+            break;
+          case /* Tarrow */ 1 :
+            prerr_warning(exp.exp_loc, /* Partial_application */ 2);
+            break;
         }
         return [
           {
@@ -70041,7 +68810,7 @@ function type_argument(env, sarg, ty_expected$p, ty_expected) {
   };
   const match = expand_head(env, ty_expected$p);
   const match$1 = match.desc;
-  if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1.TAG === /* Tarrow */ 1 && match$1._0 === "") {
+  if (match$1.TAG === /* Tarrow */ 1 && match$1._0 === "") {
     const ty_res = match$1._2;
     const lv = match.level;
     if (is_inferred(sarg)) {
@@ -70058,38 +68827,36 @@ function type_argument(env, sarg, ty_expected$p, ty_expected) {
           const ty_fun = _ty_fun;
           const args = _args;
           const match = expand_head(env, ty_fun).desc;
-          if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-            switch (match.TAG) {
-              case /* Tvar */ 0 :
+          switch (match.TAG) {
+            case /* Tvar */ 0 :
+              return [
+                Stdlib__List.rev(args),
+                ty_fun,
+                false
+              ];
+            case /* Tarrow */ 1 :
+              const l = match._0;
+              if (is_optional(l)) {
+                const ty = option_none(instance(undefined, env, match._1), sarg.pexp_loc);
+                _ty_fun = match._2;
+                _args = {
+                  hd: [
+                    l,
+                    ty,
+                    /* Optional */ 1
+                  ],
+                  tl: args
+                };
+                continue;
+              }
+              if (l === "" || classic.contents) {
                 return [
                   Stdlib__List.rev(args),
                   ty_fun,
-                  false
+                  no_labels(match._2)
                 ];
-              case /* Tarrow */ 1 :
-                const l = match._0;
-                if (is_optional(l)) {
-                  const ty = option_none(instance(undefined, env, match._1), sarg.pexp_loc);
-                  _ty_fun = match._2;
-                  _args = {
-                    hd: [
-                      l,
-                      ty,
-                      /* Optional */ 1
-                    ],
-                    tl: args
-                  };
-                  continue;
-                }
-                if (l === "" || classic.contents) {
-                  return [
-                    Stdlib__List.rev(args),
-                    ty_fun,
-                    no_labels(match._2)
-                  ];
-                }
-                break;
-            }
+              }
+              break;
           }
           return [
             /* [] */ 0,
@@ -70286,32 +69053,28 @@ function type_statement(env, sexp) {
   const ty = expand_head(env, exp.exp_type);
   const tv = newvar(undefined, undefined);
   const match = ty.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    prerr_warning(loc, /* Statement_type */ 4);
-  } else {
-    switch (match.TAG) {
-      case /* Tvar */ 0 :
-        if (ty.level > tv.level) {
-          prerr_warning(loc, /* Nonreturning_statement */ 10);
-        } else {
-          add_delayed_check(function (param) {
-            check_application_result(env, true, exp);
-          });
-        }
-        break;
-      case /* Tarrow */ 1 :
-        prerr_warning(loc, /* Partial_application */ 2);
-        break;
-      case /* Tconstr */ 3 :
-        if (same(match._0, path_unit)) {
-          
-        } else {
-          prerr_warning(loc, /* Statement_type */ 4);
-        }
-        break;
-      default:
+  switch (match.TAG) {
+    case /* Tvar */ 0 :
+      if (ty.level > tv.level) {
+        prerr_warning(loc, /* Nonreturning_statement */ 10);
+      } else {
+        add_delayed_check(function (param) {
+          check_application_result(env, true, exp);
+        });
+      }
+      break;
+    case /* Tarrow */ 1 :
+      prerr_warning(loc, /* Partial_application */ 2);
+      break;
+    case /* Tconstr */ 3 :
+      if (same(match._0, path_unit)) {
+        
+      } else {
         prerr_warning(loc, /* Statement_type */ 4);
-    }
+      }
+      break;
+    default:
+      prerr_warning(loc, /* Statement_type */ 4);
   }
   unify_var(env, tv, ty);
   return exp;
@@ -70403,14 +69166,14 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
     Stdlib__List.iter2((function (pat, binding) {
       const match = pat.pat_type.desc;
       let pat$1;
-      pat$1 = /* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tpoly */ 10 ? pat : ({
+      pat$1 = match.TAG === /* Tpoly */ 10 ? ({
           pat_desc: pat.pat_desc,
           pat_loc: pat.pat_loc,
           pat_extra: pat.pat_extra,
           pat_type: instance_poly(true, false, match._1, match._0)[1],
           pat_env: pat.pat_env,
           pat_attributes: pat.pat_attributes
-        });
+        }) : pat;
       unify_pat(env, pat$1, type_approx(env, binding.pvb_expr));
     }), pat_list, spat_sexp_list);
   }
@@ -70531,9 +69294,6 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
       current_slot.contents = param$1[1];
     }
     const match = pat.pat_type.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return type_expect(undefined, exp_env, sexp$1, pat.pat_type);
-    }
     if (match.TAG !== /* Tpoly */ 10) {
       return type_expect(undefined, exp_env, sexp$1, pat.pat_type);
     }
@@ -70700,17 +69460,12 @@ function type_label_exp(create, env, loc, ty_expected, param) {
     catch (raw_e){
       const e = Caml_js_exceptions.internalToOCamlException(raw_e);
       if (e.MEL_EXN_ID === $$Error$7) {
-        let tmp = e._3;
-        if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-          throw exn;
-        }
-        if (tmp.TAG === /* Less_general */ 31) {
+        if (e._3.TAG === /* Less_general */ 31) {
           throw raw_e;
         }
         throw exn;
-      } else {
-        throw exn;
       }
+      throw exn;
     }
   }
   return [
@@ -71282,7 +70037,7 @@ register_error_of_exn(function (err) {
             reset();
             mark_loops(typ);
             const match = repr(typ).desc;
-            if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Tarrow */ 1) {
+            if (match.TAG === /* Tarrow */ 1) {
               Curry._2(Stdlib__Format.fprintf(param)({
                 TAG: /* Format */ 0,
                 _0: {
@@ -72923,9 +71678,6 @@ function is_fixed_type(sd) {
     while (true) {
       const sty$1 = _sty;
       const match = sty$1.ptyp_desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return false;
-      }
       switch (match.TAG) {
         case /* Ptyp_object */ 4 :
           if (match._1 === /* Closed */ 0) {
@@ -72970,16 +71722,6 @@ function set_fixed_row(env, loc, p, decl) {
   }
   const row = tm.desc;
   let rv;
-  if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-    throw new Caml_js_exceptions.MelangeError($$Error$8, {
-        MEL_EXN_ID: $$Error$8,
-        _1: loc,
-        _2: {
-          TAG: /* Bad_fixed_type */ 18,
-          _0: "is not an object or variant"
-        }
-      });
-  }
   switch (row.TAG) {
     case /* Tobject */ 4 :
       rv = flatten_fields(row._0)[1];
@@ -73193,7 +71935,7 @@ function make_constructor(env, type_path, type_params, sargs, sret_type) {
     const ret_type = tret_type.ctyp_type;
     const match = repr(ret_type).desc;
     let exit = 0;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function" || !(match.TAG === /* Tconstr */ 3 && same(type_path, match._0))) {
+    if (!(match.TAG === /* Tconstr */ 3 && same(type_path, match._0))) {
       exit = 1;
     }
     if (exit === 1) {
@@ -73264,11 +72006,6 @@ function check_constraints_rec(env, loc, visited, _ty) {
     }
     visited.contents = add$3(ty$1, visited.contents);
     const match = ty$1.desc;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return iter_type_expr((function (param) {
-        return check_constraints_rec(env, loc, visited, param);
-      }), ty$1);
-    }
     switch (match.TAG) {
       case /* Tconstr */ 3 :
         const args = match._1;
@@ -73483,17 +72220,6 @@ function check_coherence(env, loc, id, decl) {
     return;
   }
   const match = repr(ty).desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    throw new Caml_js_exceptions.MelangeError($$Error$8, {
-        MEL_EXN_ID: $$Error$8,
-        _1: loc,
-        _2: {
-          TAG: /* Definition_mismatch */ 4,
-          _0: ty,
-          _1: /* [] */ 0
-        }
-      });
-  }
   if (match.TAG === /* Tconstr */ 3) {
     const args = match._1;
     const path = match._0;
@@ -73557,7 +72283,7 @@ function check_well_founded(env, loc, path, to_check, ty) {
     if (mem$3(ty$1, exp_nodes)) {
       const match = ty0.desc;
       let tmp;
-      tmp = /* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tconstr */ 3 ? false : same(match._0, path);
+      tmp = match.TAG === /* Tconstr */ 3 ? same(match._0, path) : false;
       if (tmp) {
         throw new Caml_js_exceptions.MelangeError($$Error$8, {
             MEL_EXN_ID: $$Error$8,
@@ -73608,11 +72334,6 @@ function check_well_founded(env, loc, path, to_check, ty) {
     try {
       visited.contents = add$4(ty$1, exp_nodes$1, visited.contents);
       const match$2 = ty$1.desc;
-      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-        throw new Caml_js_exceptions.MelangeError(Cannot_expand, {
-            MEL_EXN_ID: Cannot_expand
-          });
-      }
       if (match$2.TAG === /* Tconstr */ 3) {
         if (!is_empty$2(exp_nodes$1) || to_check(match$2._0)) {
           const ty$p = try_expand_once_opt(env, ty$1);
@@ -73634,17 +72355,13 @@ function check_well_founded(env, loc, path, to_check, ty) {
         if (!(recursive_types.contents && is_contractive(env, ty$1))) {
           const match$3 = ty$1.desc;
           let tmp$2;
-          if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-            tmp$2 = false;
-          } else {
-            switch (match$3.TAG) {
-              case /* Tobject */ 4 :
-              case /* Tvariant */ 8 :
-                tmp$2 = true;
-                break;
-              default:
-                tmp$2 = false;
-            }
+          switch (match$3.TAG) {
+            case /* Tobject */ 4 :
+            case /* Tvariant */ 8 :
+              tmp$2 = true;
+              break;
+            default:
+              tmp$2 = false;
           }
           tmp$1 = tmp$2;
         }
@@ -73709,11 +72426,6 @@ function check_recursion(env, loc, path, decl, to_check) {
         tl: visited.contents
       };
       const match = ty$1.desc;
-      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-        return iter_type_expr((function (param) {
-          return check_regular(cpath, args, prev_exp, param);
-        }), ty$1);
-      }
       switch (match.TAG) {
         case /* Tconstr */ 3 :
           const args$p = match._1;
@@ -73819,9 +72531,6 @@ function compute_variance(env, visited, vari, ty) {
         return compute_variance_rec(vari$1, param);
       };
       const tl = ty$1.desc;
-      if (/* tag */ typeof tl !== "object" && typeof tl !== "function") {
-        return;
-      }
       switch (tl.TAG) {
         case /* Tarrow */ 1 :
           const v = Types_Variance.conjugate(vari$1);
@@ -74118,12 +72827,12 @@ function add_false(param) {
 
 function constrained(env, vars, ty) {
   const match = ty.desc;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Tvar */ 0) {
-    return true;
-  } else {
+  if (match.TAG === /* Tvar */ 0) {
     return Stdlib__List.exists((function (tl) {
       return Stdlib__List.memq(ty, tl);
     }), vars);
+  } else {
+    return true;
   }
 }
 
@@ -74146,16 +72855,6 @@ function compute_variance_gadt(env, check, rloc, decl, param) {
   }
   const match = repr(ret_type_opt);
   const match$1 = match.desc;
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "jscomp/test/ocaml_typedtree_test.ml",
-          47023,
-          13
-        ]
-      });
-  }
   if (match$1.TAG === /* Tconstr */ 3) {
     const tyl = Stdlib__List.map(repr, match$1._1);
     const fvl = Stdlib__List.map((function (param) {
@@ -74792,7 +73491,7 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
         const ty = ld.ld_type.ctyp_type;
         const match = ty.desc;
         let ty$1;
-        ty$1 = /* tag */ typeof match !== "object" && typeof match !== "function" || !(match.TAG === /* Tpoly */ 10 && !match._1) ? ty : match._0;
+        ty$1 = match.TAG === /* Tpoly */ 10 && !match._1 ? match._0 : ty;
         return {
           ld_id: ld.ld_id,
           ld_mutable: ld.ld_mutable,
@@ -74805,10 +73504,10 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
         let ty = l.ld_type;
         const match = repr(expand_head_opt(temp_env, ty));
         const match$1 = match.desc;
-        if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Tconstr */ 3) {
-          return false;
-        } else {
+        if (match$1.TAG === /* Tconstr */ 3) {
           return same(match$1._0, path_float);
+        } else {
+          return false;
         }
       }), lbls$p) ? /* Record_float */ 1 : /* Record_regular */ 0;
       match = [
@@ -75053,16 +73752,6 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
       l === /* Type_abstract */ 0;
     } else if (l.TAG === /* Type_record */ 0) {
       const find_pl = function (pl) {
-        if (/* tag */ typeof pl !== "object" && typeof pl !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "jscomp/test/ocaml_typedtree_test.ml",
-                46623,
-                59
-              ]
-            });
-        }
         if (pl.TAG === /* Ptype_record */ 1) {
           return pl._0;
         }
@@ -75102,16 +73791,6 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
       }), l._0);
     } else {
       const find_pl$1 = function (pl) {
-        if (/* tag */ typeof pl !== "object" && typeof pl !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "jscomp/test/ocaml_typedtree_test.ml",
-                46596,
-                58
-              ]
-            });
-        }
         if (pl.TAG === /* Ptype_variant */ 0) {
           return pl._0;
         }
@@ -75283,9 +73962,6 @@ function transl_extension_constructor(env, check_open, type_path, type_params, t
       }));
       Stdlib__List.iter((function (ty) {
         const match = ty.desc;
-        if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-          return;
-        }
         if (match.TAG !== /* Tvar */ 0) {
           return;
         }
@@ -75302,16 +73978,6 @@ function transl_extension_constructor(env, check_open, type_path, type_params, t
     }
     const match$4 = cdescr.cstr_res.desc;
     let match$5;
-    if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-      throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-          MEL_EXN_ID: "Assert_failure",
-          _1: [
-            "jscomp/test/ocaml_typedtree_test.ml",
-            47376,
-            17
-          ]
-        });
-    }
     if (match$4.TAG === /* Tconstr */ 3) {
       const p = match$4._0;
       const decl = find_type_full(p, env)[0];
@@ -76624,9 +75290,6 @@ function report_error$5(ppf, s) {
               }));
             };
             const row = repr(match$1).desc;
-            if (/* tag */ typeof row !== "object" && typeof row !== "function") {
-              return trivial(match$1);
-            }
             switch (row.TAG) {
               case /* Tobject */ 4 :
                 const match$2 = flatten_fields(row._0);
@@ -77769,24 +76432,20 @@ function inheritance(self_type, env, ovf, concr_meths, warn_vals, loc, parent) {
                 const match$2 = match$1.tl;
                 if (match$2) {
                   const match$3 = match$2.hd[0].desc;
-                  if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-                    exit = 1;
-                  } else {
-                    if (match$3.TAG === /* Tfield */ 5) {
-                      throw new Caml_js_exceptions.MelangeError($$Error$9, {
-                          MEL_EXN_ID: $$Error$9,
-                          _1: loc,
-                          _2: env,
-                          _3: {
-                            TAG: /* Field_type_mismatch */ 1,
-                            _0: "method",
-                            _1: match$3._0,
-                            _2: match$2.tl
-                          }
-                        });
-                    }
-                    exit = 1;
+                  if (match$3.TAG === /* Tfield */ 5) {
+                    throw new Caml_js_exceptions.MelangeError($$Error$9, {
+                        MEL_EXN_ID: $$Error$9,
+                        _1: loc,
+                        _2: env,
+                        _3: {
+                          TAG: /* Field_type_mismatch */ 1,
+                          _0: "method",
+                          _1: match$3._0,
+                          _2: match$2.tl
+                        }
+                      });
                   }
+                  exit = 1;
                 } else {
                   exit = 1;
                 }
@@ -77944,7 +76603,7 @@ function declare_method(val_env, meths, self_type, lab, priv, sty, loc) {
   };
   const sty$1 = force_poly(sty);
   const match$1 = sty$1.ptyp_desc;
-  if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1.TAG === /* Ptyp_poly */ 8 && !match$1._0) {
+  if (match$1.TAG === /* Ptyp_poly */ 8 && !match$1._0) {
     const sty$p = match$1._1;
     if (priv !== /* Private */ 0) {
       const returned_cty = ctyp(/* Ttyp_any */ 0, newty2(current_level.contents, /* Tnil */ 0), val_env, loc);
@@ -78812,16 +77471,6 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
               unify$2(val_env, ty$p, ty$1);
             }
             const match$13 = repr(ty$1).desc;
-            if (/* tag */ typeof match$13 !== "object" && typeof match$13 !== "function") {
-              throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                  MEL_EXN_ID: "Assert_failure",
-                  _1: [
-                    "jscomp/test/ocaml_typedtree_test.ml",
-                    48681,
-                    17
-                  ]
-                });
-            }
             switch (match$13.TAG) {
               case /* Tvar */ 0 :
                 const ty$p$1 = newvar(undefined, undefined);
@@ -82833,28 +81482,13 @@ function merge_constraint(initial_env, loc, sg, constr) {
             const match$1 = sdecl.ptype_manifest;
             if (match$1 !== undefined) {
               const match$2 = match$1.ptyp_desc;
-              if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-                throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                    MEL_EXN_ID: Stdlib.Exit
-                  });
-              }
               if (match$2.TAG === /* Ptyp_constr */ 3) {
                 const stl = match$2._1;
                 if (Stdlib__List.length(stl) === Stdlib__List.length(sdecl.ptype_params)) {
                   Stdlib__List.iter2((function (x, param) {
                     const sx = x.ptyp_desc;
-                    if (/* tag */ typeof sx !== "object" && typeof sx !== "function") {
-                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                          MEL_EXN_ID: Stdlib.Exit
-                        });
-                    }
                     if (sx.TAG === /* Ptyp_var */ 0) {
                       const sy = param[0].ptyp_desc;
-                      if (/* tag */ typeof sy !== "object" && typeof sy !== "function") {
-                        throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                            MEL_EXN_ID: Stdlib.Exit
-                          });
-                      }
                       if (sy.TAG === /* Ptyp_var */ 0) {
                         if (sx._0 === sy._0) {
                           return;
@@ -82866,11 +81500,10 @@ function merge_constraint(initial_env, loc, sg, constr) {
                       throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                           MEL_EXN_ID: Stdlib.Exit
                         });
-                    } else {
-                      throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
-                          MEL_EXN_ID: Stdlib.Exit
-                        });
                     }
+                    throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
+                        MEL_EXN_ID: Stdlib.Exit
+                      });
                   }), stl, sdecl.ptype_params);
                   lid$1 = match$2._0;
                 } else {
@@ -84981,43 +83614,39 @@ function type_module$1(aliasOpt, sttn, funct_body, anchor, env, smod) {
       let mty$4;
       let exit$1 = 0;
       const match$4 = match$3.desc;
-      if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-        exit$1 = 1;
-      } else {
-        switch (match$4.TAG) {
-          case /* Tvar */ 0 :
-            throw new Caml_js_exceptions.MelangeError($$Error$7, {
-                MEL_EXN_ID: $$Error$7,
+      switch (match$4.TAG) {
+        case /* Tvar */ 0 :
+          throw new Caml_js_exceptions.MelangeError($$Error$7, {
+              MEL_EXN_ID: $$Error$7,
+              _1: smod.pmod_loc,
+              _2: env,
+              _3: /* Cannot_infer_signature */ 3
+            });
+        case /* Tpackage */ 11 :
+          const tl = match$4._2;
+          if (Stdlib__List.exists((function (t) {
+              return Caml_obj.caml_notequal(free_variables$1(undefined, t), /* [] */ 0);
+            }), tl)) {
+            throw new Caml_js_exceptions.MelangeError($$Error$10, {
+                MEL_EXN_ID: $$Error$10,
                 _1: smod.pmod_loc,
                 _2: env,
-                _3: /* Cannot_infer_signature */ 3
+                _3: {
+                  TAG: /* Incomplete_packed_module */ 13,
+                  _0: exp.exp_type
+                }
               });
-          case /* Tpackage */ 11 :
-            const tl = match$4._2;
-            if (Stdlib__List.exists((function (t) {
-                return Caml_obj.caml_notequal(free_variables$1(undefined, t), /* [] */ 0);
-              }), tl)) {
-              throw new Caml_js_exceptions.MelangeError($$Error$10, {
-                  MEL_EXN_ID: $$Error$10,
-                  _1: smod.pmod_loc,
-                  _2: env,
-                  _3: {
-                    TAG: /* Incomplete_packed_module */ 13,
-                    _0: exp.exp_type
-                  }
-                });
-            }
-            if (principal.contents && !generalizable(99999999, exp.exp_type)) {
-              prerr_warning(smod.pmod_loc, {
-                TAG: /* Not_principal */ 8,
-                _0: "this module unpacking"
-              });
-            }
-            mty$4 = modtype_of_package(env, smod.pmod_loc, match$4._0, match$4._1, tl);
-            break;
-          default:
-            exit$1 = 1;
-        }
+          }
+          if (principal.contents && !generalizable(99999999, exp.exp_type)) {
+            prerr_warning(smod.pmod_loc, {
+              TAG: /* Not_principal */ 8,
+              _0: "this module unpacking"
+            });
+          }
+          mty$4 = modtype_of_package(env, smod.pmod_loc, match$4._0, match$4._1, tl);
+          break;
+        default:
+          exit$1 = 1;
       }
       if (exit$1 === 1) {
         throw new Caml_js_exceptions.MelangeError($$Error$10, {
@@ -86882,14 +85511,10 @@ if (match$1) {
                                               if (match$30.pos_fname === "" && !(match$30.pos_lnum !== 3 || match$30.pos_bol !== 10 || match$30.pos_cnum !== 25 || match$28.loc_ghost)) {
                                                 const match$31 = match$24.val_desc;
                                                 const match$32 = match$31.ctyp_desc;
-                                                if (/* tag */ typeof match$32 !== "object" && typeof match$32 !== "function" || !(match$32.TAG === /* Ttyp_arrow */ 1 && match$32._0 === "")) {
-                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                } else {
+                                                if (match$32.TAG === /* Ttyp_arrow */ 1 && match$32._0 === "") {
                                                   const match$33 = match$32._1;
                                                   const match$34 = match$33.ctyp_desc;
-                                                  if (/* tag */ typeof match$34 !== "object" && typeof match$34 !== "function" || match$34.TAG !== /* Ttyp_constr */ 3) {
-                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                  } else {
+                                                  if (match$34.TAG === /* Ttyp_constr */ 3) {
                                                     const match$35 = match$34._0;
                                                     switch (match$35.TAG) {
                                                       case /* Pident */ 0 :
@@ -86911,9 +85536,7 @@ if (match$1) {
                                                                     if (match$42.pos_fname === "" && !(match$42.pos_lnum !== 3 || match$42.pos_bol !== 10 || match$42.pos_cnum !== 31 || match$40.loc_ghost || match$34._2)) {
                                                                       const match$43 = match$33.ctyp_type;
                                                                       const match$44 = match$43.desc;
-                                                                      if (/* tag */ typeof match$44 !== "object" && typeof match$44 !== "function" || match$44.TAG !== /* Tconstr */ 3) {
-                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                      } else {
+                                                                      if (match$44.TAG === /* Tconstr */ 3) {
                                                                         const match$45 = match$44._0;
                                                                         switch (match$45.TAG) {
                                                                           case /* Pident */ 0 :
@@ -86932,9 +85555,7 @@ if (match$1) {
                                                                                     if (match$51.pos_fname === "" && !(match$51.pos_lnum !== 3 || match$51.pos_bol !== 10 || match$51.pos_cnum !== 31 || match$49.loc_ghost || match$33.ctyp_attributes)) {
                                                                                       const match$52 = match$32._2;
                                                                                       const match$53 = match$52.ctyp_desc;
-                                                                                      if (/* tag */ typeof match$53 !== "object" && typeof match$53 !== "function" || match$53.TAG !== /* Ttyp_constr */ 3) {
-                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                      } else {
+                                                                                      if (match$53.TAG === /* Ttyp_constr */ 3) {
                                                                                         const match$54 = match$53._0;
                                                                                         switch (match$54.TAG) {
                                                                                           case /* Pident */ 0 :
@@ -86956,9 +85577,7 @@ if (match$1) {
                                                                                                         if (match$61.pos_fname === "" && !(match$61.pos_lnum !== 3 || match$61.pos_bol !== 10 || match$61.pos_cnum !== 38 || match$59.loc_ghost || match$53._2)) {
                                                                                                           const match$62 = match$52.ctyp_type;
                                                                                                           const match$63 = match$62.desc;
-                                                                                                          if (/* tag */ typeof match$63 !== "object" && typeof match$63 !== "function" || match$63.TAG !== /* Tconstr */ 3) {
-                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                          } else {
+                                                                                                          if (match$63.TAG === /* Tconstr */ 3) {
                                                                                                             const match$64 = match$63._0;
                                                                                                             switch (match$64.TAG) {
                                                                                                               case /* Pident */ 0 :
@@ -86977,13 +85596,9 @@ if (match$1) {
                                                                                                                         if (match$70.pos_fname === "" && !(match$70.pos_lnum !== 3 || match$70.pos_bol !== 10 || match$70.pos_cnum !== 38 || match$68.loc_ghost || match$52.ctyp_attributes)) {
                                                                                                                           const match$71 = match$31.ctyp_type;
                                                                                                                           const match$72 = match$71.desc;
-                                                                                                                          if (/* tag */ typeof match$72 !== "object" && typeof match$72 !== "function" || !(match$72.TAG === /* Tarrow */ 1 && match$72._0 === "")) {
-                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                          } else {
+                                                                                                                          if (match$72.TAG === /* Tarrow */ 1 && match$72._0 === "") {
                                                                                                                             const match$73 = match$72._1.desc;
-                                                                                                                            if (/* tag */ typeof match$73 !== "object" && typeof match$73 !== "function" || match$73.TAG !== /* Tconstr */ 3) {
-                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                            } else {
+                                                                                                                            if (match$73.TAG === /* Tconstr */ 3) {
                                                                                                                               const match$74 = match$73._0;
                                                                                                                               switch (match$74.TAG) {
                                                                                                                                 case /* Pident */ 0 :
@@ -86996,9 +85611,7 @@ if (match$1) {
                                                                                                                                       const match$77 = match$73._2.contents;
                                                                                                                                       if (/* tag */ typeof match$77 !== "object" && typeof match$77 !== "function") {
                                                                                                                                         const match$78 = match$72._2.desc;
-                                                                                                                                        if (/* tag */ typeof match$78 !== "object" && typeof match$78 !== "function" || match$78.TAG !== /* Tconstr */ 3) {
-                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                        } else {
+                                                                                                                                        if (match$78.TAG === /* Tconstr */ 3) {
                                                                                                                                           const match$79 = match$78._0;
                                                                                                                                           switch (match$79.TAG) {
                                                                                                                                             case /* Pident */ 0 :
@@ -87019,13 +85632,9 @@ if (match$1) {
                                                                                                                                                         if (match$85.pos_fname === "" && !(match$85.pos_lnum !== 3 || match$85.pos_bol !== 10 || match$85.pos_cnum !== 38 || match$83.loc_ghost || match$31.ctyp_attributes)) {
                                                                                                                                                           const match$86 = match$24.val_val;
                                                                                                                                                           const match$87 = match$86.val_type.desc;
-                                                                                                                                                          if (/* tag */ typeof match$87 !== "object" && typeof match$87 !== "function" || !(match$87.TAG === /* Tarrow */ 1 && match$87._0 === "")) {
-                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                          } else {
+                                                                                                                                                          if (match$87.TAG === /* Tarrow */ 1 && match$87._0 === "") {
                                                                                                                                                             const match$88 = match$87._1.desc;
-                                                                                                                                                            if (/* tag */ typeof match$88 !== "object" && typeof match$88 !== "function" || match$88.TAG !== /* Tconstr */ 3) {
-                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                            } else {
+                                                                                                                                                            if (match$88.TAG === /* Tconstr */ 3) {
                                                                                                                                                               const match$89 = match$88._0;
                                                                                                                                                               switch (match$89.TAG) {
                                                                                                                                                                 case /* Pident */ 0 :
@@ -87038,9 +85647,7 @@ if (match$1) {
                                                                                                                                                                       const match$92 = match$88._2.contents;
                                                                                                                                                                       if (/* tag */ typeof match$92 !== "object" && typeof match$92 !== "function") {
                                                                                                                                                                         const match$93 = match$87._2.desc;
-                                                                                                                                                                        if (/* tag */ typeof match$93 !== "object" && typeof match$93 !== "function" || match$93.TAG !== /* Tconstr */ 3) {
-                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                                        } else {
+                                                                                                                                                                        if (match$93.TAG === /* Tconstr */ 3) {
                                                                                                                                                                           const match$94 = match$93._0;
                                                                                                                                                                           switch (match$94.TAG) {
                                                                                                                                                                             case /* Pident */ 0 :
@@ -87055,9 +85662,7 @@ if (match$1) {
                                                                                                                                                                                     let tmp$4 = match$87._3;
                                                                                                                                                                                     if (/* tag */ typeof tmp$4 !== "object" && typeof tmp$4 !== "function" && tmp$4 === /* Cok */ 0) {
                                                                                                                                                                                       const match$98 = match$86.val_kind;
-                                                                                                                                                                                      if (/* tag */ typeof match$98 !== "object" && typeof match$98 !== "function" || match$98.TAG !== /* Val_prim */ 0) {
-                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                                                      } else {
+                                                                                                                                                                                      if (match$98.TAG === /* Val_prim */ 0) {
                                                                                                                                                                                         const match$99 = match$98._0;
                                                                                                                                                                                         if (match$99.prim_name === "%negint" && !(match$99.prim_arity !== 1 || !(match$99.prim_alloc && match$99.prim_native_name === "" && !match$99.prim_native_float))) {
                                                                                                                                                                                           const match$100 = match$86.val_loc;
@@ -87075,6 +85680,8 @@ if (match$1) {
                                                                                                                                                                                         } else {
                                                                                                                                                                                           eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                                         }
+                                                                                                                                                                                      } else {
+                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                                       }
                                                                                                                                                                                     } else {
                                                                                                                                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87092,6 +85699,8 @@ if (match$1) {
                                                                                                                                                                               eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                               break;
                                                                                                                                                                           }
+                                                                                                                                                                        } else {
+                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                         }
                                                                                                                                                                       } else {
                                                                                                                                                                         eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87106,7 +85715,11 @@ if (match$1) {
                                                                                                                                                                   eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                   break;
                                                                                                                                                               }
+                                                                                                                                                            } else {
+                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                             }
+                                                                                                                                                          } else {
+                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                           }
                                                                                                                                                         } else {
                                                                                                                                                           eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87130,6 +85743,8 @@ if (match$1) {
                                                                                                                                               eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                               break;
                                                                                                                                           }
+                                                                                                                                        } else {
+                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                         }
                                                                                                                                       } else {
                                                                                                                                         eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87144,7 +85759,11 @@ if (match$1) {
                                                                                                                                   eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                   break;
                                                                                                                               }
+                                                                                                                            } else {
+                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                             }
+                                                                                                                          } else {
+                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                           }
                                                                                                                         } else {
                                                                                                                           eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87165,6 +85784,8 @@ if (match$1) {
                                                                                                                 eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                 break;
                                                                                                             }
+                                                                                                          } else {
+                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                           }
                                                                                                         } else {
                                                                                                           eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87191,6 +85812,8 @@ if (match$1) {
                                                                                             eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                             break;
                                                                                         }
+                                                                                      } else {
+                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                       }
                                                                                     } else {
                                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87211,6 +85834,8 @@ if (match$1) {
                                                                             eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                             break;
                                                                         }
+                                                                      } else {
+                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                       }
                                                                     } else {
                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -87237,7 +85862,11 @@ if (match$1) {
                                                         eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                         break;
                                                     }
+                                                  } else {
+                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                   }
+                                                } else {
+                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                 }
                                               } else {
                                                 eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);

@@ -2012,31 +2012,27 @@ function get_result_and_clear_state(param) {
   const env = match[0];
   let match$1;
   let exit = 0;
-  if (/* tag */ typeof lex_token !== "object" && typeof lex_token !== "function") {
-    exit = 2;
-  } else {
-    switch (lex_token.TAG) {
-      case /* T_TEMPLATE_PART */ 2 :
-        const match$2 = lex_token._0;
-        match$1 = [
-          match$2[0],
-          match$2[1].literal
-        ];
-        break;
-      case /* T_REGEXP */ 3 :
-        const match$3 = lex_token._0;
-        match$1 = [
-          match$3[0],
-          "/" + (match$3[1] + ("/" + match$3[2]))
-        ];
-        break;
-      case /* T_STRING */ 1 :
-      case /* T_JSX_TEXT */ 4 :
-        exit = 1;
-        break;
-      default:
-        exit = 2;
-    }
+  switch (lex_token.TAG) {
+    case /* T_TEMPLATE_PART */ 2 :
+      const match$2 = lex_token._0;
+      match$1 = [
+        match$2[0],
+        match$2[1].literal
+      ];
+      break;
+    case /* T_REGEXP */ 3 :
+      const match$3 = lex_token._0;
+      match$1 = [
+        match$3[0],
+        "/" + (match$3[1] + ("/" + match$3[2]))
+      ];
+      break;
+    case /* T_STRING */ 1 :
+    case /* T_JSX_TEXT */ 4 :
+      exit = 1;
+      break;
+    default:
+      exit = 2;
   }
   switch (exit) {
     case 1 :
@@ -8668,11 +8664,7 @@ function try_arrow_function(env) {
 }
 
 function is_assignable_lhs(param) {
-  let tmp = param[1];
-  if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-    return false;
-  }
-  switch (tmp.TAG) {
+  switch (param[1].TAG) {
     case /* Array */ 0 :
     case /* Object */ 1 :
     case /* Member */ 13 :
@@ -8715,11 +8707,7 @@ function peek_unary_op(env) {
 }
 
 function is_lhs(param) {
-  let tmp = param[1];
-  if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-    return false;
-  }
-  switch (tmp.TAG) {
+  switch (param[1].TAG) {
     case /* Member */ 13 :
     case /* Identifier */ 18 :
       return true;
@@ -8796,16 +8784,6 @@ function template_parts(env, _quasis, _expressions) {
       push_lex_mode(env, /* TEMPLATE */ 4);
       const match$1 = Parser_env_Peek.token(undefined, env);
       let match$2;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "parser_flow.ml",
-              1602,
-              19
-            ]
-          });
-      }
       if (match$1.TAG === /* T_TEMPLATE_PART */ 2) {
         const match$3 = match$1._0;
         const tail = match$3[2];
@@ -9112,15 +9090,11 @@ function unary(env) {
     token$3(env);
     const argument = unary(env);
     const loc = btwn(begin_loc, argument[0]);
-    if (op === /* Delete */ 6) {
-      let tmp = argument[1];
-      if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function") && tmp.TAG === /* Identifier */ 18) {
-        strict_error_at(env, [
-          loc,
-          /* StrictDelete */ 32
-        ]);
-      }
-      
+    if (op === /* Delete */ 6 && argument[1].TAG === /* Identifier */ 18) {
+      strict_error_at(env, [
+        loc,
+        /* StrictDelete */ 32
+      ]);
     }
     return [
       loc,
@@ -9181,7 +9155,7 @@ function unary(env) {
       ]);
     }
     const match$2 = argument$1[1];
-    if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function") && match$2.TAG === /* Identifier */ 18) {
+    if (match$2.TAG === /* Identifier */ 18) {
       if (is_restricted(match$2._0[1].name)) {
         strict_error(env, /* StrictLHSPostfix */ 37);
       }
@@ -9210,7 +9184,7 @@ function unary(env) {
     ]);
   }
   const match$3 = argument$2[1];
-  if (!/* tag */ (typeof match$3 !== "object" && typeof match$3 !== "function") && match$3.TAG === /* Identifier */ 18) {
+  if (match$3.TAG === /* Identifier */ 18) {
     if (is_restricted(match$3._0[1].name)) {
       strict_error(env, /* StrictLHSPrefix */ 38);
     }
@@ -9417,7 +9391,7 @@ function _new(env, _finish_fn) {
     const callee = member(with_no_call(true, env), expr);
     const part = Parser_env_Peek.token(undefined, env);
     let callee$1;
-    callee$1 = /* tag */ typeof part !== "object" && typeof part !== "function" || part.TAG !== /* T_TEMPLATE_PART */ 2 ? callee : tagged_template(env, callee, part._0);
+    callee$1 = part.TAG === /* T_TEMPLATE_PART */ 2 ? tagged_template(env, callee, part._0) : callee;
     const match$1 = Parser_env_Peek.token(undefined, env);
     let args;
     args = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_LPAREN */ 3 ? $$arguments(env) : undefined;
@@ -9542,16 +9516,6 @@ function primary$1(env) {
         const loc$2 = Parser_env_Peek.loc(undefined, env);
         const match$4 = Parser_env_Peek.token(undefined, env);
         let match$5;
-        if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "parser_flow.ml",
-                1699,
-                15
-              ]
-            });
-        }
         if (match$4.TAG === /* T_REGEXP */ 3) {
           const match$6 = match$4._0;
           const raw$1 = Parser_env_Peek.value(undefined, env);
@@ -9774,7 +9738,7 @@ function assignment_but_not_arrow_function(env) {
     ]);
   }
   const match = expr[1];
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Identifier */ 18) {
+  if (match.TAG === /* Identifier */ 18) {
     if (is_restricted(match._0[1].name)) {
       strict_error_at(env, [
         expr[0],
@@ -9827,9 +9791,6 @@ function try_assignment_but_not_arrow_function(env) {
       });
   }
   const match$1 = ret[1];
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-    return ret;
-  }
   if (match$1.TAG !== /* Identifier */ 18) {
     return ret;
   }
@@ -10257,12 +10218,8 @@ function binary(env) {
     const loc = env.last_loc.contents;
     const end_loc = loc !== undefined ? loc : right[0];
     const right_loc = btwn(start_loc, end_loc);
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
-      let tmp = right[1];
-      if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function") && tmp.TAG === /* JSXElement */ 22) {
-        error$1(env, /* AdjacentJSXElements */ 46);
-      }
-      
+    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89) && right[1].TAG === /* JSXElement */ 22) {
+      error$1(env, /* AdjacentJSXElements */ 46);
     }
     const match = binary_op(env);
     if (match === undefined) {
@@ -11192,7 +11149,7 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
   switch (key.TAG) {
     case /* Literal */ 0 :
       const match$4 = key._0[1].value;
-      kind = /* tag */ typeof match$4 !== "object" && typeof match$4 !== "function" || !(match$4.TAG === /* String */ 0 && match$4._0 === "constructor") ? /* Method */ 1 : /* Constructor */ 0;
+      kind = match$4.TAG === /* String */ 0 && match$4._0 === "constructor" ? /* Constructor */ 0 : /* Method */ 1;
       break;
     case /* Identifier */ 1 :
       kind = key._0[1].name === "constructor" ? /* Constructor */ 0 : /* Method */ 1;
@@ -11882,7 +11839,7 @@ function export_specifiers_and_errs(env, _specifiers, _errs) {
 function export_source(env) {
   contextual(env, "from");
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* T_STRING */ 1) {
+  if (match.TAG === /* T_STRING */ 1) {
     const match$1 = match._0;
     const octal = match$1[3];
     const raw = match$1[2];
@@ -12251,12 +12208,7 @@ function declare(in_moduleOpt, env) {
           } else {
             const match$1 = Parser_env_Peek.token(undefined, env);
             let id;
-            if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* T_STRING */ 1) {
-              id = {
-                TAG: /* Identifier */ 0,
-                _0: Curry._2(Parse.identifier, undefined, env)
-              };
-            } else {
+            if (match$1.TAG === /* T_STRING */ 1) {
               const match$2 = match$1._0;
               const octal = match$2[3];
               const raw = match$2[2];
@@ -12287,6 +12239,11 @@ function declare(in_moduleOpt, env) {
                     raw
                   }
                 ]
+              };
+            } else {
+              id = {
+                TAG: /* Identifier */ 0,
+                _0: Curry._2(Parse.identifier, undefined, env)
               };
             }
             const body_start_loc = Parser_env_Peek.loc(undefined, env);
@@ -12385,41 +12342,35 @@ function module_items(env, _module_kind, _acc) {
     let module_kind$1;
     if (module_kind !== undefined) {
       if (module_kind.TAG === /* CommonJS */ 0) {
-        if (/* tag */ typeof stmt$1 !== "object" && typeof stmt$1 !== "function") {
-          module_kind$1 = module_kind;
-        } else {
-          switch (stmt$1.TAG) {
-            case /* DeclareModuleExports */ 26 :
-              error$1(env, /* DuplicateDeclareModuleExports */ 60);
-              module_kind$1 = module_kind;
-              break;
-            case /* DeclareExportDeclaration */ 27 :
-              const declaration = stmt$1._0.declaration;
-              if (declaration !== undefined) {
-                switch (declaration.TAG) {
-                  case /* NamedType */ 4 :
-                  case /* Interface */ 5 :
-                    break;
-                  default:
-                    error$1(env, /* AmbiguousDeclareModuleKind */ 61);
-                }
-              } else {
-                error$1(env, /* AmbiguousDeclareModuleKind */ 61);
+        switch (stmt$1.TAG) {
+          case /* DeclareModuleExports */ 26 :
+            error$1(env, /* DuplicateDeclareModuleExports */ 60);
+            module_kind$1 = module_kind;
+            break;
+          case /* DeclareExportDeclaration */ 27 :
+            const declaration = stmt$1._0.declaration;
+            if (declaration !== undefined) {
+              switch (declaration.TAG) {
+                case /* NamedType */ 4 :
+                case /* Interface */ 5 :
+                  break;
+                default:
+                  error$1(env, /* AmbiguousDeclareModuleKind */ 61);
               }
-              module_kind$1 = module_kind;
-              break;
-            default:
-              module_kind$1 = module_kind;
-          }
+            } else {
+              error$1(env, /* AmbiguousDeclareModuleKind */ 61);
+            }
+            module_kind$1 = module_kind;
+            break;
+          default:
+            module_kind$1 = module_kind;
         }
-      } else if (/* tag */ typeof stmt$1 !== "object" && typeof stmt$1 !== "function" || stmt$1.TAG !== /* DeclareModuleExports */ 26) {
-        module_kind$1 = module_kind;
-      } else {
+      } else if (stmt$1.TAG === /* DeclareModuleExports */ 26) {
         error$1(env, /* AmbiguousDeclareModuleKind */ 61);
         module_kind$1 = module_kind;
+      } else {
+        module_kind$1 = module_kind;
       }
-    } else if (/* tag */ typeof stmt$1 !== "object" && typeof stmt$1 !== "function") {
-      module_kind$1 = module_kind;
     } else {
       switch (stmt$1.TAG) {
         case /* DeclareModuleExports */ 26 :
@@ -12511,7 +12462,7 @@ function fold(acc, _param) {
 function source(env) {
   contextual(env, "from");
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* T_STRING */ 1) {
+  if (match.TAG === /* T_STRING */ 1) {
     const match$1 = match._0;
     const octal = match$1[3];
     const raw = match$1[2];
@@ -12634,139 +12585,137 @@ function named_or_namespace_specifier(env) {
 function from_expr(env, param) {
   const expr = param[1];
   const loc = param[0];
-  if (!/* tag */ (typeof expr !== "object" && typeof expr !== "function")) {
-    switch (expr.TAG) {
-      case /* Array */ 0 :
-        let param$1 = [
-          loc,
-          expr._0
-        ];
-        const elements = Stdlib__List.map((function (param) {
-          if (param === undefined) {
-            return;
-          }
-          if (param.TAG === /* Expression */ 0) {
-            const match = param._0;
-            return {
-              TAG: /* Element */ 0,
-              _0: Curry._2(Parse.pattern_from_expr, env, [
-                match[0],
-                match[1]
-              ])
-            };
-          }
-          const match$1 = param._0;
-          const argument = Curry._2(Parse.pattern_from_expr, env, match$1[1].argument);
-          return {
-            TAG: /* Spread */ 1,
-            _0: [
-              match$1[0],
-              {
-                argument
-              }
-            ]
-          };
-        }), param$1[1].elements);
-        return [
-          param$1[0],
-          {
-            TAG: /* Array */ 1,
-            _0: {
-              elements,
-              typeAnnotation: undefined
-            }
-          }
-        ];
-      case /* Object */ 1 :
-        let param$2 = [
-          loc,
-          expr._0
-        ];
-        const properties = Stdlib__List.map((function (param) {
-          if (param.TAG === /* Property */ 0) {
-            const match = param._0;
-            const match$1 = match[1];
-            const key = match$1.key;
-            let key$1;
-            switch (key.TAG) {
-              case /* Literal */ 0 :
-                key$1 = {
-                  TAG: /* Literal */ 0,
-                  _0: key._0
-                };
-                break;
-              case /* Identifier */ 1 :
-                key$1 = {
-                  TAG: /* Identifier */ 1,
-                  _0: key._0
-                };
-                break;
-              case /* Computed */ 2 :
-                key$1 = {
-                  TAG: /* Computed */ 2,
-                  _0: key._0
-                };
-                break;
-            }
-            const pattern = Curry._2(Parse.pattern_from_expr, env, match$1.value);
-            return {
-              TAG: /* Property */ 0,
-              _0: [
-                match[0],
-                {
-                  key: key$1,
-                  pattern,
-                  shorthand: match$1.shorthand
-                }
-              ]
-            };
-          }
-          const match$2 = param._0;
-          const argument = Curry._2(Parse.pattern_from_expr, env, match$2[1].argument);
-          return {
-            TAG: /* SpreadProperty */ 1,
-            _0: [
-              match$2[0],
-              {
-                argument
-              }
-            ]
-          };
-        }), param$2[1].properties);
-        return [
-          param$2[0],
-          {
-            TAG: /* Object */ 0,
-            _0: {
-              properties,
-              typeAnnotation: undefined
-            }
-          }
-        ];
-      case /* Assignment */ 7 :
-        const match = expr._0;
-        if (match.operator === /* Assign */ 0) {
-          return [
-            loc,
-            {
-              TAG: /* Assignment */ 2,
-              _0: {
-                left: match.left,
-                right: match.right
-              }
-            }
-          ];
+  switch (expr.TAG) {
+    case /* Array */ 0 :
+      let param$1 = [
+        loc,
+        expr._0
+      ];
+      const elements = Stdlib__List.map((function (param) {
+        if (param === undefined) {
+          return;
         }
-        break;
-      case /* Identifier */ 18 :
+        if (param.TAG === /* Expression */ 0) {
+          const match = param._0;
+          return {
+            TAG: /* Element */ 0,
+            _0: Curry._2(Parse.pattern_from_expr, env, [
+              match[0],
+              match[1]
+            ])
+          };
+        }
+        const match$1 = param._0;
+        const argument = Curry._2(Parse.pattern_from_expr, env, match$1[1].argument);
+        return {
+          TAG: /* Spread */ 1,
+          _0: [
+            match$1[0],
+            {
+              argument
+            }
+          ]
+        };
+      }), param$1[1].elements);
+      return [
+        param$1[0],
+        {
+          TAG: /* Array */ 1,
+          _0: {
+            elements,
+            typeAnnotation: undefined
+          }
+        }
+      ];
+    case /* Object */ 1 :
+      let param$2 = [
+        loc,
+        expr._0
+      ];
+      const properties = Stdlib__List.map((function (param) {
+        if (param.TAG === /* Property */ 0) {
+          const match = param._0;
+          const match$1 = match[1];
+          const key = match$1.key;
+          let key$1;
+          switch (key.TAG) {
+            case /* Literal */ 0 :
+              key$1 = {
+                TAG: /* Literal */ 0,
+                _0: key._0
+              };
+              break;
+            case /* Identifier */ 1 :
+              key$1 = {
+                TAG: /* Identifier */ 1,
+                _0: key._0
+              };
+              break;
+            case /* Computed */ 2 :
+              key$1 = {
+                TAG: /* Computed */ 2,
+                _0: key._0
+              };
+              break;
+          }
+          const pattern = Curry._2(Parse.pattern_from_expr, env, match$1.value);
+          return {
+            TAG: /* Property */ 0,
+            _0: [
+              match[0],
+              {
+                key: key$1,
+                pattern,
+                shorthand: match$1.shorthand
+              }
+            ]
+          };
+        }
+        const match$2 = param._0;
+        const argument = Curry._2(Parse.pattern_from_expr, env, match$2[1].argument);
+        return {
+          TAG: /* SpreadProperty */ 1,
+          _0: [
+            match$2[0],
+            {
+              argument
+            }
+          ]
+        };
+      }), param$2[1].properties);
+      return [
+        param$2[0],
+        {
+          TAG: /* Object */ 0,
+          _0: {
+            properties,
+            typeAnnotation: undefined
+          }
+        }
+      ];
+    case /* Assignment */ 7 :
+      const match = expr._0;
+      if (match.operator === /* Assign */ 0) {
         return [
           loc,
           {
-            TAG: /* Identifier */ 3,
-            _0: expr._0
+            TAG: /* Assignment */ 2,
+            _0: {
+              left: match.left,
+              right: match.right
+            }
           }
         ];
-    }
+      }
+      break;
+    case /* Identifier */ 18 :
+      return [
+        loc,
+        {
+          TAG: /* Identifier */ 3,
+          _0: expr._0
+        }
+      ];
   }
   return [
     loc,
@@ -13596,13 +13545,6 @@ function statement_list(_env, term_fn, item_fn, _param) {
       tl: stmts
     };
     const match = possible_directive[1];
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
     if (match.TAG !== /* Expression */ 1) {
       return [
         env,
@@ -13612,13 +13554,6 @@ function statement_list(_env, term_fn, item_fn, _param) {
     }
     const match$1 = match._0.expression;
     const match$2 = match$1[1];
-    if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
     if (match$2.TAG !== /* Literal */ 19) {
       return [
         env,
@@ -13627,13 +13562,6 @@ function statement_list(_env, term_fn, item_fn, _param) {
       ];
     }
     const str = match$2._0.value;
-    if (/* tag */ typeof str !== "object" && typeof str !== "function") {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
     if (str.TAG !== /* String */ 0) {
       return [
         env,
@@ -13665,7 +13593,7 @@ function directives(env, term_fn, item_fn) {
   const env$1 = match[0];
   Stdlib__List.iter((function (param) {
     const token = param[1];
-    if (!/* tag */ (typeof token !== "object" && typeof token !== "function") && token.TAG === /* T_STRING */ 1) {
+    if (token.TAG === /* T_STRING */ 1) {
       if (token._0[3]) {
         return strict_error_at(env$1, [
           param[0],
@@ -14171,7 +14099,7 @@ function statement(env) {
         const expr$1 = Curry._1(Parse.expression, env);
         const match$12 = Parser_env_Peek.token(undefined, env);
         const label$4 = expr$1[1];
-        if (!/* tag */ (typeof label$4 !== "object" && typeof label$4 !== "function") && label$4.TAG === /* Identifier */ 18 && /* tag */ typeof match$12 !== "object" && typeof match$12 !== "function" && match$12 === /* T_COLON */ 77) {
+        if (label$4.TAG === /* Identifier */ 18 && /* tag */ typeof match$12 !== "object" && typeof match$12 !== "function" && match$12 === /* T_COLON */ 77) {
           const label$5 = label$4._0;
           const loc$11 = expr$1[0];
           const match$13 = label$5[1];
@@ -14410,12 +14338,6 @@ function module_item(env) {
             }
             const $$interface$1 = $$interface(env$1);
             const match$4 = $$interface$1[1];
-            if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-              throw new Caml_js_exceptions.MelangeError("Failure", {
-                  MEL_EXN_ID: "Failure",
-                  _1: "Internal Flow Error! Parsed `export interface` into something other than an interface declaration!"
-                });
-            }
             if (match$4.TAG === /* InterfaceDeclaration */ 21) {
               record_export(env$1, [
                 $$interface$1[0],
@@ -14451,12 +14373,6 @@ function module_item(env) {
               }
               const type_alias$1 = type_alias(env$1);
               const match$5 = type_alias$1[1];
-              if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
-                throw new Caml_js_exceptions.MelangeError("Failure", {
-                    MEL_EXN_ID: "Failure",
-                    _1: "Internal Flow Error! Parsed `export type` into something other than a type alias!"
-                  });
-              }
               if (match$5.TAG === /* TypeAlias */ 7) {
                 record_export(env$1, [
                   type_alias$1[0],
@@ -14575,12 +14491,6 @@ function module_item(env) {
           const match$8 = stmt[1];
           const loc$4 = stmt[0];
           let names;
-          if (/* tag */ typeof match$8 !== "object" && typeof match$8 !== "function") {
-            throw new Caml_js_exceptions.MelangeError("Failure", {
-                MEL_EXN_ID: "Failure",
-                _1: "Internal Flow Error! Unexpected export statement declaration!"
-              });
-          }
           switch (match$8.TAG) {
             case /* FunctionDeclaration */ 18 :
               const id = match$8._0.id;
@@ -15431,9 +15341,7 @@ function parse(content, options) {
       }
       let props;
       let exit = 0;
-      if (/* tag */ typeof value !== "object" && typeof value !== "function" || value.TAG !== /* RegExp */ 3) {
-        exit = 1;
-      } else {
+      if (value.TAG === /* RegExp */ 3) {
         const match$1 = value._0;
         const regex = obj([
           [
@@ -15459,6 +15367,8 @@ function parse(content, options) {
             regex
           ]
         ];
+      } else {
+        exit = 1;
       }
       if (exit === 1) {
         props = [

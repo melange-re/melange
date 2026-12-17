@@ -11021,132 +11021,126 @@ function directive_parse(token_with_comments, lexbuf) {
             return true;
           }
           let exit$1 = 0;
-          if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function" || lhs.TAG !== /* Dir_string */ 3) {
-            exit$1 = 2;
-          } else {
+          if (lhs.TAG === /* Dir_string */ 3) {
             const curr_loc = curr(lexbuf);
             const rhs = value_of_token(curr_loc, token());
             let exit$2 = 0;
-            if (/* tag */ typeof rhs !== "object" && typeof rhs !== "function") {
-              exit$2 = 3;
-            } else {
-              if (rhs.TAG === /* Dir_string */ 3) {
-                let lhs$1 = lhs._0;
-                let str = rhs._0;
-                const last_index = str.length - 1 | 0;
-                if (last_index < 0) {
-                  throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                      MEL_EXN_ID: $$Error$2,
-                      _1: {
-                        TAG: /* Illegal_semver */ 6,
-                        _0: str
-                      },
-                      _2: curr_loc
-                    });
-                }
-                const v = str.charCodeAt(0);
-                let match;
-                let exit$3 = 0;
-                if (v !== 94) {
-                  if (v >= 63) {
-                    if (v !== 126) {
-                      exit$3 = 1;
-                    } else {
-                      match = [
-                        "Approximate",
-                        semantic_version_parse(str, 1, last_index)
-                      ];
-                    }
-                  } else if (v >= 60) {
-                    switch (v) {
-                      case 60 :
-                        if (last_index === 0) {
-                          throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                              MEL_EXN_ID: $$Error$2,
-                              _1: {
-                                TAG: /* Illegal_semver */ 6,
-                                _0: str
-                              },
-                              _2: curr_loc
-                            });
-                        }
-                        match = str[1] === "=" ? [
-                            "Le",
-                            semantic_version_parse(str, 2, last_index)
-                          ] : [
-                            "Lt",
-                            semantic_version_parse(str, 1, last_index)
-                          ];
-                        break;
-                      case 61 :
-                        exit$3 = 1;
-                        break;
-                      case 62 :
-                        if (last_index === 0) {
-                          throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                              MEL_EXN_ID: $$Error$2,
-                              _1: {
-                                TAG: /* Illegal_semver */ 6,
-                                _0: str
-                              },
-                              _2: curr_loc
-                            });
-                        }
-                        match = str[1] === "=" ? [
-                            "Ge",
-                            semantic_version_parse(str, 2, last_index)
-                          ] : [
-                            "Gt",
-                            semantic_version_parse(str, 1, last_index)
-                          ];
-                        break;
-                    }
-                  } else {
+            if (rhs.TAG === /* Dir_string */ 3) {
+              let lhs$1 = lhs._0;
+              let str = rhs._0;
+              const last_index = str.length - 1 | 0;
+              if (last_index < 0) {
+                throw new Caml_js_exceptions.MelangeError($$Error$2, {
+                    MEL_EXN_ID: $$Error$2,
+                    _1: {
+                      TAG: /* Illegal_semver */ 6,
+                      _0: str
+                    },
+                    _2: curr_loc
+                  });
+              }
+              const v = str.charCodeAt(0);
+              let match;
+              let exit$3 = 0;
+              if (v !== 94) {
+                if (v >= 63) {
+                  if (v !== 126) {
                     exit$3 = 1;
+                  } else {
+                    match = [
+                      "Approximate",
+                      semantic_version_parse(str, 1, last_index)
+                    ];
+                  }
+                } else if (v >= 60) {
+                  switch (v) {
+                    case 60 :
+                      if (last_index === 0) {
+                        throw new Caml_js_exceptions.MelangeError($$Error$2, {
+                            MEL_EXN_ID: $$Error$2,
+                            _1: {
+                              TAG: /* Illegal_semver */ 6,
+                              _0: str
+                            },
+                            _2: curr_loc
+                          });
+                      }
+                      match = str[1] === "=" ? [
+                          "Le",
+                          semantic_version_parse(str, 2, last_index)
+                        ] : [
+                          "Lt",
+                          semantic_version_parse(str, 1, last_index)
+                        ];
+                      break;
+                    case 61 :
+                      exit$3 = 1;
+                      break;
+                    case 62 :
+                      if (last_index === 0) {
+                        throw new Caml_js_exceptions.MelangeError($$Error$2, {
+                            MEL_EXN_ID: $$Error$2,
+                            _1: {
+                              TAG: /* Illegal_semver */ 6,
+                              _0: str
+                            },
+                            _2: curr_loc
+                          });
+                      }
+                      match = str[1] === "=" ? [
+                          "Ge",
+                          semantic_version_parse(str, 2, last_index)
+                        ] : [
+                          "Gt",
+                          semantic_version_parse(str, 1, last_index)
+                        ];
+                      break;
                   }
                 } else {
-                  match = [
-                    "Compatible",
-                    semantic_version_parse(str, 1, last_index)
-                  ];
+                  exit$3 = 1;
                 }
-                if (exit$3 === 1) {
-                  match = [
-                    "Exact",
-                    semantic_version_parse(str, 0, last_index)
-                  ];
-                }
-                const version = match[1][0];
-                const major = version[0];
-                const pred = match[0];
-                const match$1 = semantic_version_parse(lhs$1, 0, lhs$1.length - 1 | 0);
-                const lversion = match$1[0];
-                if (pred === "Ge") {
-                  return Caml_obj.caml_greaterequal(lversion, version);
-                }
-                if (pred === "Gt") {
-                  return Caml_obj.caml_greaterthan(lversion, version);
-                }
-                if (pred === "Le") {
-                  return Caml_obj.caml_lessequal(lversion, version);
-                }
-                if (pred === "Lt") {
-                  return Caml_obj.caml_lessthan(lversion, version);
-                }
-                if (pred === "Exact") {
-                  return Caml_obj.caml_equal(lversion, version);
-                }
-                const l_major = lversion[0];
-                if (pred === "Compatible") {
-                  return major === l_major;
-                } else if (major === l_major) {
-                  return version[1] === lversion[1];
-                } else {
-                  return false;
-                }
+              } else {
+                match = [
+                  "Compatible",
+                  semantic_version_parse(str, 1, last_index)
+                ];
               }
-              exit$2 = 3;
+              if (exit$3 === 1) {
+                match = [
+                  "Exact",
+                  semantic_version_parse(str, 0, last_index)
+                ];
+              }
+              const version = match[1][0];
+              const major = version[0];
+              const pred = match[0];
+              const match$1 = semantic_version_parse(lhs$1, 0, lhs$1.length - 1 | 0);
+              const lversion = match$1[0];
+              if (pred === "Ge") {
+                return Caml_obj.caml_greaterequal(lversion, version);
+              }
+              if (pred === "Gt") {
+                return Caml_obj.caml_greaterthan(lversion, version);
+              }
+              if (pred === "Le") {
+                return Caml_obj.caml_lessequal(lversion, version);
+              }
+              if (pred === "Lt") {
+                return Caml_obj.caml_lessthan(lversion, version);
+              }
+              if (pred === "Exact") {
+                return Caml_obj.caml_equal(lversion, version);
+              }
+              const l_major = lversion[0];
+              if (pred === "Compatible") {
+                return major === l_major;
+              } else if (major === l_major) {
+                return version[1] === lversion[1];
+              } else {
+                return false;
+              }
             }
+            exit$2 = 3;
             if (exit$2 === 3) {
               throw new Caml_js_exceptions.MelangeError($$Error$2, {
                   MEL_EXN_ID: $$Error$2,
@@ -11159,6 +11153,8 @@ function directive_parse(token_with_comments, lexbuf) {
                 });
             }
             
+          } else {
+            exit$1 = 2;
           }
           if (exit$1 === 2) {
             throw new Caml_js_exceptions.MelangeError($$Error$2, {
@@ -11308,13 +11304,6 @@ function directive_parse(token_with_comments, lexbuf) {
           }
           const t = token();
           const loc = curr(lexbuf);
-          if (/* tag */ typeof t !== "object" && typeof t !== "function") {
-            throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                MEL_EXN_ID: $$Error$2,
-                _1: /* Unexpected_token_in_conditional */ 4,
-                _2: loc
-              });
-          }
           if (t.TAG === /* UIDENT */ 17) {
             const s = t._0;
             if (calc) {
@@ -11352,7 +11341,7 @@ function directive_parse(token_with_comments, lexbuf) {
           const value_v = query(curr_loc, curr_token._0);
           return token_op(calc, (function (e) {
             push(e);
-            if (!/* tag */ (typeof value_v !== "object" && typeof value_v !== "function") && value_v.TAG === /* Dir_bool */ 0) {
+            if (value_v.TAG === /* Dir_bool */ 0) {
               return value_v._0;
             }
             const ty = type_of_directive(value_v);
@@ -11434,10 +11423,10 @@ function directive_parse(token_with_comments, lexbuf) {
 }
 
 function is_elif(i) {
-  if (/* tag */ typeof i !== "object" && typeof i !== "function" || !(i.TAG === /* LIDENT */ 11 && i._0 === "elif")) {
-    return false;
+  if (i.TAG === /* LIDENT */ 11) {
+    return i._0 === "elif";
   } else {
-    return true;
+    return false;
   }
 }
 
@@ -13494,11 +13483,7 @@ function wrap(parsing_fun, lexbuf) {
   catch (raw_err){
     const err = Caml_js_exceptions.internalToOCamlException(raw_err);
     if (err.MEL_EXN_ID === $$Error$2) {
-      let tmp = err._1;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-        throw raw_err;
-      }
-      if (tmp.TAG === /* Illegal_character */ 0) {
+      if (err._1.TAG === /* Illegal_character */ 0) {
         if (input_name.contents === "//toplevel//") {
           skip_phrase(lexbuf);
           throw raw_err;
@@ -13506,18 +13491,16 @@ function wrap(parsing_fun, lexbuf) {
         throw raw_err;
       }
       throw raw_err;
-    } else {
-      if (err.MEL_EXN_ID === $$Error$1) {
-        if (input_name.contents === "//toplevel//") {
-          maybe_skip_phrase(lexbuf);
-          throw raw_err;
-        }
+    }
+    if (err.MEL_EXN_ID === $$Error$1) {
+      if (input_name.contents === "//toplevel//") {
+        maybe_skip_phrase(lexbuf);
         throw raw_err;
       }
-      if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
-        throw raw_err;
-      }
-      
+      throw raw_err;
+    }
+    if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
+      throw raw_err;
     }
     const loc = curr(lexbuf);
     if (input_name.contents === "//toplevel//") {
@@ -13568,9 +13551,7 @@ if (match) {
       const match$3 = match$2.hd;
       const match$4 = match$3.pvb_pat;
       const match$5 = match$4.ppat_desc;
-      if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function" || match$5.TAG !== /* Ppat_var */ 0) {
-        eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
-      } else {
+      if (match$5.TAG === /* Ppat_var */ 0) {
         const match$6 = match$5._0;
         if (match$6.txt === "v") {
           const match$7 = match$6.loc;
@@ -13588,9 +13569,7 @@ if (match) {
                   if (match$14.TAG === /* Pexp_fun */ 4 && match$14._0 === "" && match$14._1 === undefined) {
                     const match$15 = match$14._2;
                     const match$16 = match$15.ppat_desc;
-                    if (/* tag */ typeof match$16 !== "object" && typeof match$16 !== "function" || match$16.TAG !== /* Ppat_var */ 0) {
-                      eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
-                    } else {
+                    if (match$16.TAG === /* Ppat_var */ 0) {
                       const match$17 = match$16._0;
                       if (match$17.txt === "str") {
                         const match$18 = match$17.loc;
@@ -13943,6 +13922,8 @@ if (match) {
                       } else {
                         eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
                       }
+                    } else {
+                      eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
                     }
                   } else {
                     eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
@@ -13962,6 +13943,8 @@ if (match) {
         } else {
           eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
         }
+      } else {
+        eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
       }
     } else {
       eq("File \"ocaml_parsetree_main_bspack.ml\", line 216, characters 12-19", true, false);
