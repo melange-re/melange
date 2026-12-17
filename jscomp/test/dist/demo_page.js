@@ -6,10 +6,10 @@ const React = require("react");
 const ReactDom = require("react-dom");
 
 function fib(n) {
-  if (n === 2 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 2 && n !== 1) {
     return fib(n - 1 | 0) + fib(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 

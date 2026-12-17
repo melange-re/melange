@@ -32,12 +32,12 @@ if (match) {
         if (match$6.txt === "v") {
           const match$7 = match$6.loc;
           const match$8 = match$7.loc_start;
-          if (match$8.pos_fname === "" && !(match$8.pos_lnum !== 1 || match$8.pos_bol !== 0 || match$8.pos_cnum !== 4)) {
+          if (match$8.pos_fname === "" && match$8.pos_lnum === 1 && match$8.pos_bol === 0 && match$8.pos_cnum === 4) {
             const match$9 = match$7.loc_end;
             if (match$9.pos_fname === "" && !(match$9.pos_lnum !== 1 || match$9.pos_bol !== 0 || match$9.pos_cnum !== 5 || match$7.loc_ghost)) {
               const match$10 = match$4.ppat_loc;
               const match$11 = match$10.loc_start;
-              if (match$11.pos_fname === "" && !(match$11.pos_lnum !== 1 || match$11.pos_bol !== 0 || match$11.pos_cnum !== 4)) {
+              if (match$11.pos_fname === "" && match$11.pos_lnum === 1 && match$11.pos_bol === 0 && match$11.pos_cnum === 4) {
                 const match$12 = match$10.loc_end;
                 if (match$12.pos_fname === "" && !(match$12.pos_lnum !== 1 || match$12.pos_bol !== 0 || match$12.pos_cnum !== 5 || match$10.loc_ghost || match$4.ppat_attributes)) {
                   const match$13 = match$3.pvb_expr;
@@ -50,12 +50,12 @@ if (match) {
                       if (match$17.txt === "str") {
                         const match$18 = match$17.loc;
                         const match$19 = match$18.loc_start;
-                        if (match$19.pos_fname === "" && !(match$19.pos_lnum !== 1 || match$19.pos_bol !== 0 || match$19.pos_cnum !== 6)) {
+                        if (match$19.pos_fname === "" && match$19.pos_lnum === 1 && match$19.pos_bol === 0 && match$19.pos_cnum === 6) {
                           const match$20 = match$18.loc_end;
                           if (match$20.pos_fname === "" && !(match$20.pos_lnum !== 1 || match$20.pos_bol !== 0 || match$20.pos_cnum !== 9 || match$18.loc_ghost)) {
                             const match$21 = match$15.ppat_loc;
                             const match$22 = match$21.loc_start;
-                            if (match$22.pos_fname === "" && !(match$22.pos_lnum !== 1 || match$22.pos_bol !== 0 || match$22.pos_cnum !== 6)) {
+                            if (match$22.pos_fname === "" && match$22.pos_lnum === 1 && match$22.pos_bol === 0 && match$22.pos_cnum === 6) {
                               const match$23 = match$21.loc_end;
                               if (match$23.pos_fname === "" && !(match$23.pos_lnum !== 1 || match$23.pos_bol !== 0 || match$23.pos_cnum !== 9 || match$21.loc_ghost || match$15.ppat_attributes)) {
                                 const match$24 = match$14._3;
@@ -71,12 +71,12 @@ if (match) {
                                         if (match$29._0 === "|>") {
                                           const match$30 = match$28.loc;
                                           const match$31 = match$30.loc_start;
-                                          if (match$31.pos_fname === "" && !(match$31.pos_lnum !== 4 || match$31.pos_bol !== 46 || match$31.pos_cnum !== 48)) {
+                                          if (match$31.pos_fname === "" && match$31.pos_lnum === 4 && match$31.pos_bol === 46 && match$31.pos_cnum === 48) {
                                             const match$32 = match$30.loc_end;
                                             if (match$32.pos_fname === "" && !(match$32.pos_lnum !== 4 || match$32.pos_bol !== 46 || match$32.pos_cnum !== 50 || match$30.loc_ghost)) {
                                               const match$33 = match$26.pexp_loc;
                                               const match$34 = match$33.loc_start;
-                                              if (match$34.pos_fname === "" && !(match$34.pos_lnum !== 4 || match$34.pos_bol !== 46 || match$34.pos_cnum !== 48)) {
+                                              if (match$34.pos_fname === "" && match$34.pos_lnum === 4 && match$34.pos_bol === 46 && match$34.pos_cnum === 48) {
                                                 const match$35 = match$33.loc_end;
                                                 if (match$35.pos_fname === "" && !(match$35.pos_lnum !== 4 || match$35.pos_bol !== 46 || match$35.pos_cnum !== 50 || match$33.loc_ghost || match$26.pexp_attributes)) {
                                                   const match$36 = match$25._1;
@@ -96,12 +96,12 @@ if (match) {
                                                               if (match$43._0 === "|>") {
                                                                 const match$44 = match$42.loc;
                                                                 const match$45 = match$44.loc_start;
-                                                                if (match$45.pos_fname === "" && !(match$45.pos_lnum !== 3 || match$45.pos_bol !== 21 || match$45.pos_cnum !== 23)) {
+                                                                if (match$45.pos_fname === "" && match$45.pos_lnum === 3 && match$45.pos_bol === 21 && match$45.pos_cnum === 23) {
                                                                   const match$46 = match$44.loc_end;
                                                                   if (match$46.pos_fname === "" && !(match$46.pos_lnum !== 3 || match$46.pos_bol !== 21 || match$46.pos_cnum !== 25 || match$44.loc_ghost)) {
                                                                     const match$47 = match$40.pexp_loc;
                                                                     const match$48 = match$47.loc_start;
-                                                                    if (match$48.pos_fname === "" && !(match$48.pos_lnum !== 3 || match$48.pos_bol !== 21 || match$48.pos_cnum !== 23)) {
+                                                                    if (match$48.pos_fname === "" && match$48.pos_lnum === 3 && match$48.pos_bol === 21 && match$48.pos_cnum === 23) {
                                                                       const match$49 = match$47.loc_end;
                                                                       if (match$49.pos_fname === "" && !(match$49.pos_lnum !== 3 || match$49.pos_bol !== 21 || match$49.pos_cnum !== 25 || match$47.loc_ghost || match$40.pexp_attributes)) {
                                                                         const match$50 = match$39._1;
@@ -118,12 +118,12 @@ if (match) {
                                                                                   if (match$55._0 === "str") {
                                                                                     const match$56 = match$54.loc;
                                                                                     const match$57 = match$56.loc_start;
-                                                                                    if (match$57.pos_fname === "" && !(match$57.pos_lnum !== 2 || match$57.pos_bol !== 13 || match$57.pos_cnum !== 15)) {
+                                                                                    if (match$57.pos_fname === "" && match$57.pos_lnum === 2 && match$57.pos_bol === 13 && match$57.pos_cnum === 15) {
                                                                                       const match$58 = match$56.loc_end;
                                                                                       if (match$58.pos_fname === "" && !(match$58.pos_lnum !== 2 || match$58.pos_bol !== 13 || match$58.pos_cnum !== 18 || match$56.loc_ghost)) {
                                                                                         const match$59 = match$52.pexp_loc;
                                                                                         const match$60 = match$59.loc_start;
-                                                                                        if (match$60.pos_fname === "" && !(match$60.pos_lnum !== 2 || match$60.pos_bol !== 13 || match$60.pos_cnum !== 15)) {
+                                                                                        if (match$60.pos_fname === "" && match$60.pos_lnum === 2 && match$60.pos_bol === 13 && match$60.pos_cnum === 15) {
                                                                                           const match$61 = match$59.loc_end;
                                                                                           if (match$61.pos_fname === "" && !(match$61.pos_lnum !== 2 || match$61.pos_bol !== 13 || match$61.pos_cnum !== 18 || match$59.loc_ghost || match$52.pexp_attributes)) {
                                                                                             const match$62 = match$50.tl;
@@ -143,17 +143,17 @@ if (match) {
                                                                                                           if (match$68._0 === "Lexing" && match$67._1 === "from_string") {
                                                                                                             const match$69 = match$66.loc;
                                                                                                             const match$70 = match$69.loc_start;
-                                                                                                            if (match$70.pos_fname === "" && !(match$70.pos_lnum !== 3 || match$70.pos_bol !== 21 || match$70.pos_cnum !== 26)) {
+                                                                                                            if (match$70.pos_fname === "" && match$70.pos_lnum === 3 && match$70.pos_bol === 21 && match$70.pos_cnum === 26) {
                                                                                                               const match$71 = match$69.loc_end;
                                                                                                               if (match$71.pos_fname === "" && !(match$71.pos_lnum !== 3 || match$71.pos_bol !== 21 || match$71.pos_cnum !== 44 || match$69.loc_ghost)) {
                                                                                                                 const match$72 = match$64.pexp_loc;
                                                                                                                 const match$73 = match$72.loc_start;
-                                                                                                                if (match$73.pos_fname === "" && !(match$73.pos_lnum !== 3 || match$73.pos_bol !== 21 || match$73.pos_cnum !== 26)) {
+                                                                                                                if (match$73.pos_fname === "" && match$73.pos_lnum === 3 && match$73.pos_bol === 21 && match$73.pos_cnum === 26) {
                                                                                                                   const match$74 = match$72.loc_end;
                                                                                                                   if (match$74.pos_fname === "" && !(match$74.pos_lnum !== 3 || match$74.pos_bol !== 21 || match$74.pos_cnum !== 44 || match$72.loc_ghost || match$64.pexp_attributes || match$62.tl)) {
                                                                                                                     const match$75 = match$38.pexp_loc;
                                                                                                                     const match$76 = match$75.loc_start;
-                                                                                                                    if (match$76.pos_fname === "" && !(match$76.pos_lnum !== 2 || match$76.pos_bol !== 13 || match$76.pos_cnum !== 15)) {
+                                                                                                                    if (match$76.pos_fname === "" && match$76.pos_lnum === 2 && match$76.pos_bol === 13 && match$76.pos_cnum === 15) {
                                                                                                                       const match$77 = match$75.loc_end;
                                                                                                                       if (match$77.pos_fname === "" && !(match$77.pos_lnum !== 3 || match$77.pos_bol !== 21 || match$77.pos_cnum !== 44 || match$75.loc_ghost || match$38.pexp_attributes)) {
                                                                                                                         const match$78 = match$36.tl;
@@ -173,27 +173,27 @@ if (match) {
                                                                                                                                       if (match$84._0 === "Parse" && match$83._1 === "implementation") {
                                                                                                                                         const match$85 = match$82.loc;
                                                                                                                                         const match$86 = match$85.loc_start;
-                                                                                                                                        if (match$86.pos_fname === "" && !(match$86.pos_lnum !== 4 || match$86.pos_bol !== 46 || match$86.pos_cnum !== 51)) {
+                                                                                                                                        if (match$86.pos_fname === "" && match$86.pos_lnum === 4 && match$86.pos_bol === 46 && match$86.pos_cnum === 51) {
                                                                                                                                           const match$87 = match$85.loc_end;
                                                                                                                                           if (match$87.pos_fname === "" && !(match$87.pos_lnum !== 4 || match$87.pos_bol !== 46 || match$87.pos_cnum !== 71 || match$85.loc_ghost)) {
                                                                                                                                             const match$88 = match$80.pexp_loc;
                                                                                                                                             const match$89 = match$88.loc_start;
-                                                                                                                                            if (match$89.pos_fname === "" && !(match$89.pos_lnum !== 4 || match$89.pos_bol !== 46 || match$89.pos_cnum !== 51)) {
+                                                                                                                                            if (match$89.pos_fname === "" && match$89.pos_lnum === 4 && match$89.pos_bol === 46 && match$89.pos_cnum === 51) {
                                                                                                                                               const match$90 = match$88.loc_end;
                                                                                                                                               if (match$90.pos_fname === "" && !(match$90.pos_lnum !== 4 || match$90.pos_bol !== 46 || match$90.pos_cnum !== 71 || match$88.loc_ghost || match$80.pexp_attributes || match$78.tl)) {
                                                                                                                                                 const match$91 = match$24.pexp_loc;
                                                                                                                                                 const match$92 = match$91.loc_start;
-                                                                                                                                                if (match$92.pos_fname === "" && !(match$92.pos_lnum !== 2 || match$92.pos_bol !== 13 || match$92.pos_cnum !== 15)) {
+                                                                                                                                                if (match$92.pos_fname === "" && match$92.pos_lnum === 2 && match$92.pos_bol === 13 && match$92.pos_cnum === 15) {
                                                                                                                                                   const match$93 = match$91.loc_end;
                                                                                                                                                   if (match$93.pos_fname === "" && !(match$93.pos_lnum !== 4 || match$93.pos_bol !== 46 || match$93.pos_cnum !== 71 || match$91.loc_ghost || match$24.pexp_attributes)) {
                                                                                                                                                     const match$94 = match$13.pexp_loc;
                                                                                                                                                     const match$95 = match$94.loc_start;
-                                                                                                                                                    if (match$95.pos_fname === "" && !(match$95.pos_lnum !== 1 || match$95.pos_bol !== 0 || match$95.pos_cnum !== 6)) {
+                                                                                                                                                    if (match$95.pos_fname === "" && match$95.pos_lnum === 1 && match$95.pos_bol === 0 && match$95.pos_cnum === 6) {
                                                                                                                                                       const match$96 = match$94.loc_end;
                                                                                                                                                       if (match$96.pos_fname === "" && !(match$96.pos_lnum !== 4 || match$96.pos_bol !== 46 || match$96.pos_cnum !== 71 || !(match$94.loc_ghost && !(match$13.pexp_attributes || match$3.pvb_attributes)))) {
                                                                                                                                                         const match$97 = match$3.pvb_loc;
                                                                                                                                                         const match$98 = match$97.loc_start;
-                                                                                                                                                        if (match$98.pos_fname === "" && !(match$98.pos_lnum !== 1 || match$98.pos_bol !== 0 || match$98.pos_cnum !== 0)) {
+                                                                                                                                                        if (match$98.pos_fname === "" && match$98.pos_lnum === 1 && match$98.pos_bol === 0 && match$98.pos_cnum === 0) {
                                                                                                                                                           const match$99 = match$97.loc_end;
                                                                                                                                                           if (match$99.pos_fname === "" && !(match$99.pos_lnum !== 4 || match$99.pos_bol !== 46 || match$99.pos_cnum !== 71 || match$97.loc_ghost || match$2.tl)) {
                                                                                                                                                             eq("File \"jscomp/test/parser_api_test.ml\", line 210, characters 10-17", true, true);

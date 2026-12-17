@@ -76,7 +76,7 @@ function remove_top(param) {
 }
 
 function extract(queue) {
-  if (!/* tag */ (typeof queue !== "object" && typeof queue !== "function")) {
+  if (/* tag */ typeof queue === "object" || typeof queue === "function") {
     return [
       queue._0,
       queue._1,

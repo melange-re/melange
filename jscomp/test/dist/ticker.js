@@ -166,7 +166,7 @@ function bal(l, x, d, r) {
     if (height(ll) >= height(lr)) {
       return create(ll, lv, ld, create(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create(create(ll, lv, ld, lr.l), lr.v, lr.d, create(lr.r, x, d, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -197,7 +197,7 @@ function bal(l, x, d, r) {
   if (height(rr) >= height(rl)) {
     return create(create(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create(create(l, x, d, rl.l), rl.v, rl.d, create(rl.r, rv, rd, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -219,7 +219,7 @@ function is_singleton(param) {
     return false;
   }
   let tmp = param.l;
-  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
     return false;
   }
   let tmp$1 = param.r;
@@ -235,7 +235,7 @@ function singleton_to_binding(param) {
     return;
   }
   let tmp = param.l;
-  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
     return;
   }
   let tmp$1 = param.r;
@@ -1293,7 +1293,7 @@ function compute_update_sequences(all_tickers) {
   Stdlib__List.fold_left((function (counter, ticker) {
     const loop = function (counter, ticker) {
       const rank = ticker.rank;
-      if (!/* tag */ (typeof rank !== "object" && typeof rank !== "function")) {
+      if (/* tag */ typeof rank === "object" || typeof rank === "function") {
         return counter;
       }
       if (rank !== /* Uninitialized */ 0) {
@@ -1372,7 +1372,7 @@ function compute_update_sequences(all_tickers) {
           });
       } else {
         const y = rhs.rank;
-        if (!/* tag */ (typeof y !== "object" && typeof y !== "function")) {
+        if (/* tag */ typeof y === "object" || typeof y === "function") {
           return Caml.caml_int_compare(x._0, y._0);
         }
         if (y === /* Uninitialized */ 0) {

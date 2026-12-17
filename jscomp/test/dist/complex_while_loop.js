@@ -6,10 +6,10 @@ function f(param) {
   let n = 0;
   while ((function () {
       const fib = function (n) {
-        if (n === 0 || n === 1) {
-          return 1;
-        } else {
+        if (n !== 0 && n !== 1) {
           return fib(n - 1 | 0) + fib(n - 2 | 0) | 0;
+        } else {
+          return 1;
         }
       };
       return fib(n) > 10;

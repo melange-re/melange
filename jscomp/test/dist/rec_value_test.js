@@ -58,10 +58,10 @@ xx.hd = 1;
 xx.tl = xx;
 
 function naive(n) {
-  if (n === 0 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 0 && n !== 1) {
     return (n + naive(n - 1 | 0) | 0) + naive(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 
@@ -122,18 +122,18 @@ const xs = [
 ];
 
 function fib2(n) {
-  if (n === 0 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 0 && n !== 1) {
     return fib2(n - 1 | 0) + fib2(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 
 function fib3(n) {
-  if (n === 0 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 0 && n !== 1) {
     return fib3(n - 1 | 0) + fib3(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 

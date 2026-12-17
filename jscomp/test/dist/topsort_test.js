@@ -485,7 +485,7 @@ function bal(l, v, r) {
     if (height(ll) >= height(lr)) {
       return create(ll, lv, create(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
       return create(create(ll, lv, lr.l), lr.v, create(lr.r, v, r));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -514,7 +514,7 @@ function bal(l, v, r) {
   if (height(rr) >= height(rl)) {
     return create(create(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
     return create(create(l, v, rl.l), rl.v, create(rl.r, rv, rr));
   }
   throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -737,7 +737,7 @@ function is_singleton(param) {
     return false;
   }
   let tmp = param.l;
-  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
     return false;
   }
   let tmp$1 = param.r;
@@ -753,7 +753,7 @@ function singleton_to_elt(param) {
     return;
   }
   let tmp = param.l;
-  if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
     return;
   }
   let tmp$1 = param.r;

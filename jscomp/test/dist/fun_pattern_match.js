@@ -19,7 +19,7 @@ function f3(param, param$1) {
   if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function") {
     lhs === /* Uninitialized */ 0;
   } else {
-    if (!/* tag */ (typeof rhs !== "object" && typeof rhs !== "function")) {
+    if (/* tag */ typeof rhs === "object" || typeof rhs === "function") {
       return Caml.caml_int_compare(lhs._0, rhs._0);
     }
     rhs === /* Uninitialized */ 0;
@@ -40,7 +40,7 @@ function f4(param, param$1) {
   if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function") {
     lhs === /* Uninitialized */ 0;
   } else {
-    if (!/* tag */ (typeof rhs !== "object" && typeof rhs !== "function")) {
+    if (/* tag */ typeof rhs === "object" || typeof rhs === "function") {
       return Caml.caml_int_compare(lhs._0, rhs._0);
     }
     rhs === /* Uninitialized */ 0;

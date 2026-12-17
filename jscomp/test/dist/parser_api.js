@@ -1471,7 +1471,7 @@ function ansi_of_color(param) {
 }
 
 function code_of_style(c) {
-  if (!/* tag */ (typeof c !== "object" && typeof c !== "function")) {
+  if (/* tag */ typeof c === "object" || typeof c === "function") {
     if (c.TAG === /* FG */ 0) {
       return "3" + ansi_of_color(c._0);
     } else {
@@ -14208,7 +14208,7 @@ function query(loc, str) {
 }
 
 function define_key_value(key, v) {
-  if (!(key.length !== 0 && Stdlib__Char.uppercase_ascii(Caml_string.get(key, 0)) === Caml_string.get(key, 0))) {
+  if (key.length === 0 || Stdlib__Char.uppercase_ascii(Caml_string.get(key, 0)) !== Caml_string.get(key, 0)) {
     return false;
   }
   let tmp;
@@ -16767,7 +16767,7 @@ function skip_phrase(lexbuf) {
   while (true) {
     try {
       const match = token$1(lexbuf);
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+      if (/* tag */ typeof match === "object" || typeof match === "function") {
         return skip_phrase(lexbuf);
       }
       switch (match) {
