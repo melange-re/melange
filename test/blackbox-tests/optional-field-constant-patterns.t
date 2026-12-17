@@ -11,9 +11,6 @@
   
   function test(param) {
     const match = param.x;
-    if (match === undefined) {
-      return 0;
-    }
     if (match !== 1) {
       return 0;
     }

@@ -172,6 +172,23 @@ let rec block_last_is_return_throw_or_continue (x : J.block) =
       | _ -> false)
   | _ :: rest -> block_last_is_return_throw_or_continue rest
 
+let redundant_option_check (outer : J.expression) (inner : J.expression) =
+  match (outer.expression_desc, inner.expression_desc) with
+  | ( Bin
+        {
+          op = NotEqEq;
+          expr1 = { expression_desc = Var (Id x); _ };
+          expr2 = { expression_desc = Undefined _; _ };
+        },
+      Bin
+        {
+          op = NotEqEq;
+          expr1 = { expression_desc = Var (Id y); _ };
+          expr2 = { expression_desc = Str _ | Number _ | Unicode _; _ };
+        } ) ->
+      Ident.same x y && not (Ident.is_js_or_global x)
+  | _ -> false
+
 (* TODO: it also make sense  to extract some common statements
      between those two branches, it does happen since in OCaml you
      have to write some duplicated code due to the types system restriction
@@ -227,6 +244,12 @@ let if_ ?comment ?declaration ?else_ (e : J.expression) (then_ : J.block) : t =
         | ( [ { statement_desc = Return ret_ifso; _ } ],
             [ { statement_desc = Return ret_ifnot; _ } ] ) ->
             return_stmt (E.econd e ret_ifso ret_ifnot)
+        | { statement_desc = If { pred; then_; else_ = [] }; _ } :: rest, _
+          when redundant_option_check e pred
+               && block_last_is_return_throw_or_continue ifnot
+               && Js_analyzer.eq_block ifnot then_ ->
+            (* The failed literal test already handles undefined. *)
+            aux ?comment pred ifnot rest
         | _, [ { statement_desc = Return _; _ } ] ->
             block
               ({

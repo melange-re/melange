@@ -20,6 +20,11 @@ Unreleased
   ([#2317](https://github.com/melange-re/melange/pull/2317),
   [#2318](https://github.com/melange-re/melange/pull/2318)).
 
+- compiler: remove redundant checks for `None` when matching option
+  fields against literals
+  ([#2064](https://github.com/melange-re/melange/pull/2064),
+  [#2065](https://github.com/melange-re/melange/pull/2065)).
+
 - compiler: replace stale function and parameter metadata during repeated collection
   ([#2042](https://github.com/melange-re/melange/pull/2042),
   [#2043](https://github.com/melange-re/melange/pull/2043)).
