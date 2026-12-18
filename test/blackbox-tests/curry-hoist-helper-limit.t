@@ -45,9 +45,13 @@ arguments and staged evaluation.
   const Curry = require("melange.js/curry.js");
   
   function eight(f, n) {
+    const callback_arity = f.length;
+    const f$1 = callback_arity === 8 ? Curry.direct8 : (
+        callback_arity === 1 ? Curry.stage1_8 : Curry._8
+      );
     let acc = 0;
     for (let i = 1, i_finish = n; i <= i_finish; ++i) {
-      acc = acc + Curry._8(f, i, 1, 2, 3, 4, 5, 6, 7) | 0;
+      acc = acc + f$1(f, i, 1, 2, 3, 4, 5, 6, 7) | 0;
     }
     return acc;
   }

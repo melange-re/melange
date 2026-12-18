@@ -42,25 +42,39 @@ must still run exactly once per check.
     const calls = {
       contents: 0
     };
-    const loop = function (f, _n, _acc) {
+    const loop = function (f, n, acc) {
+      if (n === 0) {
+        return acc;
+      }
+      const callback_arity = f.length;
+      const f$1 = callback_arity === 2 ? Curry.direct2 : (
+          callback_arity === 1 ? Curry.stage1_2 : Curry._2
+        );
+      let _n = n;
+      let _acc = acc;
       while (true) {
-        const acc = _acc;
-        const n = _n;
-        if (n === 0) {
-          return acc;
+        const acc$1 = _acc;
+        const n$1 = _n;
+        if (n$1 === 0) {
+          return acc$1;
         }
-        _acc = Curry._2(f, acc, n);
-        _n = n - 1 | 0;
+        _acc = f$1(f, acc$1, n$1);
+        _n = n$1 - 1 | 0;
         continue;
       };
     };
-    const checked = function (f, _acc) {
+    const checked = function (f, acc) {
+      const callback_arity = f.length;
+      const f$1 = callback_arity === 2 ? Curry.direct2 : (
+          callback_arity === 1 ? Curry.stage1_2 : Curry._2
+        );
+      let _acc = acc;
       while (true) {
-        const acc = _acc;
+        const acc$1 = _acc;
         if (state.stop) {
-          return acc;
+          return acc$1;
         }
-        _acc = Curry._2(f, acc, 1);
+        _acc = f$1(f, acc$1, 1);
         continue;
       };
     };
