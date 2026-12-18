@@ -293,10 +293,10 @@ let analyze_groups ~stable_params groups =
     visit_group group ~visit:(visit initial) ~bindings:(bindings initial);
     !plans
 
-let guard_entry ~rewrite adapters (lam : Lam.t) =
+let guard_entry ~rewrite ~params adapters (lam : Lam.t) =
   (* Return from a cheap empty case before selecting any dispatchers.
-     Duplicate only immutable values and strict comparisons. In particular,
-     never repeat a call, mutable read, or property access. A trivial return
+     Duplicate only immutable values and comparisons without coercions.
+     Never repeat a call, mutable read, or property access. A trivial return
      also bounds the extra code independently of the size of the function. *)
   let value (lam : Lam.t) =
     match lam with
@@ -313,7 +313,35 @@ let guard_entry ~rewrite adapters (lam : Lam.t) =
         value left && value right
     | _ -> false
   in
+  let guard_for (first : Lam.t) (last : Lam.t) direction result =
+    match (first, last) with
+    | (Lvar id, Lconst (Const_int _) | Lconst (Const_int _), Lvar id)
+      when List.exists params ~f:(Ident.same id)
+           && not (Ident.Map.mem id adapters) ->
+        (* A relational comparison on a foreign object can call valueOf.
+           Only repeat it for numeric bounds. *)
+        let prim primitive args =
+          Lam.prim ~primitive ~args ~loc:Location.none
+        in
+        let cmp =
+          match direction with Asttypes.Upto -> Lambda.Cgt | Downto -> Clt
+        in
+        let empty = prim (Pintcomp cmp) [ first; last ] in
+        let test = prim Psequand [ prim Pisint [ Lam.var id ]; empty ] in
+        let result = rewrite result in
+        fun body -> Lam.if_ test result body
+    | _ -> Fun.id
+  in
   match lam with
+  | Lfor (_, first, last, direction, _) ->
+      guard_for first last direction Lam.unit
+  | Lmutlet
+      ( acc,
+        init,
+        Lsequence (Lfor (_, first, last, direction, _), (Lvar id | Lmutvar id))
+      )
+    when Ident.same acc id && value init ->
+      guard_for first last direction init
   | Lifthenelse (test, first, _) when condition test && value first ->
       let test = rewrite test in
       let first = rewrite first in
@@ -419,7 +447,7 @@ let hoist_curry ~export_idents lam groups =
             in
             let rewrites = { rewrites with callbacks } in
             let guard =
-              guard_entry ~rewrite:(transform rewrites) adapters body
+              guard_entry ~rewrite:(transform rewrites) ~params adapters body
             in
             let body =
               match self_name with

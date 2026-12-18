@@ -45,6 +45,9 @@ arguments and staged evaluation.
   const Curry = require("melange.js/curry.js");
   
   function eight(f, n) {
+    if (typeof n === "number" && 1 > n) {
+      return 0;
+    }
     const callback_arity = f.length;
     const f$1 = callback_arity === 8 ? Curry.direct8 : (
         callback_arity === 1 ? Curry.stage1_8 : Curry._8
