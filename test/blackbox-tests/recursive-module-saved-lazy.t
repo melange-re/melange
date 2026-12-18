@@ -115,13 +115,13 @@ must cache the exception (-1), even after the module is initialized.
   42
   42
   1
-  42
+  -1
   42
   1
   $ node input.mjs
   42
   42
   1
-  42
+  -1
   42
   1
