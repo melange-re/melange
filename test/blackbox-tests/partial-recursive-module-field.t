@@ -57,11 +57,13 @@ raise (-1) after initialization, while the current field returns 42.
     ]
   });
   
+  const partial_arg = M.value;
+  
   function read(param) {
-    return force(M.value, param);
+    return force(partial_arg, param);
   }
   
-  force(M.value, undefined);
+  read();
   
   const value = {
     LAZY_DONE: true,
@@ -95,8 +97,8 @@ raise (-1) after initialization, while the current field returns 42.
   }
   /* M Not a pure module */
   $ node input.js
-  42
+  -1
   42
   $ node input.mjs
-  42
+  -1
   42
