@@ -42,9 +42,13 @@ order of calls.
   const Curry = require("melange.js/curry.js");
   
   function down(f, start, stop) {
+    const callback_arity = f.length;
+    const f$1 = callback_arity === 2 ? Curry.direct2 : (
+        callback_arity === 1 ? Curry.stage1_2 : Curry._2
+      );
     let acc = 0;
-    for (let i = Curry._2(f, 1, start), i_finish = Curry._2(f, 2, stop); i >= i_finish; --i) {
-      acc = Math.imul(10, acc) + Curry._2(f, 3, i) | 0;
+    for (let i = f$1(f, 1, start), i_finish = f$1(f, 2, stop); i >= i_finish; --i) {
+      acc = Math.imul(10, acc) + f$1(f, 3, i) | 0;
     }
     return acc;
   }

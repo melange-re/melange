@@ -39,23 +39,36 @@ Tail recursion also works when the callback is the only parameter.
   const Curry = require("melange.js/curry.js");
   
   function retry(f) {
+    const callback_arity = f.length;
+    const f$1 = callback_arity === 2 ? Curry.direct2 : (
+        callback_arity === 1 ? Curry.stage1_2 : Curry._2
+      );
     while (true) {
-      if (Curry._2(f, 0, 0)) {
+      if (f$1(f, 0, 0)) {
         return;
       }
       continue;
     };
   }
   
-  function repeat(f, _n, _acc) {
+  function repeat(f, n, acc) {
+    if (n === 0) {
+      return acc;
+    }
+    const callback_arity = f.length;
+    const f$1 = callback_arity === 2 ? Curry.direct2 : (
+        callback_arity === 1 ? Curry.stage1_2 : Curry._2
+      );
+    let _n = n;
+    let _acc = acc;
     while (true) {
-      const acc = _acc;
-      const n = _n;
-      if (n === 0) {
-        return acc;
+      const acc$1 = _acc;
+      const n$1 = _n;
+      if (n$1 === 0) {
+        return acc$1;
       }
-      _acc = Curry._2(f, acc, n & 1);
-      _n = n - 1 | 0;
+      _acc = f$1(f, acc$1, n$1 & 1);
+      _n = n$1 - 1 | 0;
       continue;
     };
   }

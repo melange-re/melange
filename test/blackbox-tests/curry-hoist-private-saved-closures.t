@@ -46,21 +46,30 @@ values. Invoking them again repeats only the deferred effects.
     contents: 0
   };
   
-  function gather(f, _n, _saved) {
+  function gather(f, n, saved) {
+    if (n === 0) {
+      return saved;
+    }
+    const callback_arity = f.length;
+    const f$1 = callback_arity === 2 ? Curry.direct2 : (
+        callback_arity === 1 ? Curry.stage1_2 : Curry._2
+      );
+    let _n = n;
+    let _saved = saved;
     while (true) {
-      const saved = _saved;
-      const n = _n;
-      if (n === 0) {
-        return saved;
+      const saved$1 = _saved;
+      const n$1 = _n;
+      if (n$1 === 0) {
+        return saved$1;
       }
-      const first = Curry._2(f, n, 0);
+      const first = f$1(f, n$1, 0);
       _saved = {
         hd: (function (param) {
-          return first + Curry._2(f, n, 1) | 0;
+          return first + f$1(f, n$1, 1) | 0;
         }),
-        tl: saved
+        tl: saved$1
       };
-      _n = n - 1 | 0;
+      _n = n$1 - 1 | 0;
       continue;
     };
   }

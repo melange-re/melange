@@ -40,15 +40,24 @@ Local direct and staged callbacks preserve their results and stage effects.
     contents: 0
   };
   
-  function fold(f, _acc, _param) {
+  function fold(f, acc, param) {
+    if (!param) {
+      return acc;
+    }
+    const callback_arity = f.length;
+    const f$1 = callback_arity === 2 ? Curry.direct2 : (
+        callback_arity === 1 ? Curry.stage1_2 : Curry._2
+      );
+    let _acc = acc;
+    let _param = param;
     while (true) {
-      const param = _param;
-      const acc = _acc;
-      if (!param) {
-        return acc;
+      const param$1 = _param;
+      const acc$1 = _acc;
+      if (!param$1) {
+        return acc$1;
       }
-      _param = param.tl;
-      _acc = Curry._2(f, acc, param.hd);
+      _param = param$1.tl;
+      _acc = f$1(f, acc$1, param$1.hd);
       continue;
     };
   }

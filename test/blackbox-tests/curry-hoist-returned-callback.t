@@ -36,17 +36,26 @@ the returned function.
     contents: 0
   };
   
-  function loop(f, _n, _acc) {
+  function loop(f, n, acc) {
+    if (n === 0) {
+      return acc;
+    }
+    const callback_arity = f.length;
+    const f$1 = callback_arity === 2 ? Curry.direct2 : (
+        callback_arity === 1 ? Curry.stage1_2 : Curry._2
+      );
+    let _n = n;
+    let _acc = acc;
     while (true) {
-      const acc = _acc;
-      const n = _n;
-      if (n === 0) {
-        return acc;
+      const acc$1 = _acc;
+      const n$1 = _n;
+      if (n$1 === 0) {
+        return acc$1;
       }
-      _acc = acc + (
-        Curry._2(f, n, n) ? 1 : 0
+      _acc = acc$1 + (
+        f$1(f, n$1, n$1) ? 1 : 0
       ) | 0;
-      _n = n - 1 | 0;
+      _n = n$1 - 1 | 0;
       continue;
     };
   }
