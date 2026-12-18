@@ -90,6 +90,6 @@ is initialized. A call to an uninitialized function reports -1.
   }
   /* M Not a pure module */
   $ node input.js
-  -1
+  30
   $ node input.mjs
-  -1
+  30

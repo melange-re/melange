@@ -38,14 +38,5 @@
   > EOF
 
   $ dune build @melange
-  $ node _build/default/out/x.js 2>&1 | grep -v Node | grep -vE '\s+at'
-  $TESTCASE_ROOT/_build/default/out/node_modules/melange.js/caml_module.js:9
-      throw new Caml_js_exceptions.MelangeError("Undefined_recursive_module", {
-      ^
-  
-  Error [MelangeError]: Undefined_recursive_module
-    MEL_EXN_ID: 'Undefined_recursive_module',
-    _1: [ 'x.ml', 20, 6 ],
-    [cause]: { MEL_EXN_ID: 'Undefined_recursive_module', _1: [ 'x.ml', 20, 6 ] }
-  }
-  
+  $ node _build/default/out/x.js
+  x
