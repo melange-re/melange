@@ -141,9 +141,15 @@ let analyze_groups ~stable_params groups =
         | Blocked -> ()
         | Unused ->
             let arity = List.length args in
+            let first_stages = Ident.Map.find id stable_params in
+            (* Use Lambda arities only to rule out unprofitable dispatch.
+               The actual helper is still selected from the JS length. *)
             use.usage <-
-              (if arity <= Js_runtime_modules.curry_max_arity then
-                 Called { arity; position }
+              (if
+                 arity <= Js_runtime_modules.curry_max_arity
+                 && (Int.Set.mem arity first_stages
+                    || Int.Set.mem 1 first_stages)
+               then Called { arity; position }
                else Blocked)
         | Called { arity; position = previous }
           when List.compare_length_with args ~len:arity = 0 -> (
@@ -232,7 +238,7 @@ let analyze_groups ~stable_params groups =
   and visit_function ~self_name ~recursive ({ params; body; _ } : Lam.lfunction)
       =
     let candidates =
-      List.filter params ~f:(fun param -> Ident.Set.mem param stable_params)
+      List.filter params ~f:(fun param -> Ident.Map.mem param stable_params)
     in
     let current =
       match (params, candidates) with
@@ -325,33 +331,38 @@ let hoist_curry ~export_idents lam groups =
        which can return [g] itself. Only accept bodies that keep a function
        wrapper through emission, so a foreign callback with mutable arity
        cannot acquire a cached direct-call path. *)
-    let rec fresh_callback (lam : Lam.t) =
-      match Lam.result_expression lam with
-      | Lfunction { body; params; _ } -> (
-          match Lam.result_expression body with
-          | Lfunction _ | Lconst _ -> true
-          | Lprim
-              {
-                primitive = Paddint | Psubint | Pmulint;
-                args = [ Lvar left; Lvar right ];
-                _;
-              } ->
-              List.exists params ~f:(Ident.same left)
-              && List.exists params ~f:(Ident.same right)
-          | _ -> false)
-      | Lifthenelse (_, first, second) ->
-          fresh_callback first && fresh_callback second
+    let fresh_wrapper params body =
+      match Lam.result_expression body with
+      | Lfunction _ | Lconst _ -> true
+      | Lprim
+          {
+            primitive = Paddint | Psubint | Pmulint;
+            args = [ Lvar left; Lvar right ];
+            _;
+          } ->
+          List.exists params ~f:(Ident.same left)
+          && List.exists params ~f:(Ident.same right)
       | _ -> false
+    in
+    let rec collect arities = function
+      | [] -> Some arities
+      | arg :: rest -> (
+          match Lam.result_expression arg with
+          | Lfunction { body; params; arity; _ } when fresh_wrapper params body
+            ->
+              collect (Int.Set.add arity arities) rest
+          | Lifthenelse (_, first, second) ->
+              collect arities (first :: second :: rest)
+          | _ -> None)
     in
     List.fold_left
       (Lam_param_arity.local_parameter_arguments ~export_idents lam)
-      ~init:Ident.Set.empty
-      ~f:(fun stable (param, Nonempty_list.(first :: rest)) ->
-        if fresh_callback first && List.for_all rest ~f:fresh_callback then
-          Ident.Set.add param stable
-        else stable)
+      ~init:Ident.Map.empty ~f:(fun stable (param, args) ->
+        match collect Int.Set.empty (Nonempty_list.to_list args) with
+        | Some data -> Ident.Map.add stable ~key:param ~data
+        | None -> stable)
   in
-  if Ident.Set.is_empty stable_params then groups
+  if Ident.Map.is_empty stable_params then groups
   else
     let analyze = analyze_groups ~stable_params groups in
     let curry_field kind =
