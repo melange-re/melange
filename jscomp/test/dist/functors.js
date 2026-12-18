@@ -39,8 +39,14 @@ function F1(X, Y) {
 }
 
 function F2(X, Y) {
+  const X$1 = {
+    foo: X.foo
+  };
+  const Y$1 = {
+    foo: Y.foo
+  };
   const sheep = function (x) {
-    return 1 + Curry._1(Y.foo, Curry._1(X.foo, x)) | 0;
+    return 1 + Curry._1(Y$1.foo, Curry._1(X$1.foo, x)) | 0;
   };
   return {
     sheep
@@ -49,8 +55,14 @@ function F2(X, Y) {
 
 const M = {
   F: (function (funarg, funarg$1) {
+    const Y = {
+      foo: funarg$1.foo
+    };
+    const X = {
+      foo: funarg.foo
+    };
     const sheep = function (x) {
-      return 1 + Curry._1(funarg$1.foo, Curry._1(funarg.foo, x)) | 0;
+      return 1 + Curry._1(Y.foo, Curry._1(X.foo, x)) | 0;
     };
     return {
       sheep

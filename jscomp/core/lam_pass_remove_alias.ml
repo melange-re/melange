@@ -64,6 +64,12 @@ let field_flatten_get (tbl : Lam_id_kind.t Ident.Hashtbl.t) ~f v i
   | ImmutableBlock arr -> (
       match arr.(i) with
       | NA | Function _ | ImmutableBlock _ -> f ()
+      | SimpleForm
+          (Lprim { primitive = Pfield (_, Fld_module _); args = [ Lvar _ ]; _ })
+        ->
+          (* A local recursive module may replace a field after it was copied
+             into this block. Read the saved value instead. *)
+          f ()
       | SimpleForm l -> l
       | exception _ -> f ())
   | Constant (Const_block (_, _, ls)) -> (

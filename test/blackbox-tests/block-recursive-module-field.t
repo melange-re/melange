@@ -44,9 +44,11 @@ Reading the tuple must return the saved lazy, which cached an exception
     ]
   });
   
+  const saved_0 = M.value;
+  
   function read(param) {
     try {
-      return CamlinternalLazy.force(M.value);
+      return CamlinternalLazy.force(saved_0);
     }
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
@@ -90,8 +92,8 @@ Reading the tuple must return the saved lazy, which cached an exception
   }
   /* M Not a pure module */
   $ node input.js
-  42
+  -1
   42
   $ node input.mjs
-  42
+  -1
   42
