@@ -85,12 +85,13 @@ let transform_under_supply n ap_info fn args =
         | Lprim
             {
               primitive = Pfield (_, Fld_module _);
-              args = [ (Lglobal_module _ | Lvar _) ];
+              args = [ Lglobal_module _ ];
               _;
             } ->
             (lam :: acc, bind)
         | _ ->
-            (* Even a pure allocation must happen once to preserve identity. *)
+            (* Capture local module fields before recursive initialization
+               replaces them. Even pure allocations must retain their identity. *)
             let v = Ident.create_local L.partial_arg in
             (Lam.var v :: acc, (v, lam) :: bind))
   in
