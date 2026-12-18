@@ -198,7 +198,6 @@ type t =
   | Pimport
   | Pjs_typeof
   | Pjs_function_length
-  | Pjs_curry of [ `Direct of int | `Stage1 of int | `Apply of int ]
   | Pcaml_obj_length
   | Pwrap_exn
     (* convert either JS exception or OCaml exception into OCaml format *)
@@ -210,6 +209,8 @@ type t =
   | Psome_not_nest
   | Pfield_computed (* Mostly used in object compilation *)
   | Psetfield_computed
+  (* Keep existing constructor tags stable in marshalled .cmj files. *)
+  | Pjs_curry of [ `Direct of int | `Stage1 of int | `Apply of int ]
 
 let eq_approx (lhs : t) (rhs : t) =
   match lhs with
