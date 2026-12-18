@@ -210,7 +210,7 @@ type t =
   | Pfield_computed (* Mostly used in object compilation *)
   | Psetfield_computed
   (* Keep existing constructor tags stable in marshalled .cmj files. *)
-  | Pjs_curry of [ `Direct of int | `Stage1 of int | `Apply of int ]
+  | Pjs_curry of [ `Direct of int | `Stage of int * int | `Apply of int ]
 
 let eq_approx (lhs : t) (rhs : t) =
   match lhs with

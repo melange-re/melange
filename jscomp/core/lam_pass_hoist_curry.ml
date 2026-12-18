@@ -117,6 +117,9 @@ let inside_loop positions =
     captured_recursive = Inside_loop;
   }
 
+(* Keep in sync with [max_first_arity] in runtime/gen/gen_curry.ml. *)
+let max_first_arity = 3
+
 let analyze_groups ~stable_params groups =
   let is_recursive = recursive_groups groups in
   let plans = ref Ident.Map.empty in
@@ -142,13 +145,13 @@ let analyze_groups ~stable_params groups =
         | Unused ->
             let arity = List.length args in
             let first_stages = Ident.Map.find id stable_params in
-            (* Use Lambda arities only to rule out unprofitable dispatch.
-               The actual helper is still selected from the JS length. *)
+            (* Every known first stage must have a fast path. Otherwise an
+               indirect call to Curry._N can make the common case slower. *)
             use.usage <-
               (if
                  arity <= Js_runtime_modules.curry_max_arity
-                 && (Int.Set.mem arity first_stages
-                    || Int.Set.mem 1 first_stages)
+                 && Int.Set.for_all first_stages ~f:(fun first ->
+                     first = arity || (first > 0 && first <= max_first_arity))
                then Called { arity; position }
                else Blocked)
         | Called { arity; position = previous }
@@ -509,20 +512,25 @@ let hoist_curry ~export_idents lam groups =
                           ]
                         ~loc:Location.none
                     in
-                    (* Shared helpers take the callback explicitly. Curried
-                       callbacks need no per-invocation adapter, and their
-                       first stage can skip its already-known arity check. *)
+                    (* Test only the observed first stages. Fall back to
+                       Curry._N if the emitted JS length differs. *)
+                    let dispatch =
+                      Int.Set.fold
+                        (Ident.Map.find param stable_params)
+                        ~init:(curry_field (`Apply arity))
+                        ~f:(fun first fallback ->
+                          let helper =
+                            if first = arity then `Direct arity
+                            else `Stage (first, arity)
+                          in
+                          Lam.if_ (has_arity first) (curry_field helper)
+                            fallback)
+                    in
                     Lam.let_ StrictOpt actual
                       (Lam.prim ~primitive:Pjs_function_length
                          ~args:[ Lam.var param ]
                          ~loc:Location.none)
-                      (Lam.let_ StrictOpt replacement
-                         (Lam.if_ (has_arity arity)
-                            (curry_field (`Direct arity))
-                            (Lam.if_ (has_arity 1)
-                               (curry_field (`Stage1 arity))
-                               (curry_field (`Apply arity))))
-                         body))
+                      (Lam.let_ StrictOpt replacement dispatch body))
             |> guard
       in
       Lam.function_ ~attr ~arity ~params ~body

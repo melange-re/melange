@@ -105,7 +105,7 @@ let first_stage_arities () =
   let params len = List.init ~len ~f:(fun _ -> Ident.create_local "x") in
   let fresh n =
     function_ (params n)
-      (if n = 4 then Lam.unit else function_ (params (4 - n)) Lam.unit)
+      (if n = 5 then Lam.unit else function_ (params (5 - n)) Lam.unit)
   in
   let check arity first second expected =
     let loop = Ident.create_local "loop" in
@@ -125,8 +125,11 @@ let first_stage_arities () =
     in
     Alcotest.(check int) "dispatchers" expected (count_dispatchers output)
   in
-  check 4 2 3 0;
+  check 4 2 3 1;
+  check 2 1 3 1;
   check 2 3 4 0;
+  check 2 1 4 0;
+  check 5 4 5 0;
   check 4 2 1 1;
   check 4 4 3 1
 

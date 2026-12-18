@@ -49,7 +49,7 @@ named Curry.
       return acc;
     }
     const callback_arity = f.length;
-    const f$1 = callback_arity === 2 ? Curry.direct2 : (
+    const f$1 = callback_arity === 3 ? Curry.stage3_2 : (
         callback_arity === 1 ? Curry.stage1_2 : Curry._2
       );
     let _n = n;

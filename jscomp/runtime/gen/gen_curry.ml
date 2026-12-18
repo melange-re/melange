@@ -57,25 +57,21 @@ let rec app f args =
 
 |}
 
-let generate_case ?arity ~args_number args_array args =
-  match arity with
-  | None ->
-      Printf.sprintf " _ -> Obj.magic (app o [|%s|])"
-        (String.concat ~sep:";" args)
-  | Some arity ->
-      Printf.sprintf " %d -> %s" arity
-        (if arity >= args_number then
-           Printf.sprintf "apply%d (Obj.magic o) %s" arity
-             (String.concat ~sep:" " args)
-         else
-           Printf.sprintf "app (apply%d (Obj.magic o) %s) [|%s|]" arity
-             (String.concat ~sep:" "
-                (Array.to_list (Array.sub args_array ~pos:0 ~len:arity)))
-             (String.concat ~sep:";"
-                (Array.to_list
-                   (Array.sub args_array ~pos:arity ~len:(args_number - arity)))))
+let generate_application ~arity args =
+  let supplied = Array.length args in
+  let slice pos len = Array.to_list (Array.sub args ~pos ~len) in
+  let call =
+    Printf.sprintf "apply%d (Obj.magic o) %s" arity
+      (String.concat ~sep:" " (slice 0 (min arity supplied)))
+  in
+  if arity >= supplied then call
+  else
+    Printf.sprintf "app (%s) [|%s|]" call
+      (String.concat ~sep:";" (slice arity (supplied - arity)))
 
+let arguments n = Array.init n ~f:(fun i -> Printf.sprintf "a%d" i)
 let number = 8
+let max_first_arity = 3
 
 let generate_apply arity =
   let vars = List.init ~len:(arity + 1) ~f:(fun i -> Printf.sprintf "'a%d" i) in
@@ -89,9 +85,7 @@ let generate_apply arity =
     ty arity
 
 let generate_fun args_number =
-  let args_array =
-    Array.init args_number ~f:(fun i -> Printf.sprintf "a%d" i)
-  in
+  let args_array = arguments args_number in
   let args = Array.to_list args_array in
   let args_string = String.concat ~sep:" " args in
 
@@ -116,9 +110,14 @@ let __%d o =
 |}
     args_number args_string
     (String.concat ~sep:"\n  |"
-       (List.init ~len:(number - 1) ~f:(fun arity ->
-            generate_case ~arity:(arity + 1) ~args_number args_array args)
-       @ [ generate_case ~args_number args_array args ]))
+       (List.init ~len:(number - 1) ~f:(fun i ->
+            let arity = i + 1 in
+            Printf.sprintf " %d -> %s" arity
+              (generate_application ~arity args_array))
+       @ [
+           Printf.sprintf " _ -> Obj.magic (app o [|%s|])"
+             (String.concat ~sep:";" args);
+         ]))
     args_number args_string args_number args_number args_string args_number
     args_string args_number args_number args_string args_number args_string
 
@@ -128,18 +127,19 @@ let () =
        (List.init ~len:number ~f:(fun i -> generate_apply (i + 1))))
     (String.concat ~sep:"\n"
        (List.init ~len:number ~f:(fun i -> generate_fun (i + 1))));
-  (* Shared dispatchers for callbacks whose first-stage arity is stable.
-     Pass the callback explicitly so no adapter closure is allocated.
-     [app] preserves dynamic dispatch and the receiver of returned stages. *)
-  for arity = 2 to number do
-    let args = List.init ~len:arity ~f:(fun i -> "a" ^ Int.to_string i) in
-    let args_string = String.concat ~sep:" " args in
-    Printf.printf
-      "\n\
-       let direct%d o %s = apply%d o %s\n\n\
-       let stage1_%d o %s = app (apply1 (Obj.magic o) a0) [|%s|]\n"
-      arity args_string arity args_string arity args_string
-      (String.concat ~sep:";" (List.tl args))
+  (* [stageK_N] passes N arguments to a callback of first arity K. Reuse
+     the corresponding [_N] case, including partial application for K > N
+     and dynamic dispatch on the returned function for K < N. *)
+  for supplied = 2 to number do
+    let args = arguments supplied in
+    let params = String.concat ~sep:" " (Array.to_list args) in
+    Printf.printf "\nlet direct%d o %s = apply%d o %s\n" supplied params
+      supplied params;
+    for arity = 1 to max_first_arity do
+      if arity <> supplied then
+        Printf.printf "\nlet stage%d_%d o %s = %s\n" arity supplied params
+          (generate_application ~arity args)
+    done
   done
 
 (* local variables: *)

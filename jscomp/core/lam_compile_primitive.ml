@@ -83,7 +83,7 @@ let translate loc (cxt : Lam_compile_context.t) (prim : Lam_primitive.t)
       E.runtime_var_dot Js_runtime_modules.curry
         (match kind with
         | `Direct arity -> "direct" ^ Int.to_string arity
-        | `Stage1 arity -> "stage1_" ^ Int.to_string arity
+        | `Stage (first, supplied) -> Printf.sprintf "stage%d_%d" first supplied
         | `Apply arity -> "_" ^ Int.to_string arity)
   | Pcaml_obj_length -> E.obj_length (List.hd args)
   | Pis_null -> E.is_null (List.hd args)
