@@ -46,14 +46,7 @@ let nested_helpers ~recursive ~known count =
   in
   nest count
 
-let measure ~recursive ~known count =
-  let input = nested_helpers ~recursive ~known count in
-  let groups = [ Lam_group.Nop input ] in
-  let before = Gc.allocated_bytes () in
-  let output =
-    Lam_pass_hoist_curry.hoist_curry ~export_idents:Ident.Set.empty input groups
-  in
-  let allocated = Gc.allocated_bytes () -. before in
+let count_dispatchers output =
   let dispatchers = ref 0 in
   let rec visit (lam : Lam.t) =
     (match lam with
@@ -64,10 +57,20 @@ let measure ~recursive ~known count =
   List.iter output ~f:(function
     | Lam_group.Nop lam | Single (_, _, lam) -> visit lam
     | Recursive bindings -> List.iter bindings ~f:(fun (_, lam) -> visit lam));
+  !dispatchers
+
+let measure ~recursive ~known count =
+  let input = nested_helpers ~recursive ~known count in
+  let groups = [ Lam_group.Nop input ] in
+  let before = Gc.allocated_bytes () in
+  let output =
+    Lam_pass_hoist_curry.hoist_curry ~export_idents:Ident.Set.empty input groups
+  in
+  let allocated = Gc.allocated_bytes () -. before in
   Alcotest.(check int)
     "all eligible helpers are normalized"
     (if known then 0 else count)
-    !dispatchers;
+    (count_dispatchers output);
   ignore (Sys.opaque_identity output);
   allocated
 
@@ -98,8 +101,38 @@ let preserve_unrelated_groups () =
         "reuse unrelated definitions" true (unchanged == other)
   | _ -> Alcotest.fail "unexpected groups"
 
+let first_stage_arities () =
+  let params len = List.init ~len ~f:(fun _ -> Ident.create_local "x") in
+  let fresh n =
+    function_ (params n)
+      (if n = 4 then Lam.unit else function_ (params (4 - n)) Lam.unit)
+  in
+  let check arity first second expected =
+    let loop = Ident.create_local "loop" in
+    let f = Ident.create_local "f" in
+    let cond = Ident.create_local "cond" in
+    let args = List.init ~len:arity ~f:(fun _ -> Lam.unit) in
+    let body = Lam.while_ (Lam.var cond) (apply ~status:App_na f args) in
+    let call arg = apply loop [ arg; Lam.unit ] in
+    let input =
+      Lam.let_ Strict loop
+        (function_ [ f; cond ] body)
+        (Lam.seq (call (fresh first)) (call (fresh second)))
+    in
+    let output =
+      Lam_pass_hoist_curry.hoist_curry ~export_idents:Ident.Set.empty input
+        [ Lam_group.Nop input ]
+    in
+    Alcotest.(check int) "dispatchers" expected (count_dispatchers output)
+  in
+  check 4 2 3 0;
+  check 2 3 4 0;
+  check 4 2 1 1;
+  check 4 4 3 1
+
 let suite =
   [
+    ("first-stage arities", `Quick, first_stage_arities);
     ("unrelated definitions", `Quick, preserve_unrelated_groups);
     ("nested helpers", `Quick, allocations ~recursive:false ~known:false);
     ( "nested recursive workers",
