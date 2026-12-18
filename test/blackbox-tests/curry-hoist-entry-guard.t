@@ -1,5 +1,5 @@
-An empty loop skips its callback. A property read in the loop condition
-must still run exactly once per check.
+An empty loop skips its callback. A property read or JavaScript coercion
+in the loop condition must still run exactly once per check.
 
   $ . ./setup.sh
   $ cat > dune-project <<'EOF'
@@ -17,7 +17,7 @@ must still run exactly once per check.
   > EOF
   $ cat > input.ml <<'EOF'
   > external stop : < stop : bool > Js.t -> bool = "stop" [@@mel.get]
-  > let run state =
+  > let run state bound =
   >   let calls = ref 0 in
   >   let rec loop f n acc =
   >     if n = 0 then acc else loop f (n - 1) (f acc n)
@@ -25,10 +25,15 @@ must still run exactly once per check.
   >   let rec checked f acc =
   >     if stop state then acc else checked f (f acc 1)
   >   in
+  >   let down f last =
+  >     for i = 1 downto last do calls := f !calls i done
+  >   in
   >   let empty = loop (fun a b -> a + b) 0 7 in
   >   let nonempty = loop (fun a -> incr calls; fun b -> a + b) 2 7 in
   >   let direct = checked (fun a b -> a + b) 0 in
   >   let staged = checked (fun a -> incr calls; fun b -> a + b) 0 in
+  >   down (fun a -> incr calls; fun b -> a - b) 2;
+  >   down (fun a b -> a + b) bound;
   >   [|empty; nonempty; direct; staged; !calls|]
   > EOF
   $ dune build @melange
@@ -38,7 +43,7 @@ must still run exactly once per check.
   
   const Curry = require("melange.js/curry.js");
   
-  function run(state) {
+  function run(state, bound) {
     const calls = {
       contents: 0
     };
@@ -78,6 +83,18 @@ must still run exactly once per check.
         continue;
       };
     };
+    const down = function (f, last) {
+      if (typeof last === "number" && 1 < last) {
+        return;
+      }
+      const callback_arity = f.length;
+      const f$1 = callback_arity === 2 ? Curry.direct2 : (
+          callback_arity === 1 ? Curry.stage1_2 : Curry._2
+        );
+      for (let i = 1, i_finish = last; i >= i_finish; --i) {
+        calls.contents = f$1(f, calls.contents, i);
+      }
+    };
     const empty = loop((function (a, b) {
       return a + b | 0;
     }), 0, 7);
@@ -96,6 +113,15 @@ must still run exactly once per check.
         return a + b | 0;
       };
     }), 0);
+    down((function (a) {
+      calls.contents = calls.contents + 1 | 0;
+      return function (b) {
+        return a - b | 0;
+      };
+    }), 2);
+    down((function (a, b) {
+      return a + b | 0;
+    }), bound);
     return [
       empty,
       nonempty,
@@ -112,10 +138,12 @@ must still run exactly once per check.
   $ cat > check.mjs <<'EOF'
   > const { run } = await import(process.argv[2]);
   > let reads = 0;
-  > const result = run({ get stop() { return ++reads % 3 === 0; } });
-  > console.log(JSON.stringify(result), reads);
+  > let coercions = 0;
+  > const bound = { valueOf() { return ++coercions; } };
+  > const result = run({ get stop() { return ++reads % 3 === 0; } }, bound);
+  > console.log(JSON.stringify(result), reads, coercions);
   > EOF
   $ node check.mjs ./_build/default/out/input.js
-  [7,10,2,2,4] 6
+  [7,10,2,2,5] 6 2
   $ node check.mjs ./_build/default/out/input.mjs
-  [7,10,2,2,4] 6
+  [7,10,2,2,5] 6 2
