@@ -3,7 +3,9 @@
 
 
 function Make(M) {
-  return M;
+  return {
+    $$return: M.$$return
+  };
 }
 
 module.exports = {

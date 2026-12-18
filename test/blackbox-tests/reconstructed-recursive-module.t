@@ -58,7 +58,9 @@ exception (-1), even after the original field changes to lazy 42.
     ]
   });
   
-  const partial_arg = M;
+  const partial_arg = {
+    value: M.value
+  };
   
   function read(param) {
     return reader(partial_arg, param);
@@ -98,8 +100,8 @@ exception (-1), even after the original field changes to lazy 42.
   }
   /* M Not a pure module */
   $ node input.js
-  42
+  -1
   42
   $ node input.mjs
-  42
+  -1
   42
