@@ -175,7 +175,7 @@ type t =
   | Psome_not_nest
   | Pfield_computed (* Mostly used in object compilation *)
   | Psetfield_computed
-  | Pjs_curry of [ `Direct of int | `Stage1 of int | `Apply of int ]
+  | Pjs_curry of [ `Direct of int | `Stage of int * int | `Apply of int ]
       (** A built-in runtime dispatch function, independent of user modules. *)
 
 val eq_approx : t -> t -> bool

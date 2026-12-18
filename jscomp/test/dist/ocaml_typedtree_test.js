@@ -5045,9 +5045,7 @@ function subset$1(_s1, _s2) {
 
 function fold$2(f, s, accu) {
   const callback_arity = f.length;
-  const f$1 = callback_arity === 2 ? Curry.direct2 : (
-      callback_arity === 1 ? Curry.stage1_2 : Curry._2
-    );
+  const f$1 = callback_arity === 1 ? Curry.stage1_2 : Curry._2;
   const fold$3 = function (_s, _accu) {
     while (true) {
       const accu = _accu;
@@ -51316,9 +51314,7 @@ function collect_arg_paths(mty) {
   let s = paths.contents;
   let accu = /* Empty */ 0;
   const callback_arity = f.length;
-  const f$1 = callback_arity === 2 ? Curry.direct2 : (
-      callback_arity === 1 ? Curry.stage1_2 : Curry._2
-    );
+  const f$1 = callback_arity === 1 ? Curry.stage1_2 : Curry._2;
   const fold = function (_s, _accu) {
     while (true) {
       const accu = _accu;

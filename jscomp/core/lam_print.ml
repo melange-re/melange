@@ -69,7 +69,8 @@ let primitive ppf (prim : Lam_primitive.t) =
       if setter then fprintf ppf "##%s#=" name else fprintf ppf "##%s" name
   | Pjs_function_length -> fprintf ppf "#function_length"
   | Pjs_curry (`Direct arity) -> fprintf ppf "#curry_direct%i" arity
-  | Pjs_curry (`Stage1 arity) -> fprintf ppf "#curry_stage1_%i" arity
+  | Pjs_curry (`Stage (first, supplied)) ->
+      fprintf ppf "#curry_stage%i_%i" first supplied
   | Pjs_curry (`Apply arity) -> fprintf ppf "#curry_%i" arity
   | Pvoid_run -> fprintf ppf "#run"
   | Pfull_apply -> fprintf ppf "#full_apply"
