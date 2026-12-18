@@ -9,7 +9,9 @@ function getcompare(x) {
 }
 
 function Make(M) {
-  return M;
+  return {
+    compare: M.compare
+  };
 }
 
 const Comparable = {

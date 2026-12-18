@@ -4637,7 +4637,9 @@ const Types_Variance = {
   get_lower
 };
 
-const funarg = Types_TypeOps;
+const funarg = {
+  compare: Types_TypeOps.compare
+};
 
 function height$2(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
@@ -5087,7 +5089,9 @@ function elements_aux$1(_accu, _param) {
   };
 }
 
-const funarg$1 = Types_TypeOps;
+const funarg$1 = {
+  compare: Types_TypeOps.compare
+};
 
 function height$3(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
