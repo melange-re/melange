@@ -48,17 +48,18 @@ type positions = {
 }
 
 type worker = { name : Ident.t; keep : bool list }
+type plan = Ident.t option * (int * Ident.t) Ident.Map.t
 
 type rewrites = {
+  plans : plan Ident.Map.t;
   callbacks : Ident.t Ident.Map.t;
   workers : worker Ident.Map.t;
   renames : Ident.t Ident.Map.t;
 }
 
-let iter_groups groups ~visit ~bindings =
-  List.iter groups ~f:(function
-    | Lam_group.Single (_, _, lam) | Nop lam -> visit lam
-    | Recursive defs -> bindings defs)
+let visit_group ~visit ~bindings = function
+  | Lam_group.Single (_, _, lam) | Nop lam -> visit lam
+  | Recursive defs -> bindings defs
 
 (* Determine recursive groups in one walk. A group's names are active only
    while visiting its definitions, including nested closures, not its body. *)
@@ -87,7 +88,7 @@ let recursive_groups groups =
     List.iter defs ~f:(fun (_, lam) -> visit lam);
     List.iter defs ~f:(fun (id, _) -> Ident.Hashtbl.remove active id)
   in
-  iter_groups groups ~visit ~bindings;
+  List.iter groups ~f:(visit_group ~visit ~bindings);
   fun defs ->
     match defs with
     | [] -> false
@@ -116,9 +117,9 @@ let inside_loop positions =
     captured_recursive = Inside_loop;
   }
 
-let analyze ~stable_params groups =
+let analyze_groups ~stable_params groups =
   let is_recursive = recursive_groups groups in
-  let functions = Ident.Hashtbl.create 17 in
+  let plans = ref Ident.Map.empty in
   let parameters = Ident.Hashtbl.create 17 in
   let active_self = Ident.Hashtbl.create 17 in
   let block id =
@@ -237,7 +238,6 @@ let analyze ~stable_params groups =
       match (params, candidates) with
       | key :: _, _ :: _ ->
           let info = { key; params; self_name; unsupported_self_use = false } in
-          Ident.Hashtbl.add functions ~key ~data:info;
           List.iter candidates ~f:(fun param ->
               Ident.Hashtbl.add parameters ~key:param
                 ~data:{ owner = info; usage = Unused });
@@ -259,7 +259,20 @@ let analyze ~stable_params groups =
         captured_recursive = Tail_inside_loop;
       }
       body;
-    Option.iter self_name ~f:(Ident.Hashtbl.remove active_self)
+    Option.iter self_name ~f:(Ident.Hashtbl.remove active_self);
+    (* All uses of a parameter, including captures, are inside its body. *)
+    match current with
+    | None | Some { unsupported_self_use = true; _ } -> ()
+    | Some info ->
+        let adapters =
+          List.fold_right candidates ~init:Ident.Map.empty ~f:(fun param acc ->
+              match (Ident.Hashtbl.find parameters param).usage with
+              | Called { arity; position = Inside_loop } ->
+                  Ident.Map.add acc ~key:param ~data:(arity, Ident.rename param)
+              | Unused | Blocked | Called _ -> acc)
+        in
+        if not (Ident.Map.is_empty adapters) then
+          plans := Ident.Map.add !plans ~key:info.key ~data:(self_name, adapters)
   in
   let initial =
     {
@@ -269,37 +282,10 @@ let analyze ~stable_params groups =
       captured_recursive = Tail_inside_loop;
     }
   in
-  iter_groups groups ~visit:(visit initial) ~bindings:(bindings initial);
-  let has_normalization =
-    Ident.Hashtbl.fold parameters ~init:false
-      ~f:(fun ~key:_ ~data:{ owner; usage } found ->
-        found
-        || (not owner.unsupported_self_use)
-           &&
-           match usage with
-           | Called { position = Inside_loop; _ } -> true
-           | Unused | Blocked | Called _ -> false)
-  in
-  let normalization_plan params =
-    match params with
-    | [] -> None
-    | first :: _ -> (
-        match Ident.Hashtbl.find_opt functions first with
-        | None | Some { unsupported_self_use = true; _ } -> None
-        | Some info ->
-            let adapters =
-              List.fold_right params ~init:Ident.Map.empty ~f:(fun param acc ->
-                  match Ident.Hashtbl.find_opt parameters param with
-                  | Some { usage = Called { arity; position = Inside_loop }; _ }
-                    ->
-                      Ident.Map.add acc ~key:param
-                        ~data:(arity, Ident.rename param)
-                  | _ -> acc)
-            in
-            if Ident.Map.is_empty adapters then None
-            else Some (info.self_name, adapters))
-  in
-  (has_normalization, normalization_plan)
+  fun group ->
+    plans := Ident.Map.empty;
+    visit_group group ~visit:(visit initial) ~bindings:(bindings initial);
+    !plans
 
 let guard_entry ~rewrite adapters (lam : Lam.t) =
   (* Return from a cheap empty case before selecting any dispatchers.
@@ -367,7 +353,7 @@ let hoist_curry ~export_idents lam groups =
   in
   if Ident.Set.is_empty stable_params then groups
   else
-    let has_normalization, normalization_plan = analyze ~stable_params groups in
+    let analyze = analyze_groups ~stable_params groups in
     let curry_field kind =
       Lam.prim ~primitive:(Pjs_curry kind) ~args:[] ~loc:Location.none
     in
@@ -406,8 +392,13 @@ let hoist_curry ~export_idents lam groups =
       | _ -> Lam.inner_map lam (transform rewrites)
     and transform_function rewrites
         ({ params; body; attr; arity } : Lam.lfunction) =
+      let plan =
+        match params with
+        | [] -> None
+        | key :: _ -> Ident.Map.find_opt key rewrites.plans
+      in
       let body =
-        match normalization_plan params with
+        match plan with
         | None -> transform rewrites body
         | Some (self_name, adapters) ->
             let callbacks =
@@ -442,7 +433,7 @@ let hoist_curry ~export_idents lam groups =
                   let worker_body =
                     transform
                       {
-                        callbacks;
+                        rewrites with
                         renames;
                         workers =
                           Ident.Map.add rewrites.workers ~key:name
@@ -497,24 +488,23 @@ let hoist_curry ~export_idents lam groups =
       in
       Lam.function_ ~attr ~arity ~params ~body
     in
-    let rewrites =
-      {
-        callbacks = Ident.Map.empty;
-        workers = Ident.Map.empty;
-        renames = Ident.Map.empty;
-      }
-    in
-    let transform lam =
-      transform rewrites lam |> Lam_pass_lets_dce.simplify_lets
-      |> Lam_pass_exits.simplify_exits
-    in
-    (* No dispatchers means no changed Lambda to copy or simplify again. *)
-    if not has_normalization then groups
-    else
-      List.map groups ~f:(function
-        | Lam_group.Single (kind, id, lam) ->
-            Lam_group.Single (kind, id, transform lam)
-        | Recursive bindings ->
-            Recursive
-              (List.map bindings ~f:(fun (id, lam) -> (id, transform lam)))
-        | Nop lam -> Nop (transform lam))
+    List.map groups ~f:(fun group ->
+        let plans = analyze group in
+        if Ident.Map.is_empty plans then group
+        else
+          let transform =
+            transform
+              {
+                plans;
+                callbacks = Ident.Map.empty;
+                workers = Ident.Map.empty;
+                renames = Ident.Map.empty;
+              }
+          in
+          match group with
+          | Lam_group.Single (kind, id, lam) ->
+              Lam_group.Single (kind, id, transform lam)
+          | Recursive bindings ->
+              Recursive
+                (List.map bindings ~f:(fun (id, lam) -> (id, transform lam)))
+          | Nop lam -> Nop (transform lam))

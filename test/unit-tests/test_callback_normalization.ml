@@ -81,8 +81,26 @@ let allocations ~recursive ~known () =
     Alcotest.failf "quadrupling callback nesting allocated %.0f -> %.0f bytes"
       small large
 
+let preserve_unrelated_groups () =
+  let helper = nested_helpers ~recursive:true ~known:false 1 in
+  let id = Ident.create_local "unrelated" in
+  let param = Ident.create_local "x" in
+  let other =
+    Lam_group.Single (Strict, id, function_ [ param ] (Lam.var param))
+  in
+  let groups = [ Lam_group.Nop helper; other ] in
+  match
+    Lam_pass_hoist_curry.hoist_curry ~export_idents:Ident.Set.empty helper
+      groups
+  with
+  | [ _; unchanged ] ->
+      Alcotest.(check bool)
+        "reuse unrelated definitions" true (unchanged == other)
+  | _ -> Alcotest.fail "unexpected groups"
+
 let suite =
   [
+    ("unrelated definitions", `Quick, preserve_unrelated_groups);
     ("nested helpers", `Quick, allocations ~recursive:false ~known:false);
     ( "nested recursive workers",
       `Quick,
