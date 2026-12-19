@@ -98,7 +98,7 @@ must cache the exception (-1), even after the module is initialized.
       callback,
       read
     });
-    console.log(Curry._1(M.read, undefined));
+    console.log(M.read());
     console.log(Curry._1(CamlinternalLazy.force(M.callback), 10));
     console.log(calls.contents);
   }
