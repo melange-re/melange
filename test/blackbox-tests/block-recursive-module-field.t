@@ -23,7 +23,6 @@ Reading the tuple must return the saved lazy, which cached an exception
   const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
   const Caml_module = require("melange.js/caml_module.js");
   const CamlinternalLazy = require("melange/camlinternalLazy.js");
-  const Curry = require("melange.js/curry.js");
   const Stdlib = require("melange/stdlib.js");
   
   const M = Caml_module.init_mod([
@@ -83,7 +82,7 @@ Reading the tuple must return the saved lazy, which cached an exception
     value
   });
   
-  console.log(Curry._1(M.read, undefined));
+  console.log(M.read());
   
   console.log(CamlinternalLazy.force(M.value));
   

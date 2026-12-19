@@ -29,6 +29,28 @@ open Import
 (* let meaningless_names  = ["*opt*"; "param";] *)
 
 let values_of_export =
+  (* Keep shape information local. Older .cmj readers expect ordinary
+     integer comments inside the constants passed to [Pinit_mod]. *)
+  let rec export_constant (c : Lam.Constant.t) : Lam.Constant.t =
+    match c with
+    | Const_int { i; comment = Pt_recursive_module_shape shape } ->
+        let name =
+          match shape with
+          | Function -> "Function"
+          | Lazy -> "Lazy"
+          | Class -> "Class"
+        in
+        Const_int { i; comment = Some name }
+    | Const_block (tag, info, fields) ->
+        Const_block (tag, info, List.map ~f:export_constant fields)
+    | Const_some value -> Const_some (export_constant value)
+    | _ -> c
+  in
+  let rec for_cmj (lam : Lam.t) =
+    match lam with
+    | Lconst c -> Lam.const (export_constant c)
+    | _ -> Lam.inner_map lam for_cmj
+  in
   let param_map = function
     | Lam.Lfunction { params; body; _ } ->
         let _is_closed, param_map =
@@ -192,7 +214,7 @@ let values_of_export =
                         if
                           Lam_closure.is_closed
                             lambda (* TODO: seriealize more*)
-                        then Some (lambda, param_map lambda)
+                        then Some (for_cmj lambda, param_map lambda)
                         else None
                     | _ ->
                         let lam_size = Lam_analysis.size lambda in
@@ -210,7 +232,7 @@ let values_of_export =
                           Log.warn ~loc:(Loc.of_pos __POS__)
                             (Pp.textf "%s recorded for inlining @."
                                (Ident.name x));
-                          Some (lambda, param_map lambda))
+                          Some (for_cmj lambda, param_map lambda))
                         else None))
         in
         let call_summary =
