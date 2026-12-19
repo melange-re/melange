@@ -56,7 +56,7 @@ A callback that is also used as a value, or called with different numbers of arg
     let total = 0;
     for (let i = 1, i_finish = n; i <= i_finish; ++i) {
       const partial = Curry._1(f, i);
-      total = (total + Curry._1(partial, 1) | 0) + Curry._2(f, i, 2) | 0;
+      total = (total + partial(1) | 0) + Curry._2(f, i, 2) | 0;
     }
     return total;
   }
