@@ -67,7 +67,7 @@ function filter(f, a) {
       return reverse_of_list(acc);
     }
     const v = a[i];
-    if (Curry._1(f, v)) {
+    if (f(v)) {
       _i = i + 1 | 0;
       _acc = {
         hd: v,
@@ -91,7 +91,7 @@ function filter_map(f, a) {
       return reverse_of_list(acc);
     }
     const v = a[i];
-    const v$1 = Curry._1(f, v);
+    const v$1 = f(v);
     if (v$1 !== undefined) {
       _i = i + 1 | 0;
       _acc = {
@@ -138,7 +138,7 @@ function tolist_aux(a, f, _i, _res) {
       return res;
     }
     const v = a[i];
-    const v$1 = Curry._1(f, v);
+    const v$1 = f(v);
     _res = v$1 !== undefined ? ({
         hd: Caml_option.valFromOption(v$1),
         tl: res
@@ -249,7 +249,7 @@ function exists(p, a) {
     if (i === n) {
       return false;
     }
-    if (Curry._1(p, a[i])) {
+    if (p(a[i])) {
       return true;
     }
     _i = i + 1 | 0;

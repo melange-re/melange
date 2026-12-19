@@ -4004,7 +4004,7 @@ Mt.from_suites("Stdlib_56_test", {
                                           Curry._2(sort, (function (x, y) {
                                             if (!changed.contents) {
                                               changed.contents = true;
-                                              Curry._1(change_length, a);
+                                              change_length(a);
                                             }
                                             return Caml.caml_int_compare(x, y);
                                           }), a);

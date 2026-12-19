@@ -252,7 +252,7 @@ function apply_until(f, _param) {
     if (!param) {
       return;
     }
-    const x = Curry._1(f, param.hd);
+    const x = f(param.hd);
     if (x !== undefined) {
       return x;
     }
@@ -2066,7 +2066,7 @@ function scope(scope$1, f) {
   const sub_scope = {
     items: /* [] */ 0
   };
-  Curry._1(f, sub_scope);
+  f(sub_scope);
   scope$1.items = {
     hd: {
       TAG: /* Scope */ 1,
@@ -4113,7 +4113,7 @@ function string_of_option(f, x) {
   if (x === undefined) {
     return "None";
   }
-  const apply_arg = Curry._1(f, Caml_option.valFromOption(x));
+  const apply_arg = f(Caml_option.valFromOption(x));
   return Curry._1(Stdlib__Printf.sprintf({
     TAG: /* Format */ 0,
     _0: {

@@ -193,7 +193,7 @@ function iter_interval(f, _l, _param) {
     const start = param[0];
     const match = CamlinternalLazy.force(l);
     if (start <= 0) {
-      Curry._1(f, match._0);
+      f(match._0);
     }
     _param = [
       start - 1 | 0,

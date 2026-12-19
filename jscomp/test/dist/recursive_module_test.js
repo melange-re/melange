@@ -76,7 +76,7 @@ const Fact = {
   fact: fact$1
 };
 
-eq("File \"jscomp/test/recursive_module_test.ml\", line 30, characters 5-12", 120, Curry._1(fact$1, 5));
+eq("File \"jscomp/test/recursive_module_test.ml\", line 30, characters 5-12", 120, fact$1(5));
 
 add([
   "File \"jscomp/test/recursive_module_test.ml\", line 34, characters 7-14",
