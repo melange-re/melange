@@ -2,7 +2,6 @@
 'use strict';
 
 const Caml_array = require("melange.js/caml_array.js");
-const Caml_splice_call = require("melange.js/caml_splice_call.js");
 const Mt = require("./mt.js");
 
 const suites = {
@@ -17,7 +16,7 @@ function eq(loc, x, y) {
   Mt.eq_suites(test_id, suites, loc, x, y);
 }
 
-const Caml_splice_call$1 = {};
+const Caml_splice_call = {};
 
 Math.max(1);
 
@@ -38,10 +37,7 @@ eq("File \"jscomp/test/splice_test.ml\", line 29, characters 5-12", a, [
 
 function dynamic(arr) {
   const a = [];
-  Caml_splice_call.spliceObjApply(a, "push", [
-    1,
-    arr
-  ]);
+  a.push(1, ...arr);
   eq("File \"jscomp/test/splice_test.ml\", line 34, characters 5-12", a, Caml_array.concat({
     hd: [1],
     tl: {
@@ -75,11 +71,7 @@ eq("File \"jscomp/test/splice_test.ml\", line 49, characters 5-12", a$1, [
 ]);
 
 function dynamicNew(arr) {
-  const a = Caml_splice_call.spliceNewApply(Array, [
-    1,
-    2,
-    arr
-  ]);
+  const a = new Array(1, 2, ...arr);
   eq("File \"jscomp/test/splice_test.ml\", line 53, characters 5-12", a, Caml_array.concat({
     hd: [
       1,
@@ -117,10 +109,7 @@ eq("File \"jscomp/test/splice_test.ml\", line 70, characters 7-14", a$2, [
 
 function dynamic$1(arr) {
   const a = [];
-  Caml_splice_call.spliceObjApply(a, "push", [
-    1,
-    arr
-  ]);
+  a.push(1, ...arr);
   eq("File \"jscomp/test/splice_test.ml\", line 75, characters 7-14", a, Caml_array.concat({
     hd: [1],
     tl: {
@@ -149,10 +138,7 @@ const Pipe = {
 };
 
 function f1(c) {
-  return Caml_splice_call.spliceApply(Math.max, [
-    1,
-    c
-  ]);
+  return Math.max(1, ...c);
 }
 
 eq("File \"jscomp/test/splice_test.ml\", line 85, characters 6-13", Math.max(1, 2, 3), 3);
@@ -167,7 +153,7 @@ module.exports = {
   suites,
   test_id,
   eq,
-  Caml_splice_call: Caml_splice_call$1,
+  Caml_splice_call,
   f00,
   dynamic,
   dynamicNew,

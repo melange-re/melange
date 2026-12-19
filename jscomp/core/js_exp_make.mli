@@ -253,6 +253,7 @@ val not : t -> t
 val call :
   ?loc:Location.t -> ?comment:string -> info:Js_call_info.t -> t -> t list -> t
 
+val spread : t -> t
 val flat_call : ?loc:Location.t -> ?comment:string -> t -> t -> t
 
 val new_ :
