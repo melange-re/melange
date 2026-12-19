@@ -257,7 +257,7 @@ function split_last(param) {
 
 function may(f, x) {
   if (x !== undefined) {
-    return Curry._1(f, Caml_option.valFromOption(x));
+    return f(Caml_option.valFromOption(x));
   }
   
 }
@@ -519,7 +519,7 @@ function set_color_tag_handling(ppf) {
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-        return Curry._1(partial_arg, param);
+        return partial_arg(param);
       }
       throw raw_exn;
     }
@@ -539,7 +539,7 @@ function set_color_tag_handling(ppf) {
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-        return Curry._1(partial_arg$1, param);
+        return partial_arg$1(param);
       }
       throw raw_exn;
     }
@@ -2193,7 +2193,7 @@ function errorf(locOpt, subOpt, if_highlightOpt, fmt) {
   const ppf = Stdlib__Format.formatter_of_buffer(buf);
   Misc_Color.set_color_tag_handling(ppf);
   if (before !== undefined) {
-    Curry._1(before, ppf);
+    before(ppf);
   }
   return Stdlib__Format.kfprintf((function (param) {
     Stdlib__Format.pp_print_flush(ppf, undefined);
@@ -2724,7 +2724,7 @@ function name(parenOpt, id) {
     case /* Pdot */ 1 :
       const s = id._1;
       return name(paren, id._0) + (
-        Curry._1(paren, s) ? ".( " + (s + " )") : "." + s
+        paren(s) ? ".( " + (s + " )") : "." + s
       );
     case /* Papply */ 2 :
       return name(paren, id._0) + ("(" + (name(paren, id._1) + ")"));
@@ -5626,7 +5626,7 @@ function iter_row(f, _row) {
       }
       const ty = match._0;
       if (ty !== undefined) {
-        return Curry._1(f, ty);
+        return f(ty);
       }
       
     }), row.row_fields);
@@ -5662,8 +5662,8 @@ function iter_type_expr(f, ty) {
   const l = ty.desc;
   switch (l.TAG) {
     case /* Tarrow */ 1 :
-      Curry._1(f, l._1);
-      return Curry._1(f, l._2);
+      f(l._1);
+      return f(l._2);
     case /* Ttuple */ 2 :
       return Stdlib__List.iter(f, l._0);
     case /* Tconstr */ 3 :
@@ -5672,23 +5672,23 @@ function iter_type_expr(f, ty) {
       const ty$1 = l._0;
       const match = l._1.contents;
       if (match !== undefined) {
-        Curry._1(f, ty$1);
+        f(ty$1);
         return Stdlib__List.iter(f, match[1]);
       } else {
-        return Curry._1(f, ty$1);
+        return f(ty$1);
       }
     case /* Tfield */ 5 :
-      Curry._1(f, l._2);
-      return Curry._1(f, l._3);
+      f(l._2);
+      return f(l._3);
     case /* Tlink */ 6 :
     case /* Tsubst */ 7 :
-      return Curry._1(f, l._0);
+      return f(l._0);
     case /* Tvariant */ 8 :
       const row = l._0;
       iter_row(f, row);
-      return Curry._1(f, row_more(row));
+      return f(row_more(row));
     case /* Tpoly */ 10 :
-      Curry._1(f, l._0);
+      f(l._0);
       return Stdlib__List.iter(f, l._1);
     case /* Tpackage */ 11 :
       return Stdlib__List.iter(f, l._2);
@@ -5704,8 +5704,8 @@ function iter_abbrev(f, _rem) {
       return;
     }
     if (rem.TAG === /* Mcons */ 0) {
-      Curry._1(f, rem._2);
-      Curry._1(f, rem._3);
+      f(rem._2);
+      f(rem._3);
       _rem = rem._4;
       continue;
     }
@@ -5866,7 +5866,7 @@ function copy_row(f, fixed, row, keep, more) {
       const ty = match._0;
       tmp = ty !== undefined ? ({
           TAG: /* Rpresent */ 0,
-          _0: Curry._1(f, ty)
+          _0: f(ty)
         }) : fi;
     } else {
       const e = keep ? match._3 : ({
@@ -5968,8 +5968,8 @@ function copy_type_desc(_keep_namesOpt, f, _ty) {
         return {
           TAG: /* Tarrow */ 1,
           _0: ty._0,
-          _1: Curry._1(f, ty._1),
-          _2: Curry._1(f, ty._2),
+          _1: f(ty._1),
+          _2: f(ty._2),
           _3: copy_commu(ty._3)
         };
       case /* Ttuple */ 2 :
@@ -5992,7 +5992,7 @@ function copy_type_desc(_keep_namesOpt, f, _ty) {
         if (match !== undefined) {
           return {
             TAG: /* Tobject */ 4,
-            _0: Curry._1(f, ty$1),
+            _0: f(ty$1),
             _1: {
               contents: [
                 match[0],
@@ -6003,7 +6003,7 @@ function copy_type_desc(_keep_namesOpt, f, _ty) {
         } else {
           return {
             TAG: /* Tobject */ 4,
-            _0: Curry._1(f, ty$1),
+            _0: f(ty$1),
             _1: {
               contents: undefined
             }
@@ -6014,8 +6014,8 @@ function copy_type_desc(_keep_namesOpt, f, _ty) {
           TAG: /* Tfield */ 5,
           _0: ty._0,
           _1: field_kind_repr(ty._1),
-          _2: Curry._1(f, ty._2),
-          _3: Curry._1(f, ty._3)
+          _2: f(ty._2),
+          _3: f(ty._3)
         };
       case /* Tlink */ 6 :
         _ty = ty._0.desc;
@@ -6043,7 +6043,7 @@ function copy_type_desc(_keep_namesOpt, f, _ty) {
         return ty;
       case /* Tpoly */ 10 :
         const tyl = Stdlib__List.map((function (x) {
-          let _ty = Curry._1(f, x);
+          let _ty = f(x);
           while (true) {
             const ty = _ty;
             const ty$1 = ty.desc;
@@ -6074,7 +6074,7 @@ function copy_type_desc(_keep_namesOpt, f, _ty) {
         }), ty._1);
         return {
           TAG: /* Tpoly */ 10,
-          _0: Curry._1(f, ty._0),
+          _0: f(ty._0),
           _1: tyl
         };
       case /* Tpackage */ 11 :
@@ -12737,7 +12737,7 @@ function set_type_used_callback(name, td, callback) {
     throw raw_exn;
   }
   Stdlib__Hashtbl.replace(type_declarations, key, (function (param) {
-    Curry._1(callback, old);
+    callback(old);
   }));
 }
 
@@ -14152,7 +14152,7 @@ function components_of_module_maker(param) {
 }
 
 function check_usage(loc, id, warn, tbl) {
-  if (!(!loc.loc_ghost && is_active(Curry._1(warn, "")))) {
+  if (!(!loc.loc_ghost && is_active(warn("")))) {
     return;
   }
   const name = id.name;
@@ -14172,7 +14172,7 @@ function check_usage(loc, id, warn, tbl) {
   if (name !== "" && Caml_string.get(name, 0) !== /* '_' */95 && Caml_string.get(name, 0) !== /* '#' */35) {
     return Curry._1(add_delayed_check_forward.contents, (function (param) {
       if (!used.contents) {
-        return prerr_warning(loc, Curry._1(warn, name));
+        return prerr_warning(loc, warn(name));
       }
       
     }));
@@ -25708,17 +25708,17 @@ function iter_pattern_desc(f, patl) {
       return may(f, patl._1);
     case /* Tpat_record */ 6 :
       return Stdlib__List.iter((function (param) {
-        Curry._1(f, param[2]);
+        f(param[2]);
       }), patl._0);
     case /* Tpat_tuple */ 3 :
     case /* Tpat_array */ 7 :
       return Stdlib__List.iter(f, patl._0);
     case /* Tpat_or */ 8 :
-      Curry._1(f, patl._0);
-      return Curry._1(f, patl._1);
+      f(patl._0);
+      return f(patl._1);
     case /* Tpat_alias */ 1 :
     case /* Tpat_lazy */ 9 :
-      return Curry._1(f, patl._0);
+      return f(patl._0);
     default:
       return;
   }
@@ -25729,7 +25729,7 @@ function map_pattern_desc(f, d) {
     case /* Tpat_alias */ 1 :
       return {
         TAG: /* Tpat_alias */ 1,
-        _0: Curry._1(f, d._0),
+        _0: f(d._0),
         _1: d._1,
         _2: d._2
       };
@@ -25751,7 +25751,7 @@ function map_pattern_desc(f, d) {
         return {
           TAG: /* Tpat_variant */ 5,
           _0: d._0,
-          _1: Curry._1(f, p1),
+          _1: f(p1),
           _2: d._2
         };
       } else {
@@ -25764,7 +25764,7 @@ function map_pattern_desc(f, d) {
           return [
             param[0],
             param[1],
-            Curry._1(f, param[2])
+            f(param[2])
           ];
         }), d._0),
         _1: d._1
@@ -25777,14 +25777,14 @@ function map_pattern_desc(f, d) {
     case /* Tpat_or */ 8 :
       return {
         TAG: /* Tpat_or */ 8,
-        _0: Curry._1(f, d._0),
-        _1: Curry._1(f, d._1),
+        _0: f(d._0),
+        _1: f(d._1),
         _2: d._2
       };
     case /* Tpat_lazy */ 9 :
       return {
         TAG: /* Tpat_lazy */ 9,
-        _0: Curry._1(f, d._0)
+        _0: f(d._0)
       };
     default:
       return d;
@@ -58349,7 +58349,7 @@ function get_first(f, _param) {
     if (!param) {
       return;
     }
-    const x = Curry._1(f, param.hd);
+    const x = f(param.hd);
     if (x !== undefined) {
       return x;
     }
@@ -60913,7 +60913,7 @@ function spellcheck(ppf, fold, env, lid) {
 function spellcheck_simple(ppf, fold, extr) {
   const partial_arg = function (f) {
     return Curry._1(fold, (function (decl, x) {
-      return Curry._2(f, Curry._1(extr, decl), x);
+      return Curry._2(f, extr(decl), x);
     }));
   };
   return function (param, param$1) {
@@ -62416,7 +62416,7 @@ function finalize_variant(pat) {
 }
 
 function iter_pattern(f, p) {
-  Curry._1(f, p);
+  f(p);
   iter_pattern_desc((function (param) {
     return iter_pattern(f, param);
   }), p.pat_desc);
@@ -69223,7 +69223,7 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
   const rec_needed = {
     contents: false
   };
-  const warn_unused = is_active(Curry._1(check$1, "")) || is_active(Curry._1(check_strict, "")) || is_recursive && is_active(/* Unused_rec_flag */ 15);
+  const warn_unused = is_active(check$1("")) || is_active(check_strict("")) || is_recursive && is_active(/* Unused_rec_flag */ 15);
   const pat_slot_list = Stdlib__List.map((function (pat) {
     if (!warn_unused) {
       return [

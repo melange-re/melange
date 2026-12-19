@@ -260,7 +260,7 @@ function createClass(debugName) {
       const partialStateApplication = Curry._1(component.reducer, action);
       thisJs.setState((function (curTotalState, param) {
         const curReasonState = curTotalState.reasonState;
-        const reasonStateUpdate = Curry._1(partialStateApplication, curReasonState);
+        const reasonStateUpdate = partialStateApplication(curReasonState);
         if (reasonStateUpdate === /* NoUpdate */ 0) {
           return null;
         }

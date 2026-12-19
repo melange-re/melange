@@ -120,7 +120,7 @@ function iter(f, _param) {
       return;
     }
     iter(f, param._0);
-    Curry._1(f, param._1);
+    f(param._1);
     _param = param._2;
     continue;
   };
@@ -145,7 +145,7 @@ function for_all(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return true;
     }
-    if (!Curry._1(p, param._1)) {
+    if (!p(param._1)) {
       return false;
     }
     if (!for_all(p, param._0)) {
@@ -162,7 +162,7 @@ function exists(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    if (Curry._1(p, param._1)) {
+    if (p(param._1)) {
       return true;
     }
     if (exists(p, param._0)) {
@@ -395,7 +395,7 @@ function filter(p, param) {
   }
   const v = param._1;
   const l$p = filter(p, param._0);
-  const pv = Curry._1(p, v);
+  const pv = p(v);
   const r$p = filter(p, param._2);
   if (pv) {
     return internal_join(l$p, v, r$p);
@@ -415,7 +415,7 @@ function partition(p, param) {
   const match = partition(p, param._0);
   const lf = match[1];
   const lt = match[0];
-  const pv = Curry._1(p, v);
+  const pv = p(v);
   const match$1 = partition(p, param._2);
   const rf = match$1[1];
   const rt = match$1[0];

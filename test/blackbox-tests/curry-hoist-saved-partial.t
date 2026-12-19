@@ -51,7 +51,7 @@ including when the saved closures are called again.
       }
       const pending = Curry._1(f, n);
       const next = function (param) {
-        return Curry._1(saved, undefined) + Curry._1(pending, 10) | 0;
+        return Curry._1(saved, undefined) + pending(10) | 0;
       };
       _saved = next;
       _n = n - 1 | 0;

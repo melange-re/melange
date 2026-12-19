@@ -16,7 +16,7 @@ function filter_map(f, _xs) {
       return /* [] */ 0;
     }
     const ys = xs.tl;
-    const z = Curry._1(f, xs.hd);
+    const z = f(xs.hd);
     if (z !== undefined) {
       return {
         hd: Caml_option.valFromOption(z),
@@ -41,7 +41,7 @@ function excludes(p, l) {
       }
       const l = param.tl;
       const x = param.hd;
-      if (Curry._1(p, x)) {
+      if (p(x)) {
         excluded.contents = true;
         _param = l;
         continue;
@@ -81,7 +81,7 @@ function exclude_with_fact(p, l) {
       }
       const l = param.tl;
       const x = param.hd;
-      if (Curry._1(p, x)) {
+      if (p(x)) {
         excluded.contents = Caml_option.some(x);
         _param = l;
         continue;
@@ -117,12 +117,12 @@ function exclude_with_fact2(p1, p2, l) {
       }
       const l = param.tl;
       const x = param.hd;
-      if (Curry._1(p1, x)) {
+      if (p1(x)) {
         excluded1.contents = Caml_option.some(x);
         _param = l;
         continue;
       }
-      if (Curry._1(p2, x)) {
+      if (p2(x)) {
         excluded2.contents = Caml_option.some(x);
         _param = l;
         continue;
@@ -314,7 +314,7 @@ function flat_map_aux(f, _acc, append, _lx) {
       return Stdlib__List.rev_append(acc, append);
     }
     _lx = lx.tl;
-    _acc = Stdlib__List.rev_append(Curry._1(f, lx.hd), acc);
+    _acc = Stdlib__List.rev_append(f(lx.hd), acc);
     continue;
   };
 }
@@ -593,7 +593,7 @@ function find_first_not(p, _param) {
       return;
     }
     const a = param.hd;
-    if (!Curry._1(p, a)) {
+    if (!p(a)) {
       return Caml_option.some(a);
     }
     _param = param.tl;
@@ -607,7 +607,7 @@ function for_all_opt(p, _param) {
     if (!param) {
       return;
     }
-    const v = Curry._1(p, param.hd);
+    const v = p(param.hd);
     if (v !== undefined) {
       return v;
     }
@@ -654,7 +654,7 @@ function map_acc(acc, f, l) {
 function rev_iter(f, xs) {
   if (xs) {
     rev_iter(f, xs.tl);
-    return Curry._1(f, xs.hd);
+    return f(xs.hd);
   }
   
 }
@@ -689,7 +689,7 @@ function find_no_exn(p, _param) {
       return;
     }
     const x = param.hd;
-    if (Curry._1(p, x)) {
+    if (p(x)) {
       return Caml_option.some(x);
     }
     _param = param.tl;
@@ -703,7 +703,7 @@ function find_opt(p, _param) {
     if (!param) {
       return;
     }
-    const v = Curry._1(p, param.hd);
+    const v = p(param.hd);
     if (v !== undefined) {
       return v;
     }
@@ -726,7 +726,7 @@ function split_map(f, xs) {
         Stdlib__List.rev(cs)
       ];
     }
-    const match = Curry._1(f, xs$1.hd);
+    const match = f(xs$1.hd);
     _xs = xs$1.tl;
     _cs = {
       hd: match[1],

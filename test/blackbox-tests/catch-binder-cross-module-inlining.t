@@ -18,12 +18,11 @@ The closed handler should inline; a handler capturing module state must remain a
   'use strict';
   
   const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-  const Curry = require("melange.js/curry.js");
   const Melange__Provider = require("./provider.js");
   
   function closed(f, x) {
     try {
-      return Curry._1(f, x);
+      return f(x);
     }
     catch (raw_exn){
       return Caml_js_exceptions.internalToOCamlException(raw_exn);
@@ -32,7 +31,7 @@ The closed handler should inline; a handler capturing module state must remain a
   
   function captured(f, x) {
     return Melange__Provider.captured(function (param) {
-      return Curry._1(f, x);
+      return f(x);
     });
   }
   
