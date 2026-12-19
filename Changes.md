@@ -1,6 +1,12 @@
 Unreleased
 ----------
 
+- feat(compiler): emit native JavaScript spread (`...args`) for dynamic
+  `[@@mel.variadic]` calls and constructors. This preserves the receiver,
+  looks up the method before evaluating arguments and uses the array iterator
+  ([#2090](https://github.com/melange-re/melange/pull/2090),
+  [#2094](https://github.com/melange-re/melange/pull/2094)).
+
 - compiler: retain static imports when `Js.import` references the same
   module first, while keeping dynamic-only imports lazy
   ([#2116](https://github.com/melange-re/melange/pull/2116),

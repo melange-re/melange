@@ -87,6 +87,8 @@ let nil : t = make_expression Null
 let call ?loc ?comment ~info e0 args : t =
   make_expression ?loc ?comment (Call { expr = e0; args; info })
 
+let spread e : t = make_expression (Spread e)
+
 (* TODO: optimization when es is known at compile time
     to be an array *)
 let flat_call ?loc ?comment e0 es : t =

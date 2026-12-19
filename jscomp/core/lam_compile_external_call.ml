@@ -27,21 +27,6 @@ module External_arg_spec = Melange_ffi.External_arg_spec
 module External_ffi_types = Melange_ffi.External_ffi_types
 module E = Js_exp_make
 
-let splice_fn_apply fn args =
-  E.runtime_call ~module_name:Js_runtime_modules.caml_splice_call
-    ~fn_name:"spliceApply"
-    [ fn; E.array Immutable args ]
-
-let splice_fn_new_apply fn args =
-  E.runtime_call ~module_name:Js_runtime_modules.caml_splice_call
-    ~fn_name:"spliceNewApply"
-    [ fn; E.array Immutable args ]
-
-let splice_obj_fn_apply obj name args =
-  E.runtime_call ~module_name:Js_runtime_modules.caml_splice_call
-    ~fn_name:"spliceObjApply"
-    [ obj; E.str name; E.array Immutable args ]
-
 (*
    [bind_name] is a hint to the compiler to generate
    better names for external module
@@ -208,68 +193,37 @@ module Trailing_undefined = struct
       | None -> args
 end
 
-(* TODO: fix splice,
-   we need a static guarantee that it is static array construct
-   otherwise, we should provide a good error message here,
-   no compiler failure here
-   Invariant : Array encoding
-   @return arguments and effect *)
-let assemble_args_no_splice =
-  let rec aux (labels : specs) (args : exprs) : exprs * exprs =
+let assemble_args =
+  let rec aux ~variadic (labels : specs) (args : exprs) : exprs * exprs =
     match (labels, args) with
     | [], _ ->
         assert (args = []);
         ([], [])
     | { arg_type = Arg_cst cst; _ } :: labels, args ->
-        (* can not be Optional *)
-        let accs, eff = aux labels args in
+        let accs, eff = aux ~variadic labels args in
         (Lam_compile_const.translate_arg_cst cst :: accs, eff)
+    | [ _ ], [ arg ] when variadic -> (
+        (* The PPX requires the final variadic argument to be an array. *)
+        match arg.expression_desc with
+        | Array { items; _ } -> (items, [])
+        | _ -> ([ E.spread arg ], []))
     | { arg_label; arg_type } :: labels, arg :: args ->
-        let accs, eff = aux labels args in
+        let accs, eff = aux ~variadic labels args in
         let acc, new_eff = ocaml_to_js_eff ~arg_label ~arg_type arg in
         (append_list acc accs, List.append new_eff eff)
     | _ :: _, [] -> assert false
   in
-  fun (args : exprs) (arg_types : specs) : (exprs * E.t option) ->
-    let args, eff = aux arg_types args in
-    let args = Trailing_undefined.strip arg_types args in
+  fun ?(variadic = false) (args : exprs) (arg_types : specs) ->
+    let args, eff = aux ~variadic arg_types args in
+    let args =
+      if variadic then args else Trailing_undefined.strip arg_types args
+    in
     ( args,
       match eff with
       | [] -> None
       | x :: xs ->
           (* FIXME: the order of effects? *)
           Some (E.fuse_to_seq (x :: xs)) )
-
-let assemble_args_has_splice (arg_types : specs) (args : exprs) :
-    exprs * E.t option * bool =
-  let dynamic = ref false in
-  let rec aux (labels : specs) (args : exprs) =
-    match (labels, args) with
-    | [], _ ->
-        assert (args = []);
-        ([], [])
-    | { arg_type = Arg_cst cst; _ } :: labels, args ->
-        let accs, eff = aux labels args in
-        (Lam_compile_const.translate_arg_cst cst :: accs, eff)
-    | { arg_label; arg_type } :: labels, arg :: args -> (
-        let accs, eff = aux labels args in
-        match (args, (arg : E.t)) with
-        | [], { expression_desc = Array { items = ls; _ }; _ } ->
-            (List.append ls accs, eff)
-        | _ ->
-            if args = [] then dynamic := true;
-            let acc, new_eff = ocaml_to_js_eff ~arg_type ~arg_label arg in
-            (append_list acc accs, List.append new_eff eff))
-    | _ :: _, [] -> assert false
-  in
-  let args, eff = aux arg_types args in
-  ( args,
-    (match eff with
-    | [] -> None
-    | x :: xs ->
-        (* FIXME: the order of effects? *)
-        Some (E.fuse_to_seq (x :: xs))),
-    !dynamic )
 
 let translate_scoped_module_val
     (module_name : External_ffi_types.External_module_name.t option)
@@ -380,79 +334,28 @@ let translate_ffi :
             *)
             fn
         | _ ->
-            if variadic then
-              let args, eff, dynamic =
-                assemble_args_has_splice arg_types args
-              in
-              add_eff eff
-                (if dynamic then splice_fn_apply fn args
-                 else E.call ~info:{ arity = Full; call_info = Call_na } fn args)
-            else
-              let args, eff = assemble_args_no_splice args arg_types in
-              add_eff eff
-              @@ E.call ~info:{ arity = Full; call_info = Call_na } fn args)
+            let args, eff = assemble_args ~variadic args arg_types in
+            add_eff eff
+            @@ E.call ~info:{ arity = Full; call_info = Call_na } fn args)
     | Js_module_as_fn { external_module_name; variadic } ->
         let fn = external_var ~dynamic_import external_module_name in
-        if variadic then
-          let args, eff, dynamic = assemble_args_has_splice arg_types args in
-          (* TODO: fix in rest calling convention *)
-          add_eff eff
-            (if dynamic then splice_fn_apply fn args
-             else E.call ~info:{ arity = Full; call_info = Call_na } fn args)
-        else
-          let args, eff = assemble_args_no_splice args arg_types in
-          (* TODO: fix in rest calling convention *)
-          add_eff eff
-            (E.call ~info:{ arity = Full; call_info = Call_na } fn args)
+        let args, eff = assemble_args ~variadic args arg_types in
+        add_eff eff
+        @@ E.call ~info:{ arity = Full; call_info = Call_na } fn args
     | Js_new { external_module_name = module_name; name = fn; variadic; scopes }
       ->
-        (* handle [@@new]*)
-        (* This has some side effect, it will
-           mark its identifier (If it has) as an object,
-           ATTENTION:
-           order also matters here, since we mark its jsobject property,
-           it  will affect the code gen later
-           TODO: we should propagate this property
-           as much as we can(in alias table)
-        *)
         let fn =
           translate_scoped_module_val module_name fn scopes ~dynamic_import
         in
-        if variadic then
-          let args, eff, dynamic = assemble_args_has_splice arg_types args in
-          add_eff eff
-            (if dynamic then splice_fn_new_apply fn args else E.new_ fn args)
-        else
-          let args, eff = assemble_args_no_splice args arg_types in
-          add_eff eff
-            (* (match cxt.continuation with *)
-            (* | Declare (let_kind, id) -> *)
-            (* cxt.continuation <- Declare (let_kind, Ext_ident.make_js_object id) *)
-            (* | Assign id  -> *)
-            (* cxt.continuation <- Assign (Ext_ident.make_js_object id) *)
-            (* | EffectCall _ | NeedValue _ -> ()); *)
-            (E.new_ fn args)
-    | Js_send { variadic; name; self_idx; scopes; new_ } -> (
-        match variadic with
-        | true ->
-            let self, args, arg_types =
-              js_send_self_and_args args arg_types ~self_idx
-            in
-            let args, eff, dynamic = assemble_args_has_splice arg_types args in
-            let self = translate_scoped_access scopes self in
-            add_eff eff
-              (if dynamic then
-                 match new_ with
-                 | true -> splice_fn_new_apply (E.dot self name) args
-                 | false -> splice_obj_fn_apply self name args
-               else process_send ~new_ self name args)
-        | false ->
-            let self, args, arg_types =
-              js_send_self_and_args args arg_types ~self_idx
-            in
-            let args, eff = assemble_args_no_splice args arg_types in
-            let self = translate_scoped_access scopes self in
-            add_eff eff (process_send ~new_ self name args))
+        let args, eff = assemble_args ~variadic args arg_types in
+        add_eff eff (E.new_ fn args)
+    | Js_send { variadic; name; self_idx; scopes; new_ } ->
+        let self, args, arg_types =
+          js_send_self_and_args args arg_types ~self_idx
+        in
+        let args, eff = assemble_args ~variadic args arg_types in
+        let self = translate_scoped_access scopes self in
+        add_eff eff (process_send ~new_ self name args)
     | Js_module_as_var module_name -> external_var ~dynamic_import module_name
     | Js_var { name; external_module_name; scopes } ->
         (* TODO #11
@@ -464,7 +367,7 @@ let translate_ffi :
           ~dynamic_import
     | Js_module_as_class module_name ->
         let fn = external_var ~dynamic_import module_name in
-        let args, eff = assemble_args_no_splice args arg_types in
+        let args, eff = assemble_args args arg_types in
         (* TODO: fix in rest calling convention *)
         add_eff eff
           ((match cxt.continuation with
@@ -474,7 +377,7 @@ let translate_ffi :
            | EffectCall _ | NeedValue _ -> ());
            E.new_ fn args)
     | Js_get { name; scopes } ->
-        let args, cur_eff = assemble_args_no_splice args arg_types in
+        let args, cur_eff = assemble_args args arg_types in
         add_eff cur_eff
           (match args with
           | [ obj ] ->
@@ -484,7 +387,7 @@ let translate_ffi :
         (* Note these assertion happens in call site *)
     | Js_set { name; scopes } ->
         (* assert (js_splice = false) ;  *)
-        let args, cur_eff = assemble_args_no_splice args arg_types in
+        let args, cur_eff = assemble_args args arg_types in
         add_eff cur_eff
           (match (args, arg_types) with
           | [ obj; v ], _ ->
@@ -492,13 +395,13 @@ let translate_ffi :
               E.assign (E.dot obj name) v
           | _ -> assert false)
     | Js_get_index { scopes } ->
-        let args, cur_eff = assemble_args_no_splice args arg_types in
+        let args, cur_eff = assemble_args args arg_types in
         add_eff cur_eff
           (match args with
           | [ obj; v ] -> E.array_index (translate_scoped_access scopes obj) v
           | _ -> assert false)
     | Js_set_index { scopes } ->
-        let args, cur_eff = assemble_args_no_splice args arg_types in
+        let args, cur_eff = assemble_args args arg_types in
         add_eff cur_eff
           (match args with
           | [ obj; v; value ] ->

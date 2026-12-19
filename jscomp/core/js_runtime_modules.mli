@@ -52,4 +52,3 @@ val option : t
 val module_ : t
 val external_polyfill : t
 val caml_js_exceptions : t
-val caml_splice_call : t
