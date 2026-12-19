@@ -922,7 +922,7 @@ function samelist(pred, _l1, _l2) {
 
 function may(f, x) {
   if (x !== undefined) {
-    return Curry._1(f, Caml_option.valFromOption(x));
+    return f(Caml_option.valFromOption(x));
   }
   
 }
@@ -1604,7 +1604,7 @@ function set_color_tag_handling(ppf) {
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-        return Curry._1(partial_arg, param);
+        return partial_arg(param);
       }
       throw raw_exn;
     }
@@ -1624,7 +1624,7 @@ function set_color_tag_handling(ppf) {
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-        return Curry._1(partial_arg$1, param);
+        return partial_arg$1(param);
       }
       throw raw_exn;
     }
@@ -2676,7 +2676,7 @@ function print(ppf, w) {
 }
 
 function super_print(message, ppf, w) {
-  const msg = Curry._1(message, w);
+  const msg = message(w);
   const num = number(w);
   Curry._1(Stdlib__Format.fprintf(ppf)({
     TAG: /* Format */ 0,
@@ -3832,7 +3832,7 @@ function pp_ksprintf(before, k, fmt) {
   const ppf = Stdlib__Format.formatter_of_buffer(buf);
   Misc_Color.set_color_tag_handling(ppf);
   if (before !== undefined) {
-    Curry._1(before, ppf);
+    before(ppf);
   }
   return Stdlib__Format.kfprintf((function (param) {
     Stdlib__Format.pp_print_flush(ppf, undefined);

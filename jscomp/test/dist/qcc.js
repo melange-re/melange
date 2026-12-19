@@ -66,7 +66,7 @@ const getch = match[0];
 
 function peekch(param) {
   const ch = Curry._1(getch, undefined);
-  Curry._1(ungetch, ch);
+  ungetch(ch);
   return ch;
 }
 
@@ -333,7 +333,7 @@ const next$1 = match$1[0];
 
 function nextis(t) {
   const nt = Curry._1(next$1, undefined);
-  Curry._1(unnext, nt);
+  unnext(nt);
   return Caml_obj.caml_equal(t, nt);
 }
 
@@ -890,10 +890,10 @@ function binary(stk, lvl) {
           _loc = loc$p;
           continue;
         }
-        Curry._1(unnext, o);
+        unnext(o);
         return loc;
       }
-      Curry._1(unnext, o);
+      unnext(o);
       return loc;
     };
   };
@@ -903,11 +903,11 @@ function binary(stk, lvl) {
     while (true) {
       const o = Curry._1(next$1, undefined);
       if (o.TAG !== /* Op */ 0) {
-        return Curry._1(unnext, o);
+        return unnext(o);
       }
       const o$1 = o._0;
       if (lvlof(o$1) !== lvl) {
-        return Curry._1(unnext, o);
+        return unnext(o);
       }
       push(0);
       binary(stk, lvl - 1 | 0);
@@ -1070,7 +1070,7 @@ function unary(stk) {
 function postfix(stk) {
   const op = Curry._1(next$1, undefined);
   if (op.TAG !== /* Op */ 0) {
-    return Curry._1(unnext, op);
+    return unnext(op);
   }
   const op$1 = op._0;
   switch (op$1) {
@@ -1137,7 +1137,7 @@ function postfix(stk) {
     case "--" :
       break;
     default:
-      return Curry._1(unnext, op);
+      return unnext(op);
   }
   patchlval();
   out(4753857);
@@ -1190,10 +1190,10 @@ function expr(stk) {
   while (true) {
     const t = Curry._1(next$1, undefined);
     if (t.TAG !== /* Op */ 0) {
-      return Curry._1(unnext, t);
+      return unnext(t);
     }
     if (t._0 !== "=") {
-      return Curry._1(unnext, t);
+      return unnext(t);
     }
     patchlval();
     const ty = lval.contents[1];
@@ -1312,7 +1312,7 @@ function decl(g, _n, _stk) {
       _n = n + match[0] | 0;
       continue;
     }
-    Curry._1(unnext, t);
+    unnext(t);
     if (!g && n !== 0) {
       if ((n << 3) >= 256) {
         throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -1469,7 +1469,7 @@ function stmt(brk, stk) {
         return block(brk, stk);
     }
   }
-  Curry._1(unnext, t);
+  unnext(t);
   expr(stk);
   Curry._1(next$1, undefined);
 }

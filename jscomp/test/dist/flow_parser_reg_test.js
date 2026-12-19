@@ -6131,7 +6131,7 @@ function token$3(env) {
     const token_loc = loc(undefined, env);
     const token$4 = token$2(undefined, env);
     const token_value = value(undefined, env);
-    Curry._1(token_sink, {
+    token_sink({
       token_loc,
       token: token$4,
       token_context: Stdlib__List.hd(env.lex_mode_stack.contents),
@@ -13526,7 +13526,7 @@ function statement_list(_env, term_fn, item_fn, _param) {
         stmts
       ];
     }
-    if (Curry._1(term_fn, t)) {
+    if (term_fn(t)) {
       return [
         env,
         string_tokens,
@@ -14778,7 +14778,7 @@ function module_item_list(env, term_fn, _acc) {
     if (/* tag */ typeof t !== "object" && typeof t !== "function" && t === /* T_EOF */ 105) {
       return Stdlib__List.rev(acc);
     }
-    if (Curry._1(term_fn, t)) {
+    if (term_fn(t)) {
       return Stdlib__List.rev(acc);
     }
     _acc = {
@@ -14826,7 +14826,7 @@ function statements(env, term_fn, _acc) {
     if (/* tag */ typeof t !== "object" && typeof t !== "function" && t === /* T_EOF */ 105) {
       return Stdlib__List.rev(acc);
     }
-    if (Curry._1(term_fn, t)) {
+    if (term_fn(t)) {
       return Stdlib__List.rev(acc);
     }
     _acc = {

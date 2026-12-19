@@ -149,7 +149,7 @@ function iter(f, _param) {
     if (!param) {
       return;
     }
-    Curry._1(f, param.hd);
+    f(param.hd);
     _param = param.tl;
     continue;
   };
@@ -326,7 +326,7 @@ function for_all(p, _param) {
     if (!param) {
       return true;
     }
-    if (!Curry._1(p, param.hd)) {
+    if (!p(param.hd)) {
       return false;
     }
     _param = param.tl;
@@ -340,7 +340,7 @@ function exists(p, _param) {
     if (!param) {
       return false;
     }
-    if (Curry._1(p, param.hd)) {
+    if (p(param.hd)) {
       return true;
     }
     _param = param.tl;
@@ -531,7 +531,7 @@ function find(p, _param) {
     const param = _param;
     if (param) {
       const x = param.hd;
-      if (Curry._1(p, x)) {
+      if (p(x)) {
         return x;
       }
       _param = param.tl;
@@ -555,7 +555,7 @@ function find_all(p) {
       }
       const l = param$1.tl;
       const x = param$1.hd;
-      if (Curry._1(p, x)) {
+      if (p(x)) {
         _param = l;
         _accu = {
           hd: x,
@@ -585,7 +585,7 @@ function partition(p, l) {
     }
     const l$1 = param.tl;
     const x = param.hd;
-    if (Curry._1(p, x)) {
+    if (p(x)) {
       _param = l$1;
       _yes = {
         hd: x,
