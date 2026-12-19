@@ -7233,7 +7233,7 @@ function param_list_or_type(env) {
         };
       }
       if (exit$1 === 2) {
-        const match$2 = Curry._1(Parse.identifier_or_reserved_keyword, env);
+        const match$2 = Parse.identifier_or_reserved_keyword(env);
         const name = match$2[0];
         if (!env.parse_options.types) {
           error$1(env, /* UnexpectedTypeAnnotation */ 6);
@@ -7474,7 +7474,7 @@ function type_parameter_instantiation(env) {
 }
 
 function param(env) {
-  const match = Curry._1(Parse.identifier_or_reserved_keyword, env);
+  const match = Parse.identifier_or_reserved_keyword(env);
   return function_param_with_id(env, match[0]);
 }
 
@@ -7624,7 +7624,7 @@ function property(env, start_loc, $$static, key) {
 
 function indexer_property(env, start_loc, $$static) {
   token$4(env, /* T_LBRACKET */ 5);
-  const match = Curry._1(Parse.identifier_or_reserved_keyword, env);
+  const match = Parse.identifier_or_reserved_keyword(env);
   token$4(env, /* T_COLON */ 77);
   const key = union(env);
   token$4(env, /* T_RBRACKET */ 6);
@@ -7729,7 +7729,7 @@ function properties(allow_static, env, _param) {
         }
         if (exit$1 === 4) {
           push_lex_mode(env, /* NORMAL */ 0);
-          const key = Curry._1(Parse.object_key, env);
+          const key = Parse.object_key(env);
           pop_lex_mode(env);
           match$2 = [
             $$static,
@@ -8140,7 +8140,7 @@ function param$1(env) {
     ];
   }
   token$4(env, /* T_ASSIGN */ 75);
-  const $$default = Curry._1(Parse.assignment, env);
+  const $$default = Parse.assignment(env);
   return [
     id,
     $$default
@@ -8219,7 +8219,7 @@ function function_params(env) {
 
 function function_body(env, async, generator) {
   const env$1 = enter_function(env, async, generator);
-  const match = Curry._1(Parse.function_block_body, env$1);
+  const match = Parse.function_block_body(env$1);
   const loc = match[0];
   return [
     loc,
@@ -8304,7 +8304,7 @@ function _function(env) {
   const defaults = match$3[1];
   const params = match$3[0];
   const returnType = wrap(annotation_opt, env);
-  const predicate = Curry._1(Parse.predicate, env);
+  const predicate = Parse.predicate(env);
   const match$4 = function_body(env, async, generator$1);
   const body = match$4[1];
   const simple = is_simple_function_params(params, defaults, rest);
@@ -8344,7 +8344,7 @@ function variable_declaration(env) {
   if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75)) {
     token$4(env, /* T_ASSIGN */ 75);
     match = [
-      Curry._1(Parse.assignment, env),
+      Parse.assignment(env),
       /* [] */ 0
     ];
   } else {
@@ -8607,7 +8607,7 @@ function try_arrow_function(env) {
   const rest = match[2];
   const defaults = match[1];
   const params = match[0];
-  const predicate = Curry._1(Parse.predicate, env$1);
+  const predicate = Parse.predicate(env$1);
   const env$2 = Caml_obj.caml_equal(params, /* [] */ 0) || rest !== undefined ? without_error_callback(env$1) : env$1;
   if (Parser_env_Peek.is_line_terminator(env$2) && Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env$2), /* T_ARROW */ 10)) {
     error$1(env$2, /* NewlineBeforeArrow */ 44);
@@ -8626,7 +8626,7 @@ function try_arrow_function(env) {
       ];
     }
     const env$1 = enter_function(env, async, generator);
-    const expr = Curry._1(Parse.assignment, env$1);
+    const expr = Parse.assignment(env$1);
     return [
       {
         TAG: /* BodyExpression */ 1,
@@ -8742,7 +8742,7 @@ function _function$1(env) {
   const defaults = match$2[1];
   const params = match$2[0];
   const returnType = wrap(annotation_opt, env);
-  const predicate = Curry._1(Parse.predicate, env);
+  const predicate = Parse.predicate(env);
   const match$3 = function_body(env, async, generator$1);
   const body = match$3[1];
   const simple = is_simple_function_params(params, defaults, rest);
@@ -8774,7 +8774,7 @@ function template_parts(env, _quasis, _expressions) {
   while (true) {
     const expressions = _expressions;
     const quasis = _quasis;
-    const expr = Curry._1(Parse.expression, env);
+    const expr = Parse.expression(env);
     const expressions$1 = {
       hd: expr,
       tl: expressions
@@ -9240,7 +9240,7 @@ function member(env, left) {
   switch (match) {
     case /* T_LBRACKET */ 5 :
       token$4(env, /* T_LBRACKET */ 5);
-      const expr = Curry._1(Parse.expression, with_no_call(false, env));
+      const expr = Parse.expression(with_no_call(false, env));
       const last_loc = Parser_env_Peek.loc(undefined, env);
       token$4(env, /* T_RBRACKET */ 6);
       return call(env, [
@@ -9310,7 +9310,7 @@ function call(env, _left) {
         continue;
       case /* T_LBRACKET */ 5 :
         token$4(env, /* T_LBRACKET */ 5);
-        const expr = Curry._1(Parse.expression, env);
+        const expr = Parse.expression(env);
         const last_loc = Parser_env_Peek.loc(undefined, env);
         const loc = btwn(left[0], last_loc);
         token$4(env, /* T_RBRACKET */ 6);
@@ -9406,7 +9406,7 @@ function primary$1(env) {
   if (/* tag */ typeof number_type !== "object" && typeof number_type !== "function") {
     switch (number_type) {
       case /* T_LCURLY */ 1 :
-        const match = Curry._1(Parse.object_initializer, env);
+        const match = Parse.object_initializer(env);
         return [
           match[0],
           {
@@ -9481,7 +9481,7 @@ function primary$1(env) {
         exit = 2;
         break;
       case /* T_CLASS */ 38 :
-        return Curry._1(Parse.class_expression, env);
+        return Parse.class_expression(env);
       case /* T_SUPER */ 49 :
         const loc$1 = Parser_env_Peek.loc(undefined, env);
         token$4(env, /* T_SUPER */ 49);
@@ -9502,7 +9502,7 @@ function primary$1(env) {
           }
         ];
       case /* T_LESS_THAN */ 89 :
-        const match$3 = Curry._1(Parse.jsx_element, env);
+        const match$3 = Parse.jsx_element(env);
         return [
           match$3[0],
           {
@@ -10420,7 +10420,7 @@ function key(env) {
     if (number_type === /* T_LBRACKET */ 5) {
       const start_loc = Parser_env_Peek.loc(undefined, env);
       token$4(env, /* T_LBRACKET */ 5);
-      const expr = Curry._1(Parse.assignment, with_no_in(false, env));
+      const expr = Parse.assignment(with_no_in(false, env));
       const end_loc = Parser_env_Peek.loc(undefined, env);
       token$4(env, /* T_RBRACKET */ 6);
       return [
@@ -10607,7 +10607,7 @@ function init(env, start_loc, key, async, generator) {
     case 1 :
       token$4(env, /* T_COLON */ 77);
       match$1 = [
-        Curry._1(Parse.assignment, env),
+        Parse.assignment(env),
         false,
         false
       ];
@@ -10757,7 +10757,7 @@ function property$1(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELLIPSIS */ 11)) {
     token$4(env, /* T_ELLIPSIS */ 11);
-    const argument = Curry._1(Parse.assignment, env);
+    const argument = Parse.assignment(env);
     return {
       TAG: /* SpreadProperty */ 1,
       _0: [
@@ -11088,7 +11088,7 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
   if (exit === 2 && !async && !generator) {
     const typeAnnotation = wrap(annotation_opt, env);
     const options = env.parse_options;
-    const value = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) && ($$static && options.esproposal_class_static_fields || !$$static && options.esproposal_class_instance_fields) ? (token$4(env, /* T_ASSIGN */ 75), Curry._1(Parse.expression, env)) : undefined;
+    const value = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) && ($$static && options.esproposal_class_static_fields || !$$static && options.esproposal_class_instance_fields) ? (token$4(env, /* T_ASSIGN */ 75), Parse.expression(env)) : undefined;
     const end_loc = Parser_env_Peek.loc(undefined, env);
     if (maybe(env, /* T_SEMICOLON */ 7) || Parser_env_Peek.token(undefined, env) !== /* T_LBRACKET */ 5 && Parser_env_Peek.token(undefined, env) !== /* T_LPAREN */ 3) {
       
@@ -11404,7 +11404,7 @@ function assert_can_be_forin_or_forof(env, err, param) {
   }
   const match$1 = param._0;
   const loc = match$1[0];
-  if (!Curry._1(Parse.is_assignable_lhs, [
+  if (!Parse.is_assignable_lhs([
       loc,
       match$1[1]
     ])) {
@@ -11420,11 +11420,11 @@ function _if(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_IF */ 14);
   token$4(env, /* T_LPAREN */ 3);
-  const test = Curry._1(Parse.expression, env);
+  const test = Parse.expression(env);
   token$4(env, /* T_RPAREN */ 4);
   Parser_env_Peek.token(undefined, env);
-  const consequent = Parser_env_Peek.is_function(undefined, env) ? (strict_error(env, /* StrictFunctionStatement */ 45), _function(env)) : Curry._1(Parse.statement, env);
-  const alternate = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELSE */ 41) ? (token$4(env, /* T_ELSE */ 41), Curry._1(Parse.statement, env)) : undefined;
+  const consequent = Parser_env_Peek.is_function(undefined, env) ? (strict_error(env, /* StrictFunctionStatement */ 45), _function(env)) : Parse.statement(env);
+  const alternate = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELSE */ 41) ? (token$4(env, /* T_ELSE */ 41), Parse.statement(env)) : undefined;
   const end_loc = alternate !== undefined ? alternate[0] : consequent[0];
   return [
     btwn(start_loc, end_loc),
@@ -11463,7 +11463,7 @@ function case_list(env, _param) {
       test = undefined;
     } else {
       token$4(env, /* T_CASE */ 31);
-      test = Curry._1(Parse.expression, env);
+      test = Parse.expression(env);
     }
     const seen_default$1 = seen_default || test === undefined;
     const end_loc = Parser_env_Peek.loc(undefined, env);
@@ -11520,7 +11520,7 @@ function var_or_const(env) {
 }
 
 function expression(env) {
-  const expression$1 = Curry._1(Parse.expression, env);
+  const expression$1 = Parse.expression(env);
   const loc = Parser_env_Peek.semicolon_loc(undefined, env);
   const end_loc = loc !== undefined ? loc : expression$1[0];
   semicolon(env);
@@ -11562,7 +11562,7 @@ function type_alias_helper(env) {
 
 function type_alias(env) {
   if (!Parser_env_Peek.is_identifier(1, env)) {
-    return Curry._1(Parse.statement, env);
+    return Parse.statement(env);
   }
   const match = type_alias_helper(env);
   return [
@@ -11714,7 +11714,7 @@ function declare_function(env, start_loc) {
   ];
   const end_loc$1 = Parser_env_Peek.semicolon_loc(undefined, env);
   const end_loc$2 = end_loc$1 !== undefined ? end_loc$1 : end_loc;
-  const predicate = Curry._1(Parse.predicate, env);
+  const predicate = Parse.predicate(env);
   semicolon(env);
   const loc$1 = btwn(start_loc, end_loc$2);
   return [
@@ -11782,12 +11782,12 @@ function export_specifiers_and_errs(env, _specifiers, _errs) {
           ];
       }
     }
-    const match$1 = Curry._1(Parse.identifier_or_reserved_keyword, env);
+    const match$1 = Parse.identifier_or_reserved_keyword(env);
     const id = match$1[0];
     let match$2;
     if (Parser_env_Peek.value(undefined, env) === "as") {
       contextual(env, "as");
-      const match$3 = Curry._1(Parse.identifier_or_reserved_keyword, env);
+      const match$3 = Parse.identifier_or_reserved_keyword(env);
       const name = match$3[0];
       record_export(env, [
         name[0],
@@ -12317,7 +12317,7 @@ function declare(in_moduleOpt, env) {
     token$4(env, /* T_DECLARE */ 58);
     return declare_var_statement(env, start_loc);
   } else {
-    return Curry._1(Parse.statement, env);
+    return Parse.statement(env);
   }
 }
 
@@ -12521,7 +12521,7 @@ function specifier_list(env, _acc) {
           return Stdlib__List.rev(acc);
       }
     }
-    const match$1 = Curry._1(Parse.identifier_or_reserved_keyword, env);
+    const match$1 = Parse.identifier_or_reserved_keyword(env);
     const err = match$1[1];
     const remote = match$1[0];
     let specifier;
@@ -12745,7 +12745,7 @@ function _object$2(restricted_error) {
         ]
       };
     }
-    const match = Curry._1(Parse.object_key, env);
+    const match = Parse.object_key(env);
     const lit = match[1];
     let key;
     switch (lit.TAG) {
@@ -12813,7 +12813,7 @@ function _object$2(restricted_error) {
     let pattern$4;
     if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && match$2 === /* T_ASSIGN */ 75) {
       token$4(env, /* T_ASSIGN */ 75);
-      const $$default = Curry._1(Parse.assignment, env);
+      const $$default = Parse.assignment(env);
       const loc$1 = btwn(pattern$3[0], $$default[0]);
       pattern$4 = [
         loc$1,
@@ -12941,7 +12941,7 @@ function _array(restricted_error) {
       let pattern$3;
       if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_ASSIGN */ 75) {
         token$4(env, /* T_ASSIGN */ 75);
-        const $$default = Curry._1(Parse.expression, env);
+        const $$default = Parse.expression(env);
         const loc$1 = btwn(pattern$2[0], $$default[0]);
         pattern$3 = [
           loc$1,
@@ -13053,7 +13053,7 @@ function expression_container(env) {
   } else {
     expression = {
       TAG: /* Expression */ 0,
-      _0: Curry._1(Parse.expression, env)
+      _0: Parse.expression(env)
     };
   }
   const end_loc = Parser_env_Peek.loc(undefined, env);
@@ -13622,7 +13622,7 @@ function statement(env) {
     if (/* tag */ typeof match !== "object" && typeof match !== "function") {
       switch (match) {
         case /* T_LCURLY */ 1 :
-          const match$1 = Curry._1(Parse.block_body, env);
+          const match$1 = Parse.block_body(env);
           return [
             match$1[0],
             {
@@ -13645,7 +13645,7 @@ function statement(env) {
           }
           const start_loc = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_RETURN */ 17);
-          const argument = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7) || Parser_env_Peek.is_implicit_semicolon(env) ? undefined : Curry._1(Parse.expression, env);
+          const argument = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7) || Parser_env_Peek.is_implicit_semicolon(env) ? undefined : Parse.expression(env);
           const loc$1 = Parser_env_Peek.semicolon_loc(undefined, env);
           const end_loc = loc$1 !== undefined ? loc$1 : (
               argument !== undefined ? argument[0] : start_loc
@@ -13664,7 +13664,7 @@ function statement(env) {
           const start_loc$1 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_SWITCH */ 18);
           token$4(env, /* T_LPAREN */ 3);
-          const discriminant = Curry._1(Parse.expression, env);
+          const discriminant = Parse.expression(env);
           token$4(env, /* T_RPAREN */ 4);
           token$4(env, /* T_LCURLY */ 1);
           const cases = case_list(env, [
@@ -13693,7 +13693,7 @@ function statement(env) {
               /* NewlineAfterThrow */ 11
             ]);
           }
-          const argument$1 = Curry._1(Parse.expression, env);
+          const argument$1 = Parse.expression(env);
           const loc$2 = Parser_env_Peek.semicolon_loc(undefined, env);
           const end_loc$2 = loc$2 !== undefined ? loc$2 : argument$1[0];
           semicolon(env);
@@ -13709,7 +13709,7 @@ function statement(env) {
         case /* T_TRY */ 21 :
           const start_loc$3 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_TRY */ 21);
-          const block = Curry._1(Parse.block_body, env);
+          const block = Parse.block_body(env);
           const match$2 = Parser_env_Peek.token(undefined, env);
           let handler;
           if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && match$2 === /* T_CATCH */ 32) {
@@ -13727,7 +13727,7 @@ function statement(env) {
               param_1
             ];
             token$4(env, /* T_RPAREN */ 4);
-            const body = Curry._1(Parse.block_body, env);
+            const body = Parse.block_body(env);
             const loc$3 = btwn(start_loc$4, body[0]);
             handler = [
               loc$3,
@@ -13744,7 +13744,7 @@ function statement(env) {
           let finalizer;
           if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function" && match$3 === /* T_FINALLY */ 36) {
             token$4(env, /* T_FINALLY */ 36);
-            finalizer = Curry._1(Parse.block_body, env);
+            finalizer = Parse.block_body(env);
           } else {
             finalizer = undefined;
           }
@@ -13772,9 +13772,9 @@ function statement(env) {
           const start_loc$5 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_WHILE */ 23);
           token$4(env, /* T_LPAREN */ 3);
-          const test = Curry._1(Parse.expression, env);
+          const test = Parse.expression(env);
           token$4(env, /* T_RPAREN */ 4);
-          const body$1 = Curry._1(Parse.statement, with_in_loop(true, env));
+          const body$1 = Parse.statement(with_in_loop(true, env));
           return [
             btwn(start_loc$5, body$1[0]),
             {
@@ -13789,9 +13789,9 @@ function statement(env) {
           const start_loc$6 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_WITH */ 24);
           token$4(env, /* T_LPAREN */ 3);
-          const _object = Curry._1(Parse.expression, env);
+          const _object = Parse.expression(env);
           token$4(env, /* T_RPAREN */ 4);
-          const body$2 = Curry._1(Parse.statement, env);
+          const body$2 = Parse.statement(env);
           const loc$4 = btwn(start_loc$6, body$2[0]);
           strict_error_at(env, [
             loc$4,
@@ -13886,10 +13886,10 @@ function statement(env) {
         case /* T_DO */ 35 :
           const start_loc$9 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_DO */ 35);
-          const body$3 = Curry._1(Parse.statement, with_in_loop(true, env));
+          const body$3 = Parse.statement(with_in_loop(true, env));
           token$4(env, /* T_WHILE */ 23);
           token$4(env, /* T_LPAREN */ 3);
-          const test$1 = Curry._1(Parse.expression, env);
+          const test$1 = Parse.expression(env);
           const end_loc$6 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_RPAREN */ 4);
           const loc$9 = Parser_env_Peek.semicolon_loc(undefined, env);
@@ -13959,7 +13959,7 @@ function statement(env) {
             exit$1 = 1;
           }
           if (exit$1 === 1) {
-            const expr = Curry._1(Parse.expression, with_no_let(true, with_no_in(true, env)));
+            const expr = Parse.expression(with_no_let(true, with_no_in(true, env)));
             match$5 = [
               {
                 TAG: /* InitExpression */ 1,
@@ -13994,9 +13994,9 @@ function statement(env) {
                     });
                 }
                 token$4(env, /* T_IN */ 15);
-                const right = Curry._1(Parse.expression, env);
+                const right = Parse.expression(env);
                 token$4(env, /* T_RPAREN */ 4);
-                const body$4 = Curry._1(Parse.statement, with_in_loop(true, env));
+                const body$4 = Parse.statement(with_in_loop(true, env));
                 return [
                   btwn(start_loc$10, body$4[0]),
                   {
@@ -14031,9 +14031,9 @@ function statement(env) {
                     });
                 }
                 token$4(env, /* T_OF */ 60);
-                const right$1 = Curry._1(Parse.assignment, env);
+                const right$1 = Parse.assignment(env);
                 token$4(env, /* T_RPAREN */ 4);
-                const body$5 = Curry._1(Parse.statement, with_in_loop(true, env));
+                const body$5 = Parse.statement(with_in_loop(true, env));
                 return [
                   btwn(start_loc$10, body$5[0]),
                   {
@@ -14053,13 +14053,13 @@ function statement(env) {
           token$4(env, /* T_SEMICOLON */ 7);
           const match$10 = Parser_env_Peek.token(undefined, env);
           let test$2;
-          test$2 = /* tag */ typeof match$10 !== "object" && typeof match$10 !== "function" && match$10 === /* T_SEMICOLON */ 7 ? undefined : Curry._1(Parse.expression, env);
+          test$2 = /* tag */ typeof match$10 !== "object" && typeof match$10 !== "function" && match$10 === /* T_SEMICOLON */ 7 ? undefined : Parse.expression(env);
           token$4(env, /* T_SEMICOLON */ 7);
           const match$11 = Parser_env_Peek.token(undefined, env);
           let update;
-          update = /* tag */ typeof match$11 !== "object" && typeof match$11 !== "function" && match$11 === /* T_RPAREN */ 4 ? undefined : Curry._1(Parse.expression, env);
+          update = /* tag */ typeof match$11 !== "object" && typeof match$11 !== "function" && match$11 === /* T_RPAREN */ 4 ? undefined : Parse.expression(env);
           token$4(env, /* T_RPAREN */ 4);
-          const body$6 = Curry._1(Parse.statement, with_in_loop(true, env));
+          const body$6 = Parse.statement(with_in_loop(true, env));
           return [
             btwn(start_loc$10, body$6[0]),
             {
@@ -14096,7 +14096,7 @@ function statement(env) {
     }
     if (exit === 2) {
       if (Parser_env_Peek.is_identifier(undefined, env)) {
-        const expr$1 = Curry._1(Parse.expression, env);
+        const expr$1 = Parse.expression(env);
         const match$12 = Parser_env_Peek.token(undefined, env);
         const label$4 = expr$1[1];
         if (label$4.TAG === /* Identifier */ 18 && /* tag */ typeof match$12 !== "object" && typeof match$12 !== "function" && match$12 === /* T_COLON */ 77) {
@@ -14116,7 +14116,7 @@ function statement(env) {
             ]);
           }
           const env$1 = add_label(env, name$2);
-          const labeled_stmt = Curry._1(Parse.statement, env$1);
+          const labeled_stmt = Parse.statement(env$1);
           return [
             btwn(loc$11, labeled_stmt[0]),
             {
@@ -14200,7 +14200,7 @@ function statement_list_item(decoratorsOpt, env) {
             };
           }), match$1[1]);
           token$4(env, /* T_RPAREN */ 4);
-          const body = Curry._1(Parse.statement, env);
+          const body = Parse.statement(env);
           const end_loc = Parser_env_Peek.semicolon_loc(undefined, env);
           const end_loc$1 = end_loc !== undefined ? end_loc : match$1[0];
           semicolon(env);
@@ -14306,7 +14306,7 @@ function module_item(env) {
                   }
                 ];
               } else {
-                const expr = Curry._1(Parse.assignment, env$1);
+                const expr = Parse.assignment(env$1);
                 const loc = Parser_env_Peek.semicolon_loc(undefined, env$1);
                 const end_loc = loc !== undefined ? loc : expr[0];
                 semicolon(env$1);
@@ -15019,7 +15019,7 @@ function predicate(env) {
       /* Inferred */ 0
     ];
   }
-  const exp = Curry._1(Parse.expression, env);
+  const exp = Parse.expression(env);
   const rparen_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_RPAREN */ 4);
   const loc = btwn(checks_loc, rparen_loc);
