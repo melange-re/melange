@@ -1,9 +1,11 @@
 An argument must raise before entering the callee's handler, even if the
-callee is inlined or ignores the argument. All cases should match the control.
+callee is inlined or ignores the argument. The checked reads should match the control.
 
   $ . ./setup.sh
   $ cat > run.ml <<'ML'
   > let[@inline always] protect x = try x with _ -> false
+  > type view = { x : bool }
+  > let field {x} = protect x
   > let control a = (Sys.opaque_identity protect) a.(0)
   > let array a = protect a.(0)
   > let string s = protect (s.[0] = 'a')
@@ -14,12 +16,14 @@ callee is inlined or ignores the argument. All cases should match the control.
   $ melc -o run.js run.ml
   $ node <<'JS'
   > const t = require('./run.js');
-  > const inputs = {control: [], array: [], string: '', bytes: [], wide: '', unused: []};
+  > const field = {get x() { throw new Error('getter'); }};
+  > const inputs = {field, control: [], array: [], string: '', bytes: [], wide: '', unused: []};
   > for (const [name, arg] of Object.entries(inputs)) {
   >   try { console.log(name, t[name](arg)); }
-  >   catch (e) { console.log(name, e.MEL_EXN_ID); }
+  >   catch (e) { console.log(name, e.MEL_EXN_ID ?? e.message); }
   > }
   > JS
+  field false
   control Invalid_argument
   array false
   string false
