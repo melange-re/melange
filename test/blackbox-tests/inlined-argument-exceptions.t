@@ -1,5 +1,5 @@
-An argument must raise before entering the callee's handler, even if the
-callee is inlined or ignores the argument. The checked reads should match the control.
+Arguments are evaluated before entering the callee’s handler, even when
+the callee is inlined or ignores the argument.
 
   $ . ./setup.sh
   $ cat > run.ml <<'ML'
@@ -13,7 +13,10 @@ callee is inlined or ignores the argument. The checked reads should match the co
   > let wide s = protect (String.get_uint16_ne s 0 = 0)
   > let unused a = (fun _ -> false) a.(0)
   > ML
-  $ melc -o run.js run.ml
+  $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ node <<'JS'
   > const t = require('./run.js');
   > const field = {get x() { throw new Error('getter'); }};
