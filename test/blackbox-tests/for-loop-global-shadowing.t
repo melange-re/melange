@@ -161,7 +161,7 @@ The module-level loop bound must also leave i_finish free.
   'use strict';
   
   
-  for (let i = 0, i_finish = i_finish.upper; i <= i_finish; ++i) {
+  for (let i = 0, i_finish$1 = i_finish.upper; i <= i_finish$1; ++i) {
     console.log(i);
   }
   /*  Not a pure module */
@@ -169,4 +169,6 @@ The module-level loop bound must also leave i_finish free.
   > globalThis.i_finish = {upper: 2};
   > try { require('./loop.js'); } catch (e) { console.log(e.name); }
   > JS
-  ReferenceError
+  0
+  1
+  2

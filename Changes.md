@@ -1,6 +1,12 @@
 Unreleased
 ----------
 
+- compiler: prevent imports, module bindings and loop bounds from shadowing
+  dotted JavaScript globals used by externals
+  ([#2009](https://github.com/melange-re/melange/pull/2009),
+  [#2369](https://github.com/melange-re/melange/pull/2369),
+  [#2370](https://github.com/melange-re/melange/pull/2370)).
+
 - compiler: collect recursive-binding dependencies without scanning the entire
   group for each binding
   ([#2152](https://github.com/melange-re/melange/pull/2152)).
