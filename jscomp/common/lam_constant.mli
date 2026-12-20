@@ -29,6 +29,8 @@ type pointer_info =
   | Pt_constructor of { name : Lambda.cstr_name; const : int; non_const : int }
   | Pt_assertfalse
   | Some of string
+  (* Append payload constructors to preserve tags in existing .cmj files. *)
+  | Pt_recursive_module_shape of Lambda.recursive_module_shape
 
 val comment_of_pointer_info : pointer_info -> string option
 val modifier_of_pointer_info : pointer_info -> Lambda.as_modifier option

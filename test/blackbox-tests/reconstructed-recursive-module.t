@@ -24,7 +24,6 @@ exception (-1), even after the original field changes to lazy 42.
   const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
   const Caml_module = require("melange.js/caml_module.js");
   const CamlinternalLazy = require("melange/camlinternalLazy.js");
-  const Curry = require("melange.js/curry.js");
   const Stdlib = require("melange/stdlib.js");
   
   function reader(X, param) {
@@ -90,7 +89,7 @@ exception (-1), even after the original field changes to lazy 42.
     read
   });
   
-  console.log(Curry._1(M.read, undefined));
+  console.log(M.read());
   
   console.log(CamlinternalLazy.force(M.value));
   

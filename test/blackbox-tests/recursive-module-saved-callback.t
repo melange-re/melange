@@ -74,7 +74,7 @@ is initialized. A call to an uninitialized function reports -1.
   });
   
   try {
-    console.log(Curry._1(M.run, undefined));
+    console.log(M.run());
   }
   catch (raw_exn){
     const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
