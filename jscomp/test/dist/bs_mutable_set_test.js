@@ -385,15 +385,15 @@ const a0 = {
 };
 
 const a1 = Belt__Belt_MutableSetInt.keep(a0, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 const a2 = Belt__Belt_MutableSetInt.keep(a0, (function (x) {
-  return x % 2 !== 0;
+  return (x % 2 | 0) !== 0;
 }));
 
 const match$4 = Belt__Belt_MutableSetInt.partition(a0, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 const a4 = match$4[1];
@@ -605,15 +605,15 @@ const v$5 = {
 };
 
 const copyV = Belt__Belt_MutableSetInt.keep(v$5, (function (x) {
-  return x % 8 === 0;
+  return (x % 8 | 0) === 0;
 }));
 
 const match$5 = Belt__Belt_MutableSetInt.partition(v$5, (function (x) {
-  return x % 8 === 0;
+  return (x % 8 | 0) === 0;
 }));
 
 const cc$1 = Belt__Belt_MutableSetInt.keep(v$5, (function (x) {
-  return x % 8 !== 0;
+  return (x % 8 | 0) !== 0;
 }));
 
 for (let i$6 = 0; i$6 <= 200; ++i$6) {

@@ -340,7 +340,7 @@ const array_suites_1 = {
                       "sort_large",
                       (function (param) {
                         const v = Stdlib__Array.init(4, (function (i) {
-                          return i % 17;
+                          return i % 17 | 0;
                         }));
                         Stdlib__Array.sort(Caml.caml_int_compare, v);
                         return {

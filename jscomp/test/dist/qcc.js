@@ -1124,11 +1124,11 @@ function postfix(stk) {
         }
       });
       pop(0);
-      if (align.contents % 2 !== 0) {
+      if ((align.contents % 2 | 0) !== 0) {
         out(1216605192);
       }
       out(65488);
-      if (align.contents % 2 !== 0) {
+      if ((align.contents % 2 | 0) !== 0) {
         return out(1216594952);
       } else {
         return;

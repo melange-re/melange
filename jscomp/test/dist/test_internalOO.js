@@ -4125,7 +4125,7 @@ function send_meth(m, n, c, obj) {
 
 function new_cache(table) {
   const n = new_method(table);
-  const n$1 = n % 2 === 0 || n > (2 + Caml_int32.div((Caml_array.get(table.methods, 1) << 4), Stdlib__Sys.word_size) | 0) ? n : new_method(table);
+  const n$1 = (n % 2 | 0) === 0 || n > (2 + Caml_int32.div((Caml_array.get(table.methods, 1) << 4), Stdlib__Sys.word_size) | 0) ? n : new_method(table);
   Caml_array.set(table.methods, n$1, 0);
   return n$1;
 }

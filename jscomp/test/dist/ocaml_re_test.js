@@ -1480,7 +1480,7 @@ const unknown_state = {
 function mk_state(ncol, desc) {
   const match = status(desc);
   let break_state;
-  break_state = /* tag */ typeof match !== "object" && typeof match !== "function" && match !== /* Failed */ 0 ? false : true;
+  break_state = /* tag */ typeof match !== "object" && typeof match !== "function" ? match === /* Failed */ 0 : true;
   return {
     idx: break_state ? -3 : desc.idx,
     real_idx: desc.idx,
@@ -1908,62 +1908,62 @@ function equal$2(_x1, _x2) {
     if (/* tag */ typeof x1 !== "object" && typeof x1 !== "function") {
       switch (x1) {
         case /* Beg_of_line */ 0 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Beg_of_line */ 0) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Beg_of_line */ 0;
           } else {
             return false;
           }
         case /* End_of_line */ 1 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* End_of_line */ 1) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* End_of_line */ 1;
           } else {
             return false;
           }
         case /* Beg_of_word */ 2 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Beg_of_word */ 2) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Beg_of_word */ 2;
           } else {
             return false;
           }
         case /* End_of_word */ 3 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* End_of_word */ 3) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* End_of_word */ 3;
           } else {
             return false;
           }
         case /* Not_bound */ 4 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Not_bound */ 4) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Not_bound */ 4;
           } else {
             return false;
           }
         case /* Beg_of_str */ 5 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Beg_of_str */ 5) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Beg_of_str */ 5;
           } else {
             return false;
           }
         case /* End_of_str */ 6 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* End_of_str */ 6) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* End_of_str */ 6;
           } else {
             return false;
           }
         case /* Last_end_of_line */ 7 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Last_end_of_line */ 7) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Last_end_of_line */ 7;
           } else {
             return false;
           }
         case /* Start */ 8 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Start */ 8) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Start */ 8;
           } else {
             return false;
           }
         case /* Stop */ 9 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Stop */ 9) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Stop */ 9;
           } else {
             return false;
           }

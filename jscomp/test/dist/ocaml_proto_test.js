@@ -5283,17 +5283,9 @@ function gen_type_record(mutable_, and_, param, sc) {
   const is_imperative_type = function (param) {
     switch (param.TAG) {
       case /* Rft_repeated_field */ 2 :
-        if (param._0[0] === /* Rt_list */ 0) {
-          return false;
-        } else {
-          return true;
-        }
+        return param._0[0] !== /* Rt_list */ 0;
       case /* Rft_associative_field */ 3 :
-        if (param._0[0] === /* At_list */ 0) {
-          return false;
-        } else {
-          return true;
-        }
+        return param._0[0] !== /* At_list */ 0;
       default:
         return false;
     }
@@ -7364,7 +7356,7 @@ function compile_field_type(field_name, all_types, file_options, field_options, 
       return /* Ft_unit */ 0;
     }
     let udt_nested;
-    udt_nested = t.spec.TAG === /* Enum */ 0 ? false : true;
+    udt_nested = t.spec.TAG !== /* Enum */ 0;
     const field_type_module = module_of_file_name(t.file_name);
     const match$3 = type_scope_of_type(t);
     const udt_type_name = type_name(match$3.message_names, type_name_of_type(t));

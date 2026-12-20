@@ -3698,7 +3698,7 @@ Mt.from_suites("Stdlib_56_test", {
                               Stdlib__List.iter((function (n) {
                                 const values = Stdlib__List.init(n, (function (i) {
                                   return [
-                                    (n - i | 0) % 3,
+                                    (n - i | 0) % 3 | 0,
                                     i
                                   ];
                                 }));

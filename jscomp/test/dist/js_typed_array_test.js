@@ -716,7 +716,7 @@ const suites_1 = {
                                                                                     3,
                                                                                     4
                                                                                   ]).filter(function (n) {
-                                                                                  return n % 2 === 0;
+                                                                                  return (n % 2 | 0) === 0;
                                                                                 })
                                                                               };
                                                                             })
@@ -737,7 +737,7 @@ const suites_1 = {
                                                                                       3,
                                                                                       4
                                                                                     ]).filter(function (param, i) {
-                                                                                    return i % 2 === 0;
+                                                                                    return (i % 2 | 0) === 0;
                                                                                   })
                                                                                 };
                                                                               })
@@ -755,7 +755,7 @@ const suites_1 = {
                                                                                         3,
                                                                                         4
                                                                                       ]).find(function (n) {
-                                                                                      return n % 2 === 0;
+                                                                                      return (n % 2 | 0) === 0;
                                                                                     })
                                                                                   };
                                                                                 })
@@ -773,7 +773,7 @@ const suites_1 = {
                                                                                           3,
                                                                                           4
                                                                                         ]).find(function (param, i) {
-                                                                                        return i % 2 === 0;
+                                                                                        return (i % 2 | 0) === 0;
                                                                                       })
                                                                                     };
                                                                                   })
@@ -791,7 +791,7 @@ const suites_1 = {
                                                                                             3,
                                                                                             4
                                                                                           ]).findIndex(function (n) {
-                                                                                          return n % 2 === 0;
+                                                                                          return (n % 2 | 0) === 0;
                                                                                         })
                                                                                       };
                                                                                     })
@@ -809,7 +809,7 @@ const suites_1 = {
                                                                                               3,
                                                                                               4
                                                                                             ]).findIndex(function (param, i) {
-                                                                                            return i % 2 === 0;
+                                                                                            return (i % 2 | 0) === 0;
                                                                                           })
                                                                                         };
                                                                                       })
