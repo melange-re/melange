@@ -124,7 +124,8 @@ let free_variables (export_idents : Ident.Set.t)
         local_add_list vars;
         iter sink_pos e2
     | Ltrywith (e1, exn, e2) ->
-        iter top e1;
+        (* The callee's handler must not catch exceptions from its arguments. *)
+        iter sink_pos e1;
         local_add exn;
         iter sink_pos e2
     | Lifthenelse (e1, e2, e3) ->

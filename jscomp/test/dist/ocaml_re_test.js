@@ -1722,7 +1722,9 @@ function trans_set(cache, cm, s) {
     const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       const l = Stdlib__List.fold_right((function (param, l) {
-        return union(seq(Caml_bytes.get(cm, param[0]), Caml_bytes.get(cm, param[1])), l);
+        const c$p = Caml_bytes.get(cm, param[1]);
+        const c = Caml_bytes.get(cm, param[0]);
+        return union(seq(c, c$p), l);
       }), s, /* [] */ 0);
       cache.contents = add(v, l, cache.contents);
       return l;

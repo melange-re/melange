@@ -25,10 +25,10 @@ the callee is inlined or ignores the argument.
   >   catch (e) { console.log(name, e.MEL_EXN_ID ?? e.message); }
   > }
   > JS
-  field false
+  field getter
   control Invalid_argument
-  array false
-  string false
-  bytes false
-  wide false
-  unused false
+  array Invalid_argument
+  string Invalid_argument
+  bytes Invalid_argument
+  wide Invalid_argument
+  unused Invalid_argument

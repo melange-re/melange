@@ -90,11 +90,9 @@ let rec no_side_effects (lam : Lam.t) : bool =
       | Pintoffloat | Pfloatofint | Pnegfloat
       (* | Pabsfloat *)
       | Paddfloat | Psubfloat | Pmulfloat | Pdivfloat | Pfloatcomp _ | Pjscomp _
-      (* String operations *)
-      | Pstringlength | Pstringrefu | Pstringrefs | Pbyteslength | Pbytesrefu
-      | Pbytesrefs | Pstring_load_16 _ | Pstring_load_32 _ | Pstring_load_64 _
-      | Pbytes_load_16 _ | Pbytes_load_32 _ | Pbytes_load_64 _ | Pmakearray
-      | Parraylength | Parrayrefu | Parrayrefs
+      (* String, bytes and array operations *)
+      | Pstringlength | Pstringrefu | Pbyteslength | Pbytesrefu | Pmakearray
+      | Parraylength | Parrayrefu
       (* Test if the argument is a block or an immediate integer *)
       | Pisint | Pis_poly_var_const
       (* Test if the (integer) argument is outside an interval *)
@@ -112,6 +110,15 @@ let rec no_side_effects (lam : Lam.t) : bool =
             _;
           } ->
           true
+      (* A bounds check can raise before entering an inlined handler. *)
+      | Pstring_load_16 unsafe
+      | Pstring_load_32 unsafe
+      | Pstring_load_64 unsafe
+      | Pbytes_load_16 unsafe
+      | Pbytes_load_32 unsafe
+      | Pbytes_load_64 unsafe ->
+          unsafe
+      | Parrayrefs | Pstringrefs | Pbytesrefs -> false
       | Pjs_apply | Pjs_runtime_apply | Pjs_call _ | Pinit_mod | Pupdate_mod
       | Pjs_unsafe_downgrade _ | Pdebugger | Pvoid_run | Pfull_apply
       | Pjs_fn_method | Pimport
