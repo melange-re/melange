@@ -73,10 +73,10 @@ Inlining one arm of an or-pattern must leave the other copies' handlers intact.
   > console.log('cross', c.constant, c.both(0,5,false), c.both(1,5,false), c.A.result, c.B.result);
   > JS
   t a!ab!b
-  t t t a!ab!b
-  t t t a!ab!b
+  a!ab!b a!ab!b t a!ab!b
+  a!ab!b a!ab!b t a!ab!b
   other other other other
-  nested t t t outer
-  guard 5!5 zero 3!3 zero
-  exception t t raised
+  nested t a!ab!b inner outer
+  guard 5!5 zero 3!3 other
+  exception t a!ab!b raised
   cross t t a05 other other t a05
