@@ -21,7 +21,7 @@ function sub(_tr, _k) {
     if (k === 1) {
       return tr._0;
     }
-    if (k % 2 === 0) {
+    if ((k % 2 | 0) === 0) {
       _k = k / 2 | 0;
       _tr = tr._1;
       continue;
@@ -57,7 +57,7 @@ function update(tr, k, w) {
     };
   }
   const v = tr._0;
-  if (k % 2 === 0) {
+  if ((k % 2 | 0) === 0) {
     return {
       TAG: /* Br */ 0,
       _0: v,
@@ -86,7 +86,7 @@ function $$delete(tr, n) {
   const r = tr._2;
   const l = tr._1;
   const v = tr._0;
-  if (n % 2 === 0) {
+  if ((n % 2 | 0) === 0) {
     return {
       TAG: /* Br */ 0,
       _0: v,

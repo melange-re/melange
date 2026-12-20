@@ -430,15 +430,15 @@ const v$6 = Belt__Belt_Array.makeBy(10, (function (i) {
 }));
 
 const v0 = Belt__Belt_Array.keep(v$6, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 const v1 = Belt__Belt_Array.keep(v$6, (function (x) {
-  return x % 3 === 0;
+  return (x % 3 | 0) === 0;
 }));
 
 const v2 = Belt__Belt_Array.keepMap(v$6, (function (x) {
-  if (x % 2 === 0) {
+  if ((x % 2 | 0) === 0) {
     return x + 1 | 0;
   }
   
@@ -476,7 +476,7 @@ const a = [
 ];
 
 const match = Belt__Belt_Array.partition(a, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 eq("File \"jscomp/test/bs_array_test.ml\", line 125, characters 5-12", match[0], [
@@ -1099,7 +1099,7 @@ b("File \"jscomp/test/bs_array_test.ml\", line 243, characters 4-11", Belt__Belt
   7,
   8
 ], (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 })));
 
 b("File \"jscomp/test/bs_array_test.ml\", line 244, characters 4-11", !Belt__Belt_Array.some([
@@ -1107,7 +1107,7 @@ b("File \"jscomp/test/bs_array_test.ml\", line 244, characters 4-11", !Belt__Bel
   3,
   7
 ], (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 })));
 
 b("File \"jscomp/test/bs_array_test.ml\", line 245, characters 4-11", !Belt__Belt_Array.eq([

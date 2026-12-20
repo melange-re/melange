@@ -5491,10 +5491,10 @@ function static_row(row) {
   if (row$1.row_closed) {
     return Stdlib__List.for_all((function (param) {
       const match = row_field_repr_aux(/* [] */ 0, param[1]);
-      if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG === /* Rpresent */ 0) {
+      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
         return true;
       } else {
-        return false;
+        return match.TAG === /* Rpresent */ 0;
       }
     }), row$1.row_fields);
   } else {
@@ -28200,8 +28200,8 @@ function in_pervasives(p) {
 
 function is_datatype(decl) {
   const match = decl.type_kind;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* Type_abstract */ 0) {
-    return false;
+  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+    return match !== /* Type_abstract */ 0;
   } else {
     return true;
   }
@@ -31942,10 +31942,10 @@ function mcomp(type_pairs, env, _t1, _t2) {
                     const match$6 = merge_row_fields(row1$1.row_fields, row2$1.row_fields);
                     const cannot_erase = function (param) {
                       const match = row_field_repr_aux(/* [] */ 0, param[1]);
-                      if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Rpresent */ 0) {
+                      if (/* tag */ typeof match !== "object" && typeof match !== "function") {
                         return false;
                       } else {
-                        return true;
+                        return match.TAG === /* Rpresent */ 0;
                       }
                     };
                     if (row1$1.row_closed && Stdlib__List.exists(cannot_erase, match$6[1]) || row2$1.row_closed && Stdlib__List.exists(cannot_erase, match$6[0])) {
@@ -36366,7 +36366,7 @@ const warn = {
 };
 
 function pred_expand(n) {
-  if (n % 2 === 0 && n > 0) {
+  if ((n % 2 | 0) === 0 && n > 0) {
     return n - 1 | 0;
   } else {
     return n;
@@ -36374,7 +36374,7 @@ function pred_expand(n) {
 }
 
 function pred_enlarge(n) {
-  if (n % 2 === 1) {
+  if ((n % 2 | 0) === 1) {
     return n - 1 | 0;
   } else {
     return n;
@@ -44394,10 +44394,10 @@ function raw_type_expr(ppf, t) {
 print_raw = raw_type_expr;
 
 function is_nth(param) {
-  if (/* tag */ typeof param !== "object" && typeof param !== "function" || param.TAG !== /* Nth */ 0) {
+  if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return false;
   } else {
-    return true;
+    return param.TAG === /* Nth */ 0;
   }
 }
 
@@ -44992,7 +44992,7 @@ function new_name(_param) {
       const c = Stdlib__Char.chr(97 + name_counter.contents | 0);
       name = Caml_bytes.bytes_to_string(Stdlib__Bytes.make(1, c));
     } else {
-      const c$1 = Stdlib__Char.chr(97 + name_counter.contents % 26 | 0);
+      const c$1 = Stdlib__Char.chr(97 + (name_counter.contents % 26 | 0) | 0);
       name = Caml_bytes.bytes_to_string(Stdlib__Bytes.make(1, c$1)) + String(name_counter.contents / 26 | 0);
     }
     name_counter.contents = name_counter.contents + 1 | 0;
@@ -45380,10 +45380,10 @@ function tree_of_typexp(sch, ty) {
           }), row.row_fields) : row.row_fields;
         const present = Stdlib__List.filter((function (param) {
           const match = row_field_repr_aux(/* [] */ 0, param[1]);
-          if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Rpresent */ 0) {
+          if (/* tag */ typeof match !== "object" && typeof match !== "function") {
             return false;
           } else {
-            return true;
+            return match.TAG === /* Rpresent */ 0;
           }
         }), fields);
         const all_present = Stdlib__List.length(present) === Stdlib__List.length(fields);
@@ -49918,8 +49918,8 @@ function extension_constructors(env, id, ext1, ext2) {
   }
   const match$2 = ext1.ext_private;
   const match$3 = ext2.ext_private;
-  if (match$2 === /* Private */ 0 && match$3 !== /* Private */ 0) {
-    return false;
+  if (match$2 === /* Private */ 0) {
+    return match$3 === /* Private */ 0;
   } else {
     return true;
   }
@@ -53609,11 +53609,7 @@ function context$1(ppf, cxt) {
     return;
   }
   if (!Stdlib__List.for_all((function (param) {
-      if (param.TAG === /* Module */ 0) {
-        return true;
-      } else {
-        return false;
-      }
+      return param.TAG === /* Module */ 0;
     }), cxt)) {
     return Curry._2(Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
@@ -54339,11 +54335,7 @@ function get_type_path(ty, tenv) {
 }
 
 function is_cons(param) {
-  if (param.cstr_name === "::") {
-    return true;
-  } else {
-    return false;
-  }
+  return param.cstr_name === "::";
 }
 
 function pretty_const(c) {
@@ -55432,10 +55424,10 @@ function simple_match(p1, p2) {
       }
       break;
   }
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG === /* Tpat_var */ 0) {
+  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
     return true;
   } else {
-    return false;
+    return match$1.TAG === /* Tpat_var */ 0;
   }
 }
 
@@ -55807,7 +55799,7 @@ function do_set_args(erase_mutable, q, r) {
             if (erase_mutable) {
               const match = lbl.lbl_mut;
               let tmp$1;
-              tmp$1 = match === /* Immutable */ 0 ? false : true;
+              tmp$1 = match !== /* Immutable */ 0;
               tmp = tmp$1;
             }
             if (tmp) {
@@ -57495,10 +57487,10 @@ function is_var_column(rs) {
     if (match) {
       let p = match.hd;
       const match$1 = unalias$1(p).pat_desc;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG === /* Tpat_var */ 0) {
+      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
         return true;
       } else {
-        return false;
+        return match$1.TAG === /* Tpat_var */ 0;
       }
     }
     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -65063,18 +65055,10 @@ function is_nonexpansive_mod(_mexp) {
               }), id_mod_list._1);
             case /* Tstr_typext */ 4 :
               return Stdlib__List.for_all((function (param) {
-                if (param.ext_kind.TAG === /* Text_decl */ 0) {
-                  return false;
-                } else {
-                  return true;
-                }
+                return param.ext_kind.TAG !== /* Text_decl */ 0;
               }), id_mod_list._0.tyext_constructors);
             case /* Tstr_exception */ 5 :
-              if (id_mod_list._0.ext_kind.TAG === /* Text_decl */ 0) {
-                return false;
-              } else {
-                return true;
-              }
+              return id_mod_list._0.ext_kind.TAG !== /* Text_decl */ 0;
             case /* Tstr_module */ 6 :
               return is_nonexpansive_mod(id_mod_list._0.mb_expr);
             case /* Tstr_recmodule */ 7 :
@@ -71693,11 +71677,7 @@ function is_fixed_type(sd) {
       const match = sty$1.ptyp_desc;
       switch (match.TAG) {
         case /* Ptyp_object */ 4 :
-          if (match._1 === /* Closed */ 0) {
-            return false;
-          } else {
-            return true;
-          }
+          return match._1 !== /* Closed */ 0;
         case /* Ptyp_class */ 5 :
           return true;
         case /* Ptyp_alias */ 6 :
@@ -74118,11 +74098,7 @@ function transl_type_extension(check_open, env, loc, styext) {
     if (match$1 === /* Type_abstract */ 0 && check_open) {
       try {
         const match$2 = Stdlib__List.find((function (param) {
-          if (param.pext_kind.TAG === /* Pext_decl */ 0) {
-            return true;
-          } else {
-            return false;
-          }
+          return param.pext_kind.TAG === /* Pext_decl */ 0;
         }), styext.ptyext_constructors);
         throw new Caml_js_exceptions.MelangeError($$Error$8, {
             MEL_EXN_ID: $$Error$8,
@@ -75755,8 +75731,8 @@ function report_error$5(ppf, s) {
           }
         };
         const suffix = function (n) {
-          const teen = (n % 100 / 10 | 0) === 1;
-          const match = n % 10;
+          const teen = ((n % 100 | 0) / 10 | 0) === 1;
+          const match = n % 10 | 0;
           switch (match) {
             case 1 :
               if (teen) {

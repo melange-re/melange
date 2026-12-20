@@ -2886,7 +2886,10 @@ const __ocaml_lex_tables = {
 };
 
 function comment(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 279;
+  return __ocaml_lex_comment_rec(env, buf, lexbuf, 279);
+}
+
+function __ocaml_lex_comment_rec(env, buf, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -3104,7 +3107,10 @@ function string_escape(env, buf, lexbuf) {
 }
 
 function template_part(env, start, cooked, raw, literal, lexbuf) {
-  let ___ocaml_lex_state = 416;
+  return __ocaml_lex_template_part_rec(env, start, cooked, raw, literal, lexbuf, 416);
+}
+
+function __ocaml_lex_template_part_rec(env, start, cooked, raw, literal, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -3170,7 +3176,10 @@ function template_part(env, start, cooked, raw, literal, lexbuf) {
 }
 
 function line_comment(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 287;
+  return __ocaml_lex_line_comment_rec(env, buf, lexbuf, 287);
+}
+
+function __ocaml_lex_line_comment_rec(env, buf, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -3213,7 +3222,10 @@ function line_comment(env, buf, lexbuf) {
 }
 
 function string_quote(env, q, buf, raw, octal, lexbuf) {
-  let ___ocaml_lex_state = 247;
+  return __ocaml_lex_string_quote_rec(env, q, buf, raw, octal, lexbuf, 247);
+}
+
+function __ocaml_lex_string_quote_rec(env, q, buf, raw, octal, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -4127,7 +4139,10 @@ function type_token(env, lexbuf) {
 }
 
 function regexp_class(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 326;
+  return __ocaml_lex_regexp_class_rec(env, buf, lexbuf, 326);
+}
+
+function __ocaml_lex_regexp_class_rec(env, buf, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -4157,7 +4172,10 @@ function regexp_class(env, buf, lexbuf) {
 }
 
 function regexp_body(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 314;
+  return __ocaml_lex_regexp_body_rec(env, buf, lexbuf, 314);
+}
+
+function __ocaml_lex_regexp_body_rec(env, buf, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -4275,7 +4293,10 @@ function __ocaml_lex_regexp_rec(_env, lexbuf, ___ocaml_lex_state) {
 }
 
 function jsx_text(env, mode, buf, raw, lexbuf) {
-  let ___ocaml_lex_state = 371;
+  return __ocaml_lex_jsx_text_rec(env, mode, buf, raw, lexbuf, 371);
+}
+
+function __ocaml_lex_jsx_text_rec(env, mode, buf, raw, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -5893,11 +5914,7 @@ function enter_function(env, async, generator) {
 }
 
 function is_future_reserved(param) {
-  if (param === "enum") {
-    return true;
-  } else {
-    return false;
-  }
+  return param === "enum";
 }
 
 function is_strict_reserved(param) {
@@ -8245,11 +8262,7 @@ function generator(env, is_async) {
 }
 
 function is_simple_param(param) {
-  if (param[1].TAG === /* Identifier */ 3) {
-    return true;
-  } else {
-    return false;
-  }
+  return param[1].TAG === /* Identifier */ 3;
 }
 
 function is_simple_function_params(params, defaults, rest) {
@@ -8640,7 +8653,7 @@ function try_arrow_function(env) {
   const simple = is_simple_function_params(params, defaults, rest);
   strict_post_check(env$3, match$3[1], simple, undefined, params);
   let expression;
-  expression = body.TAG === /* BodyBlock */ 0 ? false : true;
+  expression = body.TAG !== /* BodyBlock */ 0;
   const loc = btwn(start_loc, match$2[0]);
   return [
     loc,
@@ -8748,7 +8761,7 @@ function _function$1(env) {
   const simple = is_simple_function_params(params, defaults, rest);
   strict_post_check(env, match$3[2], simple, id$1, params);
   let expression;
-  expression = body.TAG === /* BodyBlock */ 0 ? false : true;
+  expression = body.TAG !== /* BodyBlock */ 0;
   return [
     btwn(start_loc, match$3[0]),
     {

@@ -75,7 +75,7 @@ const i = range(100, 1500);
 b("File \"jscomp/test/bs_set_int_test.ml\", line 36, characters 4-11", Belt__Belt_internalSetInt.eq(Belt__Belt_internalSetInt.fromArray(i), v));
 
 const match = Belt__Belt_internalAVLset.partitionShared(v, (function (x) {
-  return x % 3 === 0;
+  return (x % 3 | 0) === 0;
 }));
 
 let l;
@@ -83,7 +83,7 @@ let l;
 let r;
 
 for (let i$1 = 100; i$1 <= 1500; ++i$1) {
-  if (i$1 % 3 === 0) {
+  if ((i$1 % 3 | 0) === 0) {
     l = Belt__Belt_SetInt.add(l, i$1);
   } else {
     r = Belt__Belt_SetInt.add(r, i$1);

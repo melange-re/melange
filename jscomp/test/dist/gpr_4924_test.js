@@ -20,16 +20,16 @@ function u(b) {
 }
 
 function u1(b) {
-  if (/* tag */ typeof b !== "object" && typeof b !== "function" && b === /* A */ 0) {
-    return true;
+  if (/* tag */ typeof b !== "object" && typeof b !== "function") {
+    return b === /* A */ 0;
   } else {
     return false;
   }
 }
 
 function u2(b) {
-  if (/* tag */ typeof b !== "object" && typeof b !== "function" && b === /* A */ 0) {
-    return false;
+  if (/* tag */ typeof b !== "object" && typeof b !== "function") {
+    return b !== /* A */ 0;
   } else {
     return true;
   }
@@ -58,16 +58,16 @@ function u4(b) {
 }
 
 function u5(b) {
-  if (/* tag */ typeof b !== "object" && typeof b !== "function" && b === /* A */ 0) {
-    return false;
+  if (/* tag */ typeof b !== "object" && typeof b !== "function") {
+    return b !== /* A */ 0;
   } else {
     return true;
   }
 }
 
 function u6(b) {
-  if (/* tag */ typeof b !== "object" && typeof b !== "function" && b === /* A */ 0) {
-    return true;
+  if (/* tag */ typeof b !== "object" && typeof b !== "function") {
+    return b === /* A */ 0;
   } else {
     return false;
   }

@@ -278,15 +278,15 @@ b("File \"jscomp/test/bs_poly_set_test.ml\", line 119, characters 4-11", Belt__B
 const a0 = Belt__Belt_Set.fromArray(Array_data_util.randomRange(0, 1000), IntCmp);
 
 const a1 = Belt__Belt_Set.keep(a0, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 const a2 = Belt__Belt_Set.keep(a0, (function (x) {
-  return x % 2 !== 0;
+  return (x % 2 | 0) !== 0;
 }));
 
 const match = Belt__Belt_Set.partition(a0, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 const a4 = match[1];
@@ -373,7 +373,7 @@ Belt__Belt_List.forEach({
 const a = Belt__Belt_Set.fromArray([], IntCmp);
 
 b("File \"jscomp/test/bs_poly_set_test.ml\", line 153, characters 4-11", Belt__Belt_Set.isEmpty(Belt__Belt_Set.keep(a, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }))));
 
 const match$5 = Belt__Belt_Set.split({

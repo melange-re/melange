@@ -915,19 +915,11 @@ function get_obj(param) {
 }
 
 function is_player(param) {
-  if (param.TAG === /* Player */ 0) {
-    return true;
-  } else {
-    return false;
-  }
+  return param.TAG === /* Player */ 0;
 }
 
 function is_enemy(param) {
-  if (param.TAG === /* Enemy */ 1) {
-    return true;
-  } else {
-    return false;
-  }
+  return param.TAG === /* Enemy */ 1;
 }
 
 function equals(col1, col2) {
@@ -1249,7 +1241,7 @@ function col_bypass(c1, c2) {
       ctypes = c2.TAG === /* Enemy */ 1 ? c1._2.invuln > 0 : false;
       break;
     case /* Enemy */ 1 :
-      ctypes = c2.TAG === /* Item */ 2 ? true : false;
+      ctypes = c2.TAG === /* Item */ 2;
       break;
     case /* Item */ 2 :
       switch (c2.TAG) {
@@ -2327,7 +2319,7 @@ function keydown(evt) {
         pressed_keys.left = true;
         break;
       case 66 :
-        pressed_keys.bbox = (pressed_keys.bbox + 1 | 0) % 2;
+        pressed_keys.bbox = (pressed_keys.bbox + 1 | 0) % 2 | 0;
         break;
       case 68 :
         pressed_keys.right = true;

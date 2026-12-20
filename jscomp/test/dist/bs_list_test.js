@@ -91,7 +91,7 @@ eq("File \"jscomp/test/bs_list_test.ml\", line 31, characters 5-12", Belt__Belt_
     }
   }
 }, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 })), 4);
 
 eq("File \"jscomp/test/bs_list_test.ml\", line 32, characters 5-12", Belt__Belt_List.getBy({
@@ -107,7 +107,7 @@ eq("File \"jscomp/test/bs_list_test.ml\", line 32, characters 5-12", Belt__Belt_
     }
   }
 }, (function (x) {
-  return x % 5 === 0;
+  return (x % 5 | 0) === 0;
 })), undefined);
 
 eq("FLATTEN", Belt__Belt_List.flatten({
@@ -433,11 +433,11 @@ eq("ZIP", Belt__Belt_List.zip({
 });
 
 function mod2(x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }
 
 function evenIndex(_x, i) {
-  return i % 2 === 0;
+  return (i % 2 | 0) === 0;
 }
 
 eq("PARTITION", Belt__Belt_List.partition({
@@ -2449,7 +2449,7 @@ const u0 = Belt__Belt_List.makeBy(20, (function (x) {
 }));
 
 const u1 = Belt__Belt_List.keepMap(u0, (function (x) {
-  if (x % 7 === 0) {
+  if ((x % 7 | 0) === 0) {
     return x + 1 | 0;
   }
   
@@ -2479,7 +2479,7 @@ b("File \"jscomp/test/bs_list_test.ml\", line 345, characters 4-11", Caml_obj.ca
     }
   }
 }, (function (x) {
-  if (x % 2 === 0) {
+  if ((x % 2 | 0) === 0) {
     return -x | 0;
   }
   
@@ -2504,7 +2504,7 @@ b("File \"jscomp/test/bs_list_test.ml\", line 349, characters 4-11", Caml_obj.ca
     }
   }
 }, (function (x) {
-  if (x % 5 === 0) {
+  if ((x % 5 | 0) === 0) {
     return x;
   }
   

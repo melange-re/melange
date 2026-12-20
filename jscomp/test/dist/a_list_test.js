@@ -70,7 +70,7 @@ const suites_1 = {
             }
           },
           _1: Ext_list_test.flat_map((function (x) {
-            if (x % 2 === 0) {
+            if ((x % 2 | 0) === 0) {
               return {
                 hd: 0,
                 tl: /* [] */ 0

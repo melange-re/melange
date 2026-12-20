@@ -646,7 +646,7 @@ idtest({
 });
 
 idtest(Belt__Belt_List.makeBy(500, (function (i) {
-  if (i % 2 === 0) {
+  if ((i % 2 | 0) === 0) {
     return;
   } else {
     return 1;
@@ -654,7 +654,7 @@ idtest(Belt__Belt_List.makeBy(500, (function (i) {
 })));
 
 idtest(Belt__Belt_Array.makeBy(500, (function (i) {
-  if (i % 2 === 0) {
+  if ((i % 2 | 0) === 0) {
     return;
   } else {
     return 1;

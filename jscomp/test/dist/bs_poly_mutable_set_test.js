@@ -288,15 +288,15 @@ b("File \"jscomp/test/bs_poly_mutable_set_test.ml\", line 147, characters 4-11",
 const a0 = Belt__Belt_MutableSet.fromArray(Array_data_util.randomRange(0, 1000), IntCmp);
 
 const a1 = Belt__Belt_MutableSet.keep(a0, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 const a2 = Belt__Belt_MutableSet.keep(a0, (function (x) {
-  return x % 2 !== 0;
+  return (x % 2 | 0) !== 0;
 }));
 
 const match$4 = Belt__Belt_MutableSet.partition(a0, (function (x) {
-  return x % 2 === 0;
+  return (x % 2 | 0) === 0;
 }));
 
 const a4 = match$4[1];

@@ -8,11 +8,7 @@ function $$eval(_bdd, vars) {
   while (true) {
     const bdd = _bdd;
     if (/* tag */ typeof bdd !== "object" && typeof bdd !== "function") {
-      if (bdd === /* One */ 0) {
-        return true;
-      } else {
-        return false;
-      }
+      return bdd === /* One */ 0;
     }
     if (Caml_array.get(vars, bdd._1)) {
       _bdd = bdd._3;
@@ -212,7 +208,7 @@ const notslot1 = Caml_array.make(1999, 0);
 const notslot2 = Caml_array.make(1999, /* One */ 0);
 
 function hash(x, y) {
-  return ((x << 1) + y | 0) % 1999;
+  return ((x << 1) + y | 0) % 1999 | 0;
 }
 
 function not(n) {
@@ -224,7 +220,7 @@ function not(n) {
     }
   }
   const id = n._2;
-  const h = id % 1999;
+  const h = id % 1999 | 0;
   if (id === Caml_array.get(notslot1, h)) {
     return Caml_array.get(notslot2, h);
   }
