@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: freshen static-exit labels when inlining functions and functors
+  so each copy keeps its own pattern-match handlers
+  ([#2243](https://github.com/melange-re/melange/pull/2243),
+  [#2249](https://github.com/melange-re/melange/pull/2249)).
+
 - compiler: preserve record field layouts and constructor representations
   when merging switch arms and conditional branches
   ([#2237](https://github.com/melange-re/melange/pull/2237),
