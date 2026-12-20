@@ -14,11 +14,10 @@ the callee is inlined or ignores the argument.
   > let unused a = (fun _ -> false) a.(0)
   > ML
   $ printf '%s\n' '(lang dune 3.9)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out))' > dune
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
   $ dune build @melange
-  $ cd _build/default/out
   $ node <<'JS'
-  > const t = require('./run.js');
+  > const t = require('./_build/default/out/run.js');
   > const field = {get x() { throw new Error('getter'); }};
   > const inputs = {field, control: [], array: [], string: '', bytes: [], wide: '', unused: []};
   > for (const [name, arg] of Object.entries(inputs)) {
