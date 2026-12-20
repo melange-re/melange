@@ -27,7 +27,13 @@ module Constant = Melange_ffi.Lam_constant
 module Methname = Melange_ffi.Lam_methname
 module Tag_info = Melange_ffi.Lam_tag_info
 
-type apply_status = App_na | App_infer_full | App_uncurry
+type apply_status =
+  | App_na
+  | App_infer_full
+  | App_uncurry
+  | App_type_full
+      (** [App_type_full] marks a saturated unary application whose callee's
+        JavaScript arity is still unknown. *)
 
 type ap_info = {
   ap_loc : Location.t;

@@ -94,10 +94,19 @@ end
 
 module AsValueMap = Map.Make (AsValue)
 
-let call_info_of_apply_status = function
-  | Lam.App_infer_full -> Js_call_info.ml_full_call
-  | App_uncurry -> { arity = Full; call_info = Call_na }
-  | App_na -> { arity = NA; call_info = Call_ml }
+let call_info_of_apply_status (fn : J.expression) (args : J.expression list)
+    status =
+  let curry = { Js_call_info.arity = NA; call_info = Call_ml } in
+  match (status, fn.expression_desc, args) with
+  | Lam.App_infer_full, _, _ -> Js_call_info.ml_full_call
+  (* Check the final callee after inlining. Calling a field directly binds
+     [this], and a direct unit call would omit its [undefined] argument. *)
+  | App_type_full, _, [ { expression_desc = Undefined { is_unit = true }; _ } ]
+    ->
+      curry
+  | App_type_full, Var (Id _), [ _ ] | App_uncurry, _, _ ->
+      { arity = Full; call_info = Call_na }
+  | (App_na | App_type_full), _, _ -> curry
 
 let apply_with_arity =
   let rec apply_with_arity (fn : J.expression) (arity : int list)
@@ -270,8 +279,8 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
       let expression =
         match appinfo.ap_info.ap_status with
         | (App_infer_full | App_uncurry) as ap_status ->
-            E.call ~info:(call_info_of_apply_status ap_status) fn args
-        | App_na -> (
+            E.call ~info:(call_info_of_apply_status fn args ap_status) fn args
+        | App_na | App_type_full -> (
             match Js_cmj_format.call_arity arity with
             | Arity_na -> E.call ~info:Js_call_info.dummy fn args
             | Arity_info (arity, _) -> apply_with_arity fn ~arity args)
@@ -1725,7 +1734,9 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
           Js_output.output_of_block_and_expression lambda_cxt.continuation
             args_code
             (E.call
-               ~info:(call_info_of_apply_status appinfo.ap_info.ap_status)
+               ~info:
+                 (call_info_of_apply_status fn_code args
+                    appinfo.ap_info.ap_status)
                fn_code args))
 
 and compile_prim (prim_info : Lam.prim_info)

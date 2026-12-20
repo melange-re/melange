@@ -84,7 +84,8 @@ let simplify_alias =
   in
   let direct_apply_info (ap_info : Lam.ap_info) =
     match ap_info.ap_status with
-    | Lam.App_na -> { ap_info with ap_status = Lam.App_infer_full }
+    | Lam.App_na | Lam.App_type_full ->
+        { ap_info with ap_status = Lam.App_infer_full }
     | Lam.App_infer_full | Lam.App_uncurry -> ap_info
   in
   let direct_external_field ~dynamic_import ident name ~loc =
