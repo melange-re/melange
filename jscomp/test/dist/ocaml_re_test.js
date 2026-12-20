@@ -3306,37 +3306,6 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
       };
     }
   };
-  const integer = function (param) {
-    if (i.contents === l) {
-      return;
-    }
-    const d = get();
-    if (d > 57 || d < 48) {
-      i.contents = i.contents - 1 | 0;
-      return;
-    } else {
-      let _i = d - /* '0' */48 | 0;
-      while (true) {
-        const i$1 = _i;
-        if (i.contents === l) {
-          return i$1;
-        }
-        const d$1 = get();
-        if (d$1 > 57 || d$1 < 48) {
-          i.contents = i.contents - 1 | 0;
-          return i$1;
-        }
-        const i$p = Math.imul(10, i$1) + (d$1 - /* '0' */48 | 0) | 0;
-        if (i$p < i$1) {
-          throw new Caml_js_exceptions.MelangeError(Parse_error, {
-              MEL_EXN_ID: Parse_error
-            });
-        }
-        _i = i$p;
-        continue;
-      };
-    }
-  };
   const $$char = function (param) {
     if (i.contents === l) {
       throw new Caml_js_exceptions.MelangeError(Parse_error, {
@@ -3703,6 +3672,53 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
       continue;
     };
   };
+  const integer = function (param) {
+    if (i.contents === l) {
+      return;
+    }
+    const d = get();
+    if (d > 57 || d < 48) {
+      i.contents = i.contents - 1 | 0;
+      return;
+    } else {
+      let _i = d - /* '0' */48 | 0;
+      while (true) {
+        const i$1 = _i;
+        if (i.contents === l) {
+          return i$1;
+        }
+        const d$1 = get();
+        if (d$1 > 57 || d$1 < 48) {
+          i.contents = i.contents - 1 | 0;
+          return i$1;
+        }
+        const i$p = Math.imul(10, i$1) + (d$1 - /* '0' */48 | 0) | 0;
+        if (i$p < i$1) {
+          throw new Caml_js_exceptions.MelangeError(Parse_error, {
+              MEL_EXN_ID: Parse_error
+            });
+        }
+        _i = i$p;
+        continue;
+      };
+    }
+  };
+  const regexp$p = function (_left) {
+    while (true) {
+      const left = _left;
+      if (!accept(/* '|' */124)) {
+        return left;
+      }
+      _left = alt$1({
+        hd: left,
+        tl: {
+          hd: branch$p(/* [] */ 0),
+          tl: /* [] */ 0
+        }
+      });
+      continue;
+    };
+  };
   const branch$p = function (_left) {
     while (true) {
       const left = _left;
@@ -3996,22 +4012,6 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
         _0: single(c$1)
       };
     }
-  };
-  const regexp$p = function (_left) {
-    while (true) {
-      const left = _left;
-      if (!accept(/* '|' */124)) {
-        return left;
-      }
-      _left = alt$1({
-        hd: left,
-        tl: {
-          hd: branch$p(/* [] */ 0),
-          tl: /* [] */ 0
-        }
-      });
-      continue;
-    };
   };
   const res = regexp$p(branch$p(/* [] */ 0));
   if (i.contents !== l) {

@@ -507,13 +507,19 @@ function _error_eof(t) {
   });
 }
 
-function _return_atom(last, k, t) {
-  const s = Stdlib__Buffer.contents(t.atom);
-  t.atom.position = 0;
-  return Curry._2(k, last, {
-    NAME: "Atom",
-    VAL: s
-  });
+function skip_comment(k, t) {
+  while (true) {
+    if (t.i === t.len) {
+      return _refill(t, (function (param) {
+        return skip_comment(k, param);
+      }), _error_eof);
+    }
+    const match = _get(t);
+    if (match === 10) {
+      return Curry._2(k, undefined, undefined);
+    }
+    continue;
+  };
 }
 
 function read1int(i, k, t) {
@@ -645,6 +651,15 @@ function escaped(k, t) {
   }
 }
 
+function _return_atom(last, k, t) {
+  const s = Stdlib__Buffer.contents(t.atom);
+  t.atom.position = 0;
+  return Curry._2(k, last, {
+    NAME: "Atom",
+    VAL: s
+  });
+}
+
 function quoted(k, t) {
   while (true) {
     if (t.i === t.len) {
@@ -663,21 +678,6 @@ function quoted(k, t) {
       }), t);
     }
     Stdlib__Buffer.add_char(t.atom, c);
-    continue;
-  };
-}
-
-function skip_comment(k, t) {
-  while (true) {
-    if (t.i === t.len) {
-      return _refill(t, (function (param) {
-        return skip_comment(k, param);
-      }), _error_eof);
-    }
-    const match = _get(t);
-    if (match === 10) {
-      return Curry._2(k, undefined, undefined);
-    }
     continue;
   };
 }
@@ -1120,13 +1120,19 @@ function MakeDecode(funarg) {
       _1: "unexpected end of input"
     });
   };
-  const _return_atom = function (last, k, t) {
-    const s = Stdlib__Buffer.contents(t.atom);
-    t.atom.position = 0;
-    return Curry._2(k, last, {
-      NAME: "Atom",
-      VAL: s
-    });
+  const skip_comment = function (k, t) {
+    while (true) {
+      if (t.i === t.len) {
+        return _refill(t, (function (param) {
+          return skip_comment(k, param);
+        }), _error_eof);
+      }
+      const match = _get(t);
+      if (match === 10) {
+        return Curry._2(k, undefined, undefined);
+      }
+      continue;
+    };
   };
   const read1int = function (i, k, t) {
     if (t.i === t.len) {
@@ -1254,6 +1260,14 @@ function MakeDecode(funarg) {
       }), c);
     }
   };
+  const _return_atom = function (last, k, t) {
+    const s = Stdlib__Buffer.contents(t.atom);
+    t.atom.position = 0;
+    return Curry._2(k, last, {
+      NAME: "Atom",
+      VAL: s
+    });
+  };
   const quoted = function (k, t) {
     while (true) {
       if (t.i === t.len) {
@@ -1272,20 +1286,6 @@ function MakeDecode(funarg) {
         }), t);
       }
       Stdlib__Buffer.add_char(t.atom, c);
-      continue;
-    };
-  };
-  const skip_comment = function (k, t) {
-    while (true) {
-      if (t.i === t.len) {
-        return _refill(t, (function (param) {
-          return skip_comment(k, param);
-        }), _error_eof);
-      }
-      const match = _get(t);
-      if (match === 10) {
-        return Curry._2(k, undefined, undefined);
-      }
       continue;
     };
   };
