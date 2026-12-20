@@ -221,11 +221,68 @@ let find_string string_table lam =
   | Lvar i -> Ident.Hashtbl.find string_table i
   | _ -> raise_notrace Not_found
 
-let lets_helper (count_var : Ident.t -> Count.used_info) lam : Lam.t =
+let lets_helper (occ : Count.t) lam : Lam.t =
+  let count_var v =
+    match Ident.Hashtbl.find occ v with
+    | exception Not_found -> Count.dummy_info ()
+    | v -> v
+  in
   let subst : Lam.t Ident.Hashtbl.t = Ident.Hashtbl.create 32 in
   let string_table : string Ident.Hashtbl.t = Ident.Hashtbl.create 32 in
   let used v = (count_var v).times > 0 in
+  (* A field read, even behind a let-bound alias, can invoke a JS getter
+     that would disappear in effect position. Keep calls to parameters. *)
+  let can_sequence (value : Lam.t) =
+    match value with
+    | Lconst _ | Lfunction _ -> true
+    | Lvar v | Lapply { ap_func = Lvar v; _ } -> not (Ident.Hashtbl.mem occ v)
+    | _ -> false
+  in
+  let fresh_record (base : Lam.t) =
+    match base with
+    | Lconst (Const_block (_, Blk_record _, _)) -> true
+    | Lprim { primitive = Pmakeblock (_, Blk_record _, _); args; _ } ->
+        List.for_all args ~f:can_sequence
+    | _ -> false
+  in
+  (* Only discard copies of fresh records. Copying an unknown input can
+     itself invoke getters. Count the initial stores and optional ignored
+     result against all uses, without rescanning the continuation. *)
+  let discard_update ~discard_result (lam : Lam.t) =
+    match lam with
+    | Llet
+        ( (Strict | StrictOpt), id,
+          Lprim { primitive = Pduprecord Record_regular; args = [ base ]; _ },
+          body )
+      when fresh_record base ->
+        let rec writes remaining (body : Lam.t) =
+          match body with
+          | _ when remaining = 0 -> Some body
+          | Lvar v when discard_result && remaining = 1 && Ident.same id v ->
+              Some Lam.unit
+          | Lsequence
+              ( Lprim { primitive = Psetfield _; args = [ Lvar v; value ]; _ },
+                rest )
+            when Ident.same id v && can_sequence value ->
+              Option.map (writes (remaining - 1) rest) ~f:(Lam.seq value)
+          | _ -> None
+        in
+        let { Count.times; captured } = count_var id in
+        if captured || times = 0 then None
+        else Option.map (writes times body) ~f:(Lam.seq base)
+    | _ -> None
+  in
   let rec simplif (lam : Lam.t) =
+    let lam =
+      match lam with
+      | Lsequence ((Llet _ as update), rest) -> (
+          match discard_update ~discard_result:true update with
+          | Some effects -> Lam.seq effects rest
+          | None -> lam)
+      | Llet _ ->
+          Option.value (discard_update ~discard_result:false lam) ~default:lam
+      | _ -> lam
+    in
     match lam with
     | Lvar v -> Ident.Hashtbl.find_default subst v ~default:lam
     | Lmutvar _ -> lam
@@ -443,15 +500,9 @@ let lets_helper (count_var : Ident.t -> Count.used_info) lam : Lam.t =
   simplif lam
 
 (* To transform let-bound references into variables *)
-let simplify_lets =
-  let count_var occ v =
-    match Ident.Hashtbl.find occ v with
-    | exception Not_found -> Count.dummy_info ()
-    | v -> v
-  in
-  fun (lam : Lam.t) : Lam.t ->
-    let occ = Count.collect_occurs lam in
+let simplify_lets (lam : Lam.t) : Lam.t =
+  let occ = Count.collect_occurs lam in
 #ifndef MELANGE_RELEASE_BUILD
-    Log.warn ~loc:(Loc.of_pos __POS__) (Count.pp_occ_tbl occ);
+  Log.warn ~loc:(Loc.of_pos __POS__) (Count.pp_occ_tbl occ);
 #endif
-    lets_helper (count_var occ) lam
+  lets_helper occ lam
