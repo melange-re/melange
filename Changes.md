@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve exceptions raised while evaluating arguments to inlined
+  functions, including bounds checks on unused arguments
+  ([#2373](https://github.com/melange-re/melange/pull/2373),
+  [#2374](https://github.com/melange-re/melange/pull/2374)).
+
 - compiler: preserve NaN semantics when negating floating-point and
   JavaScript comparisons
   ([#2034](https://github.com/melange-re/melange/pull/2034),
