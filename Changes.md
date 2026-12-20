@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve NaN semantics when negating floating-point and
+  JavaScript comparisons
+  ([#2034](https://github.com/melange-re/melange/pull/2034),
+  [#2035](https://github.com/melange-re/melange/pull/2035)).
+
 - compiler: preserve signed zero in floating-point subtraction and negation
   and keep adjacent minus signs from printing as a decrement
   ([#2263](https://github.com/melange-re/melange/pull/2263),
