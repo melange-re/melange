@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: eliminate unused updates of freshly constructed large records
+  while preserving calls that compute field values
+  ([#2048](https://github.com/melange-re/melange/pull/2048),
+  [#2049](https://github.com/melange-re/melange/pull/2049)).
+
 - feat(compiler): emit native JavaScript spread (`...args`) for dynamic
   `[@@mel.variadic]` calls and constructors. This preserves the receiver,
   looks up the method before evaluating arguments and uses the array iterator
