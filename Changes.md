@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- FFI: support `[@@mel.import_attributes [("type", "json")]]` alongside
+  `[@@mel.module]` for ES module imports and supported dynamic imports.
+  Static CommonJS `require` calls ignore import attributes.
+
 - compiler: eliminate unused updates of freshly constructed large records
   while preserving calls that compute field values
   ([#2048](https://github.com/melange-re/melange/pull/2048),
