@@ -17,9 +17,8 @@ let modes () =
         Alcotest.(check int) label expected (integer text)
       in
       check false "native hexadecimal literal" 0xFFFF_FFFF "0xFFFF_FFFF";
-      (* Baseline: target typing still uses the host integer representation. *)
-      check true "Melange hexadecimal literal" 0xFFFF_FFFF "0xFFFF_FFFF";
-      check true "Melange decimal literal" 4294967296 "4294967296";
+      check true "Melange hexadecimal literal" (-1) "0xFFFF_FFFF";
+      check true "Melange decimal literal" 0 "4294967296";
       check false "native decimal after mode switch" 4294967296 "4294967296")
 
 let () =
