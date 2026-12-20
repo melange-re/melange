@@ -37,7 +37,7 @@ Check both typed comparisons and the corresponding JavaScript primitives.
   > console.log('integer', t.integer(1, 2), t.integer(2, 1));
   > console.log('effectful', t.effectful(NaN, 0), t.effects.contents);
   > JS
-  mismatches 13
-  NaN false false false false
+  mismatches 0
+  NaN true true true true
   integer false true
-  effectful false 2
+  effectful true 2
