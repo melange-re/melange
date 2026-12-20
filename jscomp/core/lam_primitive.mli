@@ -179,4 +179,4 @@ type t =
       (** A built-in runtime dispatch function, independent of user modules. *)
 
 val eq_approx : t -> t -> bool
-val is_relocatable : t -> bool
+val is_relocatable : bound_names:String.Set.t -> t -> bool
