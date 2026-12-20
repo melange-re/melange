@@ -54,7 +54,7 @@ constructor tag and remapped payload, even when the fields are variables.
   > JS
   folded Y [{"y":1,"x":2},{"TAG":"second","_0":1},{"y":1,"x":2},{"value":8}]
   X [{"x":1,"y":2},{"TAG":"first","_0":1},{"x":1,"y":2},{"value":7}]
-  Y [{"x":1,"y":2},{"TAG":"first","_0":1},{"x":1,"y":2},{"value":7}]
+  Y [{"y":1,"x":2},{"TAG":"second","_0":1},{"y":1,"x":2},{"value":8}]
   Z [{"x":1,"y":2},{"TAG":"first","_0":1},{"x":1,"y":2},{"value":7}]
   true [{"x":1,"y":2},{"TAG":"first","_0":1},{"TAG":"left","x":1,"y":2}]
-  false [{"x":1,"y":2},{"TAG":"first","_0":1},{"TAG":"left","x":1,"y":2}]
+  false [{"y":1,"x":2},{"TAG":"second","_0":1},{"TAG":"right","y":1,"x":2}]
