@@ -94,6 +94,7 @@ let after_parsing_sig ppf fname ast =
 #else
     let tsg = Typemod.type_interface initial_env ast in
 #endif
+    Mel_ast_invariant.check_typed_signature tsg;
     if !Clflags.dump_typedtree then
       Format.fprintf ppf "%a@." Printtyped.interface tsg;
     let sg = tsg.sig_type in
@@ -207,6 +208,7 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
 #endif
     in
     let typedtree_coercion = (typedtree, coercion) in
+    Mel_ast_invariant.check_typed_structure typedtree;
     print_if ppf Clflags.dump_typedtree Printtyped.implementation_with_coercion
       implementation;
     if !Clflags.print_types || !Js_config.cmi_only then Warnings.check_fatal ()
