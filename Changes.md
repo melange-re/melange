@@ -4,7 +4,7 @@ Unreleased
 - compiler: preserve record field layouts and constructor representations
   when merging switch arms and conditional branches
   ([#2237](https://github.com/melange-re/melange/pull/2237),
-  [#2238](https://github.com/melange-re/melange/pull/2238))
+  [#2238](https://github.com/melange-re/melange/pull/2238)).
 
 - compiler: eliminate unused updates of freshly constructed large records
   while preserving calls that compute field values
