@@ -43,7 +43,9 @@ module Scope : sig
   type t
 
   val empty : t
-  val reserve_raw : String.Set.t -> t
+  val reserve_raw : t -> String.Set.t -> t
+  val reserve_global : t -> Ident.t -> t
+  val reserve_root : t -> Ident.t -> t
   val sub_scope : t -> Ident.Set.t -> t
   val merge : t -> Ident.Set.t -> t
   val str_of_ident : t -> Ident.t -> string * t
