@@ -18,11 +18,11 @@ must not print as a JavaScript decrement.
   
   function cases(x) {
     return [
+      0 - x,
+      0 - x,
       - x,
-      -x,
       - x,
-      -0 - x,
-      --x
+      0 - (0 - x)
     ];
   }
   
@@ -31,7 +31,7 @@ must not print as a JavaScript decrement.
   }
   
   function effects(param) {
-    return - next();
+    return 0 - next();
   }
   
   module.exports = {
@@ -53,14 +53,14 @@ must not print as a JavaScript decrement.
   > try { m.effects() } catch (e) { console.log(e.message) }
   > JS
   x  0-x  int(0)-x  -x  -0-x  0-(0-x)
-  0 -0 -0 -0 -0 -1
-  -0 0 0 0 0 -1
-  1 -1 -1 -1 -1 0
-  -1 1 1 1 1 -2
+  0 0 0 -0 -0 0
+  -0 0 0 0 0 0
+  1 -1 -1 -1 -1 1
+  -1 1 1 1 1 -1
   Infinity -Infinity -Infinity -Infinity -Infinity Infinity
   -Infinity Infinity Infinity Infinity Infinity -Infinity
   NaN NaN NaN NaN NaN NaN
   integer 0 -2147483648
   next
-  -0
+  0
   operand

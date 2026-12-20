@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve signed zero in floating-point subtraction and negation
+  and keep adjacent minus signs from printing as a decrement
+  ([#2263](https://github.com/melange-re/melange/pull/2263),
+  [#2266](https://github.com/melange-re/melange/pull/2266)).
+
 - compiler: freshen static-exit labels when inlining functions and functors
   so each copy keeps its own pattern-match handlers
   ([#2243](https://github.com/melange-re/melange/pull/2243),
