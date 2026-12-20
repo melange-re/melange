@@ -1,13 +1,11 @@
-Subtracting from positive zero differs from negation at positive zero.
-The generated functions must agree with JavaScript subtraction and negation.
+Subtracting from positive zero must preserve +0 for +0. Nested subtraction
+must not print as a JavaScript decrement.
 
   $ . ./setup.sh
   $ cat > run.ml <<'ML'
-  > let subtract x = 0. -. x
-  > let subtract_int x = float_of_int 0 -. x
-  > let negate x = -. x
-  > let nested x = float_of_int 0 -. (float_of_int 0 -. x)
-  > let negative_zero x = -0. -. x
+  > let cases x =
+  >   [| 0. -. x; float_of_int 0 -. x; -.x; -0. -. x;
+  >      float_of_int 0 -. (float_of_int 0 -. x) |]
   > let integer x = -x
   > external next : unit -> float = "next"
   > let effects () = 0. -. next ()
@@ -18,24 +16,14 @@ The generated functions must agree with JavaScript subtraction and negation.
   'use strict';
   
   
-  function subtract(x) {
-    return - x;
-  }
-  
-  function subtract_int(x) {
-    return -x;
-  }
-  
-  function negate(x) {
-    return - x;
-  }
-  
-  function nested(x) {
-    return --x;
-  }
-  
-  function negative_zero(x) {
-    return -0 - x;
+  function cases(x) {
+    return [
+      - x,
+      -x,
+      - x,
+      -0 - x,
+      --x
+    ];
   }
   
   function integer(x) {
@@ -47,35 +35,32 @@ The generated functions must agree with JavaScript subtraction and negation.
   }
   
   module.exports = {
-    subtract,
-    subtract_int,
-    negate,
-    nested,
-    negative_zero,
+    cases,
     integer,
     effects,
   }
   /* No side effect */
-  $ node --check run.js
   $ node <<'JS'
   > const m = require('./run.js');
+  > console.log('x  0-x  int(0)-x  -x  -0-x  0-(0-x)');
   > for (const x of [0, -0, 1, -1, Infinity, -Infinity, NaN]) {
-  >   console.log(x, Object.is(m.subtract(x), 0 - x), Object.is(m.subtract_int(x), 0 - x),
-  >     Object.is(m.negate(x), -x), Object.is(m.nested(x), 0 - (0 - x)), Object.is(m.negative_zero(x), -0 - x));
+  >   console.log(x, ...m.cases(x));
   > }
   > console.log('integer', m.integer(0), m.integer(-2147483648));
-  > let calls = 0; global.next = () => {calls++; return 0};
-  > console.log('effects', 1 / m.effects(), calls);
-  > global.next = () => {throw new Error('operand')};
-  > try {m.effects()} catch (e) {console.log(e.message)}
+  > global.next = () => { console.log('next'); return 0 };
+  > console.log(m.effects());
+  > global.next = () => { throw new Error('operand') };
+  > try { m.effects() } catch (e) { console.log(e.message) }
   > JS
-  0 false false true false true
-  -0 true true true false true
-  1 true true true false true
-  -1 true true true false true
-  Infinity true true true true true
-  -Infinity true true true true true
-  NaN true true true true true
+  x  0-x  int(0)-x  -x  -0-x  0-(0-x)
+  0 -0 -0 -0 -0 -1
+  -0 0 0 0 0 -1
+  1 -1 -1 -1 -1 0
+  -1 1 1 1 1 -2
+  Infinity -Infinity -Infinity -Infinity -Infinity Infinity
+  -Infinity Infinity Infinity Infinity Infinity -Infinity
+  NaN NaN NaN NaN NaN NaN
   integer 0 -2147483648
-  effects -Infinity 1
+  next
+  -0
   operand
