@@ -195,6 +195,38 @@ let external_ffi attrs =
   Melange_ffi.External_ffi_types.from_string (Option.value ~default:"" ffi)
 
 let check_typed_structure, check_typed_signature =
+  let check_inline ~env ~typ ~loc (constant : Melange_ffi.Lam_constant.t) =
+    let path =
+      match constant with
+      | Const_int _ -> Predef.path_int
+      | Const_int64 _ -> Predef.path_int64
+      | Const_float _ -> Predef.path_float
+      | Const_string _ -> Predef.path_string
+      | Const_js_true | Const_js_false -> Predef.path_bool
+      | _ -> assert false
+    in
+    let fits =
+      match Types.get_desc (Ctype.expand_head_opt env typ) with
+      | Tconstr ((Path.Pident id as declared), _, _) when Ident.is_predef id ->
+          Path.same declared path
+      | Tconstr (declared, _, _) -> (
+          (* A signature can hide the representation of an abstract type. *)
+          match Env.find_type declared env with
+          | { type_kind =
+#if OCAML_VERSION >= (5, 2, 0)
+                Type_abstract _;
+#else
+                Type_abstract;
+#endif
+              type_manifest = None; _ } -> true
+          | _ | (exception Not_found) -> false)
+      | _ -> false
+    in
+    if not fits then
+      Location.raise_errorf ~loc
+        "This inline constant has type %s, but is declared with type %s"
+        (Path.name path) (Format.asprintf "%a" Printtyp.type_expr typ)
+  in
   let rec is_function env ty =
     match Types.get_desc (Ctype.expand_head env ty) with
     | Tarrow _ -> true
@@ -211,6 +243,7 @@ let check_typed_structure, check_typed_signature =
         Location.raise_errorf ~loc
           "`%s' requires explicit argument types for a function-valued external"
           "[@@mel.new]"
+    | Ffi_inline_const constant -> check_inline ~env ~typ ~loc constant
     | _ -> ()
   in
   let super = Tast_iterator.default_iterator in
