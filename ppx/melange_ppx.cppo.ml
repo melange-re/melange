@@ -704,12 +704,23 @@ module Mapper = struct
                 match inline_literal pvb_expr with
                 | Some (pval_type, ffi) ->
                     succeed attr pvb_attributes;
-                    {
-                      str with
-                      pstr_desc =
-                        Pstr_primitive
-                          (pval_ffi ~pval_name ~pval_type ~pval_loc:pvb_loc ffi);
-                    }
+                    let loc = pvb_loc in
+                    let primitive =
+                      Str.primitive ~loc:str.pstr_loc
+                        (pval_ffi ~pval_name ~pval_type ~pval_loc:loc ffi)
+                    in
+                    (match pvb_constraint with
+                    | None -> primitive
+                    | Some constraint_ ->
+                        (* Let OCaml check the annotation or coercion without
+                           emitting a second binding in JavaScript. *)
+                        let value_constraint = self#value_constraint constraint_ in
+                        let check =
+                          Vb.mk ~loc ~value_constraint (Pat.any ~loc ()) pvb_expr
+                        in
+                        let check = Str.value ~loc Nonrecursive [ check ] in
+                        Str.include_ ~loc
+                          (Incl.mk ~loc (Mod.structure ~loc [ check; primitive ])))
                 | None -> value_item ())
             | None -> value_item ())
         | Pstr_value (r, vbs) ->
