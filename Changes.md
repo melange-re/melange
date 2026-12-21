@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: simplify redundant `typeof` checks next to strict comparisons
+  with literals on the same local variable
+  ([#2088](https://github.com/melange-re/melange/pull/2088),
+  [#2095](https://github.com/melange-re/melange/pull/2095)).
+
 - compiler: check inline constants against their declared types and preserve
   type annotations and coercions on inlined bindings
   ([#2329](https://github.com/melange-re/melange/pull/2329),
