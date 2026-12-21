@@ -19,12 +19,12 @@ A typeof guard can simplify a second read of a local. A getter can change.
   
   function guards(b, s, n, o) {
     return [
-      typeof b === "boolean" && b === true,
-      typeof b === "boolean" && b === undefined,
-      typeof s === "string" || s === "ok",
-      typeof n !== "number" || n !== 0,
-      typeof n === "number" ? true : n !== 0,
-      typeof b === "boolean" ? b !== null : false,
+      b === true,
+      false,
+      typeof s === "string",
+      n !== 0,
+      true,
+      typeof b === "boolean",
       typeof o.value === "string" && o.value === "ok"
     ];
   }

@@ -644,6 +644,37 @@ let str_equal (str0 : J.expression_desc) (str1 : J.expression_desc) =
      be careful for side effect
 *)
 
+(* When x === literal, typeof x is known. Only combine reads of the same
+   local variable, since other reads can have effects. *)
+let simplify_typeof_guard (op : J.binop) (guard : t) (test : t) ~default =
+  match (guard.expression_desc, test.expression_desc) with
+  | ( Bin
+        {
+          op = (EqEqEq | NotEqEq) as cmp;
+          expr1 =
+            { expression_desc = Typeof { expression_desc = Var (Id x); _ }; _ };
+          expr2 = { expression_desc = Str typ; _ };
+        },
+      Bin { op = test_op; expr1 = { expression_desc = Var (Id y); _ }; expr2 } )
+    when Ident.same x y && not (Ident.is_js_or_global x) -> (
+      let simplify kind =
+        let holds = Bool.equal (cmp = EqEqEq) (String.equal typ kind) in
+        match (op, test_op) with
+        | And, EqEqEq -> if holds then test else false_
+        | Or, NotEqEq -> if holds then true_ else test
+        | And, NotEqEq when not holds -> guard
+        | Or, EqEqEq when holds -> guard
+        | _ -> default
+      in
+      match expr2.expression_desc with
+      | Bool _ -> simplify L.js_type_boolean
+      | Str _ | Unicode _ -> simplify L.js_type_string
+      | Number _ -> simplify L.js_type_number
+      | Null -> simplify L.js_type_object
+      | Undefined _ -> simplify "undefined"
+      | _ -> default)
+  | _ -> default
+
 let and_ ?loc ?comment (e1 : t) (e2 : t) : t =
   match (e1.expression_desc, e2.expression_desc) with
   | Var i, Var j when Js_analyzer.same_vident i j -> e1
@@ -668,7 +699,8 @@ let and_ ?loc ?comment (e1 : t) (e2 : t) : t =
         } )
     when Js_analyzer.same_vident i j ->
       e2
-  | _, _ -> bin ?loc ?comment And e1 e2
+  | _, _ ->
+      simplify_typeof_guard And e1 e2 ~default:(bin ?loc ?comment And e1 e2)
 
 let or_ ?loc ?comment (e1 : t) (e2 : t) =
   match (e1.expression_desc, e2.expression_desc) with
@@ -680,7 +712,7 @@ let or_ ?loc ?comment (e1 : t) (e2 : t) =
       Bin { op = Or; expr1 = l; expr2 = { expression_desc = Var j; _ } as r } )
     when Js_analyzer.same_vident i j ->
       { e2 with expression_desc = Bin { op = Or; expr1 = r; expr2 = l } }
-  | _, _ -> bin ?loc ?comment Or e1 e2
+  | _, _ -> simplify_typeof_guard Or e1 e2 ~default:(bin ?loc ?comment Or e1 e2)
 
 (* Apply De Morgan's laws only when all leaves can be negated safely.
    Complementing a relational comparison would change the result for NaN. *)
@@ -790,12 +822,17 @@ let rec econd ?loc ?comment (pred : t) (ifso : t) (ifnot : t) : t =
       (* A strict literal comparison already rejects nullish values. Only
          combine reads of a local variable, never getters or effectful calls. *)
       ifnot
-  | _ ->
-      if Js_analyzer.eq_expression ifso ifnot then
-        if no_side_effect pred then ifso else seq ?comment pred ifso
-      else
+  | _ when Js_analyzer.eq_expression ifso ifnot ->
+      if no_side_effect pred then ifso else seq ?comment pred ifso
+  | _, then_, else_ -> (
+      let default =
         make_expression ?loc ?comment
           (Cond { pred; then_ = ifso; else_ = ifnot })
+      in
+      match (then_, else_) with
+      | Bin _, Bool false -> simplify_typeof_guard And pred ifso ~default
+      | Bool true, Bin _ -> simplify_typeof_guard Or pred ifnot ~default
+      | _ -> default)
 
 let rec float_equal ?loc ?comment (e0 : t) (e1 : t) : t =
   match (e0.expression_desc, e1.expression_desc) with
