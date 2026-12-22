@@ -1463,159 +1463,67 @@ and compile_send (meth_kind : Lam_compat.meth_kind) (met : Lam.t) (obj : Lam.t)
           cont3 nobj (fun aobj ->
               E.public_method_call name aobj label (Int32.of_int cache) args))
 
-and compile_ifthenelse (predicate : Lam.t) (t_branch : Lam.t) (f_branch : Lam.t)
-    (lambda_cxt : Lam_compile_context.t) =
+and compile_ifthenelse predicate t_branch f_branch (cxt : Lam_compile_context.t)
+    =
   match
-    compile_lambda
-      { lambda_cxt with continuation = NeedValue Not_tail }
-      predicate
+    compile_lambda { cxt with continuation = NeedValue Not_tail } predicate
   with
   | { value = None; _ } -> assert false
-  | { block = b; value = Some e; _ } -> (
-      match lambda_cxt.continuation with
-      | NeedValue _ -> (
-          match
-            ( compile_lambda lambda_cxt t_branch,
-              compile_lambda lambda_cxt f_branch )
-          with
-          | ( { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) ->
-              (* speical optimization *)
-              Js_output.make b ~value:(E.econd e out1 out2)
-          | _, _ -> (
-              (* we can not reuse -- here we need they have the same name,
-                     TODO: could be optimized by inspecting assigment statement *)
-              let id = Ident.create_tmp () in
-              let assign_cxt = { lambda_cxt with continuation = Assign id } in
-              match
-                ( compile_lambda assign_cxt t_branch,
-                  compile_lambda assign_cxt f_branch )
-              with
-              | out1, out2 ->
-                  Js_output.make
-                    (List.append
-                       (S.declare_variable ~kind:Variable id :: b)
-                       [
-                         S.if_ e
-                           (Js_output.output_as_block out1)
-                           ~else_:(Js_output.output_as_block out2);
-                       ])
-                    ~value:(E.var id)))
-      | Declare (kind, id) -> (
-          let declare_cxt =
-            { lambda_cxt with continuation = NeedValue Not_tail }
-          in
-          match
-            ( compile_lambda declare_cxt t_branch,
-              compile_lambda declare_cxt f_branch )
-          with
-          | ( { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) ->
-              (* Invariant: should_return is false*)
+  | { block; value = Some e; _ } -> (
+      let statement stmt = Js_output.make (block @ [ stmt ]) in
+      (* Compile each branch once for the statement form. Trying a ternary
+         first and retrying on failure can double the work at every level. *)
+      let destination : Lam_compile_context.continuation =
+        match cxt.continuation with
+        | NeedValue _ -> Assign (Ident.create_tmp ())
+        | Declare (_, id) -> Assign id
+        | (Assign _ | EffectCall _) as cont -> cont
+      in
+      let compile branch =
+        Js_output.output_as_block
+          (compile_lambda { cxt with continuation = destination } branch)
+      in
+      let t = compile t_branch in
+      let f = compile f_branch in
+      (* Recover a ternary only when both branches produce their result
+         at the expected destination, keeping any preceding effects. *)
+      let rec as_value (body : J.block) =
+        match (destination, body) with
+        | ( EffectCall (Maybe_tail_is_return _),
+            [ { statement_desc = Return x; _ } ] ) ->
+            Some x
+        | _, { statement_desc = Exp x; _ } :: rest -> (
+            match (x.expression_desc, rest, destination) with
+            | Raw_js_code { code_info = Stmt _; _ }, _, _ -> None
+            | _, _ :: _, _ -> Option.map (as_value rest) ~f:(E.seq x)
+            | _, [], EffectCall Not_tail -> Some x
+            | ( Bin
+                  {
+                    op = Eq;
+                    expr1 = { expression_desc = Var (Id target); _ };
+                    expr2;
+                  },
+                [],
+                Assign id )
+              when Ident.same id target ->
+                Some expr2
+            | _ -> None)
+        | _ -> None
+      in
+      match (as_value t, as_value f) with
+      | Some x, Some y ->
+          Js_output.output_of_block_and_expression cxt.continuation block
+            (E.econd e x y)
+      | _ -> (
+          match (cxt.continuation, destination) with
+          | NeedValue _, Assign id ->
               Js_output.make
-                (b @ [ S.define_variable ~kind id (E.econd e out1 out2) ])
-          | _, _ ->
-              Js_output.make
-                (b
-                @ [
-                    S.if_ ~declaration:(kind, id) e
-                      (Js_output.output_as_block
-                      @@ compile_lambda
-                           { lambda_cxt with continuation = Assign id }
-                           t_branch)
-                      ~else_:
-                        (Js_output.output_as_block
-                        @@ compile_lambda
-                             { lambda_cxt with continuation = Assign id }
-                             f_branch);
-                  ]))
-      | Assign _ ->
-          let then_output =
-            Js_output.output_as_block (compile_lambda lambda_cxt t_branch)
-          in
-          let else_output =
-            Js_output.output_as_block (compile_lambda lambda_cxt f_branch)
-          in
-          Js_output.make (b @ [ S.if_ e then_output ~else_:else_output ])
-      | EffectCall should_return -> (
-          let context1 =
-            { lambda_cxt with continuation = NeedValue should_return }
-          in
-          match
-            ( should_return,
-              compile_lambda context1 t_branch,
-              compile_lambda context1 f_branch )
-          with
-          (* see PR#83 *)
-          | ( Not_tail,
-              { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) -> (
-              match
-                ( Js_exp_make.remove_pure_sub_exp out1,
-                  Js_exp_make.remove_pure_sub_exp out2 )
-              with
-              | None, None -> Js_output.make (b @ [ S.exp e ])
-              (* FIX #1762 *)
-              | Some out1, Some out2 ->
-                  Js_output.make b ~value:(E.econd e out1 out2)
-              | Some out1, None ->
-                  Js_output.make (b @ [ S.if_ e [ S.exp out1 ] ])
-              | None, Some out2 ->
-                  Js_output.make (b @ [ S.if_ (E.not e) [ S.exp out2 ] ]))
-          | Not_tail, { block = []; value = Some out1; _ }, _ ->
-              (* assert branch
-                  TODO: here we re-compile two branches since
-                  its context is different -- could be improved
-              *)
-              if Js_analyzer.no_side_effect_expression out1 then
-                Js_output.make
-                  (List.append b
-                     [
-                       S.if_ (E.not e)
-                         (Js_output.output_as_block
-                         @@ compile_lambda lambda_cxt f_branch);
-                     ])
-              else
-                Js_output.make
-                  (List.append b
-                     [
-                       S.if_ e
-                         (Js_output.output_as_block
-                         @@ compile_lambda lambda_cxt t_branch)
-                         ~else_:
-                           (Js_output.output_as_block
-                           @@ compile_lambda lambda_cxt f_branch);
-                     ])
-          | Not_tail, _, { block = []; value = Some out2; _ } ->
-              let else_ =
-                if Js_analyzer.no_side_effect_expression out2 then None
-                else
-                  Some
-                    (Js_output.output_as_block
-                       (compile_lambda lambda_cxt f_branch))
-              in
-              Js_output.make
-                (b
-                @ [
-                    S.if_ e
-                      (Js_output.output_as_block
-                         (compile_lambda lambda_cxt t_branch))
-                      ?else_;
-                  ])
-          | ( Maybe_tail_is_return _,
-              { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) ->
-              Js_output.make
-                (b @ [ S.return_stmt (E.econd e out1 out2) ])
-                ~output_finished:True
-          | _, _, _ ->
-              let then_output =
-                Js_output.output_as_block (compile_lambda lambda_cxt t_branch)
-              in
-              let else_output =
-                Js_output.output_as_block (compile_lambda lambda_cxt f_branch)
-              in
-              Js_output.make (b @ [ S.if_ e then_output ~else_:else_output ])))
+                ((S.declare_variable ~kind:Variable id :: block)
+                @ [ S.if_ e t ~else_:f ])
+                ~value:(E.var id)
+          | Declare (kind, id), _ ->
+              statement (S.if_ ~declaration:(kind, id) e t ~else_:f)
+          | _ -> statement (S.if_ e t ~else_:f)))
 
 and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
   match appinfo with
@@ -1757,6 +1665,11 @@ and compile_prim (prim_info : Lam.prim_info)
   | { primitive = Psequand; args = [ l; r ]; _ } ->
       compile_sequand l r lambda_cxt
   | { primitive = Psequor; args = [ l; r ]; _ } -> compile_sequor l r lambda_cxt
+  | { primitive = Praw_js_code { code; code_info = Stmt _ as info }; _ } ->
+      (* Keep raw statements out of comma expressions when sequencing a branch. *)
+      Js_output.output_of_block_and_expression lambda_cxt.continuation
+        [ S.exp (E.raw_js_code info code) ]
+        E.unit
   | { primitive = Pdebugger; _ } ->
       (* [%mel.debugger] guarantees that the expression does not matter
          TODO: make it even safer *)

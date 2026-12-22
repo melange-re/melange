@@ -186,23 +186,23 @@ function get(_p, _n) {
     const n = _n;
     const p = _p;
     if (n === 0) {
-      return Caml_oo_curry.js1(5144726, 6, p);
+      return Caml_oo_curry.js1(5144726, 4, p);
     }
     _n = n - 1 | 0;
-    _p = Caml_oo_curry.js1(-357537970, 7, p);
+    _p = Caml_oo_curry.js1(-357537970, 5, p);
     continue;
   };
 }
 
 const p$1 = Curry._2(backup_ref[0], undefined, 0);
 
+Caml_oo_curry.js1(-867333315, 6, p$1);
+
+Caml_oo_curry.js2(5741474, 7, p$1, 1);
+
 Caml_oo_curry.js1(-867333315, 8, p$1);
 
-Caml_oo_curry.js2(5741474, 9, p$1, 1);
-
-Caml_oo_curry.js1(-867333315, 10, p$1);
-
-Caml_oo_curry.js2(5741474, 11, p$1, 2);
+Caml_oo_curry.js2(5741474, 9, p$1, 2);
 
 eq("File \"jscomp/test/class7_test.ml\", line 47, characters 5-12", [
   2,
@@ -294,13 +294,13 @@ const backup_ref2 = CamlinternalOO.make_class([
 
 const p$2 = Curry._2(backup_ref2[0], undefined, 0);
 
+Caml_oo_curry.js1(-867333315, 10, p$2);
+
+Caml_oo_curry.js2(5741474, 11, p$2, 1);
+
 Caml_oo_curry.js1(-867333315, 12, p$2);
 
-Caml_oo_curry.js2(5741474, 13, p$2, 1);
-
-Caml_oo_curry.js1(-867333315, 14, p$2);
-
-Caml_oo_curry.js2(5741474, 15, p$2, 2);
+Caml_oo_curry.js2(5741474, 13, p$2, 2);
 
 eq("File \"jscomp/test/class7_test.ml\", line 63, characters 5-12", [
   2,

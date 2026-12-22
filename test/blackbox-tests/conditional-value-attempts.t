@@ -18,7 +18,6 @@ cost less than 4x the allocated words, even with a wrapped closure.
   $ small=$(allocations 7)
   $ large=$(allocations 14)
   $ test "$large" -lt "$((4 * small))"
-  [1]
   $ node run.js
   [ [ 15, 15 ], [ 5, 3 ] ]
 
@@ -32,5 +31,6 @@ A raw declaration cannot go inside a ternary.
   > let () = Js.log (f true, f false)
   > ML
   $ melc -ppx melppx -o raw.js raw.ml
-  $ node -e 'try { require("./raw.js") } catch (e) { console.log(e.name) }'
-  SyntaxError
+  $ node raw.js
+  1
+  [ 3, 4 ]

@@ -943,25 +943,23 @@ function update_player(player, keys, context) {
     const lr_acc = player.vel.x * 0.2;
     switch (param) {
       case /* CLeft */ 0 :
-        if (!player.crouch) {
-          if (player.vel.x > - player.params.speed) {
-            player.vel.x = player.vel.x - (0.4 - lr_acc);
-          }
-          player.dir = /* Left */ 0;
-          return;
-        } else {
+        if (player.crouch) {
           return;
         }
+        if (player.vel.x > - player.params.speed) {
+          player.vel.x = player.vel.x - (0.4 - lr_acc);
+        }
+        player.dir = /* Left */ 0;
+        return;
       case /* CRight */ 1 :
-        if (!player.crouch) {
-          if (player.vel.x < player.params.speed) {
-            player.vel.x = player.vel.x + (0.4 + lr_acc);
-          }
-          player.dir = /* Right */ 1;
-          return;
-        } else {
+        if (player.crouch) {
           return;
         }
+        if (player.vel.x < player.params.speed) {
+          player.vel.x = player.vel.x + (0.4 + lr_acc);
+        }
+        player.dir = /* Right */ 1;
+        return;
       case /* CUp */ 2 :
         if (!player.jumping && player.grounded) {
           player.jumping = true;
@@ -2028,9 +2026,7 @@ function process_collision(dir, c1, c2, state) {
       switch (t2$1) {
         case /* Mushroom */ 0 :
           dec_health(o2$2);
-          if (o1$2.health === 2) {
-            
-          } else {
+          if (o1$2.health !== 2) {
             o1$2.health = o1$2.health + 1 | 0;
           }
           o1$2.vel.x = 0;
@@ -2361,11 +2357,10 @@ function keyup(evt) {
   if (match >= 68) {
     if (match !== 83) {
       if (match !== 87) {
-        if (match >= 69) {
-          
-        } else {
+        if (match < 69) {
           pressed_keys.right = false;
         }
+        
       } else {
         pressed_keys.up = false;
       }
@@ -2373,11 +2368,10 @@ function keyup(evt) {
       pressed_keys.down = false;
     }
   } else if (match >= 41) {
-    if (match !== 65) {
-      
-    } else {
+    if (match === 65) {
       pressed_keys.left = false;
     }
+    
   } else if (match >= 32) {
     switch (match) {
       case 33 :

@@ -8399,28 +8399,24 @@ function _function(env) {
 
 function variable_declaration(env) {
   const id = Curry._2(Parse.pattern, env, /* StrictVarName */ 27);
-  let match;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75)) {
-    token$4(env, /* T_ASSIGN */ 75);
-    match = [
+  const match = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) ? (token$4(env, /* T_ASSIGN */ 75), [
       Curry._1(Parse.assignment, env),
       /* [] */ 0
-    ];
-  } else {
-    match = id[1].TAG === /* Identifier */ 3 ? [
-        undefined,
-        /* [] */ 0
-      ] : [
-        undefined,
-        {
-          hd: [
-            id[0],
-            /* NoUninitializedDestructuring */ 43
-          ],
-          tl: /* [] */ 0
-        }
-      ];
-  }
+    ]) : (
+      id[1].TAG === /* Identifier */ 3 ? [
+          undefined,
+          /* [] */ 0
+        ] : [
+          undefined,
+          {
+            hd: [
+              id[0],
+              /* NoUninitializedDestructuring */ 43
+            ],
+            tl: /* [] */ 0
+          }
+        ]
+    );
   const init = match[0];
   const end_loc = init !== undefined ? init[0] : id[0];
   return [
@@ -11159,9 +11155,7 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
     const options = env.parse_options;
     const value = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) && ($$static && options.esproposal_class_static_fields || !$$static && options.esproposal_class_instance_fields) ? (token$4(env, /* T_ASSIGN */ 75), Curry._1(Parse.expression, env)) : undefined;
     const end_loc = Parser_env_Peek.loc(undefined, env);
-    if (maybe(env, /* T_SEMICOLON */ 7) || Parser_env_Peek.token(undefined, env) !== /* T_LBRACKET */ 5 && Parser_env_Peek.token(undefined, env) !== /* T_LPAREN */ 3) {
-      
-    } else {
+    if (!maybe(env, /* T_SEMICOLON */ 7) && (Parser_env_Peek.token(undefined, env) === /* T_LBRACKET */ 5 || Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3)) {
       error_unexpected(env);
     }
     const loc = btwn(start_loc, end_loc);
@@ -11367,7 +11361,16 @@ function _class(env) {
       undefined
     ];
   }
-  const $$implements = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_IMPLEMENTS */ 50) ? (!env.parse_options.types ? error$1(env, /* UnexpectedTypeInterface */ 10) : undefined, token$4(env, /* T_IMPLEMENTS */ 50), class_implements(env, /* [] */ 0)) : /* [] */ 0;
+  let $$implements;
+  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_IMPLEMENTS */ 50)) {
+    if (!env.parse_options.types) {
+      error$1(env, /* UnexpectedTypeInterface */ 10);
+    }
+    token$4(env, /* T_IMPLEMENTS */ 50);
+    $$implements = class_implements(env, /* [] */ 0);
+  } else {
+    $$implements = /* [] */ 0;
+  }
   const body = class_body(env);
   return [
     body,
@@ -14587,21 +14590,16 @@ function module_item(env) {
           switch (match$8.TAG) {
             case /* FunctionDeclaration */ 18 :
               const id$2 = match$8._0.id;
-              if (id$2 !== undefined) {
-                names = {
+              names = id$2 !== undefined ? ({
                   hd: [
                     loc$4,
                     extract_ident_name(id$2)
                   ],
                   tl: /* [] */ 0
-                };
-              } else {
-                error_at(env$1, [
+                }) : (error_at(env$1, [
                   loc$4,
                   /* ExportNamelessFunction */ 56
-                ]);
-                names = /* [] */ 0;
-              }
+                ]), /* [] */ 0);
               break;
             case /* VariableDeclaration */ 19 :
               const declarations = match$8._0.declarations;
@@ -14615,21 +14613,16 @@ function module_item(env) {
               break;
             case /* ClassDeclaration */ 20 :
               const id$3 = match$8._0.id;
-              if (id$3 !== undefined) {
-                names = {
+              names = id$3 !== undefined ? ({
                   hd: [
                     loc$4,
                     extract_ident_name(id$3)
                   ],
                   tl: /* [] */ 0
-                };
-              } else {
-                error_at(env$1, [
+                }) : (error_at(env$1, [
                   loc$4,
                   /* ExportNamelessClass */ 55
-                ]);
-                names = /* [] */ 0;
-              }
+                ]), /* [] */ 0);
               break;
             default:
               throw new Caml_js_exceptions.MelangeError("Failure", {
