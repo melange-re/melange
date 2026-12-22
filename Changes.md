@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve option boxing and unwrapping for constructors represented
+  by JavaScript `undefined`, including constants and nested options
+  ([#2161](https://github.com/melange-re/melange/pull/2161),
+  [#2162](https://github.com/melange-re/melange/pull/2162)).
+
 - runtime: distinguish missing entries from stored `undefined` values in
   `Js.Array`, `Js.Map` and `Js.WeakMap`
   ([#2169](https://github.com/melange-re/melange/pull/2169),
