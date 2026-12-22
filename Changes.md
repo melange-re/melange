@@ -16,6 +16,11 @@ Unreleased
   ([#2161](https://github.com/melange-re/melange/pull/2161),
   [#2162](https://github.com/melange-re/melange/pull/2162)).
 
+- compiler: compile nested conditional branches once and keep raw JavaScript
+  statements out of ternary expressions
+  ([#2347](https://github.com/melange-re/melange/pull/2347),
+  [#2348](https://github.com/melange-re/melange/pull/2348)).
+
 - runtime: distinguish missing entries from stored `undefined` values in
   `Js.Array`, `Js.Map` and `Js.WeakMap`
   ([#2169](https://github.com/melange-re/melange/pull/2169),

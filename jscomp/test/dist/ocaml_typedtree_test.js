@@ -29220,9 +29220,7 @@ function closed_extension_constructor(ext) {
   try {
     Stdlib__List.iter(mark_type, ext.ext_type_params);
     const match = ext.ext_ret_type;
-    if (match !== undefined) {
-      
-    } else {
+    if (match === undefined) {
       Stdlib__List.iter(closed_type, ext.ext_args);
     }
     unmark_extension_constructor(ext);
@@ -31338,14 +31336,9 @@ function occur_univar(env, ty) {
         } else {
           try {
             const bound$p = find$1(ty$1, visited.contents);
-            if (exists$1((function (x) {
-                return !mem$3(x, bound);
-              }), bound$p)) {
-              visited.contents = add$4(ty$1, inter$2(bound, bound$p), visited.contents);
-              tmp$1 = true;
-            } else {
-              tmp$1 = false;
-            }
+            tmp$1 = exists$1((function (x) {
+              return !mem$3(x, bound);
+            }), bound$p) ? (visited.contents = add$4(ty$1, inter$2(bound, bound$p), visited.contents), true) : false;
           }
           catch (raw_exn){
             const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
@@ -32629,14 +32622,14 @@ function find_lowest_level(ty) {
   };
   const find = function (ty) {
     const ty$1 = repr(ty);
-    if (ty$1.level >= 0) {
-      if (ty$1.level < lowest.contents) {
-        lowest.contents = ty$1.level;
-      }
-      ty$1.level = pivot_level - ty$1.level | 0;
-      return iter_type_expr(find, ty$1);
+    if (ty$1.level < 0) {
+      return;
     }
-    
+    if (ty$1.level < lowest.contents) {
+      lowest.contents = ty$1.level;
+    }
+    ty$1.level = pivot_level - ty$1.level | 0;
+    iter_type_expr(find, ty$1);
   };
   find(ty);
   unmark_type(ty);
@@ -33996,9 +33989,7 @@ function unify_row(env, row1, row2) {
         });
     }
     const rm = row_more(row);
-    if (trace_gadt_instances.contents && Caml_obj.caml_equal(rm.desc, /* Tnil */ 0) || !trace_gadt_instances.contents) {
-      
-    } else {
+    if (!(trace_gadt_instances.contents && Caml_obj.caml_equal(rm.desc, /* Tnil */ 0)) && trace_gadt_instances.contents) {
       update_level(env.contents, rm.level, newty2(100000000, {
         TAG: /* Tvariant */ 8,
         _0: row
@@ -38342,17 +38333,14 @@ function normalize_type_rec(env, visited, ty) {
                   set_name(nm, undefined);
               }
             }
-            if (exit === 1) {
-              if (v$p !== v) {
-                set_name(nm, [
-                  n,
-                  {
-                    hd: v$p,
-                    tl: l
-                  }
-                ]);
-              }
-              
+            if (exit === 1 && v$p !== v) {
+              set_name(nm, [
+                n,
+                {
+                  hd: v$p,
+                  tl: l
+                }
+              ]);
             }
             
           }
@@ -46911,22 +46899,17 @@ function tree_of_signature_rec(env$p, in_type_group, param) {
       break;
     case /* Sig_type */ 1 :
       const id = item._0;
-      if (is_row_name(id.name)) {
-        trees = /* [] */ 0;
-      } else {
-        hide_rec_items({
+      trees = is_row_name(id.name) ? /* [] */ 0 : (hide_rec_items({
           hd: item,
           tl: rem
-        });
-        trees = {
+        }), {
           hd: {
             TAG: /* Osig_type */ 5,
             _0: tree_of_type_decl(id, item._1),
             _1: tree_of_rec(item._2)
           },
           tl: /* [] */ 0
-        };
-      }
+        });
       break;
     case /* Sig_typext */ 2 :
       trees = {
@@ -57858,11 +57841,10 @@ function pressure_variants(_tdefs, _pss) {
         const match = p.pat_desc;
         if (match.TAG === /* Tpat_variant */ 5 && tdefs !== undefined) {
           const row = row_of_pat(p);
-          if (row_fixed(row) || pressure_variants(undefined, filter_extra(pss))) {
-            
-          } else {
+          if (!(row_fixed(row) || pressure_variants(undefined, filter_extra(pss)))) {
             close_variant(Caml_option.valFromOption(tdefs), row);
           }
+          
         }
         
       }
@@ -59381,14 +59363,13 @@ newrecord$1.attribute = (function (param, a) {
               const match$6 = match$5._0;
               if (match$6.TAG === /* Const_string */ 2) {
                 const pstr_loc = match$3.pstr_loc;
-                if (match$2.tl) {
-                  
-                } else {
+                if (!match$2.tl) {
                   prerr_warning(pstr_loc, {
                     TAG: /* Preprocessor */ 10,
                     _0: match$6._0
                   });
                 }
+                
               }
               
             }
@@ -60538,9 +60519,7 @@ function transl_type(env, policy, styp) {
           const match$6 = px.desc;
           switch (match$6.TAG) {
             case /* Tvar */ 0 :
-              if (match$6._0 !== undefined) {
-                
-              } else {
+              if (match$6._0 === undefined) {
                 log_type(px);
                 px.desc = {
                   TAG: /* Tvar */ 0,
@@ -60549,9 +60528,7 @@ function transl_type(env, policy, styp) {
               }
               break;
             case /* Tunivar */ 9 :
-              if (match$6._0 !== undefined) {
-                
-              } else {
+              if (match$6._0 === undefined) {
                 log_type(px);
                 px.desc = {
                   TAG: /* Tunivar */ 9,
@@ -63712,9 +63689,7 @@ function disambiguate(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
   } else {
     lbl = unbound_label_error(env, lid);
   }
-  if (scope$1 && scope$1.hd[0] === lbl) {
-    
-  } else {
+  if (!(scope$1 && scope$1.hd[0] === lbl)) {
     prerr_warning(lid.loc, {
       TAG: /* Disambiguated_name */ 25,
       _0: lbl.lbl_name
@@ -64272,9 +64247,7 @@ function disambiguate$1(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
   } else {
     lbl = unbound_constructor_error(env, lid);
   }
-  if (scope$1 && scope$1.hd[0] === lbl) {
-    
-  } else {
+  if (!(scope$1 && scope$1.hd[0] === lbl)) {
     prerr_warning(lid.loc, {
       TAG: /* Disambiguated_name */ 25,
       _0: lbl.cstr_name
@@ -69981,9 +69954,7 @@ function type_statement(env, sexp) {
       prerr_warning(loc, /* Partial_application */ 2);
       break;
     case /* Tconstr */ 3 :
-      if (same(match._0, path_unit)) {
-        
-      } else {
+      if (!same(match._0, path_unit)) {
         prerr_warning(loc, /* Statement_type */ 4);
       }
       break;
