@@ -16,6 +16,7 @@ let () =
       ("io", Test_io.suite);
       ("ppx locations", Test_ppx_locations.suite);
       ("lambda arity", Test_lambda_arity.suite);
+      ("record captures", Test_record_captures.suite);
       ("arity inference", Test_arity_inference.suite);
       ("branch arity inference", Test_branch_arity_inference.suite);
       ("returned branch arity", Test_returned_branch_arity.suite);
