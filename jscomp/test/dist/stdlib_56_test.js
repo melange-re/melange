@@ -108,20 +108,24 @@ function bal(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height(ll) >= height(lr)) {
       return create(ll, lv, ld, create(lr, x, d, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create(create(ll, lv, ld, lr.l), lr.v, lr.d, create(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create(create(ll, lv, ld, lrl), lrv, lrd, create(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -139,20 +143,24 @@ function bal(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height(rr) >= height(rl)) {
     return create(create(l, x, d, rl), rv, rd, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create(create(l, x, d, rl.l), rl.v, rl.d, create(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create(create(l, x, d, rll), rlv, rld, create(rlr, rv, rd, rr));
 }
 
 function is_empty(param) {
@@ -167,12 +175,12 @@ function is_singleton(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return false;
   }
-  let tmp = param.l;
-  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+  const match = param.l;
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return false;
   }
-  let tmp$1 = param.r;
-  if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
+  const match$1 = param.r;
+  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
     return true;
   } else {
     return false;
@@ -183,15 +191,17 @@ function singleton_to_binding(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return;
   }
-  let tmp = param.l;
-  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+  const match = param.l;
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return;
   }
-  let tmp$1 = param.r;
-  if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
+  const v = param.v;
+  const d = param.d;
+  const match$1 = param.r;
+  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
     return [
-      param.v,
-      param.d
+      v,
+      d
     ];
   }
   
@@ -208,10 +218,11 @@ function add(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     if (d === data) {
@@ -223,7 +234,7 @@ function add(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -251,11 +262,15 @@ function find(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = Caml.caml_int_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Caml.caml_int_compare(x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -268,11 +283,14 @@ function find_first(f, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.l;
+      let _d0 = d;
+      let _param$1 = l;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -283,18 +301,21 @@ function find_first(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.l;
-          _d0 = param$1.d;
+          _param$1 = l$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.r;
+        _param$1 = r$1;
         continue;
       };
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -305,11 +326,14 @@ function find_first_opt(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.l;
+      let _d0 = d;
+      let _param$1 = l;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -320,18 +344,21 @@ function find_first_opt(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.l;
-          _d0 = param$1.d;
+          _param$1 = l$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.r;
+        _param$1 = r$1;
         continue;
       };
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -344,11 +371,14 @@ function find_last(f, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.r;
+      let _d0 = d;
+      let _param$1 = r;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -359,18 +389,21 @@ function find_last(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.r;
-          _d0 = param$1.d;
+          _param$1 = r$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.l;
+        _param$1 = l$1;
         continue;
       };
     }
-    _param = param.l;
+    _param = l;
     continue;
   };
 }
@@ -381,11 +414,14 @@ function find_last_opt(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.r;
+      let _d0 = d;
+      let _param$1 = r;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -396,18 +432,21 @@ function find_last_opt(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.r;
-          _d0 = param$1.d;
+          _param$1 = r$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.l;
+        _param$1 = l$1;
         continue;
       };
     }
-    _param = param.l;
+    _param = l;
     continue;
   };
 }
@@ -418,11 +457,15 @@ function find_opt(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    const c = Caml.caml_int_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Caml.caml_int_compare(x, v);
     if (c === 0) {
-      return Caml_option.some(param.d);
+      return Caml_option.some(d);
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -433,11 +476,14 @@ function mem(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Caml.caml_int_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_int_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -452,9 +498,11 @@ function min_binding(_param) {
     }
     const l = param.l;
     if (/* tag */ typeof l !== "object" && typeof l !== "function") {
+      const v = param.v;
+      const d = param.d;
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = l;
@@ -470,9 +518,11 @@ function min_binding_opt(_param) {
     }
     const l = param.l;
     if (/* tag */ typeof l !== "object" && typeof l !== "function") {
+      const v = param.v;
+      const d = param.d;
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = l;
@@ -488,11 +538,13 @@ function max_binding(_param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    let tmp = param.r;
-    if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+    const v = param.v;
+    const d = param.d;
+    const match = param.r;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = param.r;
@@ -506,11 +558,13 @@ function max_binding_opt(_param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    let tmp = param.r;
-    if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+    const v = param.v;
+    const d = param.d;
+    const match = param.r;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = param.r;
@@ -528,9 +582,11 @@ function remove_min_binding(param) {
   const l = param.l;
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return param.r;
-  } else {
-    return bal(remove_min_binding(l), param.v, param.d, param.r);
   }
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  return bal(remove_min_binding(l), v, d, r);
 }
 
 function merge(t1, t2) {
@@ -548,10 +604,10 @@ function remove(x, m) {
   if (/* tag */ typeof m !== "object" && typeof m !== "function") {
     return /* Empty */ 0;
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     return merge(l, r);
@@ -588,10 +644,11 @@ function update(x, f, m) {
       return /* Empty */ 0;
     }
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     const data$1 = Curry._1(f, Caml_option.some(d));
@@ -608,7 +665,7 @@ function update(x, f, m) {
         v: x,
         d: data$2,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -651,9 +708,13 @@ function iter(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    iter(f, param.l);
-    Curry._2(f, param.v, param.d);
-    _param = param.r;
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    iter(f, l);
+    Curry._2(f, v, d);
+    _param = r;
     continue;
   };
 }
@@ -662,16 +723,21 @@ function map(f, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return /* Empty */ 0;
   }
-  const l$p = map(f, param.l);
-  const d$p = Curry._1(f, param.d);
-  const r$p = map(f, param.r);
+  const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  const h = param.h;
+  const l$p = map(f, l);
+  const d$p = Curry._1(f, d);
+  const r$p = map(f, r);
   return {
     TAG: /* Node */ 0,
     l: l$p,
-    v: param.v,
+    v,
     d: d$p,
     r: r$p,
-    h: param.h
+    h
   };
 }
 
@@ -679,17 +745,21 @@ function mapi(f, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return /* Empty */ 0;
   }
+  const l = param.l;
   const v = param.v;
-  const l$p = mapi(f, param.l);
-  const d$p = Curry._2(f, v, param.d);
-  const r$p = mapi(f, param.r);
+  const d = param.d;
+  const r = param.r;
+  const h = param.h;
+  const l$p = mapi(f, l);
+  const d$p = Curry._2(f, v, d);
+  const r$p = mapi(f, r);
   return {
     TAG: /* Node */ 0,
     l: l$p,
     v,
     d: d$p,
     r: r$p,
-    h: param.h
+    h
   };
 }
 
@@ -700,8 +770,12 @@ function fold(f, _m, _accu) {
     if (/* tag */ typeof m !== "object" && typeof m !== "function") {
       return accu;
     }
-    _accu = Curry._3(f, m.v, m.d, fold(f, m.l, accu));
-    _m = m.r;
+    const l = m.l;
+    const v = m.v;
+    const d = m.d;
+    const r = m.r;
+    _accu = Curry._3(f, v, d, fold(f, l, accu));
+    _m = r;
     continue;
   };
 }
@@ -712,13 +786,17 @@ function for_all(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return true;
     }
-    if (!Curry._2(p, param.v, param.d)) {
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    if (!Curry._2(p, v, d)) {
       return false;
     }
-    if (!for_all(p, param.l)) {
+    if (!for_all(p, l)) {
       return false;
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -729,13 +807,17 @@ function exists(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    if (Curry._2(p, param.v, param.d)) {
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    if (Curry._2(p, v, d)) {
       return true;
     }
-    if (exists(p, param.l)) {
+    if (exists(p, l)) {
       return true;
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -743,32 +825,46 @@ function exists(p, _param) {
 function add_min_binding(k, x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton(k, x);
-  } else {
-    return bal(add_min_binding(k, x, param.l), param.v, param.d, param.r);
   }
+  const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  return bal(add_min_binding(k, x, l), v, d, r);
 }
 
 function add_max_binding(k, x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton(k, x);
-  } else {
-    return bal(param.l, param.v, param.d, add_max_binding(k, x, param.r));
   }
+  const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  return bal(l, v, d, add_max_binding(k, x, r));
 }
 
 function join(l, v, d, r) {
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return add_min_binding(v, d, r);
   }
+  const ll = l.l;
+  const lv = l.v;
+  const ld = l.d;
+  const lr = l.r;
   const lh = l.h;
   if (/* tag */ typeof r !== "object" && typeof r !== "function") {
     return add_max_binding(v, d, l);
   }
+  const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   const rh = r.h;
   if (lh > (rh + 2 | 0)) {
-    return bal(l.l, l.v, l.d, join(l.r, v, d, r));
+    return bal(ll, lv, ld, join(lr, v, d, r));
   } else if (rh > (lh + 2 | 0)) {
-    return bal(join(l, v, d, r.l), r.v, r.d, r.r);
+    return bal(join(l, v, d, rl), rv, rd, rr);
   } else {
     return create(l, v, d, r);
   }
@@ -801,10 +897,10 @@ function split(x, param) {
       /* Empty */ 0
     ];
   }
-  const r = param.r;
-  const d = param.d;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     return [
@@ -836,10 +932,14 @@ function merge$1(f, s1, s2) {
     }
     
   } else {
+    const l1 = s1.l;
     const v1 = s1.v;
-    if (s1.h >= height(s2)) {
+    const d1 = s1.d;
+    const r1 = s1.r;
+    const h1 = s1.h;
+    if (h1 >= height(s2)) {
       const match = split(v1, s2);
-      return concat_or_join(merge$1(f, s1.l, match[0]), v1, Curry._3(f, v1, Caml_option.some(s1.d), match[1]), merge$1(f, s1.r, match[2]));
+      return concat_or_join(merge$1(f, l1, match[0]), v1, Curry._3(f, v1, Caml_option.some(d1), match[1]), merge$1(f, r1, match[2]));
     }
     
   }
@@ -853,27 +953,36 @@ function merge$1(f, s1, s2) {
         ]
       });
   }
+  const l2 = s2.l;
   const v2 = s2.v;
+  const d2 = s2.d;
+  const r2 = s2.r;
   const match$1 = split(v2, s1);
-  return concat_or_join(merge$1(f, match$1[0], s2.l), v2, Curry._3(f, v2, match$1[1], Caml_option.some(s2.d)), merge$1(f, match$1[2], s2.r));
+  return concat_or_join(merge$1(f, match$1[0], l2), v2, Curry._3(f, v2, match$1[1], Caml_option.some(d2)), merge$1(f, match$1[2], r2));
 }
 
 function union(f, s1, s2) {
   if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
     return s2;
   }
-  const d1 = s1.d;
+  const l1 = s1.l;
   const v1 = s1.v;
+  const d1 = s1.d;
+  const r1 = s1.r;
+  const h1 = s1.h;
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const d2 = s2.d;
+  const l2 = s2.l;
   const v2 = s2.v;
-  if (s1.h >= s2.h) {
+  const d2 = s2.d;
+  const r2 = s2.r;
+  const h2 = s2.h;
+  if (h1 >= h2) {
     const match = split(v1, s2);
     const d2$1 = match[1];
-    const l = union(f, s1.l, match[0]);
-    const r = union(f, s1.r, match[2]);
+    const l = union(f, l1, match[0]);
+    const r = union(f, r1, match[2]);
     if (d2$1 !== undefined) {
       return concat_or_join(l, v1, Curry._3(f, v1, d1, Caml_option.valFromOption(d2$1)), r);
     } else {
@@ -882,8 +991,8 @@ function union(f, s1, s2) {
   }
   const match$1 = split(v2, s1);
   const d1$1 = match$1[1];
-  const l$1 = union(f, match$1[0], s2.l);
-  const r$1 = union(f, match$1[2], s2.r);
+  const l$1 = union(f, match$1[0], l2);
+  const r$1 = union(f, match$1[2], r2);
   if (d1$1 !== undefined) {
     return concat_or_join(l$1, v2, Curry._3(f, v2, Caml_option.valFromOption(d1$1), d2), r$1);
   } else {
@@ -895,10 +1004,10 @@ function filter(p, m) {
   if (/* tag */ typeof m !== "object" && typeof m !== "function") {
     return /* Empty */ 0;
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
   const l$p = filter(p, l);
   const pvd = Curry._2(p, v, d);
   const r$p = filter(p, r);
@@ -917,10 +1026,13 @@ function filter_map(f, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return /* Empty */ 0;
   }
+  const l = param.l;
   const v = param.v;
-  const l$p = filter_map(f, param.l);
-  const fvd = Curry._2(f, v, param.d);
-  const r$p = filter_map(f, param.r);
+  const d = param.d;
+  const r = param.r;
+  const l$p = filter_map(f, l);
+  const fvd = Curry._2(f, v, d);
+  const r$p = filter_map(f, r);
   if (fvd !== undefined) {
     return join(l$p, v, Caml_option.valFromOption(fvd), r$p);
   } else {
@@ -935,13 +1047,15 @@ function partition(p, param) {
       /* Empty */ 0
     ];
   }
-  const d = param.d;
+  const l = param.l;
   const v = param.v;
-  const match = partition(p, param.l);
+  const d = param.d;
+  const r = param.r;
+  const match = partition(p, l);
   const lf = match[1];
   const lt = match[0];
   const pvd = Curry._2(p, v, d);
-  const match$1 = partition(p, param.r);
+  const match$1 = partition(p, r);
   const rf = match$1[1];
   const rt = match$1[0];
   if (pvd) {
@@ -964,14 +1078,18 @@ function cons_enum(_m, _e) {
     if (/* tag */ typeof m !== "object" && typeof m !== "function") {
       return e;
     }
+    const l = m.l;
+    const v = m.v;
+    const d = m.d;
+    const r = m.r;
     _e = {
       TAG: /* More */ 0,
-      _0: m.v,
-      _1: m.d,
-      _2: m.r,
+      _0: v,
+      _1: d,
+      _2: r,
       _3: e
     };
-    _m = m.l;
+    _m = l;
     continue;
   };
 }
@@ -1037,9 +1155,10 @@ function equal(cmp, m1, m2) {
 function cardinal(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return 0;
-  } else {
-    return (cardinal(param.l) + 1 | 0) + cardinal(param.r) | 0;
   }
+  const l = param.l;
+  const r = param.r;
+  return (cardinal(l) + 1 | 0) + cardinal(r) | 0;
 }
 
 function bindings_aux(_accu, _param) {
@@ -1049,13 +1168,17 @@ function bindings_aux(_accu, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return accu;
     }
-    _param = param.l;
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    _param = l;
     _accu = {
       hd: [
-        param.v,
-        param.d
+        v,
+        d
       ],
-      tl: bindings_aux(accu, param.r)
+      tl: bindings_aux(accu, r)
     };
     continue;
   };
@@ -1112,14 +1235,18 @@ function snoc_enum(_s, _e) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return e;
     }
+    const l = s.l;
+    const v = s.v;
+    const d = s.d;
+    const r = s.r;
     _e = {
       TAG: /* More */ 0,
-      _0: s.v,
-      _1: s.d,
-      _2: s.l,
+      _0: v,
+      _1: d,
+      _2: l,
       _3: e
     };
-    _s = s.r;
+    _s = r;
     continue;
   };
 }
@@ -1156,9 +1283,10 @@ function to_seq_from(low, m) {
       if (/* tag */ typeof m !== "object" && typeof m !== "function") {
         return c;
       }
-      const r = m.r;
-      const d = m.d;
+      const l = m.l;
       const v = m.v;
+      const d = m.d;
+      const r = m.r;
       const n = Caml.caml_int_compare(v, low);
       if (n === 0) {
         return {
@@ -1180,7 +1308,7 @@ function to_seq_from(low, m) {
         _2: r,
         _3: c
       };
-      _m = m.l;
+      _m = l;
       continue;
     };
   };
@@ -1272,19 +1400,22 @@ function bal$1(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$1(ll) >= height$1(lr)) {
       return create$1(ll, lv, create$1(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$1(create$1(ll, lv, lr.l), lr.v, create$1(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$1(create$1(ll, lv, lrl), lrv, create$1(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -1301,19 +1432,22 @@ function bal$1(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$1(rr) >= height$1(rl)) {
     return create$1(create$1(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$1(create$1(l, v, rl.l), rl.v, create$1(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$1(create$1(l, v, rll), rlv, create$1(rlr, rv, rr));
 }
 
 function add$1(x, t) {
@@ -1326,9 +1460,9 @@ function add$1(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     return t;
@@ -1362,32 +1496,42 @@ function singleton$1(x) {
 function add_min_element(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$1(x);
-  } else {
-    return bal$1(add_min_element(x, param.l), param.v, param.r);
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$1(add_min_element(x, l), v, r);
 }
 
 function add_max_element(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$1(x);
-  } else {
-    return bal$1(param.l, param.v, add_max_element(x, param.r));
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$1(l, v, add_max_element(x, r));
 }
 
 function join$1(l, v, r) {
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return add_min_element(v, r);
   }
+  const ll = l.l;
+  const lv = l.v;
+  const lr = l.r;
   const lh = l.h;
   if (/* tag */ typeof r !== "object" && typeof r !== "function") {
     return add_max_element(v, l);
   }
+  const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   const rh = r.h;
   if (lh > (rh + 2 | 0)) {
-    return bal$1(l.l, l.v, join$1(l.r, v, r));
+    return bal$1(ll, lv, join$1(lr, v, r));
   } else if (rh > (lh + 2 | 0)) {
-    return bal$1(join$1(l, v, r.l), r.v, r.r);
+    return bal$1(join$1(l, v, rl), rv, rr);
   } else {
     return create$1(l, v, r);
   }
@@ -1433,9 +1577,10 @@ function max_elt(_param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    let tmp = param.r;
-    if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-      return param.v;
+    const v = param.v;
+    const match = param.r;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      return v;
     }
     _param = param.r;
     continue;
@@ -1448,9 +1593,10 @@ function max_elt_opt(_param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    let tmp = param.r;
-    if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-      return Caml_option.some(param.v);
+    const v = param.v;
+    const match = param.r;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      return Caml_option.some(v);
     }
     _param = param.r;
     continue;
@@ -1467,9 +1613,10 @@ function remove_min_elt(param) {
   const l = param.l;
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return param.r;
-  } else {
-    return bal$1(remove_min_elt(l), param.v, param.r);
   }
+  const v = param.v;
+  const r = param.r;
+  return bal$1(remove_min_elt(l), v, r);
 }
 
 function concat$1(t1, t2) {
@@ -1490,9 +1637,9 @@ function split$1(x, param) {
       /* Empty */ 0
     ];
   }
-  const r = param.r;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const r = param.r;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     return [
@@ -1529,12 +1676,12 @@ function is_singleton$1(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return false;
   }
-  let tmp = param.l;
-  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+  const match = param.l;
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return false;
   }
-  let tmp$1 = param.r;
-  if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
+  const match$1 = param.r;
+  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
     return true;
   } else {
     return false;
@@ -1545,13 +1692,14 @@ function singleton_to_elt(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return;
   }
-  let tmp = param.l;
-  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+  const match = param.l;
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return;
   }
-  let tmp$1 = param.r;
-  if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
-    return Caml_option.some(param.v);
+  const v = param.v;
+  const match$1 = param.r;
+  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+    return Caml_option.some(v);
   }
   
 }
@@ -1562,11 +1710,14 @@ function mem$1(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Caml.caml_int_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_int_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -1575,9 +1726,9 @@ function remove$1(x, t) {
   if (/* tag */ typeof t !== "object" && typeof t !== "function") {
     return /* Empty */ 0;
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     if (/* tag */ typeof l !== "object" && typeof l !== "function") {
@@ -1611,17 +1762,17 @@ function union$1(s1, s2) {
   if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
     return s2;
   }
-  const h1 = s1.h;
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
+  const h1 = s1.h;
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const h2 = s2.h;
-  const r2 = s2.r;
-  const v2 = s2.v;
   const l2 = s2.l;
+  const v2 = s2.v;
+  const r2 = s2.r;
+  const h2 = s2.h;
   if (h1 >= h2) {
     if (h2 === 1) {
       return add$1(v2, s1);
@@ -1658,9 +1809,9 @@ function inter(s1, s2) {
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return /* Empty */ 0;
   }
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
   const match = split$1(v1, s2);
   const l2 = match[0];
   if (!match[1]) {
@@ -1688,9 +1839,9 @@ function split_bis(x, param) {
       })
     };
   }
-  const r = param.r;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const r = param.r;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     return /* Found */ 0;
@@ -1731,18 +1882,21 @@ function disjoint(_s1, _s2) {
     if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
       return true;
     }
+    const l1 = s1.l;
+    const v1 = s1.v;
+    const r1 = s1.r;
     if (s1 === s2) {
       return false;
     }
-    const match = split_bis(s1.v, s2);
+    const match = split_bis(v1, s2);
     if (/* tag */ typeof match !== "object" && typeof match !== "function") {
       return false;
     }
-    if (!disjoint(s1.l, match._0)) {
+    if (!disjoint(l1, match._0)) {
       return false;
     }
     _s2 = Curry._1(match._1, undefined);
-    _s1 = s1.r;
+    _s1 = r1;
     continue;
   };
 }
@@ -1757,9 +1911,9 @@ function diff(s1, s2) {
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
   const match = split$1(v1, s2);
   const l2 = match[0];
   if (match[1]) {
@@ -1776,13 +1930,16 @@ function cons_enum$1(_s, _e) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return e;
     }
+    const l = s.l;
+    const v = s.v;
+    const r = s.r;
     _e = {
       TAG: /* More */ 0,
-      _0: s.v,
-      _1: s.r,
+      _0: v,
+      _1: r,
       _2: e
     };
-    _s = s.l;
+    _s = l;
     continue;
   };
 }
@@ -1824,15 +1981,16 @@ function subset(_s1, _s2) {
     if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
       return true;
     }
-    const r1 = s1.r;
-    const v1 = s1.v;
     const l1 = s1.l;
+    const v1 = s1.v;
+    const r1 = s1.r;
     if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
       return false;
     }
-    const r2 = s2.r;
     const l2 = s2.l;
-    const c = Caml.caml_int_compare(v1, s2.v);
+    const v2 = s2.v;
+    const r2 = s2.r;
+    const c = Caml.caml_int_compare(v1, v2);
     if (c === 0) {
       if (!subset(l1, l2)) {
         return false;
@@ -1874,9 +2032,12 @@ function iter$1(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    iter$1(f, param.l);
-    Curry._1(f, param.v);
-    _param = param.r;
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    iter$1(f, l);
+    Curry._1(f, v);
+    _param = r;
     continue;
   };
 }
@@ -1888,8 +2049,11 @@ function fold$1(f, _s, _accu) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return accu;
     }
-    _accu = Curry._2(f, s.v, fold$1(f, s.l, accu));
-    _s = s.r;
+    const l = s.l;
+    const v = s.v;
+    const r = s.r;
+    _accu = Curry._2(f, v, fold$1(f, l, accu));
+    _s = r;
     continue;
   };
 }
@@ -1900,13 +2064,16 @@ function for_all$1(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return true;
     }
-    if (!Curry._1(p, param.v)) {
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    if (!Curry._1(p, v)) {
       return false;
     }
-    if (!for_all$1(p, param.l)) {
+    if (!for_all$1(p, l)) {
       return false;
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -1917,13 +2084,16 @@ function exists$1(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    if (Curry._1(p, param.v)) {
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    if (Curry._1(p, v)) {
       return true;
     }
-    if (exists$1(p, param.l)) {
+    if (exists$1(p, l)) {
       return true;
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -1932,9 +2102,9 @@ function filter$1(p, t) {
   if (/* tag */ typeof t !== "object" && typeof t !== "function") {
     return /* Empty */ 0;
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const l$p = filter$1(p, l);
   const pv = Curry._1(p, v);
   const r$p = filter$1(p, r);
@@ -1956,12 +2126,14 @@ function partition$1(p, param) {
       /* Empty */ 0
     ];
   }
+  const l = param.l;
   const v = param.v;
-  const match = partition$1(p, param.l);
+  const r = param.r;
+  const match = partition$1(p, l);
   const lf = match[1];
   const lt = match[0];
   const pv = Curry._1(p, v);
-  const match$1 = partition$1(p, param.r);
+  const match$1 = partition$1(p, r);
   const rf = match$1[1];
   const rt = match$1[0];
   if (pv) {
@@ -1980,9 +2152,10 @@ function partition$1(p, param) {
 function cardinal$1(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return 0;
-  } else {
-    return (cardinal$1(param.l) + 1 | 0) + cardinal$1(param.r) | 0;
   }
+  const l = param.l;
+  const r = param.r;
+  return (cardinal$1(l) + 1 | 0) + cardinal$1(r) | 0;
 }
 
 function elements_aux(_accu, _param) {
@@ -1992,10 +2165,13 @@ function elements_aux(_accu, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return accu;
     }
-    _param = param.l;
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    _param = l;
     _accu = {
-      hd: param.v,
-      tl: elements_aux(accu, param.r)
+      hd: v,
+      tl: elements_aux(accu, r)
     };
     continue;
   };
@@ -2013,12 +2189,14 @@ function find$1(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
+    const l = param.l;
     const v = param.v;
+    const r = param.r;
     const c = Caml.caml_int_compare(x, v);
     if (c === 0) {
       return v;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -2031,27 +2209,31 @@ function find_first$1(f, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
+    const l = param.l;
     const v = param.v;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _param$1 = param.l;
+      let _param$1 = l;
       while (true) {
         const param$1 = _param$1;
         const v0 = _v0;
         if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
           return v0;
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.l;
+          _param$1 = l$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.r;
+        _param$1 = r$1;
         continue;
       };
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -2062,27 +2244,31 @@ function find_first_opt$1(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
+    const l = param.l;
     const v = param.v;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _param$1 = param.l;
+      let _param$1 = l;
       while (true) {
         const param$1 = _param$1;
         const v0 = _v0;
         if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
           return Caml_option.some(v0);
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.l;
+          _param$1 = l$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.r;
+        _param$1 = r$1;
         continue;
       };
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -2095,27 +2281,31 @@ function find_last$1(f, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
+    const l = param.l;
     const v = param.v;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _param$1 = param.r;
+      let _param$1 = r;
       while (true) {
         const param$1 = _param$1;
         const v0 = _v0;
         if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
           return v0;
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.r;
+          _param$1 = r$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.l;
+        _param$1 = l$1;
         continue;
       };
     }
-    _param = param.l;
+    _param = l;
     continue;
   };
 }
@@ -2126,27 +2316,31 @@ function find_last_opt$1(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
+    const l = param.l;
     const v = param.v;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _param$1 = param.r;
+      let _param$1 = r;
       while (true) {
         const param$1 = _param$1;
         const v0 = _v0;
         if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
           return Caml_option.some(v0);
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.r;
+          _param$1 = r$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.l;
+        _param$1 = l$1;
         continue;
       };
     }
-    _param = param.l;
+    _param = l;
     continue;
   };
 }
@@ -2157,12 +2351,14 @@ function find_opt$1(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
+    const l = param.l;
     const v = param.v;
+    const r = param.r;
     const c = Caml.caml_int_compare(x, v);
     if (c === 0) {
       return Caml_option.some(v);
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -2179,9 +2375,9 @@ function map$1(f, t) {
   if (/* tag */ typeof t !== "object" && typeof t !== "function") {
     return /* Empty */ 0;
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const l$p = map$1(f, l);
   const v$p = Curry._1(f, v);
   const r$p = map$1(f, r);
@@ -2196,9 +2392,9 @@ function filter_map$1(f, t) {
   if (/* tag */ typeof t !== "object" && typeof t !== "function") {
     return /* Empty */ 0;
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const l$p = filter_map$1(f, l);
   const v$p = Curry._1(f, v);
   const r$p = filter_map$1(f, r);
@@ -2389,13 +2585,16 @@ function snoc_enum$1(_s, _e) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return e;
     }
+    const l = s.l;
+    const v = s.v;
+    const r = s.r;
     _e = {
       TAG: /* More */ 0,
-      _0: s.v,
-      _1: s.l,
+      _0: v,
+      _1: l,
       _2: e
     };
-    _s = s.r;
+    _s = r;
     continue;
   };
 }
@@ -2429,8 +2628,9 @@ function to_seq_from$1(low, s) {
       if (/* tag */ typeof s !== "object" && typeof s !== "function") {
         return c;
       }
-      const r = s.r;
+      const l = s.l;
       const v = s.v;
+      const r = s.r;
       const n = Caml.caml_int_compare(v, low);
       if (n === 0) {
         return {
@@ -2450,7 +2650,7 @@ function to_seq_from$1(low, s) {
         _1: r,
         _2: c
       };
-      _s = s.l;
+      _s = l;
       continue;
     };
   };

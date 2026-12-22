@@ -22,10 +22,12 @@ function eq(loc, x, y) {
 const Inline_record = /* @__PURE__ */ Caml_exceptions.create("Record_extension_test.Inline_record");
 
 function f(x) {
-  if (x.MEL_EXN_ID === Inline_record) {
-    return x.x + Caml_format.caml_int_of_string(x.y) | 0;
+  if (x.MEL_EXN_ID !== Inline_record) {
+    return;
   }
-  
+  const x$1 = x.x;
+  const y = x.y;
+  return x$1 + Caml_format.caml_int_of_string(y) | 0;
 }
 
 const v0 = {
@@ -68,15 +70,18 @@ function u(f) {
   }
   catch (raw_x){
     const x = Caml_js_exceptions.internalToOCamlException(raw_x);
-    if (x.MEL_EXN_ID === A) {
-      return x.name + x.x | 0;
-    } else if (x.MEL_EXN_ID === B) {
-      return x._1 + x._2 | 0;
-    } else if (x.MEL_EXN_ID === C) {
-      return x.name;
-    } else {
-      return -1;
+    if (x.MEL_EXN_ID !== A) {
+      if (x.MEL_EXN_ID === B) {
+        return x._1 + x._2 | 0;
+      } else if (x.MEL_EXN_ID === C) {
+        return x.name;
+      } else {
+        return -1;
+      }
     }
+    const name = x.name;
+    const x$1 = x.x;
+    return name + x$1 | 0;
   }
 }
 

@@ -3898,14 +3898,19 @@ function error_of_exn$1(exn) {
 }
 
 function default_error_reporter(ppf, err) {
+  const loc = err.loc;
+  const msg = err.msg;
+  const sub = err.sub;
   const if_highlight = err.if_highlight;
   let highlighted;
   if (if_highlight !== "") {
     const collect_locs = function (locs, param) {
+      const loc = param.loc;
+      const sub = param.sub;
       return Stdlib__List.fold_left(collect_locs, {
-        hd: param.loc,
+        hd: loc,
         tl: locs
-      }, param.sub);
+      }, sub);
     };
     const locs = collect_locs(/* [] */ 0, err);
     highlighted = highlight_locations(ppf, locs);
@@ -3933,7 +3938,7 @@ function default_error_reporter(ppf, err) {
         }
       },
       _1: "%a%a %s"
-    }), print$1, err.loc, print_error_prefix, undefined, err.msg);
+    }), print$1, loc, print_error_prefix, undefined, msg);
     return Stdlib__List.iter(Curry._1(Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
       _0: {
@@ -3964,7 +3969,7 @@ function default_error_reporter(ppf, err) {
         }
       },
       _1: "@\n@[<2>%a@]"
-    }), default_error_reporter), err.sub);
+    }), default_error_reporter), sub);
   }
 }
 
@@ -7275,18 +7280,14 @@ function varify_constructors(var_names, t) {
           const s = longident.txt;
           switch (s.TAG) {
             case /* Lident */ 0 :
-              if (x._1) {
+              const s$1 = s._0;
+              if (x._1 || !Stdlib__List.mem(s$1, var_names)) {
                 exit = 1;
               } else {
-                const s$1 = s._0;
-                if (Stdlib__List.mem(s$1, var_names)) {
-                  desc = {
-                    TAG: /* Ptyp_var */ 0,
-                    _0: s$1
-                  };
-                } else {
-                  exit = 1;
-                }
+                desc = {
+                  TAG: /* Ptyp_var */ 0,
+                  _0: s$1
+                };
               }
               break;
             case /* Ldot */ 1 :
@@ -8037,8 +8038,9 @@ const yyact = [
     let exit = 0;
     if (bindings) {
       const lb = bindings.hd;
-      let tmp = lb.lb_pattern.ppat_desc;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" && !bindings.tl) {
+      const match = lb.lb_pattern;
+      const match$1 = match.ppat_desc;
+      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && !bindings.tl) {
         const exp = wrap_exp_attrs(lb.lb_expression, [
           undefined,
           lbs.lbs_attributes
