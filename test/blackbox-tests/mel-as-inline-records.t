@@ -31,7 +31,8 @@ Test `@mel.as` in inline records / record extensions
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
       if (exn.MEL_EXN_ID === UserException) {
-        console.log("name:", exn.renamed);
+        const name = exn.renamed;
+        console.log("name:", name);
         return;
       }
       throw raw_exn;
