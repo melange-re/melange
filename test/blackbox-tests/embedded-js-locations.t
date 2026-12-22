@@ -13,9 +13,9 @@ original OCaml source, including quoted strings, escapes and continuations.
   >   ;"]
   > EOF
   $ melc --color=never -ppx melppx -c input.ml > /dev/null
-  File "input.ml", line 1, characters 27-28:
+  File "input.ml", line 1, characters 31-32:
   1 | let _ = [%mel.raw {|"é😀" + ;|}]
-                                 ^
+                                     ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
   
   File "input.ml", line 2, characters 28-29:
@@ -23,28 +23,28 @@ original OCaml source, including quoted strings, escapes and continuations.
                                   ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
   
-  File "input.ml", line 4, characters 17-18:
-  3 | ...............
-  4 | .o....................
+  File "input.ml", line 4, characters 21-22:
+  4 | const x = "é😀" + ;
+                           ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
   
-  File "input.ml", line 7, characters 0-1:
-  7 | let _ = [%mel.raw "\"\u{1f600}\" +\n;"]
-      ^
+  File "input.ml", line 6, characters 36-37:
+  6 | let _ = [%mel.raw "\"\u{1f600}\" +\n;"]
+                                          ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
   
-  File "input.ml", line 7, characters 22-23:
-  7 | let _ = [%mel.raw "1 +\
-                            ^
+  File "input.ml", line 8, characters 2-3:
+  8 |   ;"]
+        ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
 
   $ cat > json.ml <<'EOF'
   > external f : (_ [@mel.as {json|{x: "é😀", y: }|json}]) -> unit = "f"
   > EOF
   $ melc --color=never -ppx melppx -c json.ml > /dev/null
-  File "json.ml", line 1, characters 44-45:
+  File "json.ml", line 1, characters 48-49:
   1 | external f : (_ [@mel.as {json|{x: "é😀", y: }|json}]) -> unit = "f"
-                                                  ^
+                                                      ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `}`
   File "json.ml", line 1, characters 25-55:
   1 | external f : (_ [@mel.as {json|{x: "é😀", y: }|json}]) -> unit = "f"
@@ -59,19 +59,19 @@ the line number on LF (including CRLF).
   $ printf 'let _ = [%%mel.raw {|\r1 + ;|}]\n' >> breaks.ml
   $ printf 'let _ = [%%mel.raw {|// comment\342\200\2501 + ;|}]\n' >> breaks.ml
   $ melc --color=never -ppx melppx -c breaks.ml > /dev/null
-  File "breaks.ml", line 2, characters 7-8:
-  2 | let _ = [%mel.raw {|
-             ^
+  File "breaks.ml", line 2, characters 11-12:
+  2 | "é😀" + ;
+                 ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
   
-  File "breaks.ml", line 5, characters 4-5:
-  5 | let _ = [%mel.raw {|1 + ;|}]
-          ^
+  File "breaks.ml", line 4, characters 25-26:
+  4 | let _ = [%mel.raw {|1 + ;|}]
+                               ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
   
-  File "breaks.ml", line 6, characters 4-5:
-  6 | let _ = [%mel.raw {|// comment 1 + ;|}]
-          ^
+  File "breaks.ml", line 5, characters 37-38:
+  5 | let _ = [%mel.raw {|// comment 1 + ;|}]
+                                           ^
   Warning 103 [melange-ffi-warning]: FFI warning: Unexpected token `;`
 
 Runtime locations should still agree with native OCaml.

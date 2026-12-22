@@ -185,7 +185,7 @@ let iter_process_mel_as_cst =
                           pexp_desc =
                             Pexp_constant
                               (Pconst_string
-                                 (s, _, ((None | Some "json") as dec)));
+                                 (s, content_loc, ((None | Some "json") as dec)));
                           pexp_loc;
                           _;
                         } -> (
@@ -196,7 +196,8 @@ let iter_process_mel_as_cst =
                             match
                               Melange_ffi.Classify_function.classify
                                 ~loc:pexp_loc
-                                ~check_errors:(Check { delimiter = dec })
+                                ~check_errors:
+                                  (Check { delimiter = dec; content_loc })
                                 s
                             with
                             | Js_literal { has_comments; _ } ->

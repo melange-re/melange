@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: report embedded JavaScript diagnostics at their original source
+  positions, accounting for Unicode, escapes and line endings
+  ([#2355](https://github.com/melange-re/melange/pull/2355),
+  [#2356](https://github.com/melange-re/melange/pull/2356)).
+
 - compiler: preserve option boxing and unwrapping for constructors represented
   by JavaScript `undefined`, including constants and nested options
   ([#2161](https://github.com/melange-re/melange/pull/2161),
