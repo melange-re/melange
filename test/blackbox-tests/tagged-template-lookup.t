@@ -17,8 +17,9 @@ its result. Both complete evaluation orders give 3.
   
   
   function render(param) {
+    const tmp = tag;
     const x = start();
-    return (0, tag)`${(x + x | 0) + state | 0}`;
+    return (0, tmp)`${(x + x | 0) + state | 0}`;
   }
   
   module.exports = {
@@ -32,4 +33,4 @@ its result. Both complete evaluation orders give 3.
   > });
   > console.log(require("./run.js").render());
   > JS
-  2
+  3

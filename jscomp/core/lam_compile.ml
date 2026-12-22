@@ -1966,6 +1966,32 @@ and compile_prim (prim_info : Lam.prim_info)
       compile_lambda lambda_cxt
         (Lam_eta_conversion.unsafe_adjust_to_arity ~loc ~to_:arity ?from:None fn)
   | { primitive = Pjs_fn_make _; args = [] | _ :: _ :: _; _ } -> assert false
+  | {
+   primitive = Pccall { prim_name = "caml_js_tagged_template" } as primitive;
+   args = [ tag; strings; values ];
+   loc;
+  } ->
+      (* Keep both literal arrays visible to the template printer. Read the
+         tag before any statements needed to evaluate the interpolations. *)
+      let cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
+      let compile arg =
+        match compile_lambda cxt arg with
+        | { block; value = Some value; _ } -> (block, value)
+        | { value = None; _ } -> assert false
+      in
+      let before, tag = compile tag in
+      let fragments, strings = compile strings in
+      let interpolations, values = compile values in
+      let block, tag =
+        match fragments @ interpolations with
+        | [] -> (before, tag)
+        | stmts ->
+            let id = Ident.create_tmp () in
+            (before @ (S.define_variable ~kind:Strict id tag :: stmts), E.var id)
+      in
+      Js_output.output_of_block_and_expression lambda_cxt.continuation block
+        (Lam_compile_primitive.translate loc lambda_cxt primitive
+           [ tag; strings; values ])
   | { primitive = Pjs_object_create labels; args; _ } ->
       let args_block, args_expr =
         match args with
