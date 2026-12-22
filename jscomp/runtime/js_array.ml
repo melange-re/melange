@@ -56,9 +56,22 @@ external fill : value:'a -> ?start:int -> ?end_:int -> ('a t[@mel.this]) -> 'a t
 external flat : ('a t t[@mel.this]) -> 'a t = "flat" [@@mel.send]
 (* ES2019 *)
 
-external pop : 'a t -> 'a option = "pop"
-[@@mel.send] [@@mel.return undefined_to_opt]
+open struct
+  (* Both holes and stored None read as undefined. Check before mutation. *)
+  let has_index : 'a t -> int -> bool =
+    [%raw {|function (a, i) { return i in a; }|}]
+
+  external pop_raw : 'a t -> 'a = "pop" [@@mel.send]
+  external shift_raw : 'a t -> 'a = "shift" [@@mel.send]
+  external at_raw : 'a t -> int -> 'a = "at" [@@mel.send]
+end
+
 (** https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop *)
+let pop a =
+  let len = length a in
+  let present = len > 0 && has_index a (len - 1) in
+  let value = pop_raw a in
+  if present then Some value else None
 
 external push : value:'a -> ('a t[@mel.this]) -> int = "push" [@@mel.send]
 
@@ -71,8 +84,10 @@ external toReversed : 'a t -> 'a t = "toReversed"
 
 external reverseInPlace : 'a t -> 'a t = "reverse" [@@mel.send]
 
-external shift : 'a t -> 'a option = "shift"
-[@@mel.send] [@@mel.return undefined_to_opt]
+let shift a =
+  let present = length a > 0 && has_index a 0 in
+  let value = shift_raw a in
+  if present then Some value else None
 
 external toSorted : 'a t -> 'a t = "toSorted"
 [@@mel.send]
@@ -140,9 +155,13 @@ external join : ?sep:string -> ('a t[@mel.this]) -> string = "join" [@@mel.send]
 
 (** Accessor functions *)
 
-external at : index:int -> ('a t[@mel.this]) -> 'a option = "at"
-[@@mel.send] [@@mel.return { undefined_to_opt }]
 (** ES2022 *)
+let at ~index a =
+  let len = length a in
+  let i = if index < 0 then len + index else index in
+  let present = i >= 0 && i < len && has_index a i in
+  let value = at_raw a index in
+  if present then Some value else None
 
 external indexOf : value:'a -> ?start:int -> ('a t[@mel.this]) -> int
   = "indexOf"
@@ -183,27 +202,42 @@ external filteri :
   f:(('a -> int -> bool)[@mel.uncurry]) -> ('a t[@mel.this]) -> 'a t = "filter"
 [@@mel.send]
 
-external find : f:(('a -> bool)[@mel.uncurry]) -> ('a t[@mel.this]) -> 'a option
-  = "find"
-[@@mel.send] [@@mel.return { undefined_to_opt }]
-(* ES2015 *)
+open struct
+  external find_raw : 'a t -> (('a -> int -> bool)[@mel.uncurry]) -> 'a = "find"
+  [@@mel.send]
 
-external findi :
-  f:(('a -> int -> bool)[@mel.uncurry]) -> ('a t[@mel.this]) -> 'a option
-  = "find"
-[@@mel.send] [@@mel.return { undefined_to_opt }]
-(* ES2015 *)
+  external find_last_raw : 'a t -> (('a -> int -> bool)[@mel.uncurry]) -> 'a
+    = "findLast"
+  [@@mel.send]
 
-external findLast :
-  f:(('a -> bool)[@mel.uncurry]) -> ('a t[@mel.this]) -> 'a option = "findLast"
-[@@mel.send] [@@mel.return { undefined_to_opt }]
-(* ES2015 *)
+  (* The predicate can delete the slot, so check before calling it.
+     For a defined result, the native search already tells us it matched. *)
+  let find_with ~last f a =
+    let matched_undefined = ref false in
+    let test x i =
+      if Js.Undefined.testAny x then (
+        let present = has_index a i in
+        let matches = (f x i [@u]) in
+        matched_undefined.contents <- matches && present;
+        matches)
+      else f x i [@u]
+    in
+    let value = if last then find_last_raw a test else find_raw a test in
+    if Js.Undefined.testAny value && not matched_undefined.contents then None
+    else Some value
 
-external findLasti :
-  f:(('a -> int -> bool)[@mel.uncurry]) -> ('a t[@mel.this]) -> 'a option
-  = "findLast"
-[@@mel.send] [@@mel.return { undefined_to_opt }]
-(* ES2015 *)
+  (* Adapt the callback once per search, outside the per-element loop. *)
+  let without_index f =
+    let f = fun[@u] x -> f x in
+    fun[@u] x _ -> (f x [@u])
+
+  let with_index f = fun[@u] x i -> f x i
+end
+
+let find ~f a = find_with ~last:false (without_index f) a
+let findi ~f a = find_with ~last:false (with_index f) a
+let findLast ~f a = find_with ~last:true (without_index f) a
+let findLasti ~f a = find_with ~last:true (with_index f) a
 
 external findIndex : f:(('a -> bool)[@mel.uncurry]) -> ('a t[@mel.this]) -> int
   = "findIndex"

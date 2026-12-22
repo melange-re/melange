@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- runtime: distinguish missing entries from stored `undefined` values in
+  `Js.Array`, `Js.Map` and `Js.WeakMap`
+  ([#2169](https://github.com/melange-re/melange/pull/2169),
+  [#2174](https://github.com/melange-re/melange/pull/2174)).
+
 - compiler: simplify redundant `typeof` checks next to strict comparisons
   with literals on the same local variable
   ([#2088](https://github.com/melange-re/melange/pull/2088),

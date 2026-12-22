@@ -34,16 +34,16 @@ Check a stored None, an empty array and a hole. All three read as undefined in J
   $ echo '(melange.emit (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node _build/default/out/run.js
-  pop missing missing missing
-  shift missing missing missing
-  at missing missing missing
-  find missing missing missing
-  findi missing missing missing
-  findLast missing missing missing
-  findLasti missing missing missing
-  deleted by predicate missing 0
+  pop stored missing missing
+  shift stored missing missing
+  at stored missing missing
+  find stored missing missing
+  findi stored missing missing
+  findLast stored missing missing
+  findLasti stored missing missing
+  deleted by predicate stored 0
   before mutation 4
-  map missing missing
-  weak missing missing
-  nested false
-  unit false
+  map stored missing
+  weak stored missing
+  nested true
+  unit true

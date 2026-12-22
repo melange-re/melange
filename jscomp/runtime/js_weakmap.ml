@@ -28,11 +28,14 @@ type ('k, 'v) t
 
 external make : unit -> ('k, 'v) t = "WeakMap" [@@mel.new]
 
-external get : key:'k Js.dict -> (('k, 'v) t[@mel.this]) -> 'v option = "get"
-[@@mel.send]
-
 external has : key:'k Js.dict -> (('k, 'v) t[@mel.this]) -> bool = "has"
 [@@mel.send]
+
+external get : ('k, 'v) t -> 'k Js.dict -> 'v = "get" [@@mel.send]
+
+let get ~key m =
+  let value = get m key in
+  if Js.Undefined.testAny value && not (has ~key m) then None else Some value
 
 external set :
   key:'k Js.dict -> value:'v -> (('k, 'v) t[@mel.this]) -> ('k, 'v) t = "set"
