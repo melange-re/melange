@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: preserve module initialization when only an inline constant is used
+  ([#2341](https://github.com/melange-re/melange/pull/2341),
+  [#2346](https://github.com/melange-re/melange/pull/2346)).
+
 - compiler: capture record-pattern fields before mutating guards and branch
   bodies, including inline records and extensible variants
   ([#2362](https://github.com/melange-re/melange/pull/2362),

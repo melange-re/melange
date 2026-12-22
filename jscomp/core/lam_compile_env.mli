@@ -93,15 +93,16 @@ val resolve_external_call_summary :
   Lam_call_summary.t
 
 val lambda_is_relocatable : Lam.t -> bool
-val is_pure_module : Lam_module_ident.t -> bool
+val is_pure_module : ?if_missing:bool -> Lam_module_ident.t -> bool
 
 val get_dependency_info_from_cmj :
   Lam_module_ident.t -> Js_packages_info.t * Js_packages_info.file_case
 
 (* The second argument is mostly from [runtime] modules
     will change the input [hard_dependencies]
-    [populate_required_modules extra hard_dependencies]
+    [populate_required_modules ~inline_constants extra hard_dependencies]
     [extra] maybe removed if it is pure and not in [hard_dependencies]
 *)
 val populate_required_modules :
+  inline_constants:Import.Ident.Set.t ->
   Lam_module_ident.Hash_set.t -> Lam_module_ident.Hash_set.t -> unit

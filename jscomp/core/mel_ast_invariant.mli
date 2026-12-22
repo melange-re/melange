@@ -27,5 +27,7 @@ open Import
 val emit_external_warnings_on_structure : Parsetree.structure -> unit
 val emit_external_warnings_on_signature : Parsetree.signature -> unit
 val external_ffi : Parsetree.attributes -> Melange_ffi.External_ffi_types.t
-val check_typed_structure : Typedtree.structure -> unit
+val check_typed_structure : Typedtree.structure -> Ident.Set.t
+(** Returns the compilation units referenced through inline constants. *)
+
 val check_typed_signature : Typedtree.signature -> unit
