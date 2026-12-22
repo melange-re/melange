@@ -106,6 +106,7 @@ function ui_layout(compile, lookup, appContext) {
   }));
   Runtime.setInterval((function () {
     grid.dataSource = Array.prototype.map.call(data, (function (param) {
+      const ticker = param.ticker;
       const price = param.price;
       const bid = price + 20 * Math.random();
       const ask = price + 20 * Math.random();
@@ -114,7 +115,7 @@ function ui_layout(compile, lookup, appContext) {
         ask
       });
       return [
-        mk_titleRow(param.ticker),
+        mk_titleRow(ticker),
         mk_titleRow(bid.toFixed(2)),
         mk_titleRow(ask.toFixed(2)),
         mk_titleRow(result.toFixed(2))

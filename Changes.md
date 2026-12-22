@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: capture record-pattern fields before mutating guards and branch
+  bodies, including inline records and extensible variants
+  ([#2362](https://github.com/melange-re/melange/pull/2362),
+  [#2363](https://github.com/melange-re/melange/pull/2363)).
+
 - compiler: report embedded JavaScript diagnostics at their original source
   positions, accounting for Unicode, escapes and line endings
   ([#2355](https://github.com/melange-re/melange/pull/2355),

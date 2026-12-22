@@ -327,20 +327,24 @@ function bal(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height(ll) >= height(lr)) {
       return create(ll, lv, ld, create(lr, x, d, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create(create(ll, lv, ld, lr.l), lr.v, lr.d, create(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create(create(ll, lv, ld, lrl), lrv, lrd, create(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -358,20 +362,24 @@ function bal(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height(rr) >= height(rl)) {
     return create(create(l, x, d, rl), rv, rd, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create(create(l, x, d, rl.l), rl.v, rl.d, create(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create(create(l, x, d, rll), rlv, rld, create(rlr, rv, rd, rr));
 }
 
 function add(x, data, m) {
@@ -385,10 +393,11 @@ function add(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = compare(x, v);
   if (c === 0) {
     if (d === data) {
@@ -400,7 +409,7 @@ function add(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -514,19 +523,22 @@ function bal$1(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$1(ll) >= height$1(lr)) {
       return create$1(ll, lv, create$1(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$1(create$1(ll, lv, lr.l), lr.v, create$1(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$1(create$1(ll, lv, lrl), lrv, create$1(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -543,19 +555,22 @@ function bal$1(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$1(rr) >= height$1(rl)) {
     return create$1(create$1(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$1(create$1(l, v, rl.l), rl.v, create$1(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$1(create$1(l, v, rll), rlv, create$1(rlr, rv, rr));
 }
 
 function add$1(x, t) {
@@ -568,9 +583,9 @@ function add$1(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     return t;
@@ -896,8 +911,8 @@ function tseq(kind, x, y, rem) {
   const match = x.hd;
   switch (match.TAG) {
     case /* TExp */ 1 :
-      let tmp = match._1.def;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" && !x.tl) {
+      const match$1 = match._1.def;
+      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && !x.tl) {
         return {
           hd: {
             TAG: /* TExp */ 1,
@@ -1090,23 +1105,23 @@ function remove_duplicates(prev, _l, y) {
           match$1[1]
         ];
       case /* TExp */ 1 :
-        let tmp = x._1.def;
-        if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+        const match$2 = x._1.def;
+        if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
           const r = l.tl;
           if (Stdlib__List.memq(y.id, prev)) {
             _l = r;
             continue;
           }
-          const match$2 = remove_duplicates({
+          const match$3 = remove_duplicates({
             hd: y.id,
             tl: prev
           }, r, y);
           return [
             {
               hd: x,
-              tl: match$2[0]
+              tl: match$3[0]
             },
-            match$2[1]
+            match$3[1]
           ];
         }
         const r$1 = l.tl;
@@ -1115,16 +1130,16 @@ function remove_duplicates(prev, _l, y) {
           _l = r$1;
           continue;
         }
-        const match$3 = remove_duplicates({
+        const match$4 = remove_duplicates({
           hd: x$2.id,
           tl: prev
         }, r$1, y);
         return [
           {
             hd: x,
-            tl: match$3[0]
+            tl: match$4[0]
           },
-          match$3[1]
+          match$4[1]
         ];
       case /* TMatch */ 2 :
         return [
@@ -1710,24 +1725,28 @@ function trans_set(cache, cm, s) {
             MEL_EXN_ID: Stdlib.Not_found
           });
       }
-      const c = compare(v, param.v);
+      const l = param.l;
+      const v$1 = param.v;
+      const d = param.d;
+      const r = param.r;
+      const c = compare(v, v$1);
       if (c === 0) {
-        return param.d;
+        return d;
       }
-      _param = c < 0 ? param.l : param.r;
+      _param = c < 0 ? l : r;
       continue;
     };
   }
   catch (raw_exn){
     const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-      const l = Stdlib__List.fold_right((function (param, l) {
+      const l$1 = Stdlib__List.fold_right((function (param, l) {
         const c$p = Caml_bytes.get(cm, param[1]);
         const c = Caml_bytes.get(cm, param[0]);
         return union(seq(c, c$p), l);
       }), s, /* [] */ 0);
-      cache.contents = add(v, l, cache.contents);
-      return l;
+      cache.contents = add(v, l$1, cache.contents);
+      return l$1;
     }
     throw raw_exn;
   }

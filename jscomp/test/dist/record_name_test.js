@@ -14,7 +14,9 @@ function set(x) {
 }
 
 function f1(u) {
-  return u.x.x.x.y;
+  const match = u.x;
+  const match$1 = match.x;
+  return match$1.x.y;
 }
 
 function f2(x) {
@@ -32,7 +34,11 @@ function f3(x) {
 }
 
 function f4(param) {
-  return (((param.EXACT_MAPPING_TO_JS_LABEL + param.EXACT_2 | 0) + param.z.hello | 0) << 1);
+  const x = param.EXACT_MAPPING_TO_JS_LABEL;
+  const y = param.EXACT_2;
+  const match = param.z;
+  const hi = match.hello;
+  return (((x + y | 0) + hi | 0) << 1);
 }
 
 function u(param) {

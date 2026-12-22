@@ -2954,20 +2954,24 @@ function bal(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height(ll) >= height(lr)) {
       return create$1(ll, lv, ld, create$1(lr, x, d, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$1(create$1(ll, lv, ld, lr.l), lr.v, lr.d, create$1(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create$1(create$1(ll, lv, ld, lrl), lrv, lrd, create$1(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -2985,20 +2989,24 @@ function bal(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height(rr) >= height(rl)) {
     return create$1(create$1(l, x, d, rl), rv, rd, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$1(create$1(l, x, d, rl.l), rl.v, rl.d, create$1(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create$1(create$1(l, x, d, rll), rlv, rld, create$1(rlr, rv, rd, rr));
 }
 
 function is_empty(param) {
@@ -3013,12 +3021,12 @@ function is_singleton(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return false;
   }
-  let tmp = param.l;
-  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+  const match = param.l;
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return false;
   }
-  let tmp$1 = param.r;
-  if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
+  const match$1 = param.r;
+  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
     return true;
   } else {
     return false;
@@ -3029,15 +3037,17 @@ function singleton_to_binding(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return;
   }
-  let tmp = param.l;
-  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+  const match = param.l;
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return;
   }
-  let tmp$1 = param.r;
-  if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
+  const v = param.v;
+  const d = param.d;
+  const match$1 = param.r;
+  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
     return [
-      param.v,
-      param.d
+      v,
+      d
     ];
   }
   
@@ -3054,10 +3064,11 @@ function add$1(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     if (d === data) {
@@ -3069,7 +3080,7 @@ function add$1(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -3097,11 +3108,15 @@ function find(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = Caml.caml_string_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -3114,11 +3129,14 @@ function find_first(f, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.l;
+      let _d0 = d;
+      let _param$1 = l;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -3129,18 +3147,21 @@ function find_first(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.l;
-          _d0 = param$1.d;
+          _param$1 = l$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.r;
+        _param$1 = r$1;
         continue;
       };
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -3151,11 +3172,14 @@ function find_first_opt(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.l;
+      let _d0 = d;
+      let _param$1 = l;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -3166,18 +3190,21 @@ function find_first_opt(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.l;
-          _d0 = param$1.d;
+          _param$1 = l$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.r;
+        _param$1 = r$1;
         continue;
       };
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -3190,11 +3217,14 @@ function find_last(f, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.r;
+      let _d0 = d;
+      let _param$1 = r;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -3205,18 +3235,21 @@ function find_last(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.r;
-          _d0 = param$1.d;
+          _param$1 = r$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.l;
+        _param$1 = l$1;
         continue;
       };
     }
-    _param = param.l;
+    _param = l;
     continue;
   };
 }
@@ -3227,11 +3260,14 @@ function find_last_opt(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
+    const l = param.l;
     const v = param.v;
+    const d = param.d;
+    const r = param.r;
     if (Curry._1(f, v)) {
       let _v0 = v;
-      let _d0 = param.d;
-      let _param$1 = param.r;
+      let _d0 = d;
+      let _param$1 = r;
       while (true) {
         const param$1 = _param$1;
         const d0 = _d0;
@@ -3242,18 +3278,21 @@ function find_last_opt(f, _param) {
             d0
           ];
         }
+        const l$1 = param$1.l;
         const v$1 = param$1.v;
+        const d$1 = param$1.d;
+        const r$1 = param$1.r;
         if (Curry._1(f, v$1)) {
-          _param$1 = param$1.r;
-          _d0 = param$1.d;
+          _param$1 = r$1;
+          _d0 = d$1;
           _v0 = v$1;
           continue;
         }
-        _param$1 = param$1.l;
+        _param$1 = l$1;
         continue;
       };
     }
-    _param = param.l;
+    _param = l;
     continue;
   };
 }
@@ -3264,11 +3303,15 @@ function find_opt(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    const c = Caml.caml_string_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
-      return Caml_option.some(param.d);
+      return Caml_option.some(d);
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -3279,11 +3322,14 @@ function mem(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Caml.caml_string_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -3298,9 +3344,11 @@ function min_binding(_param) {
     }
     const l = param.l;
     if (/* tag */ typeof l !== "object" && typeof l !== "function") {
+      const v = param.v;
+      const d = param.d;
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = l;
@@ -3316,9 +3364,11 @@ function min_binding_opt(_param) {
     }
     const l = param.l;
     if (/* tag */ typeof l !== "object" && typeof l !== "function") {
+      const v = param.v;
+      const d = param.d;
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = l;
@@ -3334,11 +3384,13 @@ function max_binding(_param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    let tmp = param.r;
-    if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+    const v = param.v;
+    const d = param.d;
+    const match = param.r;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = param.r;
@@ -3352,11 +3404,13 @@ function max_binding_opt(_param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    let tmp = param.r;
-    if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+    const v = param.v;
+    const d = param.d;
+    const match = param.r;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
       return [
-        param.v,
-        param.d
+        v,
+        d
       ];
     }
     _param = param.r;
@@ -3374,9 +3428,11 @@ function remove_min_binding(param) {
   const l = param.l;
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return param.r;
-  } else {
-    return bal(remove_min_binding(l), param.v, param.d, param.r);
   }
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  return bal(remove_min_binding(l), v, d, r);
 }
 
 function merge(t1, t2) {
@@ -3394,10 +3450,10 @@ function remove(x, m) {
   if (/* tag */ typeof m !== "object" && typeof m !== "function") {
     return /* Empty */ 0;
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return merge(l, r);
@@ -3434,10 +3490,11 @@ function update(x, f, m) {
       return /* Empty */ 0;
     }
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     const data$1 = Curry._1(f, Caml_option.some(d));
@@ -3454,7 +3511,7 @@ function update(x, f, m) {
         v: x,
         d: data$2,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -3497,9 +3554,13 @@ function iter$1(f, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return;
     }
-    iter$1(f, param.l);
-    Curry._2(f, param.v, param.d);
-    _param = param.r;
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    iter$1(f, l);
+    Curry._2(f, v, d);
+    _param = r;
     continue;
   };
 }
@@ -3508,16 +3569,21 @@ function map(f, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return /* Empty */ 0;
   }
-  const l$p = map(f, param.l);
-  const d$p = Curry._1(f, param.d);
-  const r$p = map(f, param.r);
+  const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  const h = param.h;
+  const l$p = map(f, l);
+  const d$p = Curry._1(f, d);
+  const r$p = map(f, r);
   return {
     TAG: /* Node */ 0,
     l: l$p,
-    v: param.v,
+    v,
     d: d$p,
     r: r$p,
-    h: param.h
+    h
   };
 }
 
@@ -3525,17 +3591,21 @@ function mapi(f, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return /* Empty */ 0;
   }
+  const l = param.l;
   const v = param.v;
-  const l$p = mapi(f, param.l);
-  const d$p = Curry._2(f, v, param.d);
-  const r$p = mapi(f, param.r);
+  const d = param.d;
+  const r = param.r;
+  const h = param.h;
+  const l$p = mapi(f, l);
+  const d$p = Curry._2(f, v, d);
+  const r$p = mapi(f, r);
   return {
     TAG: /* Node */ 0,
     l: l$p,
     v,
     d: d$p,
     r: r$p,
-    h: param.h
+    h
   };
 }
 
@@ -3546,8 +3616,12 @@ function fold(f, _m, _accu) {
     if (/* tag */ typeof m !== "object" && typeof m !== "function") {
       return accu;
     }
-    _accu = Curry._3(f, m.v, m.d, fold(f, m.l, accu));
-    _m = m.r;
+    const l = m.l;
+    const v = m.v;
+    const d = m.d;
+    const r = m.r;
+    _accu = Curry._3(f, v, d, fold(f, l, accu));
+    _m = r;
     continue;
   };
 }
@@ -3558,13 +3632,17 @@ function for_all(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return true;
     }
-    if (!Curry._2(p, param.v, param.d)) {
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    if (!Curry._2(p, v, d)) {
       return false;
     }
-    if (!for_all(p, param.l)) {
+    if (!for_all(p, l)) {
       return false;
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -3575,13 +3653,17 @@ function exists(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    if (Curry._2(p, param.v, param.d)) {
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    if (Curry._2(p, v, d)) {
       return true;
     }
-    if (exists(p, param.l)) {
+    if (exists(p, l)) {
       return true;
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -3589,32 +3671,46 @@ function exists(p, _param) {
 function add_min_binding(k, x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton(k, x);
-  } else {
-    return bal(add_min_binding(k, x, param.l), param.v, param.d, param.r);
   }
+  const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  return bal(add_min_binding(k, x, l), v, d, r);
 }
 
 function add_max_binding(k, x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton(k, x);
-  } else {
-    return bal(param.l, param.v, param.d, add_max_binding(k, x, param.r));
   }
+  const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
+  return bal(l, v, d, add_max_binding(k, x, r));
 }
 
 function join(l, v, d, r) {
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return add_min_binding(v, d, r);
   }
+  const ll = l.l;
+  const lv = l.v;
+  const ld = l.d;
+  const lr = l.r;
   const lh = l.h;
   if (/* tag */ typeof r !== "object" && typeof r !== "function") {
     return add_max_binding(v, d, l);
   }
+  const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   const rh = r.h;
   if (lh > (rh + 2 | 0)) {
-    return bal(l.l, l.v, l.d, join(l.r, v, d, r));
+    return bal(ll, lv, ld, join(lr, v, d, r));
   } else if (rh > (lh + 2 | 0)) {
-    return bal(join(l, v, d, r.l), r.v, r.d, r.r);
+    return bal(join(l, v, d, rl), rv, rd, rr);
   } else {
     return create$1(l, v, d, r);
   }
@@ -3647,10 +3743,10 @@ function split(x, param) {
       /* Empty */ 0
     ];
   }
-  const r = param.r;
-  const d = param.d;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const d = param.d;
+  const r = param.r;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return [
@@ -3682,10 +3778,14 @@ function merge$1(f, s1, s2) {
     }
     
   } else {
+    const l1 = s1.l;
     const v1 = s1.v;
-    if (s1.h >= height(s2)) {
+    const d1 = s1.d;
+    const r1 = s1.r;
+    const h1 = s1.h;
+    if (h1 >= height(s2)) {
       const match = split(v1, s2);
-      return concat_or_join(merge$1(f, s1.l, match[0]), v1, Curry._3(f, v1, Caml_option.some(s1.d), match[1]), merge$1(f, s1.r, match[2]));
+      return concat_or_join(merge$1(f, l1, match[0]), v1, Curry._3(f, v1, Caml_option.some(d1), match[1]), merge$1(f, r1, match[2]));
     }
     
   }
@@ -3699,27 +3799,36 @@ function merge$1(f, s1, s2) {
         ]
       });
   }
+  const l2 = s2.l;
   const v2 = s2.v;
+  const d2 = s2.d;
+  const r2 = s2.r;
   const match$1 = split(v2, s1);
-  return concat_or_join(merge$1(f, match$1[0], s2.l), v2, Curry._3(f, v2, match$1[1], Caml_option.some(s2.d)), merge$1(f, match$1[2], s2.r));
+  return concat_or_join(merge$1(f, match$1[0], l2), v2, Curry._3(f, v2, match$1[1], Caml_option.some(d2)), merge$1(f, match$1[2], r2));
 }
 
 function union(f, s1, s2) {
   if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
     return s2;
   }
-  const d1 = s1.d;
+  const l1 = s1.l;
   const v1 = s1.v;
+  const d1 = s1.d;
+  const r1 = s1.r;
+  const h1 = s1.h;
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const d2 = s2.d;
+  const l2 = s2.l;
   const v2 = s2.v;
-  if (s1.h >= s2.h) {
+  const d2 = s2.d;
+  const r2 = s2.r;
+  const h2 = s2.h;
+  if (h1 >= h2) {
     const match = split(v1, s2);
     const d2$1 = match[1];
-    const l = union(f, s1.l, match[0]);
-    const r = union(f, s1.r, match[2]);
+    const l = union(f, l1, match[0]);
+    const r = union(f, r1, match[2]);
     if (d2$1 !== undefined) {
       return concat_or_join(l, v1, Curry._3(f, v1, d1, Caml_option.valFromOption(d2$1)), r);
     } else {
@@ -3728,8 +3837,8 @@ function union(f, s1, s2) {
   }
   const match$1 = split(v2, s1);
   const d1$1 = match$1[1];
-  const l$1 = union(f, match$1[0], s2.l);
-  const r$1 = union(f, match$1[2], s2.r);
+  const l$1 = union(f, match$1[0], l2);
+  const r$1 = union(f, match$1[2], r2);
   if (d1$1 !== undefined) {
     return concat_or_join(l$1, v2, Curry._3(f, v2, Caml_option.valFromOption(d1$1), d2), r$1);
   } else {
@@ -3741,10 +3850,10 @@ function filter(p, m) {
   if (/* tag */ typeof m !== "object" && typeof m !== "function") {
     return /* Empty */ 0;
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
   const l$p = filter(p, l);
   const pvd = Curry._2(p, v, d);
   const r$p = filter(p, r);
@@ -3763,10 +3872,13 @@ function filter_map(f, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return /* Empty */ 0;
   }
+  const l = param.l;
   const v = param.v;
-  const l$p = filter_map(f, param.l);
-  const fvd = Curry._2(f, v, param.d);
-  const r$p = filter_map(f, param.r);
+  const d = param.d;
+  const r = param.r;
+  const l$p = filter_map(f, l);
+  const fvd = Curry._2(f, v, d);
+  const r$p = filter_map(f, r);
   if (fvd !== undefined) {
     return join(l$p, v, Caml_option.valFromOption(fvd), r$p);
   } else {
@@ -3781,13 +3893,15 @@ function partition(p, param) {
       /* Empty */ 0
     ];
   }
-  const d = param.d;
+  const l = param.l;
   const v = param.v;
-  const match = partition(p, param.l);
+  const d = param.d;
+  const r = param.r;
+  const match = partition(p, l);
   const lf = match[1];
   const lt = match[0];
   const pvd = Curry._2(p, v, d);
-  const match$1 = partition(p, param.r);
+  const match$1 = partition(p, r);
   const rf = match$1[1];
   const rt = match$1[0];
   if (pvd) {
@@ -3810,14 +3924,18 @@ function cons_enum(_m, _e) {
     if (/* tag */ typeof m !== "object" && typeof m !== "function") {
       return e;
     }
+    const l = m.l;
+    const v = m.v;
+    const d = m.d;
+    const r = m.r;
     _e = {
       TAG: /* More */ 0,
-      _0: m.v,
-      _1: m.d,
-      _2: m.r,
+      _0: v,
+      _1: d,
+      _2: r,
       _3: e
     };
-    _m = m.l;
+    _m = l;
     continue;
   };
 }
@@ -3883,9 +4001,10 @@ function equal$2(cmp, m1, m2) {
 function cardinal(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return 0;
-  } else {
-    return (cardinal(param.l) + 1 | 0) + cardinal(param.r) | 0;
   }
+  const l = param.l;
+  const r = param.r;
+  return (cardinal(l) + 1 | 0) + cardinal(r) | 0;
 }
 
 function bindings_aux(_accu, _param) {
@@ -3895,13 +4014,17 @@ function bindings_aux(_accu, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return accu;
     }
-    _param = param.l;
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    _param = l;
     _accu = {
       hd: [
-        param.v,
-        param.d
+        v,
+        d
       ],
-      tl: bindings_aux(accu, param.r)
+      tl: bindings_aux(accu, r)
     };
     continue;
   };
@@ -3958,14 +4081,18 @@ function snoc_enum(_s, _e) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return e;
     }
+    const l = s.l;
+    const v = s.v;
+    const d = s.d;
+    const r = s.r;
     _e = {
       TAG: /* More */ 0,
-      _0: s.v,
-      _1: s.d,
-      _2: s.l,
+      _0: v,
+      _1: d,
+      _2: l,
       _3: e
     };
-    _s = s.r;
+    _s = r;
     continue;
   };
 }
@@ -4002,9 +4129,10 @@ function to_seq_from(low, m) {
       if (/* tag */ typeof m !== "object" && typeof m !== "function") {
         return c;
       }
-      const r = m.r;
-      const d = m.d;
+      const l = m.l;
       const v = m.v;
+      const d = m.d;
+      const r = m.r;
       const n = Caml.caml_string_compare(v, low);
       if (n === 0) {
         return {
@@ -4026,7 +4154,7 @@ function to_seq_from(low, m) {
         _2: r,
         _3: c
       };
-      _m = m.l;
+      _m = l;
       continue;
     };
   };
@@ -4189,19 +4317,22 @@ function bal$1(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$1(ll) >= height$1(lr)) {
       return create$2(ll, lv, create$2(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$2(create$2(ll, lv, lr.l), lr.v, create$2(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$2(create$2(ll, lv, lrl), lrv, create$2(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -4218,19 +4349,22 @@ function bal$1(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$1(rr) >= height$1(rl)) {
     return create$2(create$2(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$2(create$2(l, v, rl.l), rl.v, create$2(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$2(create$2(l, v, rll), rlv, create$2(rlr, rv, rr));
 }
 
 function add$2(x, t) {
@@ -4243,9 +4377,9 @@ function add$2(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return t;
@@ -4279,32 +4413,42 @@ function singleton$1(x) {
 function add_min_element(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$1(x);
-  } else {
-    return bal$1(add_min_element(x, param.l), param.v, param.r);
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$1(add_min_element(x, l), v, r);
 }
 
 function add_max_element(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$1(x);
-  } else {
-    return bal$1(param.l, param.v, add_max_element(x, param.r));
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$1(l, v, add_max_element(x, r));
 }
 
 function join$1(l, v, r) {
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return add_min_element(v, r);
   }
+  const ll = l.l;
+  const lv = l.v;
+  const lr = l.r;
   const lh = l.h;
   if (/* tag */ typeof r !== "object" && typeof r !== "function") {
     return add_max_element(v, l);
   }
+  const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   const rh = r.h;
   if (lh > (rh + 2 | 0)) {
-    return bal$1(l.l, l.v, join$1(l.r, v, r));
+    return bal$1(ll, lv, join$1(lr, v, r));
   } else if (rh > (lh + 2 | 0)) {
-    return bal$1(join$1(l, v, r.l), r.v, r.r);
+    return bal$1(join$1(l, v, rl), rv, rr);
   } else {
     return create$2(l, v, r);
   }
@@ -4337,9 +4481,10 @@ function remove_min_elt(param) {
   const l = param.l;
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return param.r;
-  } else {
-    return bal$1(remove_min_elt(l), param.v, param.r);
   }
+  const v = param.v;
+  const r = param.r;
+  return bal$1(remove_min_elt(l), v, r);
 }
 
 function concat$1(t1, t2) {
@@ -4360,9 +4505,9 @@ function split$1(x, param) {
       /* Empty */ 0
     ];
   }
-  const r = param.r;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const r = param.r;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return [
@@ -4401,11 +4546,14 @@ function mem$2(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Caml.caml_string_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -4417,17 +4565,17 @@ function union$2(s1, s2) {
   if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
     return s2;
   }
-  const h1 = s1.h;
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
+  const h1 = s1.h;
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const h2 = s2.h;
-  const r2 = s2.r;
-  const v2 = s2.v;
   const l2 = s2.l;
+  const v2 = s2.v;
+  const r2 = s2.r;
+  const h2 = s2.h;
   if (h1 >= h2) {
     if (h2 === 1) {
       return add$2(v2, s1);
@@ -4464,9 +4612,9 @@ function inter$1(s1, s2) {
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return /* Empty */ 0;
   }
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
   const match = split$1(v1, s2);
   const l2 = match[0];
   if (!match[1]) {
@@ -4494,9 +4642,9 @@ function diff(s1, s2) {
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
   const match = split$1(v1, s2);
   const l2 = match[0];
   if (match[1]) {
@@ -4513,13 +4661,16 @@ function cons_enum$1(_s, _e) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return e;
     }
+    const l = s.l;
+    const v = s.v;
+    const r = s.r;
     _e = {
       TAG: /* More */ 0,
-      _0: s.v,
-      _1: s.r,
+      _0: v,
+      _1: r,
       _2: e
     };
-    _s = s.l;
+    _s = l;
     continue;
   };
 }
@@ -4561,8 +4712,11 @@ function fold$1(f, _s, _accu) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return accu;
     }
-    _accu = Curry._2(f, s.v, fold$1(f, s.l, accu));
-    _s = s.r;
+    const l = s.l;
+    const v = s.v;
+    const r = s.r;
+    _accu = Curry._2(f, v, fold$1(f, l, accu));
+    _s = r;
     continue;
   };
 }
@@ -4574,10 +4728,13 @@ function elements_aux(_accu, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return accu;
     }
-    _param = param.l;
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    _param = l;
     _accu = {
-      hd: param.v,
-      tl: elements_aux(accu, param.r)
+      hd: v,
+      tl: elements_aux(accu, r)
     };
     continue;
   };
@@ -4675,19 +4832,22 @@ function bal$2(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$2(ll) >= height$2(lr)) {
       return create$3(ll, lv, create$3(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$3(create$3(ll, lv, lr.l), lr.v, create$3(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$3(create$3(ll, lv, lrl), lrv, create$3(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -4704,19 +4864,22 @@ function bal$2(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$2(rr) >= height$2(rl)) {
     return create$3(create$3(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$3(create$3(l, v, rl.l), rl.v, create$3(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$3(create$3(l, v, rll), rlv, create$3(rlr, rv, rr));
 }
 
 function add$3(x, t) {
@@ -4729,9 +4892,9 @@ function add$3(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Curry._2(funarg.compare, x, v);
   if (c === 0) {
     return t;
@@ -4765,32 +4928,42 @@ function singleton$2(x) {
 function add_min_element$1(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$2(x);
-  } else {
-    return bal$2(add_min_element$1(x, param.l), param.v, param.r);
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$2(add_min_element$1(x, l), v, r);
 }
 
 function add_max_element$1(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$2(x);
-  } else {
-    return bal$2(param.l, param.v, add_max_element$1(x, param.r));
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$2(l, v, add_max_element$1(x, r));
 }
 
 function join$2(l, v, r) {
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return add_min_element$1(v, r);
   }
+  const ll = l.l;
+  const lv = l.v;
+  const lr = l.r;
   const lh = l.h;
   if (/* tag */ typeof r !== "object" && typeof r !== "function") {
     return add_max_element$1(v, l);
   }
+  const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   const rh = r.h;
   if (lh > (rh + 2 | 0)) {
-    return bal$2(l.l, l.v, join$2(l.r, v, r));
+    return bal$2(ll, lv, join$2(lr, v, r));
   } else if (rh > (lh + 2 | 0)) {
-    return bal$2(join$2(l, v, r.l), r.v, r.r);
+    return bal$2(join$2(l, v, rl), rv, rr);
   } else {
     return create$3(l, v, r);
   }
@@ -4823,9 +4996,10 @@ function remove_min_elt$1(param) {
   const l = param.l;
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return param.r;
-  } else {
-    return bal$2(remove_min_elt$1(l), param.v, param.r);
   }
+  const v = param.v;
+  const r = param.r;
+  return bal$2(remove_min_elt$1(l), v, r);
 }
 
 function concat$2(t1, t2) {
@@ -4846,9 +5020,9 @@ function split$2(x, param) {
       /* Empty */ 0
     ];
   }
-  const r = param.r;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const r = param.r;
   const c = Curry._2(funarg.compare, x, v);
   if (c === 0) {
     return [
@@ -4887,11 +5061,14 @@ function mem$3(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Curry._2(funarg.compare, x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Curry._2(funarg.compare, x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -4903,17 +5080,17 @@ function union$3(s1, s2) {
   if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
     return s2;
   }
-  const h1 = s1.h;
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
+  const h1 = s1.h;
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const h2 = s2.h;
-  const r2 = s2.r;
-  const v2 = s2.v;
   const l2 = s2.l;
+  const v2 = s2.v;
+  const r2 = s2.r;
+  const h2 = s2.h;
   if (h1 >= h2) {
     if (h2 === 1) {
       return add$3(v2, s1);
@@ -4950,9 +5127,9 @@ function inter$2(s1, s2) {
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return /* Empty */ 0;
   }
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
   const match = split$2(v1, s2);
   const l2 = match[0];
   if (!match[1]) {
@@ -4980,9 +5157,9 @@ function diff$1(s1, s2) {
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
   const match = split$2(v1, s2);
   const l2 = match[0];
   if (match[1]) {
@@ -4999,15 +5176,16 @@ function subset$1(_s1, _s2) {
     if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
       return true;
     }
-    const r1 = s1.r;
-    const v1 = s1.v;
     const l1 = s1.l;
+    const v1 = s1.v;
+    const r1 = s1.r;
     if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
       return false;
     }
-    const r2 = s2.r;
     const l2 = s2.l;
-    const c = Curry._2(funarg.compare, v1, s2.v);
+    const v2 = s2.v;
+    const r2 = s2.r;
+    const c = Curry._2(funarg.compare, v1, v2);
     if (c === 0) {
       if (!subset$1(l1, l2)) {
         return false;
@@ -5053,8 +5231,11 @@ function fold$2(f, s, accu) {
       if (/* tag */ typeof s !== "object" && typeof s !== "function") {
         return accu;
       }
-      _accu = f$1(f, s.v, fold$3(s.l, accu));
-      _s = s.r;
+      const l = s.l;
+      const v = s.v;
+      const r = s.r;
+      _accu = f$1(f, v, fold$3(l, accu));
+      _s = r;
       continue;
     };
   };
@@ -5067,13 +5248,16 @@ function exists$1(p, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    if (Curry._1(p, param.v)) {
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    if (Curry._1(p, v)) {
       return true;
     }
-    if (exists$1(p, param.l)) {
+    if (exists$1(p, l)) {
       return true;
     }
-    _param = param.r;
+    _param = r;
     continue;
   };
 }
@@ -5085,10 +5269,13 @@ function elements_aux$1(_accu, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return accu;
     }
-    _param = param.l;
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    _param = l;
     _accu = {
-      hd: param.v,
-      tl: elements_aux$1(accu, param.r)
+      hd: v,
+      tl: elements_aux$1(accu, r)
     };
     continue;
   };
@@ -5131,20 +5318,24 @@ function bal$3(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height$3(ll) >= height$3(lr)) {
       return create$4(ll, lv, ld, create$4(lr, x, d, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$4(create$4(ll, lv, ld, lr.l), lr.v, lr.d, create$4(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create$4(create$4(ll, lv, ld, lrl), lrv, lrd, create$4(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -5162,20 +5353,24 @@ function bal$3(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height$3(rr) >= height$3(rl)) {
     return create$4(create$4(l, x, d, rl), rv, rd, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$4(create$4(l, x, d, rl.l), rl.v, rl.d, create$4(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create$4(create$4(l, x, d, rll), rlv, rld, create$4(rlr, rv, rd, rr));
 }
 
 function add$4(x, data, m) {
@@ -5189,10 +5384,11 @@ function add$4(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = Curry._2(funarg$1.compare, x, v);
   if (c === 0) {
     if (d === data) {
@@ -5204,7 +5400,7 @@ function add$4(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -5232,11 +5428,15 @@ function find$1(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = Curry._2(funarg$1.compare, x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Curry._2(funarg$1.compare, x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -5248,8 +5448,12 @@ function fold$3(f, _m, _accu) {
     if (/* tag */ typeof m !== "object" && typeof m !== "function") {
       return accu;
     }
-    _accu = Curry._3(f, m.v, m.d, fold$3(f, m.l, accu));
-    _m = m.r;
+    const l = m.l;
+    const v = m.v;
+    const d = m.d;
+    const r = m.r;
+    _accu = Curry._3(f, v, d, fold$3(f, l, accu));
+    _m = r;
     continue;
   };
 }
@@ -9452,28 +9656,32 @@ function map_opt(f, x) {
 }
 
 function map_loc(sub, param) {
+  const txt = param.txt;
+  const loc = param.loc;
   return {
-    txt: param.txt,
-    loc: Curry._2(sub.location, sub, param.loc)
+    txt,
+    loc: Curry._2(sub.location, sub, loc)
   };
 }
 
 function map$1(sub, param) {
   const desc = param.ptyp_desc;
-  const loc = Curry._2(sub.location, sub, param.ptyp_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.ptyp_attributes);
+  const loc = param.ptyp_loc;
+  const attrs = param.ptyp_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   if (/* tag */ typeof desc !== "object" && typeof desc !== "function") {
-    return mk(loc, attrs, /* Ptyp_any */ 0);
+    return mk(loc$1, attrs$1, /* Ptyp_any */ 0);
   }
   switch (desc.TAG) {
     case /* Ptyp_var */ 0 :
-      return $$var(loc, attrs, desc._0);
+      return $$var(loc$1, attrs$1, desc._0);
     case /* Ptyp_arrow */ 1 :
-      return arrow(loc, attrs, desc._0, Curry._2(sub.typ, sub, desc._1), Curry._2(sub.typ, sub, desc._2));
+      return arrow(loc$1, attrs$1, desc._0, Curry._2(sub.typ, sub, desc._1), Curry._2(sub.typ, sub, desc._2));
     case /* Ptyp_tuple */ 2 :
-      return tuple(loc, attrs, Stdlib__List.map(Curry._1(sub.typ, sub), desc._0));
+      return tuple(loc$1, attrs$1, Stdlib__List.map(Curry._1(sub.typ, sub), desc._0));
     case /* Ptyp_constr */ 3 :
-      return constr(loc, attrs, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
+      return constr(loc$1, attrs$1, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
     case /* Ptyp_object */ 4 :
       const f = function (param) {
         return [
@@ -9482,13 +9690,13 @@ function map$1(sub, param) {
           Curry._2(sub.typ, sub, param[2])
         ];
       };
-      return object_(loc, attrs, Stdlib__List.map(f, desc._0), desc._1);
+      return object_(loc$1, attrs$1, Stdlib__List.map(f, desc._0), desc._1);
     case /* Ptyp_class */ 5 :
-      return class_(loc, attrs, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
+      return class_(loc$1, attrs$1, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
     case /* Ptyp_alias */ 6 :
-      return alias(loc, attrs, Curry._2(sub.typ, sub, desc._0), desc._1);
+      return alias(loc$1, attrs$1, Curry._2(sub.typ, sub, desc._0), desc._1);
     case /* Ptyp_variant */ 7 :
-      return variant(loc, attrs, Stdlib__List.map((function (param) {
+      return variant(loc$1, attrs$1, Stdlib__List.map((function (param) {
         if (param.TAG === /* Rtag */ 0) {
           return {
             TAG: /* Rtag */ 0,
@@ -9505,35 +9713,43 @@ function map$1(sub, param) {
         }
       }), desc._0), desc._1, desc._2);
     case /* Ptyp_poly */ 8 :
-      return poly(loc, attrs, desc._0, Curry._2(sub.typ, sub, desc._1));
+      return poly(loc$1, attrs$1, desc._0, Curry._2(sub.typ, sub, desc._1));
     case /* Ptyp_package */ 9 :
       const match = desc._0;
       const partial_arg = Curry._1(sub.typ, sub);
       const partial_arg$1 = function (param) {
         return map_loc(sub, param);
       };
-      return $$package(loc, attrs, map_loc(sub, match[0]), Stdlib__List.map((function (param) {
+      return $$package(loc$1, attrs$1, map_loc(sub, match[0]), Stdlib__List.map((function (param) {
         return map_tuple(partial_arg$1, partial_arg, param);
       }), match[1]));
     case /* Ptyp_extension */ 10 :
-      return extension(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return extension(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map_type_declaration(sub, param) {
+  const ptype_name = param.ptype_name;
+  const ptype_params = param.ptype_params;
+  const ptype_cstrs = param.ptype_cstrs;
+  const ptype_kind = param.ptype_kind;
+  const ptype_private = param.ptype_private;
+  const ptype_manifest = param.ptype_manifest;
+  const ptype_attributes = param.ptype_attributes;
+  const ptype_loc = param.ptype_loc;
   const partial_arg = Curry._1(sub.typ, sub);
   const partial_arg$1 = Curry._1(sub.location, sub);
   const partial_arg$2 = Curry._1(sub.typ, sub);
   const partial_arg$3 = Curry._1(sub.typ, sub);
-  return mk$19(Curry._2(sub.location, sub, param.ptype_loc), Curry._2(sub.attributes, sub, param.ptype_attributes), undefined, undefined, Stdlib__List.map((function (param) {
+  return mk$19(Curry._2(sub.location, sub, ptype_loc), Curry._2(sub.attributes, sub, ptype_attributes), undefined, undefined, Stdlib__List.map((function (param) {
     return map_fst(partial_arg, param);
-  }), param.ptype_params), Stdlib__List.map((function (param) {
+  }), ptype_params), Stdlib__List.map((function (param) {
     return [
       Curry._1(partial_arg$3, param[0]),
       Curry._1(partial_arg$2, param[1]),
       Curry._1(partial_arg$1, param[2])
     ];
-  }), param.ptype_cstrs), Curry._2(sub.type_kind, sub, param.ptype_kind), param.ptype_private, map_opt(Curry._1(sub.typ, sub), param.ptype_manifest), map_loc(sub, param.ptype_name));
+  }), ptype_cstrs), Curry._2(sub.type_kind, sub, ptype_kind), ptype_private, map_opt(Curry._1(sub.typ, sub), ptype_manifest), map_loc(sub, ptype_name));
 }
 
 function map_type_kind(sub, l) {
@@ -9557,10 +9773,15 @@ function map_type_kind(sub, l) {
 }
 
 function map_type_extension(sub, param) {
+  const ptyext_path = param.ptyext_path;
+  const ptyext_params = param.ptyext_params;
+  const ptyext_constructors = param.ptyext_constructors;
+  const ptyext_private = param.ptyext_private;
+  const ptyext_attributes = param.ptyext_attributes;
   const partial_arg = Curry._1(sub.typ, sub);
-  return mk$20(Curry._2(sub.attributes, sub, param.ptyext_attributes), undefined, Stdlib__List.map((function (param) {
+  return mk$20(Curry._2(sub.attributes, sub, ptyext_attributes), undefined, Stdlib__List.map((function (param) {
     return map_fst(partial_arg, param);
-  }), param.ptyext_params), param.ptyext_private, map_loc(sub, param.ptyext_path), Stdlib__List.map(Curry._1(sub.extension_constructor, sub), param.ptyext_constructors));
+  }), ptyext_params), ptyext_private, map_loc(sub, ptyext_path), Stdlib__List.map(Curry._1(sub.extension_constructor, sub), ptyext_constructors));
 }
 
 function map_extension_constructor_kind(sub, li) {
@@ -9579,74 +9800,86 @@ function map_extension_constructor_kind(sub, li) {
 }
 
 function map_extension_constructor(sub, param) {
-  return constructor$1(Curry._2(sub.location, sub, param.pext_loc), Curry._2(sub.attributes, sub, param.pext_attributes), undefined, undefined, map_loc(sub, param.pext_name), map_extension_constructor_kind(sub, param.pext_kind));
+  const pext_name = param.pext_name;
+  const pext_kind = param.pext_kind;
+  const pext_loc = param.pext_loc;
+  const pext_attributes = param.pext_attributes;
+  return constructor$1(Curry._2(sub.location, sub, pext_loc), Curry._2(sub.attributes, sub, pext_attributes), undefined, undefined, map_loc(sub, pext_name), map_extension_constructor_kind(sub, pext_kind));
 }
 
 function map$2(sub, param) {
   const desc = param.pcty_desc;
-  const loc = Curry._2(sub.location, sub, param.pcty_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.pcty_attributes);
+  const loc = param.pcty_loc;
+  const attrs = param.pcty_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   switch (desc.TAG) {
     case /* Pcty_constr */ 0 :
-      return constr$2(loc, attrs, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
+      return constr$2(loc$1, attrs$1, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
     case /* Pcty_signature */ 1 :
-      return signature$1(loc, attrs, Curry._2(sub.class_signature, sub, desc._0));
+      return signature$1(loc$1, attrs$1, Curry._2(sub.class_signature, sub, desc._0));
     case /* Pcty_arrow */ 2 :
-      return arrow$1(loc, attrs, desc._0, Curry._2(sub.typ, sub, desc._1), Curry._2(sub.class_type, sub, desc._2));
+      return arrow$1(loc$1, attrs$1, desc._0, Curry._2(sub.typ, sub, desc._1), Curry._2(sub.class_type, sub, desc._2));
     case /* Pcty_extension */ 3 :
-      return extension$8(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return extension$8(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map_field(sub, param) {
   const desc = param.pctf_desc;
-  const loc = Curry._2(sub.location, sub, param.pctf_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.pctf_attributes);
+  const loc = param.pctf_loc;
+  const attrs = param.pctf_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   switch (desc.TAG) {
     case /* Pctf_inherit */ 0 :
-      return Ast_helper_Ctf.inherit_(loc, attrs, Curry._2(sub.class_type, sub, desc._0));
+      return Ast_helper_Ctf.inherit_(loc$1, attrs$1, Curry._2(sub.class_type, sub, desc._0));
     case /* Pctf_val */ 1 :
       const match = desc._0;
-      return Ast_helper_Ctf.val_(loc, attrs, match[0], match[1], match[2], Curry._2(sub.typ, sub, match[3]));
+      return Ast_helper_Ctf.val_(loc$1, attrs$1, match[0], match[1], match[2], Curry._2(sub.typ, sub, match[3]));
     case /* Pctf_method */ 2 :
       const match$1 = desc._0;
-      return Ast_helper_Ctf.method_(loc, attrs, match$1[0], match$1[1], match$1[2], Curry._2(sub.typ, sub, match$1[3]));
+      return Ast_helper_Ctf.method_(loc$1, attrs$1, match$1[0], match$1[1], match$1[2], Curry._2(sub.typ, sub, match$1[3]));
     case /* Pctf_constraint */ 3 :
       const match$2 = desc._0;
-      return Ast_helper_Ctf.constraint_(loc, attrs, Curry._2(sub.typ, sub, match$2[0]), Curry._2(sub.typ, sub, match$2[1]));
+      return Ast_helper_Ctf.constraint_(loc$1, attrs$1, Curry._2(sub.typ, sub, match$2[0]), Curry._2(sub.typ, sub, match$2[1]));
     case /* Pctf_attribute */ 4 :
-      return Ast_helper_Ctf.attribute(loc, Curry._2(sub.attribute, sub, desc._0));
+      return Ast_helper_Ctf.attribute(loc$1, Curry._2(sub.attribute, sub, desc._0));
     case /* Pctf_extension */ 5 :
-      return Ast_helper_Ctf.extension(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return Ast_helper_Ctf.extension(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map_signature(sub, param) {
+  const pcsig_self = param.pcsig_self;
+  const pcsig_fields = param.pcsig_fields;
   return {
-    pcsig_self: Curry._2(sub.typ, sub, param.pcsig_self),
-    pcsig_fields: Stdlib__List.map(Curry._1(sub.class_type_field, sub), param.pcsig_fields)
+    pcsig_self: Curry._2(sub.typ, sub, pcsig_self),
+    pcsig_fields: Stdlib__List.map(Curry._1(sub.class_type_field, sub), pcsig_fields)
   };
 }
 
 function map$3(sub, param) {
   const desc = param.pmty_desc;
-  const loc = Curry._2(sub.location, sub, param.pmty_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.pmty_attributes);
+  const loc = param.pmty_loc;
+  const attrs = param.pmty_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   switch (desc.TAG) {
     case /* Pmty_ident */ 0 :
-      return ident$1(loc, attrs, map_loc(sub, desc._0));
+      return ident$1(loc$1, attrs$1, map_loc(sub, desc._0));
     case /* Pmty_signature */ 1 :
-      return signature(loc, attrs, Curry._2(sub.signature, sub, desc._0));
+      return signature(loc$1, attrs$1, Curry._2(sub.signature, sub, desc._0));
     case /* Pmty_functor */ 2 :
-      return functor_(loc, attrs, map_loc(sub, desc._0), may_map(Curry._1(sub.module_type, sub), desc._1), Curry._2(sub.module_type, sub, desc._2));
+      return functor_(loc$1, attrs$1, map_loc(sub, desc._0), may_map(Curry._1(sub.module_type, sub), desc._1), Curry._2(sub.module_type, sub, desc._2));
     case /* Pmty_with */ 3 :
-      return with_(loc, attrs, Curry._2(sub.module_type, sub, desc._0), Stdlib__List.map(Curry._1(sub.with_constraint, sub), desc._1));
+      return with_(loc$1, attrs$1, Curry._2(sub.module_type, sub, desc._0), Stdlib__List.map(Curry._1(sub.with_constraint, sub), desc._1));
     case /* Pmty_typeof */ 4 :
-      return typeof_(loc, attrs, Curry._2(sub.module_expr, sub, desc._0));
+      return typeof_(loc$1, attrs$1, Curry._2(sub.module_expr, sub, desc._0));
     case /* Pmty_extension */ 5 :
-      return extension$3(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return extension$3(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
     case /* Pmty_alias */ 6 :
-      return alias$2(loc, attrs, map_loc(sub, desc._0));
+      return alias$2(loc$1, attrs$1, map_loc(sub, desc._0));
   }
 }
 
@@ -9680,354 +9913,364 @@ function map_with_constraint(sub, d) {
 
 function map_signature_item(sub, param) {
   const desc = param.psig_desc;
-  const loc = Curry._2(sub.location, sub, param.psig_loc);
+  const loc = param.psig_loc;
+  const loc$1 = Curry._2(sub.location, sub, loc);
   switch (desc.TAG) {
     case /* Psig_value */ 0 :
       const a = Curry._2(sub.value_description, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_value */ 0,
         _0: a
       });
     case /* Psig_type */ 1 :
       const a$1 = Stdlib__List.map(Curry._1(sub.type_declaration, sub), desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_type */ 1,
         _0: a$1
       });
     case /* Psig_typext */ 2 :
       const a$2 = Curry._2(sub.type_extension, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_typext */ 2,
         _0: a$2
       });
     case /* Psig_exception */ 3 :
       const a$3 = Curry._2(sub.extension_constructor, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_exception */ 3,
         _0: a$3
       });
     case /* Psig_module */ 4 :
       const a$4 = Curry._2(sub.module_declaration, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_module */ 4,
         _0: a$4
       });
     case /* Psig_recmodule */ 5 :
       const a$5 = Stdlib__List.map(Curry._1(sub.module_declaration, sub), desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_recmodule */ 5,
         _0: a$5
       });
     case /* Psig_modtype */ 6 :
       const a$6 = Curry._2(sub.module_type_declaration, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_modtype */ 6,
         _0: a$6
       });
     case /* Psig_open */ 7 :
       const a$7 = Curry._2(sub.open_description, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_open */ 7,
         _0: a$7
       });
     case /* Psig_include */ 8 :
       const a$8 = Curry._2(sub.include_description, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_include */ 8,
         _0: a$8
       });
     case /* Psig_class */ 9 :
       const a$9 = Stdlib__List.map(Curry._1(sub.class_description, sub), desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_class */ 9,
         _0: a$9
       });
     case /* Psig_class_type */ 10 :
       const a$10 = Stdlib__List.map(Curry._1(sub.class_type_declaration, sub), desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_class_type */ 10,
         _0: a$10
       });
     case /* Psig_attribute */ 11 :
       const a$11 = Curry._2(sub.attribute, sub, desc._0);
-      return mk$5(loc, {
+      return mk$5(loc$1, {
         TAG: /* Psig_attribute */ 11,
         _0: a$11
       });
     case /* Psig_extension */ 12 :
-      return extension$5(loc, Curry._2(sub.attributes, sub, desc._1), Curry._2(sub.extension, sub, desc._0));
+      return extension$5(loc$1, Curry._2(sub.attributes, sub, desc._1), Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map$4(sub, param) {
   const desc = param.pmod_desc;
-  const loc = Curry._2(sub.location, sub, param.pmod_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.pmod_attributes);
+  const loc = param.pmod_loc;
+  const attrs = param.pmod_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   switch (desc.TAG) {
     case /* Pmod_ident */ 0 :
-      return ident$2(loc, attrs, map_loc(sub, desc._0));
+      return ident$2(loc$1, attrs$1, map_loc(sub, desc._0));
     case /* Pmod_structure */ 1 :
-      return structure(loc, attrs, Curry._2(sub.structure, sub, desc._0));
+      return structure(loc$1, attrs$1, Curry._2(sub.structure, sub, desc._0));
     case /* Pmod_functor */ 2 :
-      return functor_$1(loc, attrs, map_loc(sub, desc._0), may_map(Curry._1(sub.module_type, sub), desc._1), Curry._2(sub.module_expr, sub, desc._2));
+      return functor_$1(loc$1, attrs$1, map_loc(sub, desc._0), may_map(Curry._1(sub.module_type, sub), desc._1), Curry._2(sub.module_expr, sub, desc._2));
     case /* Pmod_apply */ 3 :
-      return apply$1(loc, attrs, Curry._2(sub.module_expr, sub, desc._0), Curry._2(sub.module_expr, sub, desc._1));
+      return apply$1(loc$1, attrs$1, Curry._2(sub.module_expr, sub, desc._0), Curry._2(sub.module_expr, sub, desc._1));
     case /* Pmod_constraint */ 4 :
-      return constraint_$2(loc, attrs, Curry._2(sub.module_expr, sub, desc._0), Curry._2(sub.module_type, sub, desc._1));
+      return constraint_$2(loc$1, attrs$1, Curry._2(sub.module_expr, sub, desc._0), Curry._2(sub.module_type, sub, desc._1));
     case /* Pmod_unpack */ 5 :
-      return unpack$1(loc, attrs, Curry._2(sub.expr, sub, desc._0));
+      return unpack$1(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0));
     case /* Pmod_extension */ 6 :
-      return extension$4(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return extension$4(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map_structure_item(sub, param) {
   const desc = param.pstr_desc;
-  const loc = Curry._2(sub.location, sub, param.pstr_loc);
+  const loc = param.pstr_loc;
+  const loc$1 = Curry._2(sub.location, sub, loc);
   switch (desc.TAG) {
     case /* Pstr_eval */ 0 :
-      return $$eval(loc, Curry._2(sub.attributes, sub, desc._1), Curry._2(sub.expr, sub, desc._0));
+      return $$eval(loc$1, Curry._2(sub.attributes, sub, desc._1), Curry._2(sub.expr, sub, desc._0));
     case /* Pstr_value */ 1 :
-      return value(loc, desc._0, Stdlib__List.map(Curry._1(sub.value_binding, sub), desc._1));
+      return value(loc$1, desc._0, Stdlib__List.map(Curry._1(sub.value_binding, sub), desc._1));
     case /* Pstr_primitive */ 2 :
       const a = Curry._2(sub.value_description, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_primitive */ 2,
         _0: a
       });
     case /* Pstr_type */ 3 :
       const a$1 = Stdlib__List.map(Curry._1(sub.type_declaration, sub), desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_type */ 3,
         _0: a$1
       });
     case /* Pstr_typext */ 4 :
       const a$2 = Curry._2(sub.type_extension, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_typext */ 4,
         _0: a$2
       });
     case /* Pstr_exception */ 5 :
       const a$3 = Curry._2(sub.extension_constructor, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_exception */ 5,
         _0: a$3
       });
     case /* Pstr_module */ 6 :
       const a$4 = Curry._2(sub.module_binding, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_module */ 6,
         _0: a$4
       });
     case /* Pstr_recmodule */ 7 :
       const a$5 = Stdlib__List.map(Curry._1(sub.module_binding, sub), desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_recmodule */ 7,
         _0: a$5
       });
     case /* Pstr_modtype */ 8 :
       const a$6 = Curry._2(sub.module_type_declaration, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_modtype */ 8,
         _0: a$6
       });
     case /* Pstr_open */ 9 :
       const a$7 = Curry._2(sub.open_description, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_open */ 9,
         _0: a$7
       });
     case /* Pstr_class */ 10 :
       const a$8 = Stdlib__List.map(Curry._1(sub.class_declaration, sub), desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_class */ 10,
         _0: a$8
       });
     case /* Pstr_class_type */ 11 :
       const a$9 = Stdlib__List.map(Curry._1(sub.class_type_declaration, sub), desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_class_type */ 11,
         _0: a$9
       });
     case /* Pstr_include */ 12 :
       const a$10 = Curry._2(sub.include_declaration, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_include */ 12,
         _0: a$10
       });
     case /* Pstr_attribute */ 13 :
       const a$11 = Curry._2(sub.attribute, sub, desc._0);
-      return mk$6(loc, {
+      return mk$6(loc$1, {
         TAG: /* Pstr_attribute */ 13,
         _0: a$11
       });
     case /* Pstr_extension */ 14 :
-      return extension$6(loc, Curry._2(sub.attributes, sub, desc._1), Curry._2(sub.extension, sub, desc._0));
+      return extension$6(loc$1, Curry._2(sub.attributes, sub, desc._1), Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map$5(sub, param) {
   const desc = param.pexp_desc;
-  const loc = Curry._2(sub.location, sub, param.pexp_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.pexp_attributes);
+  const loc = param.pexp_loc;
+  const attrs = param.pexp_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   switch (desc.TAG) {
     case /* Pexp_ident */ 0 :
-      return Ast_helper_Exp.ident(loc, attrs, map_loc(sub, desc._0));
+      return Ast_helper_Exp.ident(loc$1, attrs$1, map_loc(sub, desc._0));
     case /* Pexp_constant */ 1 :
-      return Ast_helper_Exp.constant(loc, attrs, desc._0);
+      return Ast_helper_Exp.constant(loc$1, attrs$1, desc._0);
     case /* Pexp_let */ 2 :
-      return Ast_helper_Exp.let_(loc, attrs, desc._0, Stdlib__List.map(Curry._1(sub.value_binding, sub), desc._1), Curry._2(sub.expr, sub, desc._2));
+      return Ast_helper_Exp.let_(loc$1, attrs$1, desc._0, Stdlib__List.map(Curry._1(sub.value_binding, sub), desc._1), Curry._2(sub.expr, sub, desc._2));
     case /* Pexp_function */ 3 :
-      return Ast_helper_Exp.function_(loc, attrs, Curry._2(sub.cases, sub, desc._0));
+      return Ast_helper_Exp.function_(loc$1, attrs$1, Curry._2(sub.cases, sub, desc._0));
     case /* Pexp_fun */ 4 :
-      return Ast_helper_Exp.fun_(loc, attrs, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1), Curry._2(sub.pat, sub, desc._2), Curry._2(sub.expr, sub, desc._3));
+      return Ast_helper_Exp.fun_(loc$1, attrs$1, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1), Curry._2(sub.pat, sub, desc._2), Curry._2(sub.expr, sub, desc._3));
     case /* Pexp_apply */ 5 :
       const partial_arg = Curry._1(sub.expr, sub);
-      return Ast_helper_Exp.apply(loc, attrs, Curry._2(sub.expr, sub, desc._0), Stdlib__List.map((function (param) {
+      return Ast_helper_Exp.apply(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Stdlib__List.map((function (param) {
         return map_snd(partial_arg, param);
       }), desc._1));
     case /* Pexp_match */ 6 :
-      return Ast_helper_Exp.match_(loc, attrs, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.cases, sub, desc._1));
+      return Ast_helper_Exp.match_(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.cases, sub, desc._1));
     case /* Pexp_try */ 7 :
-      return Ast_helper_Exp.try_(loc, attrs, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.cases, sub, desc._1));
+      return Ast_helper_Exp.try_(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.cases, sub, desc._1));
     case /* Pexp_tuple */ 8 :
-      return Ast_helper_Exp.tuple(loc, attrs, Stdlib__List.map(Curry._1(sub.expr, sub), desc._0));
+      return Ast_helper_Exp.tuple(loc$1, attrs$1, Stdlib__List.map(Curry._1(sub.expr, sub), desc._0));
     case /* Pexp_construct */ 9 :
-      return Ast_helper_Exp.construct(loc, attrs, map_loc(sub, desc._0), map_opt(Curry._1(sub.expr, sub), desc._1));
+      return Ast_helper_Exp.construct(loc$1, attrs$1, map_loc(sub, desc._0), map_opt(Curry._1(sub.expr, sub), desc._1));
     case /* Pexp_variant */ 10 :
-      return Ast_helper_Exp.variant(loc, attrs, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1));
+      return Ast_helper_Exp.variant(loc$1, attrs$1, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1));
     case /* Pexp_record */ 11 :
       const partial_arg$1 = Curry._1(sub.expr, sub);
       const partial_arg$2 = function (param) {
         return map_loc(sub, param);
       };
-      return Ast_helper_Exp.record(loc, attrs, Stdlib__List.map((function (param) {
+      return Ast_helper_Exp.record(loc$1, attrs$1, Stdlib__List.map((function (param) {
         return map_tuple(partial_arg$2, partial_arg$1, param);
       }), desc._0), map_opt(Curry._1(sub.expr, sub), desc._1));
     case /* Pexp_field */ 12 :
-      return Ast_helper_Exp.field(loc, attrs, Curry._2(sub.expr, sub, desc._0), map_loc(sub, desc._1));
+      return Ast_helper_Exp.field(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), map_loc(sub, desc._1));
     case /* Pexp_setfield */ 13 :
-      return Ast_helper_Exp.setfield(loc, attrs, Curry._2(sub.expr, sub, desc._0), map_loc(sub, desc._1), Curry._2(sub.expr, sub, desc._2));
+      return Ast_helper_Exp.setfield(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), map_loc(sub, desc._1), Curry._2(sub.expr, sub, desc._2));
     case /* Pexp_array */ 14 :
-      return Ast_helper_Exp.array(loc, attrs, Stdlib__List.map(Curry._1(sub.expr, sub), desc._0));
+      return Ast_helper_Exp.array(loc$1, attrs$1, Stdlib__List.map(Curry._1(sub.expr, sub), desc._0));
     case /* Pexp_ifthenelse */ 15 :
-      return Ast_helper_Exp.ifthenelse(loc, attrs, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.expr, sub, desc._1), map_opt(Curry._1(sub.expr, sub), desc._2));
+      return Ast_helper_Exp.ifthenelse(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.expr, sub, desc._1), map_opt(Curry._1(sub.expr, sub), desc._2));
     case /* Pexp_sequence */ 16 :
-      return Ast_helper_Exp.sequence(loc, attrs, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.expr, sub, desc._1));
+      return Ast_helper_Exp.sequence(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.expr, sub, desc._1));
     case /* Pexp_while */ 17 :
-      return Ast_helper_Exp.while_(loc, attrs, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.expr, sub, desc._1));
+      return Ast_helper_Exp.while_(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.expr, sub, desc._1));
     case /* Pexp_for */ 18 :
-      return Ast_helper_Exp.for_(loc, attrs, Curry._2(sub.pat, sub, desc._0), Curry._2(sub.expr, sub, desc._1), Curry._2(sub.expr, sub, desc._2), desc._3, Curry._2(sub.expr, sub, desc._4));
+      return Ast_helper_Exp.for_(loc$1, attrs$1, Curry._2(sub.pat, sub, desc._0), Curry._2(sub.expr, sub, desc._1), Curry._2(sub.expr, sub, desc._2), desc._3, Curry._2(sub.expr, sub, desc._4));
     case /* Pexp_constraint */ 19 :
-      return Ast_helper_Exp.constraint_(loc, attrs, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.typ, sub, desc._1));
+      return Ast_helper_Exp.constraint_(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Curry._2(sub.typ, sub, desc._1));
     case /* Pexp_coerce */ 20 :
-      return Ast_helper_Exp.coerce(loc, attrs, Curry._2(sub.expr, sub, desc._0), map_opt(Curry._1(sub.typ, sub), desc._1), Curry._2(sub.typ, sub, desc._2));
+      return Ast_helper_Exp.coerce(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), map_opt(Curry._1(sub.typ, sub), desc._1), Curry._2(sub.typ, sub, desc._2));
     case /* Pexp_send */ 21 :
-      return Ast_helper_Exp.send(loc, attrs, Curry._2(sub.expr, sub, desc._0), desc._1);
+      return Ast_helper_Exp.send(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), desc._1);
     case /* Pexp_new */ 22 :
-      return Ast_helper_Exp.new_(loc, attrs, map_loc(sub, desc._0));
+      return Ast_helper_Exp.new_(loc$1, attrs$1, map_loc(sub, desc._0));
     case /* Pexp_setinstvar */ 23 :
-      return Ast_helper_Exp.setinstvar(loc, attrs, map_loc(sub, desc._0), Curry._2(sub.expr, sub, desc._1));
+      return Ast_helper_Exp.setinstvar(loc$1, attrs$1, map_loc(sub, desc._0), Curry._2(sub.expr, sub, desc._1));
     case /* Pexp_override */ 24 :
       const partial_arg$3 = Curry._1(sub.expr, sub);
       const partial_arg$4 = function (param) {
         return map_loc(sub, param);
       };
-      return Ast_helper_Exp.override(loc, attrs, Stdlib__List.map((function (param) {
+      return Ast_helper_Exp.override(loc$1, attrs$1, Stdlib__List.map((function (param) {
         return map_tuple(partial_arg$4, partial_arg$3, param);
       }), desc._0));
     case /* Pexp_letmodule */ 25 :
-      return Ast_helper_Exp.letmodule(loc, attrs, map_loc(sub, desc._0), Curry._2(sub.module_expr, sub, desc._1), Curry._2(sub.expr, sub, desc._2));
+      return Ast_helper_Exp.letmodule(loc$1, attrs$1, map_loc(sub, desc._0), Curry._2(sub.module_expr, sub, desc._1), Curry._2(sub.expr, sub, desc._2));
     case /* Pexp_assert */ 26 :
-      return Ast_helper_Exp.assert_(loc, attrs, Curry._2(sub.expr, sub, desc._0));
+      return Ast_helper_Exp.assert_(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0));
     case /* Pexp_lazy */ 27 :
-      return Ast_helper_Exp.lazy_(loc, attrs, Curry._2(sub.expr, sub, desc._0));
+      return Ast_helper_Exp.lazy_(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0));
     case /* Pexp_poly */ 28 :
-      return Ast_helper_Exp.poly(loc, attrs, Curry._2(sub.expr, sub, desc._0), map_opt(Curry._1(sub.typ, sub), desc._1));
+      return Ast_helper_Exp.poly(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), map_opt(Curry._1(sub.typ, sub), desc._1));
     case /* Pexp_object */ 29 :
-      return Ast_helper_Exp.object_(loc, attrs, Curry._2(sub.class_structure, sub, desc._0));
+      return Ast_helper_Exp.object_(loc$1, attrs$1, Curry._2(sub.class_structure, sub, desc._0));
     case /* Pexp_newtype */ 30 :
-      return Ast_helper_Exp.newtype(loc, attrs, desc._0, Curry._2(sub.expr, sub, desc._1));
+      return Ast_helper_Exp.newtype(loc$1, attrs$1, desc._0, Curry._2(sub.expr, sub, desc._1));
     case /* Pexp_pack */ 31 :
-      return Ast_helper_Exp.pack(loc, attrs, Curry._2(sub.module_expr, sub, desc._0));
+      return Ast_helper_Exp.pack(loc$1, attrs$1, Curry._2(sub.module_expr, sub, desc._0));
     case /* Pexp_open */ 32 :
-      return Ast_helper_Exp.open_(loc, attrs, desc._0, map_loc(sub, desc._1), Curry._2(sub.expr, sub, desc._2));
+      return Ast_helper_Exp.open_(loc$1, attrs$1, desc._0, map_loc(sub, desc._1), Curry._2(sub.expr, sub, desc._2));
     case /* Pexp_extension */ 33 :
-      return Ast_helper_Exp.extension(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return Ast_helper_Exp.extension(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map$6(sub, param) {
   const desc = param.ppat_desc;
-  const loc = Curry._2(sub.location, sub, param.ppat_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.ppat_attributes);
+  const loc = param.ppat_loc;
+  const attrs = param.ppat_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   if (/* tag */ typeof desc !== "object" && typeof desc !== "function") {
-    return mk$1(loc, attrs, /* Ppat_any */ 0);
+    return mk$1(loc$1, attrs$1, /* Ppat_any */ 0);
   }
   switch (desc.TAG) {
     case /* Ppat_var */ 0 :
-      return $$var$1(loc, attrs, map_loc(sub, desc._0));
+      return $$var$1(loc$1, attrs$1, map_loc(sub, desc._0));
     case /* Ppat_alias */ 1 :
-      return alias$1(loc, attrs, Curry._2(sub.pat, sub, desc._0), map_loc(sub, desc._1));
+      return alias$1(loc$1, attrs$1, Curry._2(sub.pat, sub, desc._0), map_loc(sub, desc._1));
     case /* Ppat_constant */ 2 :
-      return constant(loc, attrs, desc._0);
+      return constant(loc$1, attrs$1, desc._0);
     case /* Ppat_interval */ 3 :
-      return interval(loc, attrs, desc._0, desc._1);
+      return interval(loc$1, attrs$1, desc._0, desc._1);
     case /* Ppat_tuple */ 4 :
-      return tuple$1(loc, attrs, Stdlib__List.map(Curry._1(sub.pat, sub), desc._0));
+      return tuple$1(loc$1, attrs$1, Stdlib__List.map(Curry._1(sub.pat, sub), desc._0));
     case /* Ppat_construct */ 5 :
-      return construct(loc, attrs, map_loc(sub, desc._0), map_opt(Curry._1(sub.pat, sub), desc._1));
+      return construct(loc$1, attrs$1, map_loc(sub, desc._0), map_opt(Curry._1(sub.pat, sub), desc._1));
     case /* Ppat_variant */ 6 :
-      return variant$1(loc, attrs, desc._0, map_opt(Curry._1(sub.pat, sub), desc._1));
+      return variant$1(loc$1, attrs$1, desc._0, map_opt(Curry._1(sub.pat, sub), desc._1));
     case /* Ppat_record */ 7 :
       const partial_arg = Curry._1(sub.pat, sub);
       const partial_arg$1 = function (param) {
         return map_loc(sub, param);
       };
-      return record(loc, attrs, Stdlib__List.map((function (param) {
+      return record(loc$1, attrs$1, Stdlib__List.map((function (param) {
         return map_tuple(partial_arg$1, partial_arg, param);
       }), desc._0), desc._1);
     case /* Ppat_array */ 8 :
-      return array(loc, attrs, Stdlib__List.map(Curry._1(sub.pat, sub), desc._0));
+      return array(loc$1, attrs$1, Stdlib__List.map(Curry._1(sub.pat, sub), desc._0));
     case /* Ppat_or */ 9 :
-      return or_(loc, attrs, Curry._2(sub.pat, sub, desc._0), Curry._2(sub.pat, sub, desc._1));
+      return or_(loc$1, attrs$1, Curry._2(sub.pat, sub, desc._0), Curry._2(sub.pat, sub, desc._1));
     case /* Ppat_constraint */ 10 :
-      return constraint_(loc, attrs, Curry._2(sub.pat, sub, desc._0), Curry._2(sub.typ, sub, desc._1));
+      return constraint_(loc$1, attrs$1, Curry._2(sub.pat, sub, desc._0), Curry._2(sub.typ, sub, desc._1));
     case /* Ppat_type */ 11 :
-      return type_(loc, attrs, map_loc(sub, desc._0));
+      return type_(loc$1, attrs$1, map_loc(sub, desc._0));
     case /* Ppat_lazy */ 12 :
-      return lazy_(loc, attrs, Curry._2(sub.pat, sub, desc._0));
+      return lazy_(loc$1, attrs$1, Curry._2(sub.pat, sub, desc._0));
     case /* Ppat_unpack */ 13 :
-      return unpack(loc, attrs, map_loc(sub, desc._0));
+      return unpack(loc$1, attrs$1, map_loc(sub, desc._0));
     case /* Ppat_exception */ 14 :
-      return exception_(loc, attrs, Curry._2(sub.pat, sub, desc._0));
+      return exception_(loc$1, attrs$1, Curry._2(sub.pat, sub, desc._0));
     case /* Ppat_extension */ 15 :
-      return extension$1(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return extension$1(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map$7(sub, param) {
   const desc = param.pcl_desc;
-  const loc = Curry._2(sub.location, sub, param.pcl_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.pcl_attributes);
+  const loc = param.pcl_loc;
+  const attrs = param.pcl_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   switch (desc.TAG) {
     case /* Pcl_constr */ 0 :
-      return constr$1(loc, attrs, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
+      return constr$1(loc$1, attrs$1, map_loc(sub, desc._0), Stdlib__List.map(Curry._1(sub.typ, sub), desc._1));
     case /* Pcl_structure */ 1 :
-      return structure$1(loc, attrs, Curry._2(sub.class_structure, sub, desc._0));
+      return structure$1(loc$1, attrs$1, Curry._2(sub.class_structure, sub, desc._0));
     case /* Pcl_fun */ 2 :
-      return fun_$1(loc, attrs, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1), Curry._2(sub.pat, sub, desc._2), Curry._2(sub.class_expr, sub, desc._3));
+      return fun_$1(loc$1, attrs$1, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1), Curry._2(sub.pat, sub, desc._2), Curry._2(sub.class_expr, sub, desc._3));
     case /* Pcl_apply */ 3 :
       const partial_arg = Curry._1(sub.expr, sub);
-      return apply$2(loc, attrs, Curry._2(sub.class_expr, sub, desc._0), Stdlib__List.map((function (param) {
+      return apply$2(loc$1, attrs$1, Curry._2(sub.class_expr, sub, desc._0), Stdlib__List.map((function (param) {
         return map_snd(partial_arg, param);
       }), desc._1));
     case /* Pcl_let */ 4 :
-      return let_$1(loc, attrs, desc._0, Stdlib__List.map(Curry._1(sub.value_binding, sub), desc._1), Curry._2(sub.class_expr, sub, desc._2));
+      return let_$1(loc$1, attrs$1, desc._0, Stdlib__List.map(Curry._1(sub.value_binding, sub), desc._1), Curry._2(sub.class_expr, sub, desc._2));
     case /* Pcl_constraint */ 5 :
-      return constraint_$3(loc, attrs, Curry._2(sub.class_expr, sub, desc._0), Curry._2(sub.class_type, sub, desc._1));
+      return constraint_$3(loc$1, attrs$1, Curry._2(sub.class_expr, sub, desc._0), Curry._2(sub.class_type, sub, desc._1));
     case /* Pcl_extension */ 6 :
-      return extension$7(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return extension$7(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
@@ -10048,41 +10291,51 @@ function map_kind(sub, t) {
 
 function map_field$1(sub, param) {
   const desc = param.pcf_desc;
-  const loc = Curry._2(sub.location, sub, param.pcf_loc);
-  const attrs = Curry._2(sub.attributes, sub, param.pcf_attributes);
+  const loc = param.pcf_loc;
+  const attrs = param.pcf_attributes;
+  const loc$1 = Curry._2(sub.location, sub, loc);
+  const attrs$1 = Curry._2(sub.attributes, sub, attrs);
   switch (desc.TAG) {
     case /* Pcf_inherit */ 0 :
-      return Ast_helper_Cf.inherit_(loc, attrs, desc._0, Curry._2(sub.class_expr, sub, desc._1), desc._2);
+      return Ast_helper_Cf.inherit_(loc$1, attrs$1, desc._0, Curry._2(sub.class_expr, sub, desc._1), desc._2);
     case /* Pcf_val */ 1 :
       const match = desc._0;
-      return Ast_helper_Cf.val_(loc, attrs, map_loc(sub, match[0]), match[1], map_kind(sub, match[2]));
+      return Ast_helper_Cf.val_(loc$1, attrs$1, map_loc(sub, match[0]), match[1], map_kind(sub, match[2]));
     case /* Pcf_method */ 2 :
       const match$1 = desc._0;
-      return Ast_helper_Cf.method_(loc, attrs, map_loc(sub, match$1[0]), match$1[1], map_kind(sub, match$1[2]));
+      return Ast_helper_Cf.method_(loc$1, attrs$1, map_loc(sub, match$1[0]), match$1[1], map_kind(sub, match$1[2]));
     case /* Pcf_constraint */ 3 :
       const match$2 = desc._0;
-      return Ast_helper_Cf.constraint_(loc, attrs, Curry._2(sub.typ, sub, match$2[0]), Curry._2(sub.typ, sub, match$2[1]));
+      return Ast_helper_Cf.constraint_(loc$1, attrs$1, Curry._2(sub.typ, sub, match$2[0]), Curry._2(sub.typ, sub, match$2[1]));
     case /* Pcf_initializer */ 4 :
-      return Ast_helper_Cf.initializer_(loc, attrs, Curry._2(sub.expr, sub, desc._0));
+      return Ast_helper_Cf.initializer_(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0));
     case /* Pcf_attribute */ 5 :
-      return Ast_helper_Cf.attribute(loc, Curry._2(sub.attribute, sub, desc._0));
+      return Ast_helper_Cf.attribute(loc$1, Curry._2(sub.attribute, sub, desc._0));
     case /* Pcf_extension */ 6 :
-      return Ast_helper_Cf.extension(loc, attrs, Curry._2(sub.extension, sub, desc._0));
+      return Ast_helper_Cf.extension(loc$1, attrs$1, Curry._2(sub.extension, sub, desc._0));
   }
 }
 
 function map_structure(sub, param) {
+  const pcstr_self = param.pcstr_self;
+  const pcstr_fields = param.pcstr_fields;
   return {
-    pcstr_self: Curry._2(sub.pat, sub, param.pcstr_self),
-    pcstr_fields: Stdlib__List.map(Curry._1(sub.class_field, sub), param.pcstr_fields)
+    pcstr_self: Curry._2(sub.pat, sub, pcstr_self),
+    pcstr_fields: Stdlib__List.map(Curry._1(sub.class_field, sub), pcstr_fields)
   };
 }
 
 function class_infos(sub, f, param) {
+  const pci_virt = param.pci_virt;
+  const pl = param.pci_params;
+  const pci_name = param.pci_name;
+  const pci_expr = param.pci_expr;
+  const pci_loc = param.pci_loc;
+  const pci_attributes = param.pci_attributes;
   const partial_arg = Curry._1(sub.typ, sub);
-  return mk$18(Curry._2(sub.location, sub, param.pci_loc), Curry._2(sub.attributes, sub, param.pci_attributes), undefined, undefined, param.pci_virt, Stdlib__List.map((function (param) {
+  return mk$18(Curry._2(sub.location, sub, pci_loc), Curry._2(sub.attributes, sub, pci_attributes), undefined, undefined, pci_virt, Stdlib__List.map((function (param) {
     return map_fst(partial_arg, param);
-  }), param.pci_params), map_loc(sub, param.pci_name), Curry._1(f, param.pci_expr));
+  }), pl), map_loc(sub, pci_name), Curry._1(f, pci_expr));
 }
 
 function default_mapper_attribute($$this, param) {
@@ -10097,10 +10350,13 @@ function default_mapper_attributes($$this, l) {
 }
 
 function default_mapper_case($$this, param) {
+  const pc_lhs = param.pc_lhs;
+  const pc_guard = param.pc_guard;
+  const pc_rhs = param.pc_rhs;
   return {
-    pc_lhs: Curry._2($$this.pat, $$this, param.pc_lhs),
-    pc_guard: map_opt(Curry._1($$this.expr, $$this), param.pc_guard),
-    pc_rhs: Curry._2($$this.expr, $$this, param.pc_rhs)
+    pc_lhs: Curry._2($$this.pat, $$this, pc_lhs),
+    pc_guard: map_opt(Curry._1($$this.expr, $$this), pc_guard),
+    pc_rhs: Curry._2($$this.expr, $$this, pc_rhs)
   };
 }
 
@@ -10130,7 +10386,12 @@ function default_mapper_class_type_declaration($$this) {
 }
 
 function default_mapper_constructor_declaration($$this, param) {
-  return constructor(Curry._2($$this.location, $$this, param.pcd_loc), Curry._2($$this.attributes, $$this, param.pcd_attributes), undefined, Stdlib__List.map(Curry._1($$this.typ, $$this), param.pcd_args), map_opt(Curry._1($$this.typ, $$this), param.pcd_res), map_loc($$this, param.pcd_name));
+  const pcd_name = param.pcd_name;
+  const pcd_args = param.pcd_args;
+  const pcd_res = param.pcd_res;
+  const pcd_loc = param.pcd_loc;
+  const pcd_attributes = param.pcd_attributes;
+  return constructor(Curry._2($$this.location, $$this, pcd_loc), Curry._2($$this.attributes, $$this, pcd_attributes), undefined, Stdlib__List.map(Curry._1($$this.typ, $$this), pcd_args), map_opt(Curry._1($$this.typ, $$this), pcd_res), map_loc($$this, pcd_name));
 }
 
 function default_mapper_extension($$this, param) {
@@ -10141,15 +10402,26 @@ function default_mapper_extension($$this, param) {
 }
 
 function default_mapper_include_declaration($$this, param) {
-  return mk$16(Curry._2($$this.location, $$this, param.pincl_loc), Curry._2($$this.attributes, $$this, param.pincl_attributes), undefined, Curry._2($$this.module_expr, $$this, param.pincl_mod));
+  const pincl_mod = param.pincl_mod;
+  const pincl_loc = param.pincl_loc;
+  const pincl_attributes = param.pincl_attributes;
+  return mk$16(Curry._2($$this.location, $$this, pincl_loc), Curry._2($$this.attributes, $$this, pincl_attributes), undefined, Curry._2($$this.module_expr, $$this, pincl_mod));
 }
 
 function default_mapper_include_description($$this, param) {
-  return mk$16(Curry._2($$this.location, $$this, param.pincl_loc), Curry._2($$this.attributes, $$this, param.pincl_attributes), undefined, Curry._2($$this.module_type, $$this, param.pincl_mod));
+  const pincl_mod = param.pincl_mod;
+  const pincl_loc = param.pincl_loc;
+  const pincl_attributes = param.pincl_attributes;
+  return mk$16(Curry._2($$this.location, $$this, pincl_loc), Curry._2($$this.attributes, $$this, pincl_attributes), undefined, Curry._2($$this.module_type, $$this, pincl_mod));
 }
 
 function default_mapper_label_declaration($$this, param) {
-  return field$1(Curry._2($$this.location, $$this, param.pld_loc), Curry._2($$this.attributes, $$this, param.pld_attributes), undefined, param.pld_mutable, map_loc($$this, param.pld_name), Curry._2($$this.typ, $$this, param.pld_type));
+  const pld_name = param.pld_name;
+  const pld_mutable = param.pld_mutable;
+  const pld_type = param.pld_type;
+  const pld_loc = param.pld_loc;
+  const pld_attributes = param.pld_attributes;
+  return field$1(Curry._2($$this.location, $$this, pld_loc), Curry._2($$this.attributes, $$this, pld_attributes), undefined, pld_mutable, map_loc($$this, pld_name), Curry._2($$this.typ, $$this, pld_type));
 }
 
 function default_mapper_location($$this, l) {
@@ -10157,19 +10429,35 @@ function default_mapper_location($$this, l) {
 }
 
 function default_mapper_module_binding($$this, param) {
-  return mk$14(Curry._2($$this.location, $$this, param.pmb_loc), Curry._2($$this.attributes, $$this, param.pmb_attributes), undefined, undefined, map_loc($$this, param.pmb_name), Curry._2($$this.module_expr, $$this, param.pmb_expr));
+  const pmb_name = param.pmb_name;
+  const pmb_expr = param.pmb_expr;
+  const pmb_attributes = param.pmb_attributes;
+  const pmb_loc = param.pmb_loc;
+  return mk$14(Curry._2($$this.location, $$this, pmb_loc), Curry._2($$this.attributes, $$this, pmb_attributes), undefined, undefined, map_loc($$this, pmb_name), Curry._2($$this.module_expr, $$this, pmb_expr));
 }
 
 function default_mapper_module_declaration($$this, param) {
-  return mk$12(Curry._2($$this.location, $$this, param.pmd_loc), Curry._2($$this.attributes, $$this, param.pmd_attributes), undefined, undefined, map_loc($$this, param.pmd_name), Curry._2($$this.module_type, $$this, param.pmd_type));
+  const pmd_name = param.pmd_name;
+  const pmd_type = param.pmd_type;
+  const pmd_attributes = param.pmd_attributes;
+  const pmd_loc = param.pmd_loc;
+  return mk$12(Curry._2($$this.location, $$this, pmd_loc), Curry._2($$this.attributes, $$this, pmd_attributes), undefined, undefined, map_loc($$this, pmd_name), Curry._2($$this.module_type, $$this, pmd_type));
 }
 
 function default_mapper_module_type_declaration($$this, param) {
-  return mk$13(Curry._2($$this.location, $$this, param.pmtd_loc), Curry._2($$this.attributes, $$this, param.pmtd_attributes), undefined, undefined, map_opt(Curry._1($$this.module_type, $$this), param.pmtd_type), map_loc($$this, param.pmtd_name));
+  const pmtd_name = param.pmtd_name;
+  const pmtd_type = param.pmtd_type;
+  const pmtd_attributes = param.pmtd_attributes;
+  const pmtd_loc = param.pmtd_loc;
+  return mk$13(Curry._2($$this.location, $$this, pmtd_loc), Curry._2($$this.attributes, $$this, pmtd_attributes), undefined, undefined, map_opt(Curry._1($$this.module_type, $$this), pmtd_type), map_loc($$this, pmtd_name));
 }
 
 function default_mapper_open_description($$this, param) {
-  return mk$15(Curry._2($$this.location, $$this, param.popen_loc), Curry._2($$this.attributes, $$this, param.popen_attributes), undefined, param.popen_override, map_loc($$this, param.popen_lid));
+  const popen_lid = param.popen_lid;
+  const popen_override = param.popen_override;
+  const popen_loc = param.popen_loc;
+  const popen_attributes = param.popen_attributes;
+  return mk$15(Curry._2($$this.location, $$this, popen_loc), Curry._2($$this.attributes, $$this, popen_attributes), undefined, popen_override, map_loc($$this, popen_lid));
 }
 
 function default_mapper_payload($$this, x) {
@@ -10202,11 +10490,20 @@ function default_mapper_structure($$this, l) {
 }
 
 function default_mapper_value_binding($$this, param) {
-  return mk$17(Curry._2($$this.location, $$this, param.pvb_loc), Curry._2($$this.attributes, $$this, param.pvb_attributes), undefined, undefined, Curry._2($$this.pat, $$this, param.pvb_pat), Curry._2($$this.expr, $$this, param.pvb_expr));
+  const pvb_pat = param.pvb_pat;
+  const pvb_expr = param.pvb_expr;
+  const pvb_attributes = param.pvb_attributes;
+  const pvb_loc = param.pvb_loc;
+  return mk$17(Curry._2($$this.location, $$this, pvb_loc), Curry._2($$this.attributes, $$this, pvb_attributes), undefined, undefined, Curry._2($$this.pat, $$this, pvb_pat), Curry._2($$this.expr, $$this, pvb_expr));
 }
 
 function default_mapper_value_description($$this, param) {
-  return mk$11(Curry._2($$this.location, $$this, param.pval_loc), Curry._2($$this.attributes, $$this, param.pval_attributes), undefined, param.pval_prim, map_loc($$this, param.pval_name), Curry._2($$this.typ, $$this, param.pval_type));
+  const pval_name = param.pval_name;
+  const pval_type = param.pval_type;
+  const pval_prim = param.pval_prim;
+  const pval_attributes = param.pval_attributes;
+  const pval_loc = param.pval_loc;
+  return mk$11(Curry._2($$this.location, $$this, pval_loc), Curry._2($$this.attributes, $$this, pval_attributes), undefined, pval_prim, map_loc($$this, pval_name), Curry._2($$this.typ, $$this, pval_type));
 }
 
 const default_mapper = {
@@ -10485,7 +10782,8 @@ newrecord.location = (function (_this, _loc) {
 });
 
 function is_not_doc(param) {
-  switch (param[0].txt) {
+  const match = param[0].txt;
+  switch (match) {
     case "doc" :
     case "ocaml.doc" :
     case "ocaml.text" :
@@ -11575,19 +11873,22 @@ function bal$5(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$5(ll) >= height$5(lr)) {
       return create$6(ll, lv, create$6(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$6(create$6(ll, lv, lr.l), lr.v, create$6(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$6(create$6(ll, lv, lrl), lrv, create$6(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -11604,19 +11905,22 @@ function bal$5(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$5(rr) >= height$5(rl)) {
     return create$6(create$6(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$6(create$6(l, v, rl.l), rl.v, create$6(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$6(create$6(l, v, rll), rlv, create$6(rlr, rv, rr));
 }
 
 function add$7(x, t) {
@@ -11629,9 +11933,9 @@ function add$7(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return t;
@@ -11659,8 +11963,11 @@ function fold$5(f, _s, _accu) {
     if (/* tag */ typeof s !== "object" && typeof s !== "function") {
       return accu;
     }
-    _accu = Curry._2(f, s.v, fold$5(f, s.l, accu));
-    _s = s.r;
+    const l = s.l;
+    const v = s.v;
+    const r = s.r;
+    _accu = Curry._2(f, v, fold$5(f, l, accu));
+    _s = r;
     continue;
   };
 }
@@ -11672,10 +11979,13 @@ function elements_aux$2(_accu, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return accu;
     }
-    _param = param.l;
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    _param = l;
     _accu = {
-      hd: param.v,
-      tl: elements_aux$2(accu, param.r)
+      hd: v,
+      tl: elements_aux$2(accu, r)
     };
     continue;
   };
@@ -12321,6 +12631,7 @@ function lookup_module_descr(lid, env) {
       const p1 = match$2[0];
       const p2 = lookup_module(true, lid._1, env);
       const match$3 = find_module(false, p2, env);
+      const mty2 = match$3.md_type;
       const f = force(components_of_module_maker$p.contents, match$2[1]);
       if (f.TAG === /* Structure_comps */ 0) {
         throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
@@ -12328,7 +12639,7 @@ function lookup_module_descr(lid, env) {
           });
       }
       const f$1 = f._0;
-      may(Curry._3(check_modtype_inclusion.contents, env, match$3.md_type, p2), f$1.fcomp_arg);
+      may(Curry._3(check_modtype_inclusion.contents, env, mty2, p2), f$1.fcomp_arg);
       return [
         {
           TAG: /* Papply */ 2,
@@ -12421,6 +12732,7 @@ function lookup_module(load, lid, env) {
       const match$2 = lookup_module_descr(lid._0, env);
       const p2 = lookup_module(true, lid._1, env);
       const match$3 = find_module(false, p2, env);
+      const mty2 = match$3.md_type;
       const p_0 = match$2[0];
       const p = {
         TAG: /* Papply */ 2,
@@ -12433,7 +12745,7 @@ function lookup_module(load, lid, env) {
             MEL_EXN_ID: Stdlib.Not_found
           });
       }
-      may(Curry._3(check_modtype_inclusion.contents, env, match$3.md_type, p2), f._0.fcomp_arg);
+      may(Curry._3(check_modtype_inclusion.contents, env, mty2, p2), f._0.fcomp_arg);
       return p;
   }
 }
@@ -13350,12 +13662,14 @@ function constructors_of_type(ty_path, decl) {
       contents: 0
     };
     Stdlib__List.iter((function (param) {
-      if (Caml_obj.caml_equal(param.cd_args, /* [] */ 0)) {
+      const cd_args = param.cd_args;
+      const cd_res = param.cd_res;
+      if (Caml_obj.caml_equal(cd_args, /* [] */ 0)) {
         num_consts.contents = num_consts.contents + 1 | 0;
       } else {
         num_nonconsts.contents = num_nonconsts.contents + 1 | 0;
       }
-      if (param.cd_res === undefined) {
+      if (cd_res === undefined) {
         num_normal.contents = num_normal.contents + 1 | 0;
         return;
       }
@@ -13365,11 +13679,13 @@ function constructors_of_type(ty_path, decl) {
       if (!param) {
         return /* [] */ 0;
       }
-      const rem = param.tl;
       const match = param.hd;
-      const cd_res = match.cd_res;
-      const cd_args = match.cd_args;
       const cd_id = match.cd_id;
+      const cd_args = match.cd_args;
+      const cd_res = match.cd_res;
+      const cd_loc = match.cd_loc;
+      const cd_attributes = match.cd_attributes;
+      const rem = param.tl;
       const ty_res$1 = cd_res !== undefined ? cd_res : ty_res;
       const match$1 = cd_args ? [
           {
@@ -13402,8 +13718,6 @@ function constructors_of_type(ty_path, decl) {
       const cstr_cstr_nonconsts = num_nonconsts.contents;
       const cstr_cstr_normal = num_normal.contents;
       const cstr_cstr_generalized = cd_res !== undefined;
-      const cstr_cstr_loc = match.cd_loc;
-      const cstr_cstr_attributes = match.cd_attributes;
       const cstr = {
         cstr_name: cstr_cstr_name,
         cstr_res: ty_res$1,
@@ -13416,8 +13730,8 @@ function constructors_of_type(ty_path, decl) {
         cstr_normal: cstr_cstr_normal,
         cstr_generalized: cstr_cstr_generalized,
         cstr_private: priv,
-        cstr_loc: cstr_cstr_loc,
-        cstr_attributes: cstr_cstr_attributes
+        cstr_loc: cd_loc,
+        cstr_attributes: cd_attributes
       };
       return {
         hd: [
@@ -13437,30 +13751,33 @@ function constructors_of_type(ty_path, decl) {
     }
     const match = result.hd;
     const a_id$1 = match[0];
-    switch (a_id$1.name) {
+    const match$1 = a_id$1.name;
+    switch (match$1) {
       case "None" :
         const a_descr$1 = match[1];
-        if (a_descr$1.cstr_args) {
+        const match$2 = a_descr$1.cstr_args;
+        if (match$2) {
           return result;
         }
-        const match$1 = result.tl;
-        if (!match$1) {
-          return result;
-        }
-        const match$2 = match$1.hd;
-        const b_id$1 = match$2[0];
-        if (b_id$1.name !== "Some") {
-          return result;
-        }
-        const b_descr$1 = match$2[1];
-        const match$3 = b_descr$1.cstr_args;
+        const match$3 = result.tl;
         if (!match$3) {
           return result;
         }
-        if (match$3.tl) {
+        const match$4 = match$3.hd;
+        const b_id$1 = match$4[0];
+        const match$5 = b_id$1.name;
+        if (match$5 !== "Some") {
           return result;
         }
-        if (match$1.tl) {
+        const b_descr$1 = match$4[1];
+        const match$6 = b_descr$1.cstr_args;
+        if (!match$6) {
+          return result;
+        }
+        if (match$6.tl) {
+          return result;
+        }
+        if (match$3.tl) {
           return result;
         }
         a_id = a_id$1;
@@ -13470,27 +13787,29 @@ function constructors_of_type(ty_path, decl) {
         break;
       case "Some" :
         const a_descr$2 = match[1];
-        const match$4 = a_descr$2.cstr_args;
-        if (!match$4) {
+        const match$7 = a_descr$2.cstr_args;
+        if (!match$7) {
           return result;
         }
-        if (match$4.tl) {
+        if (match$7.tl) {
           return result;
         }
-        const match$5 = result.tl;
-        if (!match$5) {
+        const match$8 = result.tl;
+        if (!match$8) {
           return result;
         }
-        const match$6 = match$5.hd;
-        const b_id$2 = match$6[0];
-        if (b_id$2.name !== "None") {
+        const match$9 = match$8.hd;
+        const b_id$2 = match$9[0];
+        const match$10 = b_id$2.name;
+        if (match$10 !== "None") {
           return result;
         }
-        const b_descr$2 = match$6[1];
-        if (b_descr$2.cstr_args) {
+        const b_descr$2 = match$9[1];
+        const match$11 = b_descr$2.cstr_args;
+        if (match$11) {
           return result;
         }
-        if (match$5.tl) {
+        if (match$8.tl) {
           return result;
         }
         a_id = a_id$1;
@@ -14562,7 +14881,8 @@ function add_module$1(arg, id, mty, env) {
 }
 
 function add_local_constraint(id, info, elv, env) {
-  if (info.type_manifest !== undefined) {
+  const ty = info.type_manifest;
+  if (ty !== undefined) {
     const match = info.type_newtype_level;
     if (match !== undefined) {
       const env$1 = add_type$1(false, id, {
@@ -16385,18 +16705,14 @@ function varify_constructors(var_names, t) {
           const s = longident.txt;
           switch (s.TAG) {
             case /* Lident */ 0 :
-              if (x._1) {
+              const s$1 = s._0;
+              if (x._1 || !Stdlib__List.mem(s$1, var_names)) {
                 exit = 1;
               } else {
-                const s$1 = s._0;
-                if (Stdlib__List.mem(s$1, var_names)) {
-                  desc = {
-                    TAG: /* Ptyp_var */ 0,
-                    _0: s$1
-                  };
-                } else {
-                  exit = 1;
-                }
+                desc = {
+                  TAG: /* Ptyp_var */ 0,
+                  _0: s$1
+                };
               }
               break;
             case /* Ldot */ 1 :
@@ -17147,8 +17463,9 @@ const yyact = [
     let exit = 0;
     if (bindings) {
       const lb = bindings.hd;
-      let tmp = lb.lb_pattern.ppat_desc;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" && !bindings.tl) {
+      const match = lb.lb_pattern;
+      const match$1 = match.ppat_desc;
+      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && !bindings.tl) {
         const exp = wrap_exp_attrs(lb.lb_expression, [
           undefined,
           lbs.lbs_attributes
@@ -27002,10 +27319,13 @@ function TypedtreeMap_MakeMap(funarg) {
     };
   };
   const map_case = function (param) {
+    const c_lhs = param.c_lhs;
+    const c_guard = param.c_guard;
+    const c_rhs = param.c_rhs;
     return {
-      c_lhs: map_pattern(param.c_lhs),
-      c_guard: may_map(map_expression, param.c_guard),
-      c_rhs: map_expression(param.c_rhs)
+      c_lhs: map_pattern(c_lhs),
+      c_guard: may_map(map_expression, c_guard),
+      c_rhs: map_expression(c_rhs)
     };
   };
   const map_module_expr = function (mexpr) {
@@ -28870,10 +29190,12 @@ function closed_type_decl(decl) {
       }), v._0);
     } else {
       Stdlib__List.iter((function (param) {
-        if (param.cd_res !== undefined) {
+        const cd_args = param.cd_args;
+        const cd_res = param.cd_res;
+        if (cd_res !== undefined) {
           return;
         } else {
-          return Stdlib__List.iter(closed_type, param.cd_args);
+          return Stdlib__List.iter(closed_type, cd_args);
         }
       }), v._0);
     }
@@ -30747,14 +31069,15 @@ function generic_abbrev(env, path) {
 function generic_private_abbrev(env, path) {
   try {
     const match = find_type_full(path, env)[0];
-    let tmp = match.type_kind;
-    if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+    const match$1 = match.type_kind;
+    if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
       return false;
     }
-    if (tmp !== /* Type_abstract */ 0) {
+    if (match$1 !== /* Type_abstract */ 0) {
       return false;
     }
-    if (match.type_private !== /* Private */ 0) {
+    const match$2 = match.type_private;
+    if (match$2 !== /* Private */ 0) {
       return false;
     }
     const body = match.type_manifest;
@@ -32485,15 +32808,17 @@ function complete_type_list(allow_absentOpt, env, nl1, lv2, mty2, nl2, tl2) {
             _0: "Pkg"
           }, n), env$p);
           const decl = match[1];
-          if (decl.type_arity !== 0) {
+          const match$1 = decl.type_arity;
+          if (match$1 !== 0) {
             throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                 MEL_EXN_ID: Stdlib.Exit
               });
           }
-          let tmp = decl.type_kind;
-          if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-            if (tmp === /* Type_abstract */ 0) {
-              if (decl.type_private === /* Private */ 0) {
+          const match$2 = decl.type_kind;
+          if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
+            if (match$2 === /* Type_abstract */ 0) {
+              const match$3 = decl.type_private;
+              if (match$3 === /* Private */ 0) {
                 throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
                     MEL_EXN_ID: Stdlib.Exit
                   });
@@ -44528,20 +44853,24 @@ function bal$6(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height$6(ll) >= height$6(lr)) {
       return create$7(ll, lv, ld, create$7(lr, x, d, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$7(create$7(ll, lv, ld, lr.l), lr.v, lr.d, create$7(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create$7(create$7(ll, lv, ld, lrl), lrv, lrd, create$7(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -44559,20 +44888,24 @@ function bal$6(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height$6(rr) >= height$6(rl)) {
     return create$7(create$7(l, x, d, rl), rv, rd, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$7(create$7(l, x, d, rl.l), rl.v, rl.d, create$7(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create$7(create$7(l, x, d, rll), rlv, rld, create$7(rlr, rv, rd, rr));
 }
 
 function add$8(x, data, m) {
@@ -44586,10 +44919,11 @@ function add$8(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = compare$3(x, v);
   if (c === 0) {
     if (d === data) {
@@ -44601,7 +44935,7 @@ function add$8(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -44629,11 +44963,15 @@ function find$4(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = compare$3(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = compare$3(x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -49536,13 +49874,13 @@ function compare_variants(env, decl1, decl2, _n, _cstrs1, _cstrs2) {
         tl: /* [] */ 0
       };
     }
-    const match = cstrs2.hd;
-    const ret2 = match.cd_res;
-    const arg2 = match.cd_args;
-    const cstr2 = match.cd_id;
-    const ret1 = c.cd_res;
-    const arg1 = c.cd_args;
     const cstr1 = c.cd_id;
+    const arg1 = c.cd_args;
+    const ret1 = c.cd_res;
+    const match = cstrs2.hd;
+    const cstr2 = match.cd_id;
+    const arg2 = match.cd_args;
+    const ret2 = match.cd_res;
     if (cstr1.name !== cstr2.name) {
       return {
         hd: {
@@ -49652,9 +49990,13 @@ function compare_records(env, decl1, decl2, _n, _labels1, _labels2) {
         tl: /* [] */ 0
       };
     }
+    const lab1 = l.ld_id;
+    const mut1 = l.ld_mutable;
+    const arg1 = l.ld_type;
     const match = labels2.hd;
     const lab2 = match.ld_id;
-    const lab1 = l.ld_id;
+    const mut2 = match.ld_mutable;
+    const arg2 = match.ld_type;
     if (lab1.name !== lab2.name) {
       return {
         hd: {
@@ -49666,7 +50008,7 @@ function compare_records(env, decl1, decl2, _n, _labels1, _labels2) {
         tl: /* [] */ 0
       };
     }
-    if (l.ld_mutable !== match.ld_mutable) {
+    if (mut1 !== mut2) {
       return {
         hd: {
           TAG: /* Field_mutable */ 1,
@@ -49676,10 +50018,10 @@ function compare_records(env, decl1, decl2, _n, _labels1, _labels2) {
       };
     }
     if (!equal$5(env, true, {
-        hd: l.ld_type,
+        hd: arg1,
         tl: decl1.type_params
       }, {
-        hd: match.ld_type,
+        hd: arg2,
         tl: decl2.type_params
       })) {
       return {
@@ -50470,15 +50812,17 @@ function contains_type_sig(env) {
     switch (param.TAG) {
       case /* Sig_type */ 1 :
         const match = param._1;
-        if (match.type_manifest !== undefined) {
-          let tmp = match.type_kind;
-          if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+        const match$1 = match.type_kind;
+        const match$2 = match.type_manifest;
+        if (match$2 !== undefined) {
+          if (/* tag */ typeof match$1 === "object" || typeof match$1 === "function") {
             return;
           }
-          if (tmp !== /* Type_abstract */ 0) {
+          if (match$1 !== /* Type_abstract */ 0) {
             return;
           }
-          if (match.type_private !== /* Private */ 0) {
+          const match$3 = match.type_private;
+          if (match$3 !== /* Private */ 0) {
             return;
           }
           throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
@@ -50490,7 +50834,8 @@ function contains_type_sig(env) {
             });
         }
       case /* Sig_module */ 3 :
-        return contains_type(env, param._1.md_type);
+        const mty = param._1.md_type;
+        return contains_type(env, mty);
       case /* Sig_modtype */ 4 :
         throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
             MEL_EXN_ID: Stdlib.Exit
@@ -50560,19 +50905,22 @@ function bal$7(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$7(ll) >= height$7(lr)) {
       return create$8(ll, lv, create$8(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$8(create$8(ll, lv, lr.l), lr.v, create$8(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$8(create$8(ll, lv, lrl), lrv, create$8(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -50589,19 +50937,22 @@ function bal$7(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$7(rr) >= height$7(rl)) {
     return create$8(create$8(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$8(create$8(l, v, rl.l), rl.v, create$8(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$8(create$8(l, v, rll), rlv, create$8(rlr, rv, rr));
 }
 
 function add$9(x, t) {
@@ -50614,9 +50965,9 @@ function add$9(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = compare$4(x, v);
   if (c === 0) {
     return t;
@@ -50650,32 +51001,42 @@ function singleton$3(x) {
 function add_min_element$2(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$3(x);
-  } else {
-    return bal$7(add_min_element$2(x, param.l), param.v, param.r);
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$7(add_min_element$2(x, l), v, r);
 }
 
 function add_max_element$2(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$3(x);
-  } else {
-    return bal$7(param.l, param.v, add_max_element$2(x, param.r));
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$7(l, v, add_max_element$2(x, r));
 }
 
 function join$3(l, v, r) {
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return add_min_element$2(v, r);
   }
+  const ll = l.l;
+  const lv = l.v;
+  const lr = l.r;
   const lh = l.h;
   if (/* tag */ typeof r !== "object" && typeof r !== "function") {
     return add_max_element$2(v, l);
   }
+  const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   const rh = r.h;
   if (lh > (rh + 2 | 0)) {
-    return bal$7(l.l, l.v, join$3(l.r, v, r));
+    return bal$7(ll, lv, join$3(lr, v, r));
   } else if (rh > (lh + 2 | 0)) {
-    return bal$7(join$3(l, v, r.l), r.v, r.r);
+    return bal$7(join$3(l, v, rl), rv, rr);
   } else {
     return create$8(l, v, r);
   }
@@ -50689,9 +51050,9 @@ function split$3(x, param) {
       /* Empty */ 0
     ];
   }
-  const r = param.r;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const r = param.r;
   const c = compare$4(x, v);
   if (c === 0) {
     return [
@@ -50723,17 +51084,17 @@ function union$4(s1, s2) {
   if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
     return s2;
   }
-  const h1 = s1.h;
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
+  const h1 = s1.h;
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const h2 = s2.h;
-  const r2 = s2.r;
-  const v2 = s2.v;
   const l2 = s2.l;
+  const v2 = s2.v;
+  const r2 = s2.r;
+  const h2 = s2.h;
   if (h1 >= h2) {
     if (h2 === 1) {
       return add$9(v2, s1);
@@ -50793,20 +51154,24 @@ function bal$8(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height$8(ll) >= height$8(lr)) {
       return create$9(ll, lv, ld, create$9(lr, x, d, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$9(create$9(ll, lv, ld, lr.l), lr.v, lr.d, create$9(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create$9(create$9(ll, lv, ld, lrl), lrv, lrd, create$9(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -50824,20 +51189,24 @@ function bal$8(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height$8(rr) >= height$8(rl)) {
     return create$9(create$9(l, x, d, rl), rv, rd, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$9(create$9(l, x, d, rl.l), rl.v, rl.d, create$9(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create$9(create$9(l, x, d, rll), rlv, rld, create$9(rlr, rv, rd, rr));
 }
 
 function add$10(x, data, m) {
@@ -50851,10 +51220,11 @@ function add$10(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = compare$4(x, v);
   if (c === 0) {
     if (d === data) {
@@ -50866,7 +51236,7 @@ function add$10(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -50894,11 +51264,15 @@ function find$5(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = compare$4(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = compare$4(x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -50937,19 +51311,22 @@ function bal$9(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$9(ll) >= height$9(lr)) {
       return create$10(ll, lv, create$10(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$10(create$10(ll, lv, lr.l), lr.v, create$10(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$10(create$10(ll, lv, lrl), lrv, create$10(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -50966,19 +51343,22 @@ function bal$9(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$9(rr) >= height$9(rl)) {
     return create$10(create$10(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$10(create$10(l, v, rl.l), rl.v, create$10(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$10(create$10(l, v, rll), rlv, create$10(rlr, rv, rr));
 }
 
 function add$11(x, t) {
@@ -50991,9 +51371,9 @@ function add$11(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml_obj.caml_compare(x, v);
   if (c === 0) {
     return t;
@@ -51027,32 +51407,42 @@ function singleton$4(x) {
 function add_min_element$3(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$4(x);
-  } else {
-    return bal$9(add_min_element$3(x, param.l), param.v, param.r);
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$9(add_min_element$3(x, l), v, r);
 }
 
 function add_max_element$3(x, param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return singleton$4(x);
-  } else {
-    return bal$9(param.l, param.v, add_max_element$3(x, param.r));
   }
+  const l = param.l;
+  const v = param.v;
+  const r = param.r;
+  return bal$9(l, v, add_max_element$3(x, r));
 }
 
 function join$4(l, v, r) {
   if (/* tag */ typeof l !== "object" && typeof l !== "function") {
     return add_min_element$3(v, r);
   }
+  const ll = l.l;
+  const lv = l.v;
+  const lr = l.r;
   const lh = l.h;
   if (/* tag */ typeof r !== "object" && typeof r !== "function") {
     return add_max_element$3(v, l);
   }
+  const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   const rh = r.h;
   if (lh > (rh + 2 | 0)) {
-    return bal$9(l.l, l.v, join$4(l.r, v, r));
+    return bal$9(ll, lv, join$4(lr, v, r));
   } else if (rh > (lh + 2 | 0)) {
-    return bal$9(join$4(l, v, r.l), r.v, r.r);
+    return bal$9(join$4(l, v, rl), rv, rr);
   } else {
     return create$10(l, v, r);
   }
@@ -51066,9 +51456,9 @@ function split$4(x, param) {
       /* Empty */ 0
     ];
   }
-  const r = param.r;
-  const v = param.v;
   const l = param.l;
+  const v = param.v;
+  const r = param.r;
   const c = Caml_obj.caml_compare(x, v);
   if (c === 0) {
     return [
@@ -51099,11 +51489,14 @@ function mem$5(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Caml_obj.caml_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml_obj.caml_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -51115,17 +51508,17 @@ function union$5(s1, s2) {
   if (/* tag */ typeof s1 !== "object" && typeof s1 !== "function") {
     return s2;
   }
-  const h1 = s1.h;
-  const r1 = s1.r;
-  const v1 = s1.v;
   const l1 = s1.l;
+  const v1 = s1.v;
+  const r1 = s1.r;
+  const h1 = s1.h;
   if (/* tag */ typeof s2 !== "object" && typeof s2 !== "function") {
     return s1;
   }
-  const h2 = s2.h;
-  const r2 = s2.r;
-  const v2 = s2.v;
   const l2 = s2.l;
+  const v2 = s2.v;
+  const r2 = s2.r;
+  const h2 = s2.h;
   if (h1 >= h2) {
     if (h2 === 1) {
       return add$11(v2, s1);
@@ -51259,8 +51652,8 @@ function collect_arg_paths(mty) {
     if (si.TAG !== /* Sig_module */ 3) {
       return;
     }
-    const p = si._1.md_type;
     const id = si._0;
+    const p = si._1.md_type;
     switch (p.TAG) {
       case /* Mty_signature */ 1 :
         return Stdlib__List.iter((function (param) {
@@ -51322,8 +51715,11 @@ function collect_arg_paths(mty) {
       if (/* tag */ typeof s !== "object" && typeof s !== "function") {
         return accu;
       }
-      _accu = f$1(f, s.v, fold(s.l, accu));
-      _s = s.r;
+      const l = s.l;
+      const v = s.v;
+      const r = s.r;
+      _accu = f$1(f, v, fold(l, accu));
+      _s = r;
       continue;
     };
   };
@@ -51728,7 +52124,8 @@ function item_ident_name(param) {
 function is_runtime_component(param) {
   switch (param.TAG) {
     case /* Sig_value */ 0 :
-      return param._1.val_kind.TAG !== /* Val_prim */ 0;
+      const match = param._1.val_kind;
+      return match.TAG !== /* Val_prim */ 0;
     case /* Sig_typext */ 2 :
     case /* Sig_module */ 3 :
     case /* Sig_class */ 5 :
@@ -52070,19 +52467,27 @@ function signatures(env, cxt, subst, sig1, sig2) {
         const name2 = match[2];
         const id2 = match[0];
         let match$1;
-        if (item2.TAG === /* Sig_type */ 1 && item2._1.type_manifest === undefined && name2.TAG === /* Field_type */ 1) {
-          const s = name2._0;
-          const l = s.length;
-          match$1 = l >= 4 && Stdlib__String.sub(s, l - 4 | 0, 4) === "#row" ? [
-              {
-                TAG: /* Field_type */ 1,
-                _0: Stdlib__String.sub(s, 0, s.length - 4 | 0)
-              },
-              false
-            ] : [
+        if (item2.TAG === /* Sig_type */ 1) {
+          const match$2 = item2._1.type_manifest;
+          if (match$2 !== undefined || name2.TAG !== /* Field_type */ 1) {
+            match$1 = [
               name2,
               true
             ];
+          } else {
+            const s = name2._0;
+            const l = s.length;
+            match$1 = l >= 4 && Stdlib__String.sub(s, l - 4 | 0, 4) === "#row" ? [
+                {
+                  TAG: /* Field_type */ 1,
+                  _0: Stdlib__String.sub(s, 0, s.length - 4 | 0)
+                },
+                false
+              ] : [
+                name2,
+                true
+              ];
+          }
         } else {
           match$1 = [
             name2,
@@ -52091,8 +52496,8 @@ function signatures(env, cxt, subst, sig1, sig2) {
         }
         const name2$1 = match$1[0];
         try {
-          const match$2 = find$2(name2$1, comps1);
-          const id1 = match$2[0];
+          const match$3 = find$2(name2$1, comps1);
+          const id1 = match$3[0];
           let new_subst;
           switch (item2.TAG) {
             case /* Sig_type */ 1 :
@@ -52121,9 +52526,9 @@ function signatures(env, cxt, subst, sig1, sig2) {
           }
           return pair_components(new_subst, {
             hd: [
-              match$2[1],
+              match$3[1],
               item2,
-              match$2[2]
+              match$3[2]
             ],
             tl: paired
           }, unpaired, rem);
@@ -54335,7 +54740,8 @@ function get_type_path(ty, tenv) {
 }
 
 function is_cons(param) {
-  return param.cstr_name === "::";
+  const match = param.cstr_name;
+  return match === "::";
 }
 
 function pretty_const(c) {
@@ -54905,8 +55311,8 @@ function pretty_val(ppf, v) {
         }
       case /* Tpat_record */ 6 :
         const apply_arg$8 = Stdlib__List.filter((function (param) {
-          let tmp = param[2].pat_desc;
-          if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+          const match = param[2].pat_desc;
+          if (/* tag */ typeof match !== "object" && typeof match !== "function") {
             return false;
           } else {
             return true;
@@ -55609,8 +56015,8 @@ function normalize_pat(_q) {
 
 function discr_pat(q, pss) {
   const q$1 = normalize_pat(q);
-  let tmp = q$1.pat_desc;
-  if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" || tmp.TAG === /* Tpat_record */ 6) {
+  const match = q$1.pat_desc;
+  if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG === /* Tpat_record */ 6) {
     let _acc = q$1;
     let _pss = pss;
     while (true) {
@@ -55619,25 +56025,25 @@ function discr_pat(q, pss) {
       if (!pss$1) {
         return acc;
       }
-      const match = pss$1.hd;
-      if (!match) {
+      const match$1 = pss$1.hd;
+      if (!match$1) {
         return acc;
       }
-      const p = match.hd;
-      const match$1 = p.pat_desc;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+      const p = match$1.hd;
+      const match$2 = p.pat_desc;
+      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
         _pss = pss$1.tl;
         continue;
       }
-      switch (match$1.TAG) {
+      switch (match$2.TAG) {
         case /* Tpat_var */ 0 :
           _pss = pss$1.tl;
           continue;
         case /* Tpat_alias */ 1 :
           _pss = {
             hd: {
-              hd: match$1._0,
-              tl: match.tl
+              hd: match$2._0,
+              tl: match$1.tl
             },
             tl: pss$1.tl
           };
@@ -55663,24 +56069,24 @@ function discr_pat(q, pss) {
               }
               throw raw_exn;
             }
-          }), match$1._0, record_arg(acc));
+          }), match$2._0, record_arg(acc));
           _pss = pss$1.tl;
           _acc = make_pat({
             TAG: /* Tpat_record */ 6,
             _0: new_omegas,
-            _1: match$1._1
+            _1: match$2._1
           }, p.pat_type, p.pat_env);
           continue;
         case /* Tpat_or */ 8 :
-          const ps = match.tl;
+          const ps = match$1.tl;
           _pss = {
             hd: {
-              hd: match$1._0,
+              hd: match$2._0,
               tl: ps
             },
             tl: {
               hd: {
-                hd: match$1._1,
+                hd: match$2._1,
                 tl: ps
               },
               tl: pss$1.tl
@@ -56385,7 +56791,8 @@ function should_extend(ext, env) {
   if (match.TAG !== /* Tpat_construct */ 4) {
     return false;
   }
-  switch (match._1.cstr_tag.TAG) {
+  const match$1 = match._1.cstr_tag;
+  switch (match$1.TAG) {
     case /* Cstr_constant */ 0 :
     case /* Cstr_block */ 1 :
       break;
@@ -56501,10 +56908,12 @@ function get_variant_constructors(env, _ty) {
     }
     const path = match._0;
     const match$1 = find_type_full(path, env)[0];
-    if (match$1.type_kind.TAG === /* Type_variant */ 1) {
+    const match$2 = match$1.type_kind;
+    if (match$2.TAG === /* Type_variant */ 1) {
       return find_type_full(path, env)[1][0];
     }
-    if (match$1.type_manifest === undefined) {
+    const match$3 = match$1.type_manifest;
+    if (match$3 === undefined) {
       return fatal_error("Parmatch.get_variant_constructors");
     }
     _ty = expand_head_once(env, clean_copy(ty));
@@ -56812,7 +57221,8 @@ function build_other(ext, env) {
     case /* Tpat_construct */ 4 :
       let exit = 0;
       const c = args._1;
-      switch (c.cstr_tag.TAG) {
+      const match$1 = c.cstr_tag;
+      switch (match$1.TAG) {
         case /* Cstr_constant */ 0 :
         case /* Cstr_block */ 1 :
           exit = 1;
@@ -56903,7 +57313,7 @@ function build_other(ext, env) {
           _2: r
         }, p.pat_type, p.pat_env);
       };
-      const match$1 = Stdlib__List.fold_left((function (others, param) {
+      const match$2 = Stdlib__List.fold_left((function (others, param) {
         const tag = param[0];
         if (Stdlib__List.mem(tag, tags)) {
           return others;
@@ -56923,7 +57333,7 @@ function build_other(ext, env) {
           };
         }
       }), /* [] */ 0, row.row_fields);
-      if (match$1) {
+      if (match$2) {
         return Stdlib__List.fold_left((function (p_res, pat) {
           return make_pat({
             TAG: /* Tpat_or */ 8,
@@ -56931,7 +57341,7 @@ function build_other(ext, env) {
             _1: p_res,
             _2: undefined
           }, p.pat_type, p.pat_env);
-        }), match$1.hd, match$1.tl);
+        }), match$2.hd, match$2.tl);
       } else {
         return make_other_pat("AnyExtraTag", true);
       }
@@ -56970,7 +57380,8 @@ function build_other(ext, env) {
 function build_other_gadt(ext, env) {
   if (env) {
     const p = env.hd[0];
-    if (p.pat_desc.TAG === /* Tpat_construct */ 4) {
+    const match = p.pat_desc;
+    if (match.TAG === /* Tpat_construct */ 4) {
       const all_tags = Stdlib__List.map((function (param) {
         let param$1 = param[0];
         const match = param$1.pat_desc;
@@ -57444,7 +57855,8 @@ function pressure_variants(_tdefs, _pss) {
       const ok = full ? try_non_omega(constrs) : try_non_omega(filter_all(q0, mark_partial(pss)));
       if (constrs) {
         const p = constrs.hd[0];
-        if (p.pat_desc.TAG === /* Tpat_variant */ 5 && tdefs !== undefined) {
+        const match = p.pat_desc;
+        if (match.TAG === /* Tpat_variant */ 5 && tdefs !== undefined) {
           const row = row_of_pat(p);
           if (row_fixed(row) || pressure_variants(undefined, filter_extra(pss))) {
             
@@ -58147,10 +58559,12 @@ function initial_matrix(_param) {
       return /* [] */ 0;
     }
     const match = param.hd;
-    if (match.c_guard === undefined) {
+    const p = match.c_lhs;
+    const match$1 = match.c_guard;
+    if (match$1 === undefined) {
       return {
         hd: {
-          hd: match.c_lhs,
+          hd: p,
           tl: /* [] */ 0
         },
         tl: initial_matrix(param.tl)
@@ -58167,6 +58581,7 @@ function initial_all(no_guard, param) {
   if (param) {
     const match = param.hd;
     const pat = match.c_lhs;
+    const c_guard = match.c_guard;
     return {
       hd: [
         {
@@ -58175,7 +58590,7 @@ function initial_all(no_guard, param) {
         },
         pat.pat_loc
       ],
-      tl: initial_all(no_guard && match.c_guard === undefined, param.tl)
+      tl: initial_all(no_guard && c_guard === undefined, param.tl)
     };
   }
   if (!no_guard) {
@@ -58569,8 +58984,13 @@ function do_check_partial(pred, exhaust, loc, casel, pss) {
     const match$3 = v.pat_desc;
     let errmsg;
     let exit = 0;
-    if (match$3.TAG === /* Tpat_construct */ 4 && match$3._1.cstr_name === "*extension*") {
-      errmsg = "_\nMatching over values of extensible variant types must include\na wild card pattern in order to be exhaustive.";
+    if (match$3.TAG === /* Tpat_construct */ 4) {
+      const match$4 = match$3._1.cstr_name;
+      if (match$4 === "*extension*") {
+        errmsg = "_\nMatching over values of extensible variant types must include\na wild card pattern in order to be exhaustive.";
+      } else {
+        exit = 1;
+      }
     } else {
       exit = 1;
     }
@@ -58579,8 +58999,8 @@ function do_check_partial(pred, exhaust, loc, casel, pss) {
         const buf = Stdlib__Buffer.create(16);
         const fmt = Stdlib__Format.formatter_of_buffer(buf);
         top_pretty(fmt, v);
-        const match$4 = check_partial_all(v, casel);
-        if (match$4 !== undefined) {
+        const match$5 = check_partial_all(v, casel);
+        if (match$5 !== undefined) {
           Stdlib__Buffer.add_string(buf, "\n(However, some guarded clause may match this value.)");
         }
         errmsg = Stdlib__Buffer.contents(buf);
@@ -58634,7 +59054,8 @@ function collect_paths_from_pat(_r, _p) {
     const p$1 = p.pat_desc;
     switch (p$1.TAG) {
       case /* Tpat_construct */ 4 :
-        switch (p$1._1.cstr_tag.TAG) {
+        const match = p$1._1.cstr_tag;
+        switch (match.TAG) {
           case /* Cstr_constant */ 0 :
           case /* Cstr_block */ 1 :
             break;
@@ -58769,7 +59190,8 @@ function error_of_extension(ext) {
       exit = 1;
       break;
     default:
-      return Curry._1(errorf(match.loc, undefined, undefined, {
+      const loc = match.loc;
+      return Curry._1(errorf(loc, undefined, undefined, {
         TAG: /* Format */ 0,
         _0: {
           TAG: /* String_literal */ 11,
@@ -58788,8 +59210,8 @@ function error_of_extension(ext) {
       }), txt);
   }
   if (exit === 1) {
+    const loc$1 = match.loc;
     const p = ext[1];
-    const loc = match.loc;
     const sub_from = function (inner) {
       if (!inner) {
         return /* [] */ 0;
@@ -58802,7 +59224,7 @@ function error_of_extension(ext) {
         };
       } else {
         return {
-          hd: Curry._1(errorf(loc, undefined, undefined, {
+          hd: Curry._1(errorf(loc$1, undefined, undefined, {
             TAG: /* Format */ 0,
             _0: {
               TAG: /* String_literal */ 11,
@@ -58844,7 +59266,7 @@ function error_of_extension(ext) {
                     if (match$7.TAG === /* Pexp_constant */ 1) {
                       const match$8 = match$7._0;
                       if (match$8.TAG === /* Const_string */ 2) {
-                        return error(loc, sub_from(match$5.tl), match$8._0, msg);
+                        return error(loc$1, sub_from(match$5.tl), match$8._0, msg);
                       }
                       exit$2 = 3;
                     } else {
@@ -58857,7 +59279,7 @@ function error_of_extension(ext) {
                   exit$2 = 3;
                 }
                 if (exit$2 === 3) {
-                  return error(loc, sub_from(match$1.tl), undefined, msg);
+                  return error(loc$1, sub_from(match$1.tl), undefined, msg);
                 }
                 
               } else {
@@ -58879,7 +59301,7 @@ function error_of_extension(ext) {
         break;
     }
     if (exit$1 === 2) {
-      return Curry._1(errorf(loc, undefined, undefined, {
+      return Curry._1(errorf(loc$1, undefined, undefined, {
         TAG: /* Format */ 0,
         _0: {
           TAG: /* String_literal */ 11,
@@ -58904,7 +59326,8 @@ function error_of_extension(ext) {
 
 function check_deprecated(loc, attrs, s) {
   Stdlib__List.iter((function (param) {
-    switch (param[0].txt) {
+    const match = param[0].txt;
+    switch (match) {
       case "deprecated" :
       case "ocaml.deprecated" :
         break;
@@ -58936,32 +59359,34 @@ function check_deprecated(loc, attrs, s) {
 const newrecord$1 = Caml_obj.caml_obj_dup(default_mapper);
 
 newrecord$1.attribute = (function (param, a) {
+  const match = a[0].txt;
   let exit = 0;
-  switch (a[0].txt) {
+  switch (match) {
     case "ocaml.ppwarning" :
     case "ppwarning" :
       exit = 1;
       break;
   }
   if (exit === 1) {
-    const match = a[1];
-    switch (match.TAG) {
+    const match$1 = a[1];
+    switch (match$1.TAG) {
       case /* PStr */ 0 :
-        const match$1 = match._0;
-        if (match$1) {
-          const match$2 = match$1.hd;
-          const match$3 = match$2.pstr_desc;
-          if (match$3.TAG === /* Pstr_eval */ 0) {
-            const match$4 = match$3._0.pexp_desc;
-            if (match$4.TAG === /* Pexp_constant */ 1) {
-              const match$5 = match$4._0;
-              if (match$5.TAG === /* Const_string */ 2) {
-                if (match$1.tl) {
+        const match$2 = match$1._0;
+        if (match$2) {
+          const match$3 = match$2.hd;
+          const match$4 = match$3.pstr_desc;
+          if (match$4.TAG === /* Pstr_eval */ 0) {
+            const match$5 = match$4._0.pexp_desc;
+            if (match$5.TAG === /* Pexp_constant */ 1) {
+              const match$6 = match$5._0;
+              if (match$6.TAG === /* Const_string */ 2) {
+                const pstr_loc = match$3.pstr_loc;
+                if (match$2.tl) {
                   
                 } else {
-                  prerr_warning(match$2.pstr_loc, {
+                  prerr_warning(pstr_loc, {
                     TAG: /* Preprocessor */ 10,
-                    _0: match$5._0
+                    _0: match$6._0
                   });
                 }
               }
@@ -59040,20 +59465,22 @@ function warning_attribute(attrs) {
     switch (txt) {
       case "ocaml.warnerror" :
       case "warnerror" :
-        exit = 2;
+        exit = 1;
         break;
       case "ocaml.warning" :
       case "warning" :
-        exit = 1;
+        exit = 2;
         break;
       default:
         return;
     }
     switch (exit) {
       case 1 :
-        return $$process(match.loc, txt, false, param[1]);
+        const loc = match.loc;
+        return $$process(loc, txt, true, param[1]);
       case 2 :
-        return $$process(match.loc, txt, true, param[1]);
+        const loc$1 = match.loc;
+        return $$process(loc$1, txt, false, param[1]);
     }
   }), attrs);
 }
@@ -59685,8 +60112,8 @@ function transl_type(env, policy, styp) {
       let stl$2;
       if (stl$1) {
         const t = stl$1.hd;
-        let tmp = t.ptyp_desc;
-        stl$2 = /* tag */ typeof tmp !== "object" && typeof tmp !== "function" && !(stl$1.tl || decl.type_arity <= 1) ? Stdlib__List.map((function (param) {
+        const match$1 = t.ptyp_desc;
+        stl$2 = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && !(stl$1.tl || decl.type_arity <= 1) ? Stdlib__List.map((function (param) {
             return t;
           }), decl.type_params) : stl$1;
       } else {
@@ -59776,10 +60203,10 @@ function transl_type(env, policy, styp) {
     case /* Ptyp_class */ 5 :
       const stl$3 = name._1;
       const lid$1 = name._0;
-      let match$1;
+      let match$2;
       try {
-        const match$2 = lookup_type$1(lid$1.txt, env);
-        const decl$1 = match$2[1];
+        const match$3 = lookup_type$1(lid$1.txt, env);
+        const decl$1 = match$3[1];
         const check = function (_decl) {
           while (true) {
             const decl = _decl;
@@ -59814,8 +60241,8 @@ function transl_type(env, policy, styp) {
           TAG: /* Deprecated */ 0,
           _0: "old syntax for polymorphic variant type"
         });
-        match$1 = [
-          match$2[0],
+        match$2 = [
+          match$3[0],
           decl$1,
           true
         ];
@@ -59844,10 +60271,10 @@ function transl_type(env, policy, styp) {
                 lid2 = fatal_error("Typetexp.transl_type");
                 break;
             }
-            const match$3 = lookup_type$1(lid2, env);
-            match$1 = [
-              match$3[0],
-              match$3[1],
+            const match$4 = lookup_type$1(lid2, env);
+            match$2 = [
+              match$4[0],
+              match$4[1],
               false
             ];
           }
@@ -59870,8 +60297,8 @@ function transl_type(env, policy, styp) {
           throw raw_exn$2;
         }
       }
-      const decl$2 = match$1[1];
-      const path$1 = match$1[0];
+      const decl$2 = match$2[1];
+      const path$1 = match$2[0];
       if (Stdlib__List.length(stl$3) !== decl$2.type_arity) {
         throw new Caml_js_exceptions.MelangeError($$Error$6, {
             MEL_EXN_ID: $$Error$6,
@@ -59935,10 +60362,10 @@ function transl_type(env, policy, styp) {
       let ty$7;
       switch (row.TAG) {
         case /* Tobject */ 4 :
-          const match$4 = flatten_fields(row._0);
+          const match$5 = flatten_fields(row._0);
           if (policy === /* Univars */ 2) {
             pre_univars.contents = {
-              hd: match$4[1],
+              hd: match$5[1],
               tl: pre_univars.contents
             };
           }
@@ -60108,10 +60535,10 @@ function transl_type(env, policy, styp) {
           }
           const t$3 = instance(undefined, env, t$2);
           const px = proxy(t$3);
-          const match$5 = px.desc;
-          switch (match$5.TAG) {
+          const match$6 = px.desc;
+          switch (match$6.TAG) {
             case /* Tvar */ 0 :
-              if (match$5._0 !== undefined) {
+              if (match$6._0 !== undefined) {
                 
               } else {
                 log_type(px);
@@ -60122,7 +60549,7 @@ function transl_type(env, policy, styp) {
               }
               break;
             case /* Tunivar */ 9 :
-              if (match$5._0 !== undefined) {
+              if (match$6._0 !== undefined) {
                 
               } else {
                 log_type(px);
@@ -60535,15 +60962,15 @@ function transl_type(env, policy, styp) {
         _1: cty$1
       }, ty$p);
     case /* Ptyp_package */ 9 :
-      const match$6 = name._0;
-      const p = match$6[0];
-      const match$7 = create_package_mty(true, styp.ptyp_loc, env, [
+      const match$7 = name._0;
+      const p = match$7[0];
+      const match$8 = create_package_mty(true, styp.ptyp_loc, env, [
         p,
-        match$6[1]
+        match$7[1]
       ]);
-      const l$1 = match$7[0];
+      const l$1 = match$8[0];
       const z = narrow();
-      const mty = Curry._2(transl_modtype.contents, env, match$7[1]);
+      const mty = Curry._2(transl_modtype.contents, env, match$8[1]);
       widen(z);
       const ptys = Stdlib__List.map((function (param) {
         return [
@@ -61809,7 +62236,8 @@ function iter_expression(f, e) {
           expr(pel._2);
           return module_expr(pel._1);
         case /* Pexp_object */ 29 :
-          return Stdlib__List.iter(class_field, pel._0.pcstr_fields);
+          const fs = pel._0.pcstr_fields;
+          return Stdlib__List.iter(class_field, fs);
         case /* Pexp_setinstvar */ 23 :
         case /* Pexp_newtype */ 30 :
           _e = pel._1;
@@ -61833,8 +62261,10 @@ function iter_expression(f, e) {
     };
   };
   const $$case = function (param) {
-    may(expr, param.pc_guard);
-    expr(param.pc_rhs);
+    const pc_guard = param.pc_guard;
+    const pc_rhs = param.pc_rhs;
+    may(expr, pc_guard);
+    expr(pc_rhs);
   };
   const binding = function (x) {
     expr(x.pvb_expr);
@@ -61893,7 +62323,8 @@ function iter_expression(f, e) {
       const match = ce.pcl_desc;
       switch (match.TAG) {
         case /* Pcl_structure */ 1 :
-          return Stdlib__List.iter(class_field, match._0.pcstr_fields);
+          const fs = match._0.pcstr_fields;
+          return Stdlib__List.iter(class_field, fs);
         case /* Pcl_fun */ 2 :
           may(expr, match._1);
           _ce = match._3;
@@ -62094,9 +62525,9 @@ function extract_concrete_record(env, ty) {
 
 function extract_concrete_variant(env, ty) {
   const match = extract_concrete_typedecl(env, ty);
-  const cstrs = match[2].type_kind;
   const p = match[1];
   const p0 = match[0];
+  const cstrs = match[2].type_kind;
   if (/* tag */ typeof cstrs !== "object" && typeof cstrs !== "function") {
     if (cstrs !== /* Type_abstract */ 0) {
       return [
@@ -62146,7 +62577,8 @@ function extract_label_names(sexp, env, ty) {
 }
 
 function partial_arg$33(param) {
-  switch (param[0].txt) {
+  const match = param[0].txt;
+  switch (match) {
     case "explicit_arity" :
     case "ocaml.explicit_arity" :
       return true;
@@ -62417,7 +62849,8 @@ function iter_pattern(f, p) {
 function has_variants(p) {
   try {
     iter_pattern((function (param) {
-      if (param.pat_desc.TAG !== /* Tpat_variant */ 5) {
+      const match = param.pat_desc;
+      if (match.TAG !== /* Tpat_variant */ 5) {
         return;
       }
       throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
@@ -64401,23 +64834,24 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
       let exit$1 = 0;
       const name$3 = sp$1.ppat_desc;
       if (name$3.TAG === /* Ppat_var */ 0) {
+        const name$4 = name$3._0;
+        const lloc = sp$1.ppat_loc;
         const sty = name._1;
-        if (sty.ptyp_desc.TAG === /* Ptyp_poly */ 8) {
-          const lloc = sp$1.ppat_loc;
-          const name$4 = name$3._0;
-          const match$5 = transl_simple_type_delayed(env.contents, sty);
-          const cty = match$5[0];
+        const match$5 = sty.ptyp_desc;
+        if (match$5.TAG === /* Ptyp_poly */ 8) {
+          const match$6 = transl_simple_type_delayed(env.contents, sty);
+          const cty = match$6[0];
           const ty$1 = cty.ctyp_type;
           unify_pat_types(lloc, env.contents, ty$1, expected_ty);
           pattern_force.contents = {
-            hd: match$5[1],
+            hd: match$6[1],
             tl: pattern_force.contents
           };
-          const match$6 = ty$1.desc;
-          if (match$6.TAG === /* Tpoly */ 10) {
+          const match$7 = ty$1.desc;
+          if (match$7.TAG === /* Tpoly */ 10) {
             begin_def();
-            const match$7 = instance_poly(true, false, match$6._1, match$6._0);
-            const ty$p = match$7[1];
+            const match$8 = instance_poly(true, false, match$7._1, match$7._0);
+            const ty$p = match$8[1];
             end_def();
             iter_generalize$1({
               contents: /* [] */ 0
@@ -64461,8 +64895,8 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
       }
       if (exit$1 === 1) {
         begin_def();
-        const match$8 = transl_simple_type_delayed(env.contents, name._1);
-        const cty$1 = match$8[0];
+        const match$9 = transl_simple_type_delayed(env.contents, name._1);
+        const cty$1 = match$9[0];
         const ty$2 = cty$1.ctyp_type;
         end_def();
         generalize_structure$1(current_level.contents, ty$2);
@@ -64471,7 +64905,7 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
         unify_pat_types(loc, env.contents, ty$3, expected_ty);
         const p$2 = type_pat$1(undefined, undefined)(sp$1, expected_ty$p);
         pattern_force.contents = {
-          hd: match$8[1],
+          hd: match$9[1],
           tl: pattern_force.contents
         };
         const extra_0 = {
@@ -64484,9 +64918,9 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
           loc,
           extra_2
         ];
-        const match$9 = p$2.pat_desc;
+        const match$10 = p$2.pat_desc;
         let exit$2 = 0;
-        if (match$9.TAG === /* Tpat_var */ 0) {
+        if (match$10.TAG === /* Tpat_var */ 0) {
           return {
             pat_desc: {
               TAG: /* Tpat_alias */ 1,
@@ -64498,8 +64932,8 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
                 pat_env: p$2.pat_env,
                 pat_attributes: /* [] */ 0
               },
-              _1: match$9._0,
-              _2: match$9._1
+              _1: match$10._0,
+              _2: match$10._1
             },
             pat_loc: p$2.pat_loc,
             pat_extra: {
@@ -64530,9 +64964,9 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
       break;
     case /* Ppat_type */ 11 :
       const lid$1 = name._0;
-      const match$10 = build_or_pat(env.contents, loc, lid$1.txt);
-      const p$3 = match$10[1];
-      unify_pat_types(loc, env.contents, match$10[2], expected_ty);
+      const match$11 = build_or_pat(env.contents, loc, lid$1.txt);
+      const p$3 = match$11[1];
+      unify_pat_types(loc, env.contents, match$11[2], expected_ty);
       return {
         pat_desc: p$3.pat_desc,
         pat_loc: p$3.pat_loc,
@@ -64540,7 +64974,7 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
           hd: [
             {
               TAG: /* Tpat_type */ 1,
-              _0: match$10[0],
+              _0: match$11[0],
               _1: lid$1
             },
             loc,
@@ -64953,8 +65387,10 @@ function is_nonexpansive(_exp) {
           return false;
         } else {
           return Stdlib__List.for_all((function (param) {
-            if (is_nonexpansive_opt(param.c_guard)) {
-              return is_nonexpansive(param.c_rhs);
+            const c_guard = param.c_guard;
+            const c_rhs = param.c_rhs;
+            if (is_nonexpansive_opt(c_guard)) {
+              return is_nonexpansive(c_rhs);
             } else {
               return false;
             }
@@ -65003,6 +65439,9 @@ function is_nonexpansive(_exp) {
         continue;
       case /* Texp_object */ 26 :
         const match$1 = el._0;
+        const fields = match$1.cstr_fields;
+        const match$2 = match$1.cstr_type;
+        const vars = match$2.csig_vars;
         const count = {
           contents: 0
         };
@@ -65024,10 +65463,10 @@ function is_nonexpansive(_exp) {
               default:
                 return true;
             }
-          }), match$1.cstr_fields) && Curry._3(Meths.fold, (function (param, param$1, b) {
+          }), fields) && Curry._3(Meths.fold, (function (param, param$1, b) {
             count.contents = count.contents - 1 | 0;
             return b ? param$1[0] === /* Immutable */ 0 : false;
-          }), match$1.cstr_type.csig_vars, true)) {
+          }), vars, true)) {
           return count.contents === 0;
         } else {
           return false;
@@ -65055,10 +65494,12 @@ function is_nonexpansive_mod(_mexp) {
               }), id_mod_list._1);
             case /* Tstr_typext */ 4 :
               return Stdlib__List.for_all((function (param) {
-                return param.ext_kind.TAG !== /* Text_decl */ 0;
+                const match = param.ext_kind;
+                return match.TAG !== /* Text_decl */ 0;
               }), id_mod_list._0.tyext_constructors);
             case /* Tstr_exception */ 5 :
-              return id_mod_list._0.ext_kind.TAG !== /* Text_decl */ 0;
+              const match = id_mod_list._0.ext_kind;
+              return match.TAG !== /* Text_decl */ 0;
             case /* Tstr_module */ 6 :
               return is_nonexpansive_mod(id_mod_list._0.mb_expr);
             case /* Tstr_recmodule */ 7 :
@@ -65163,8 +65604,9 @@ function type_approx(env, _sexp) {
         if (!match) {
           return newvar(undefined, undefined);
         }
+        const e = match.hd.pc_rhs;
         const desc_1 = newvar(undefined, undefined);
-        const desc_2 = type_approx(env, match.hd.pc_rhs);
+        const desc_2 = type_approx(env, e);
         const desc = {
           TAG: /* Tarrow */ 1,
           _0: "",
@@ -65202,7 +65644,8 @@ function type_approx(env, _sexp) {
         if (!match$1) {
           return newvar(undefined, undefined);
         }
-        _sexp = match$1.hd.pc_rhs;
+        const e$1 = match$1.hd.pc_rhs;
+        _sexp = e$1;
         continue;
       case /* Pexp_try */ 7 :
         _sexp = l._0;
@@ -65639,7 +66082,8 @@ function check_absent_variant(env) {
 
 function duplicate_ident_types(loc, caselist, env) {
   const caselist$1 = Stdlib__List.filter((function (param) {
-    return contains_gadt(env, param.pc_lhs);
+    const pc_lhs = param.pc_lhs;
+    return contains_gadt(env, pc_lhs);
   }), caselist);
   const idents = all_idents_cases(caselist$1);
   return Stdlib__List.fold_left((function (env, s) {
@@ -65896,15 +66340,17 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const match$5 = lid._1;
         if (match$5) {
           const match$6 = match$5.hd;
-          if (match$6.pvb_attributes || match$5.tl) {
+          const spat = match$6.pvb_pat;
+          const sval = match$6.pvb_expr;
+          const match$7 = match$6.pvb_attributes;
+          if (match$7 || match$5.tl) {
             exit = 1;
           } else {
-            const spat = match$6.pvb_pat;
             if (contains_gadt(env, spat)) {
               return type_expect(in_function, env, {
                 pexp_desc: {
                   TAG: /* Pexp_match */ 6,
-                  _0: match$6.pvb_expr,
+                  _0: sval,
                   _1: {
                     hd: Ast_helper_Exp.$$case(spat, undefined, lid._2),
                     tl: /* [] */ 0
@@ -65924,11 +66370,16 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       }
       if (exit === 1) {
         const sbody = lid._2;
-        const match$7 = sexp.pexp_attributes;
+        const match$8 = sexp.pexp_attributes;
         let scp;
         let exit$1 = 0;
-        if (match$7 && match$7.hd[0].txt === "#default" && !match$7.tl) {
-          scp = undefined;
+        if (match$8) {
+          const match$9 = match$8.hd[0].txt;
+          if (match$9 === "#default" && !match$8.tl) {
+            scp = undefined;
+          } else {
+            exit$1 = 2;
+          }
         } else {
           exit$1 = 2;
         }
@@ -65941,13 +66392,13 @@ function type_expect_(in_function, env, sexp, ty_expected) {
               _0: loc
             });
         }
-        const match$8 = type_let(undefined, undefined, env, rec_flag, lid._1, scp, true);
-        const body = type_expect(undefined, match$8[1], wrap_unpacks(sbody, match$8[2]), ty_expected);
+        const match$10 = type_let(undefined, undefined, env, rec_flag, lid._1, scp, true);
+        const body = type_expect(undefined, match$10[1], wrap_unpacks(sbody, match$10[2]), ty_expected);
         return re({
           exp_desc: {
             TAG: /* Texp_let */ 2,
             _0: rec_flag,
-            _1: match$8[0],
+            _1: match$10[0],
             _2: body
           },
           exp_loc: loc,
@@ -66106,18 +66557,18 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         };
       }), ty);
       begin_def();
-      const match$9 = type_application(env, funct, sargs);
+      const match$11 = type_application(env, funct, sargs);
       end_def();
       unify_var(env, newvar(undefined, undefined), funct.exp_type);
       return rue({
         exp_desc: {
           TAG: /* Texp_apply */ 4,
           _0: funct,
-          _1: match$9[0]
+          _1: match$11[0]
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
-        exp_type: match$9[1],
+        exp_type: match$11[1],
         exp_env: env,
         exp_attributes: sexp.pexp_attributes
       });
@@ -66144,7 +66595,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             ];
           }
           const c = param.hd;
-          const p = c.pc_lhs.ppat_desc;
+          const match = c.pc_lhs;
+          const p = match.ppat_desc;
           if (p.TAG === /* Ppat_exception */ 14) {
             _param = param.tl;
             _ec = {
@@ -66165,9 +66617,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           continue;
         };
       };
-      const match$10 = split_cases(/* [] */ 0, /* [] */ 0, lid._1);
-      const exn_caselist = match$10[1];
-      const val_caselist = match$10[0];
+      const match$12 = split_cases(/* [] */ 0, /* [] */ 0, lid._1);
+      const exn_caselist = match$12[1];
+      const val_caselist = match$12[0];
       if (Caml_obj.caml_equal(val_caselist, /* [] */ 0) && Caml_obj.caml_notequal(exn_caselist, /* [] */ 0)) {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
             MEL_EXN_ID: $$Error$7,
@@ -66176,15 +66628,15 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             _3: /* No_value_clauses */ 7
           });
       }
-      const match$11 = type_cases(undefined, env, arg.exp_type, ty_expected, true, loc, val_caselist);
-      const match$12 = type_cases(undefined, env, type_exn, ty_expected, false, loc, exn_caselist);
+      const match$13 = type_cases(undefined, env, arg.exp_type, ty_expected, true, loc, val_caselist);
+      const match$14 = type_cases(undefined, env, type_exn, ty_expected, false, loc, exn_caselist);
       return re({
         exp_desc: {
           TAG: /* Texp_match */ 5,
           _0: arg,
-          _1: match$11[0],
-          _2: match$12[0],
-          _3: match$11[1]
+          _1: match$13[0],
+          _2: match$14[0],
+          _3: match$13[1]
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
@@ -66194,12 +66646,12 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       });
     case /* Pexp_try */ 7 :
       const body$1 = type_expect(undefined, env, lid._0, ty_expected);
-      const match$13 = type_cases(undefined, env, type_exn, ty_expected, false, loc, lid._1);
+      const match$15 = type_cases(undefined, env, type_exn, ty_expected, false, loc, lid._1);
       return re({
         exp_desc: {
           TAG: /* Texp_try */ 6,
           _0: body$1,
-          _1: match$13[0]
+          _1: match$15[0]
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
@@ -66249,10 +66701,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       let attrs = sexp.pexp_attributes;
       let opath;
       try {
-        const match$14 = extract_concrete_variant(env, ty_expected);
+        const match$16 = extract_concrete_variant(env, ty_expected);
         opath = [
-          match$14[0],
-          match$14[1],
+          match$16[0],
+          match$16[1],
           ty_expected.level === 100000000 || !principal.contents
         ];
       }
@@ -66298,9 +66750,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         begin_def();
         begin_def();
       }
-      const match$15 = instance_constructor(undefined, constr);
-      const ty_res = match$15[1];
-      const ty_args = match$15[0];
+      const match$17 = instance_constructor(undefined, constr);
+      const ty_res = match$17[1];
+      const ty_args = match$17[0];
       const texp = re({
         exp_desc: {
           TAG: /* Texp_construct */ 8,
@@ -66329,15 +66781,15 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         Stdlib__List.iter(generalize_structure$2, ty_args);
         generalize_structure$1(current_level.contents, ty_res);
       }
-      const match$16 = instance_list(env, {
+      const match$18 = instance_list(env, {
         hd: ty_res,
         tl: ty_args
       });
-      let match$17;
-      if (match$16) {
-        match$17 = [
-          match$16.tl,
-          match$16.hd
+      let match$19;
+      if (match$18) {
+        match$19 = [
+          match$18.tl,
+          match$18.hd
         ];
       } else {
         throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -66349,7 +66801,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             ]
           });
       }
-      const ty_res$1 = match$17[1];
+      const ty_res$1 = match$19[1];
       const texp_exp_desc = texp.exp_desc;
       const texp_exp_loc = texp.exp_loc;
       const texp_exp_extra = texp.exp_extra;
@@ -66368,7 +66820,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       }
       const args = Stdlib__List.map2((function (e, param) {
         return type_argument(env, e, param[0], param[1]);
-      }), sargs$1, Stdlib__List.combine(ty_args, match$17[0]));
+      }), sargs$1, Stdlib__List.combine(ty_args, match$19[0]));
       if (constr.cstr_private === /* Private */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
             MEL_EXN_ID: $$Error$7,
@@ -66398,31 +66850,31 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const l$1 = lid._0;
       const ty_expected0 = instance(undefined, env, ty_expected);
       try {
-        const match$18 = expand_head(env, ty_expected);
-        const match$19 = expand_head(env, ty_expected0);
+        const match$20 = expand_head(env, ty_expected);
+        const match$21 = expand_head(env, ty_expected0);
         if (sarg$1 !== undefined) {
-          const row = match$18.desc;
+          const row = match$20.desc;
           if (row.TAG === /* Tvariant */ 8) {
-            const row0 = match$19.desc;
+            const row0 = match$21.desc;
             if (row0.TAG === /* Tvariant */ 8) {
               const row$1 = row_repr_aux(/* [] */ 0, row._0);
-              const match$20 = row_field_repr_aux(/* [] */ 0, Stdlib__List.assoc(l$1, row$1.row_fields));
-              const match$21 = row_field_repr_aux(/* [] */ 0, Stdlib__List.assoc(l$1, row0._0.row_fields));
-              if (/* tag */ typeof match$20 !== "object" && typeof match$20 !== "function") {
+              const match$22 = row_field_repr_aux(/* [] */ 0, Stdlib__List.assoc(l$1, row$1.row_fields));
+              const match$23 = row_field_repr_aux(/* [] */ 0, Stdlib__List.assoc(l$1, row0._0.row_fields));
+              if (/* tag */ typeof match$22 !== "object" && typeof match$22 !== "function") {
                 throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
                     MEL_EXN_ID: Stdlib.Not_found
                   });
               }
-              if (match$20.TAG === /* Rpresent */ 0) {
-                const ty$1 = match$20._0;
+              if (match$22.TAG === /* Rpresent */ 0) {
+                const ty$1 = match$22._0;
                 if (ty$1 !== undefined) {
-                  if (/* tag */ typeof match$21 !== "object" && typeof match$21 !== "function") {
+                  if (/* tag */ typeof match$23 !== "object" && typeof match$23 !== "function") {
                     throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
                         MEL_EXN_ID: Stdlib.Not_found
                       });
                   }
-                  if (match$21.TAG === /* Rpresent */ 0) {
-                    const ty0 = match$21._0;
+                  if (match$23.TAG === /* Rpresent */ 0) {
+                    const ty0 = match$23._0;
                     if (ty0 !== undefined) {
                       const arg$1 = type_argument(env, sarg$1, ty$1, ty0);
                       return re({
@@ -66553,9 +67005,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         }
       };
       const op = get_path(ty_expected);
-      let match$22;
+      let match$24;
       if (op !== undefined) {
-        match$22 = [
+        match$24 = [
           ty_expected,
           op
         ];
@@ -66568,24 +67020,24 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           const ty$2 = newconstr(p$p, instance_list(env, decl.type_params));
           end_def();
           generalize_structure$1(current_level.contents, ty$2);
-          match$22 = [
+          match$24 = [
             ty$2,
             op$1
           ];
         } else {
-          match$22 = [
+          match$24 = [
             newvar(undefined, undefined),
             undefined
           ];
         }
       } else {
-        match$22 = [
+        match$24 = [
           newvar(undefined, undefined),
           undefined
         ];
       }
-      const opath$1 = match$22[1];
-      const ty_record = match$22[0];
+      const opath$1 = match$24[1];
+      const ty_record = match$24[0];
       const closed = opt_sexp === undefined;
       const partial_arg = function (param) {
         return type_label_exp(true, env, loc, ty_record, param);
@@ -66725,11 +67177,11 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       });
     case /* Pexp_field */ 12 :
       const lid$3 = lid._1;
-      const match$23 = type_label_access(env, loc, lid._0, lid$3);
-      const label = match$23[1];
-      const record$3 = match$23[0];
-      const match$24 = instance_label(false, label);
-      unify_exp(env, record$3, match$24[2]);
+      const match$25 = type_label_access(env, loc, lid._0, lid$3);
+      const label = match$25[1];
+      const record$3 = match$25[0];
+      const match$26 = instance_label(false, label);
+      unify_exp(env, record$3, match$26[2]);
       return rue({
         exp_desc: {
           TAG: /* Texp_field */ 11,
@@ -66739,21 +67191,21 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
-        exp_type: match$24[1],
+        exp_type: match$26[1],
         exp_env: env,
         exp_attributes: sexp.pexp_attributes
       });
     case /* Pexp_setfield */ 13 :
       const lid$4 = lid._1;
-      const match$25 = type_label_access(env, loc, lid._0, lid$4);
-      const record$4 = match$25[0];
-      const ty_record$1 = match$25[2] === undefined ? newvar(undefined, undefined) : record$4.exp_type;
-      const match$26 = type_label_exp(false, env, loc, ty_record$1, [
+      const match$27 = type_label_access(env, loc, lid._0, lid$4);
+      const record$4 = match$27[0];
+      const ty_record$1 = match$27[2] === undefined ? newvar(undefined, undefined) : record$4.exp_type;
+      const match$28 = type_label_exp(false, env, loc, ty_record$1, [
         lid$4,
-        match$25[1],
+        match$27[1],
         lid._2
       ]);
-      const label$1 = match$26[1];
+      const label$1 = match$28[1];
       unify_exp(env, record$4, ty_record$1);
       if (label$1.lbl_mut === /* Immutable */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
@@ -66770,9 +67222,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         exp_desc: {
           TAG: /* Texp_setfield */ 12,
           _0: record$4,
-          _1: match$26[0],
+          _1: match$28[0],
           _2: label$1,
-          _3: match$26[2]
+          _3: match$28[2]
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
@@ -66871,14 +67323,15 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const param = lid._0;
       const low = type_expect(undefined, env, lid._1, type_int);
       const high = type_expect(undefined, env, lid._2, type_int);
-      const match$27 = param.ppat_desc;
-      let match$28;
-      if (/* tag */ typeof match$27 !== "object" && typeof match$27 !== "function") {
-        match$28 = [
+      const match$29 = param.ppat_desc;
+      let match$30;
+      if (/* tag */ typeof match$29 !== "object" && typeof match$29 !== "function") {
+        match$30 = [
           create("_for"),
           env
         ];
-      } else if (match$27.TAG === /* Ppat_var */ 0) {
+      } else if (match$29.TAG === /* Ppat_var */ 0) {
+        const txt$1 = match$29._0.txt;
         const apply_arg = (function (s) {
           return {
             TAG: /* Unused_for_index */ 19,
@@ -66892,7 +67345,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           val_loc: loc,
           val_attributes: /* [] */ 0
         };
-        match$28 = enter_value(apply_arg)(match$27._0.txt, apply_arg$1, env);
+        match$30 = enter_value(apply_arg)(txt$1, apply_arg$1, env);
       } else {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
             MEL_EXN_ID: $$Error$7,
@@ -66901,11 +67354,11 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             _3: /* Invalid_for_loop_index */ 6
           });
       }
-      const body$3 = type_statement(match$28[1], lid._4);
+      const body$3 = type_statement(match$30[1], lid._4);
       return rue({
         exp_desc: {
           TAG: /* Texp_for */ 17,
-          _0: match$28[0],
+          _0: match$30[0],
           _1: param,
           _2: low,
           _3: high,
@@ -66948,19 +67401,19 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const sty$p = lid._2;
       const sty = lid._1;
       const sarg$2 = lid._0;
-      let match$29;
+      let match$31;
       if (sty !== undefined) {
         begin_def();
-        const match$30 = transl_simple_type_delayed(env, sty);
-        const cty$1 = match$30[0];
-        const match$31 = transl_simple_type_delayed(env, sty$p);
-        const cty$p = match$31[0];
+        const match$32 = transl_simple_type_delayed(env, sty);
+        const cty$1 = match$32[0];
+        const match$33 = transl_simple_type_delayed(env, sty$p);
+        const cty$p = match$33[0];
         const ty$5 = cty$1.ctyp_type;
         const ty$p$1 = cty$p.ctyp_type;
         try {
           const force$p$p = subtype(env, ty$5, ty$p$1);
-          Curry._1(match$30[1], undefined);
-          Curry._1(match$31[1], undefined);
+          Curry._1(match$32[1], undefined);
+          Curry._1(match$33[1], undefined);
           force$p$p();
         }
         catch (raw_exn$2){
@@ -66982,16 +67435,16 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         end_def();
         generalize_structure$1(current_level.contents, ty$5);
         generalize_structure$1(current_level.contents, ty$p$1);
-        match$29 = [
+        match$31 = [
           type_argument(env, sarg$2, ty$5, instance(undefined, env, ty$5)),
           instance(undefined, env, ty$p$1),
           cty$1,
           cty$p
         ];
       } else {
-        const match$32 = transl_simple_type_delayed(env, sty$p);
-        const force = match$32[1];
-        const cty$p$1 = match$32[0];
+        const match$34 = transl_simple_type_delayed(env, sty$p);
+        const force = match$34[1];
+        const cty$p$1 = match$34[0];
         const ty$p$2 = cty$p$1.ctyp_type;
         begin_def();
         const arg$4 = type_exp(env, sarg$2);
@@ -66999,19 +67452,24 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const tv = newvar(undefined, undefined);
         const gen = generalizable(tv.level, arg$4.exp_type);
         unify_var(env, tv, arg$4.exp_type);
-        const match$33 = arg$4.exp_desc;
-        const match$34 = self_coercion.contents;
-        const match$35 = repr(ty$p$2).desc;
+        const match$35 = arg$4.exp_desc;
+        const match$36 = self_coercion.contents;
+        const match$37 = repr(ty$p$2).desc;
         let exit$2 = 0;
-        if (match$33.TAG === /* Texp_ident */ 0 && match$33._2.val_kind.TAG === /* Val_self */ 2 && match$34 && match$35.TAG === /* Tconstr */ 3) {
-          const match$36 = match$34.hd;
-          const r = match$36[1];
-          if (same(match$36[0], match$35._0)) {
-            r.contents = {
-              hd: loc,
-              tl: r.contents
-            };
-            Curry._1(force, undefined);
+        if (match$35.TAG === /* Texp_ident */ 0) {
+          const match$38 = match$35._2.val_kind;
+          if (match$38.TAG === /* Val_self */ 2 && match$36 && match$37.TAG === /* Tconstr */ 3) {
+            const match$39 = match$36.hd;
+            const r = match$39[1];
+            if (same(match$39[0], match$37._0)) {
+              r.contents = {
+                hd: loc,
+                tl: r.contents
+              };
+              Curry._1(force, undefined);
+            } else {
+              exit$2 = 1;
+            }
           } else {
             exit$2 = 1;
           }
@@ -67023,11 +67481,11 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             let tmp$2 = false;
             if (!gen) {
               const snap = snapshot();
-              const match$37 = enlarge_type(env, ty$p$2);
+              const match$40 = enlarge_type(env, ty$p$2);
               let tmp$3;
               try {
                 Curry._1(force, undefined);
-                unify$2(env, arg$4.exp_type, match$37[0]);
+                unify$2(env, arg$4.exp_type, match$40[0]);
                 tmp$3 = true;
               }
               catch (raw_exn$3){
@@ -67073,10 +67531,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             }
             
           } else {
-            const match$38 = enlarge_type(env, ty$p$2);
+            const match$41 = enlarge_type(env, ty$p$2);
             Curry._1(force, undefined);
             try {
-              unify$2(env, arg$4.exp_type, match$38[0]);
+              unify$2(env, arg$4.exp_type, match$41[0]);
             }
             catch (raw_trace){
               const trace = Caml_js_exceptions.internalToOCamlException(raw_trace);
@@ -67090,7 +67548,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
                       _0: ty$p$2,
                       _1: full_expand(env, ty$p$2),
                       _2: trace._1,
-                      _3: match$38[1]
+                      _3: match$41[1]
                     }
                   });
               }
@@ -67098,14 +67556,14 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             }
           }
         }
-        match$29 = [
+        match$31 = [
           arg$4,
           ty$p$2,
           undefined,
           cty$p$1
         ];
       }
-      const arg$5 = match$29[0];
+      const arg$5 = match$31[0];
       return rue({
         exp_desc: arg$5.exp_desc,
         exp_loc: arg$5.exp_loc,
@@ -67113,15 +67571,15 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           hd: [
             {
               TAG: /* Texp_coerce */ 1,
-              _0: match$29[2],
-              _1: match$29[3]
+              _0: match$31[2],
+              _1: match$31[3]
             },
             loc,
             sexp.pexp_attributes
           ],
           tl: arg$5.exp_extra
         },
-        exp_type: match$29[1],
+        exp_type: match$31[1],
         exp_env: env,
         exp_attributes: arg$5.exp_attributes
       });
@@ -67133,36 +67591,36 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       }
       const obj = type_exp(env, e);
       try {
-        const match$39 = obj.exp_desc;
-        let match$40;
+        const match$42 = obj.exp_desc;
+        let match$43;
         let exit$3 = 0;
-        if (match$39.TAG === /* Texp_ident */ 0) {
-          const match$41 = match$39._2.val_kind;
-          const lid$5 = match$39._1;
-          switch (match$41.TAG) {
+        if (match$42.TAG === /* Texp_ident */ 0) {
+          const lid$5 = match$42._1;
+          const match$44 = match$42._2.val_kind;
+          switch (match$44.TAG) {
             case /* Val_self */ 2 :
-              const match$42 = filter_self_method(env, met, /* Private */ 0, match$41._0, match$41._3);
-              const typ = match$42[1];
+              const match$45 = filter_self_method(env, met, /* Private */ 0, match$44._0, match$44._3);
+              const typ = match$45[1];
               if (is_Tvar(repr(typ))) {
                 prerr_warning(loc, {
                   TAG: /* Undeclared_virtual_method */ 7,
                   _0: met
                 });
               }
-              match$40 = [
+              match$43 = [
                 {
                   TAG: /* Tmeth_val */ 1,
-                  _0: match$42[0]
+                  _0: match$45[0]
                 },
                 undefined,
                 typ
               ];
               break;
             case /* Val_anc */ 3 :
-              const cl_num = match$41._1;
+              const cl_num = match$44._1;
               let method_id;
               try {
-                method_id = Stdlib__List.assoc(met, match$41._0);
+                method_id = Stdlib__List.assoc(met, match$44._0);
               }
               catch (raw_exn$5){
                 const exn$5 = Caml_js_exceptions.internalToOCamlException(raw_exn$5);
@@ -67179,23 +67637,23 @@ function type_expect_(in_function, env, sexp, ty_expected) {
                 }
                 throw raw_exn$5;
               }
-              const match$43 = lookup_value$1({
+              const match$46 = lookup_value$1({
                 TAG: /* Lident */ 0,
                 _0: "selfpat-" + cl_num
               }, env);
-              const match$44 = lookup_value$1({
+              const match$47 = lookup_value$1({
                 TAG: /* Lident */ 0,
                 _0: "self-" + cl_num
               }, env);
-              const desc$3 = match$43[1];
-              const match$45 = desc$3.val_kind;
-              if (match$45.TAG === /* Val_self */ 2) {
-                const match$46 = filter_self_method(env, met, /* Private */ 0, match$45._0, match$45._3);
-                const typ$1 = match$46[1];
+              const desc$3 = match$46[1];
+              const match$48 = desc$3.val_kind;
+              if (match$48.TAG === /* Val_self */ 2) {
+                const match$49 = filter_self_method(env, met, /* Private */ 0, match$48._0, match$48._3);
+                const typ$1 = match$49[1];
                 const method_type = newvar(undefined, undefined);
-                const match$47 = filter_arrow(env, method_type, "");
-                unify$2(env, match$47[0], desc$3.val_type);
-                unify$2(env, match$47[1], instance(undefined, env, typ$1));
+                const match$50 = filter_arrow(env, method_type, "");
+                unify$2(env, match$50[0], desc$3.val_type);
+                unify$2(env, match$50[1], instance(undefined, env, typ$1));
                 const exp_0 = {
                   exp_desc: {
                     TAG: /* Texp_ident */ 0,
@@ -67223,7 +67681,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
                     {
                       exp_desc: {
                         TAG: /* Texp_ident */ 0,
-                        _0: match$44[0],
+                        _0: match$47[0],
                         _1: lid$5,
                         _2: desc$3
                       },
@@ -67242,7 +67700,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
                   _0: exp_0,
                   _1: exp_1
                 };
-                match$40 = [
+                match$43 = [
                   {
                     TAG: /* Tmeth_name */ 0,
                     _0: met
@@ -67275,7 +67733,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           exit$3 = 1;
         }
         if (exit$3 === 1) {
-          match$40 = [
+          match$43 = [
             {
               TAG: /* Tmeth_name */ 0,
               _0: met
@@ -67284,15 +67742,15 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             filter_method(env, met, /* Public */ 1, obj.exp_type)
           ];
         }
-        const typ$2 = match$40[2];
+        const typ$2 = match$43[2];
         if (principal.contents) {
           end_def();
           generalize_structure$1(current_level.contents, typ$2);
         }
         const ty$6 = repr(typ$2);
-        const match$48 = ty$6.desc;
+        const match$51 = ty$6.desc;
         let typ$3;
-        switch (match$48.TAG) {
+        switch (match$51.TAG) {
           case /* Tvar */ 0 :
             const ty$p$3 = newvar(undefined, undefined);
             unify$2(env, instance_def(ty$6), newty2(current_level.contents, {
@@ -67303,8 +67761,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             typ$3 = ty$p$3;
             break;
           case /* Tpoly */ 10 :
-            const ty$7 = match$48._0;
-            if (match$48._1) {
+            const ty$7 = match$51._0;
+            if (match$51._1) {
               const l$2 = ty$6.level;
               if (principal.contents && l$2 !== 100000000) {
                 prerr_warning(loc, {
@@ -67312,7 +67770,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
                   _0: "this use of a polymorphic method"
                 });
               }
-              typ$3 = instance_poly(undefined, false, match$48._1, ty$7)[1];
+              typ$3 = instance_poly(undefined, false, match$51._1, ty$7)[1];
             } else {
               typ$3 = instance(undefined, env, ty$7);
             }
@@ -67331,8 +67789,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           exp_desc: {
             TAG: /* Texp_send */ 18,
             _0: obj,
-            _1: match$40[0],
-            _2: match$40[1]
+            _1: match$43[0],
+            _2: match$43[1]
           },
           exp_loc: loc,
           exp_extra: /* [] */ 0,
@@ -67360,14 +67818,14 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       break;
     case /* Pexp_new */ 22 :
       const cl = lid._0;
-      const match$49 = find_class$1(env, loc, cl.txt);
-      const cl_decl = match$49[1];
+      const match$52 = find_class$1(env, loc, cl.txt);
+      const cl_decl = match$52[1];
       const ty$8 = cl_decl.cty_new;
       if (ty$8 !== undefined) {
         return rue({
           exp_desc: {
             TAG: /* Texp_new */ 19,
-            _0: match$49[0],
+            _0: match$52[0],
             _1: cl,
             _2: cl_decl
           },
@@ -67390,15 +67848,15 @@ function type_expect_(in_function, env, sexp, ty_expected) {
     case /* Pexp_setinstvar */ 23 :
       const lab = lid._0;
       try {
-        const match$50 = lookup_value$1({
+        const match$53 = lookup_value$1({
           TAG: /* Lident */ 0,
           _0: lab.txt
         }, env);
-        const desc$4 = match$50[1];
-        const match$51 = desc$4.val_kind;
+        const desc$4 = match$53[1];
+        const match$54 = desc$4.val_kind;
         let exit$4 = 0;
-        if (match$51.TAG === /* Val_ivar */ 1) {
-          if (match$51._0 === /* Immutable */ 0) {
+        if (match$54.TAG === /* Val_ivar */ 1) {
+          if (match$54._0 === /* Immutable */ 0) {
             throw new Caml_js_exceptions.MelangeError($$Error$7, {
                 MEL_EXN_ID: $$Error$7,
                 _1: loc,
@@ -67411,15 +67869,15 @@ function type_expect_(in_function, env, sexp, ty_expected) {
               });
           }
           const newval = type_expect(undefined, env, lid._1, instance(undefined, env, desc$4.val_type));
-          const match$52 = lookup_value$1({
+          const match$55 = lookup_value$1({
             TAG: /* Lident */ 0,
-            _0: "self-" + match$51._1
+            _0: "self-" + match$54._1
           }, env);
           return rue({
             exp_desc: {
               TAG: /* Texp_setinstvar */ 21,
-              _0: match$52[0],
-              _1: match$50[0],
+              _0: match$55[0],
+              _1: match$53[0],
               _2: lab,
               _3: newval
             },
@@ -67483,9 +67941,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           tl: l
         };
       }), lst, /* [] */ 0);
-      let match$53;
+      let match$56;
       try {
-        match$53 = [
+        match$56 = [
           lookup_value$1({
             TAG: /* Lident */ 0,
             _0: "selfpat-*"
@@ -67508,10 +67966,11 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         }
         throw raw_exn$8;
       }
-      const match$54 = match$53[0][1];
-      const match$55 = match$54.val_kind;
-      if (match$55.TAG === /* Val_self */ 2) {
-        const vars = match$55._1;
+      const match$57 = match$56[0][1];
+      const self_ty = match$57.val_type;
+      const match$58 = match$57.val_kind;
+      if (match$58.TAG === /* Val_self */ 2) {
+        const vars = match$58._1;
         const type_override = function (param) {
           const lab = param[0];
           try {
@@ -67545,12 +68004,12 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         return rue({
           exp_desc: {
             TAG: /* Texp_override */ 22,
-            _0: match$53[1][0],
+            _0: match$56[1][0],
             _1: modifs
           },
           exp_loc: loc,
           exp_extra: /* [] */ 0,
-          exp_type: match$54.val_type,
+          exp_type: self_ty,
           exp_env: env,
           exp_attributes: sexp.pexp_attributes
         });
@@ -67570,8 +68029,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       set_current_time(ty$9.level);
       const context = narrow();
       const modl = Curry._2(type_module.contents, env, lid._1);
-      const match$56 = enter_module(undefined, name$2.txt, modl.mod_type, env);
-      const new_env = match$56[1];
+      const match$59 = enter_module(undefined, name$2.txt, modl.mod_type, env);
+      const new_env = match$59[1];
       init_def(currentstamp.contents);
       widen(context);
       const body$4 = type_expect(undefined, new_env, lid._2, ty_expected);
@@ -67598,7 +68057,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       return re({
         exp_desc: {
           TAG: /* Texp_letmodule */ 23,
-          _0: match$56[0],
+          _0: match$59[0],
           _1: name$2,
           _2: modl,
           _3: body$4
@@ -67611,9 +68070,14 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       });
     case /* Pexp_assert */ 26 :
       const cond$2 = type_expect(undefined, env, lid._0, type_bool);
-      const match$57 = cond$2.exp_desc;
+      const match$60 = cond$2.exp_desc;
       let exp_type;
-      exp_type = match$57.TAG === /* Texp_construct */ 8 && match$57._1.cstr_name === "false" ? instance(undefined, env, ty_expected) : instance_def(type_unit);
+      if (match$60.TAG === /* Texp_construct */ 8) {
+        const match$61 = match$60._1.cstr_name;
+        exp_type = match$61 === "false" ? instance(undefined, env, ty_expected) : instance_def(type_unit);
+      } else {
+        exp_type = instance_def(type_unit);
+      }
       return rue({
         exp_desc: {
           TAG: /* Texp_assert */ 24,
@@ -67650,21 +68114,21 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       if (principal.contents) {
         begin_def();
       }
-      let match$58;
+      let match$62;
       if (sty$1 !== undefined) {
         const sty$2 = force_poly(sty$1);
         const cty$2 = transl_simple_type(env, false, sty$2);
-        match$58 = [
+        match$62 = [
           repr(cty$2.ctyp_type),
           cty$2
         ];
       } else {
-        match$58 = [
+        match$62 = [
           repr(ty_expected),
           undefined
         ];
       }
-      const ty$11 = match$58[0];
+      const ty$11 = match$62[0];
       if (principal.contents) {
         end_def();
         generalize_structure$1(current_level.contents, ty$11);
@@ -67672,9 +68136,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       if (sty$1 !== undefined) {
         unify_exp_types(loc, env, instance(undefined, env, ty$11), instance(undefined, env, ty_expected));
       }
-      const match$59 = expand_head(env, ty$11).desc;
+      const match$63 = expand_head(env, ty$11).desc;
       let exp$2;
-      switch (match$59.TAG) {
+      switch (match$63.TAG) {
         case /* Tvar */ 0 :
           const exp$3 = type_exp(env, sbody$1);
           const exp_exp_desc = exp$3.exp_desc;
@@ -67699,21 +68163,21 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           exp$2 = exp$4;
           break;
         case /* Tpoly */ 10 :
-          const ty$p$4 = match$59._0;
-          if (match$59._1) {
+          const ty$p$4 = match$63._0;
+          if (match$63._1) {
             begin_def();
             if (principal.contents) {
               begin_def();
             }
-            const match$60 = instance_poly(undefined, true, match$59._1, ty$p$4);
-            const ty$p$p = match$60[1];
+            const match$64 = instance_poly(undefined, true, match$63._1, ty$p$4);
+            const ty$p$p = match$64[1];
             if (principal.contents) {
               end_def();
               generalize_structure$1(current_level.contents, ty$p$p);
             }
             const exp$5 = type_expect(undefined, env, sbody$1, ty$p$p);
             end_def();
-            check_univars(env, false, "method", exp$5, ty_expected, match$60[0]);
+            check_univars(env, false, "method", exp$5, ty_expected, match$64[0]);
             exp$2 = {
               exp_desc: exp$5.exp_desc,
               exp_loc: exp$5.exp_loc,
@@ -67751,7 +68215,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           hd: [
             {
               TAG: /* Texp_poly */ 3,
-              _0: match$58[1]
+              _0: match$62[1]
             },
             loc,
             sexp.pexp_attributes
@@ -67763,16 +68227,16 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         exp_attributes: exp$2.exp_attributes
       });
     case /* Pexp_object */ 29 :
-      const match$61 = Curry._3(type_object.contents, env, loc, lid._0);
+      const match$65 = Curry._3(type_object.contents, env, loc, lid._0);
       return rue({
         exp_desc: {
           TAG: /* Texp_object */ 26,
-          _0: match$61[0],
-          _1: match$61[2]
+          _0: match$65[0],
+          _1: match$65[2]
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
-        exp_type: match$61[1].csig_self,
+        exp_type: match$65[1].csig_self,
         exp_env: env,
         exp_attributes: sexp.pexp_attributes
       });
@@ -67797,10 +68261,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         type_attributes: /* [] */ 0
       };
       set_current_time(ty$12.level);
-      const match$62 = enter_type(name$3, decl$1, env);
-      const id = match$62[0];
+      const match$66 = enter_type(name$3, decl$1, env);
+      const id = match$66[0];
       init_def(currentstamp.contents);
-      const body$5 = type_exp(match$62[1], lid._1);
+      const body$5 = type_exp(match$66[1], lid._1);
       const seen = Stdlib__Hashtbl.create(undefined, 8);
       const replace = function (t) {
         if (Stdlib__Hashtbl.mem(seen, t.id)) {
@@ -67846,10 +68310,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         exp_attributes: body$5.exp_attributes
       });
     case /* Pexp_pack */ 31 :
-      const match$63 = expand_head(env, instance(undefined, env, ty_expected));
-      const match$64 = match$63.desc;
-      let match$65;
-      switch (match$64.TAG) {
+      const match$67 = expand_head(env, instance(undefined, env, ty_expected));
+      const match$68 = match$67.desc;
+      let match$69;
+      switch (match$68.TAG) {
         case /* Tvar */ 0 :
           throw new Caml_js_exceptions.MelangeError($$Error$7, {
               MEL_EXN_ID: $$Error$7,
@@ -67864,10 +68328,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
               _0: "this module packing"
             });
           }
-          match$65 = [
-            match$64._0,
-            match$64._1,
-            match$64._2
+          match$69 = [
+            match$68._0,
+            match$68._1,
+            match$68._2
           ];
           break;
         default:
@@ -67881,13 +68345,13 @@ function type_expect_(in_function, env, sexp, ty_expected) {
               }
             });
       }
-      const nl = match$65[1];
-      const p = match$65[0];
-      const match$66 = Curry._5(type_package.contents, env, lid._0, p, nl, match$65[2]);
+      const nl = match$69[1];
+      const p = match$69[0];
+      const match$70 = Curry._5(type_package.contents, env, lid._0, p, nl, match$69[2]);
       return rue({
         exp_desc: {
           TAG: /* Texp_pack */ 27,
-          _0: match$66[0]
+          _0: match$70[0]
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
@@ -67895,7 +68359,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           TAG: /* Tpackage */ 11,
           _0: p,
           _1: nl,
-          _2: match$66[1]
+          _2: match$70[1]
         }),
         exp_env: env,
         exp_attributes: sexp.pexp_attributes
@@ -67903,8 +68367,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
     case /* Pexp_open */ 32 :
       const lid$6 = lid._1;
       const ovf = lid._0;
-      const match$67 = Curry._4(type_open.contents, ovf, env, sexp.pexp_loc, lid$6);
-      const newenv = match$67[1];
+      const match$71 = Curry._4(type_open.contents, ovf, env, sexp.pexp_loc, lid$6);
+      const newenv = match$71[1];
       const exp$7 = type_expect(undefined, newenv, lid._2, ty_expected);
       return {
         exp_desc: exp$7.exp_desc,
@@ -67914,7 +68378,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             {
               TAG: /* Texp_open */ 2,
               _0: ovf,
-              _1: match$67[0],
+              _1: match$71[0],
               _2: lid$6,
               _3: newenv
             },
@@ -67954,14 +68418,15 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
   }
   let is_fake_let;
   if (spat_sexp_list) {
-    const match = spat_sexp_list.hd.pvb_expr.pexp_desc;
-    if (match.TAG === /* Pexp_match */ 6) {
-      const match$1 = match._0.pexp_desc;
-      if (match$1.TAG === /* Pexp_ident */ 0) {
-        const match$2 = match$1._0.txt;
-        switch (match$2.TAG) {
+    const match = spat_sexp_list.hd.pvb_expr;
+    const match$1 = match.pexp_desc;
+    if (match$1.TAG === /* Pexp_match */ 6) {
+      const match$2 = match$1._0.pexp_desc;
+      if (match$2.TAG === /* Pexp_ident */ 0) {
+        const match$3 = match$2._0.txt;
+        switch (match$3.TAG) {
           case /* Lident */ 0 :
-            is_fake_let = match$2._0 === "*opt*" && !spat_sexp_list.tl ? true : false;
+            is_fake_let = match$3._0 === "*opt*" && !spat_sexp_list.tl ? true : false;
             break;
           case /* Ldot */ 1 :
           case /* Lapply */ 2 :
@@ -67980,8 +68445,9 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
   const check$1 = is_fake_let ? check_strict : check;
   const spatl = Stdlib__List.map((function (param) {
     const spat = param.pvb_pat;
+    const sexp = param.pvb_expr;
     const match = spat.ppat_desc;
-    const match$1 = param.pvb_expr.pexp_desc;
+    const match$1 = sexp.pexp_desc;
     let sty;
     if (/* tag */ typeof match !== "object" && typeof match !== "function") {
       return spat;
@@ -68012,10 +68478,10 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
   const nvs = Stdlib__List.map((function (param) {
     return newvar(undefined, undefined);
   }), spatl);
-  const match$3 = type_pattern_list(env, spatl, scope, nvs, allow);
-  const unpacks = match$3[3];
-  const new_env = match$3[1];
-  const pat_list = match$3[0];
+  const match$4 = type_pattern_list(env, spatl, scope, nvs, allow);
+  const unpacks = match$4[3];
+  const new_env = match$4[1];
+  const pat_list = match$4[0];
   const is_recursive = rec_flag === /* Recursive */ 1;
   if (is_recursive) {
     Stdlib__List.iter2((function (pat, binding) {
@@ -68057,7 +68523,7 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
     }), pat_list)) : pat_list;
   Stdlib__List.iter((function (f) {
     Curry._1(f, undefined);
-  }), match$3[2]);
+  }), match$4[2]);
   const exp_env = is_recursive ? new_env : env;
   const current_slot = {
     contents: undefined
@@ -68142,8 +68608,8 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
     ];
   }), pat_list$1);
   const exp_list = Stdlib__List.map2((function (param, param$1) {
-    const pat = param$1[0];
     const sexp = param.pvb_expr;
+    const pat = param$1[0];
     const sexp$1 = rec_flag === /* Recursive */ 1 ? wrap_unpacks(sexp, unpacks) : sexp;
     if (is_recursive) {
       current_slot.contents = param$1[1];
@@ -68385,8 +68851,9 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
     contents: /* [] */ 0
   };
   const pat_env_list = Stdlib__List.map((function (param) {
-    const pc_rhs = param.pc_rhs;
+    const pc_lhs = param.pc_lhs;
     const pc_guard = param.pc_guard;
+    const pc_rhs = param.pc_rhs;
     let loc;
     if (pc_guard !== undefined) {
       const init = pc_rhs.pexp_loc;
@@ -68407,11 +68874,12 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
     };
     const partial = principal.contents || erase_either ? false : undefined;
     const ty_arg$2 = instance(partial, env$2, ty_arg$1);
-    const match = type_pattern(lev$1, env$2, param.pc_lhs, scope, ty_arg$2);
+    const match = type_pattern(lev$1, env$2, pc_lhs, scope, ty_arg$2);
     const pat = match[0];
     pattern_force.contents = Stdlib.$at(match[2], pattern_force.contents);
     const pat$1 = principal.contents ? (end_def(), iter_pattern((function (param) {
-        generalize_structure$1(current_level.contents, param.pat_type);
+        const t = param.pat_type;
+        generalize_structure$1(current_level.contents, t);
       }), pat), {
         pat_desc: pat.pat_desc,
         pat_loc: pat.pat_loc,
@@ -68444,7 +68912,8 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
     Curry._1(f, undefined);
   }), pattern_force.contents);
   const partial_arg = function (param) {
-    unify_var(env$2, param.pat_type, newvar(undefined, undefined));
+    const t = param.pat_type;
+    unify_var(env$2, t, newvar(undefined, undefined));
   };
   Stdlib__List.iter((function (param) {
     return iter_pattern(partial_arg, param);
@@ -68454,20 +68923,23 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
   }), patl);
   end_def();
   const partial_arg$1 = function (param) {
+    const t = param.pat_type;
     iter_generalize$1({
       contents: /* [] */ 0
-    }, param.pat_type);
+    }, t);
   };
   Stdlib__List.iter((function (param) {
     return iter_pattern(partial_arg$1, param);
   }), patl);
   const in_function$1 = Stdlib__List.length(caselist) === 1 ? in_function : undefined;
   const cases = Stdlib__List.map2((function (param, param$1) {
-    const pc_guard = param$1.pc_guard;
     const match = param[1];
     const unpacks = match[1];
     const ext_env = match[0];
-    const sexp = wrap_unpacks(param$1.pc_rhs, unpacks);
+    const pc_lhs = param$1.pc_lhs;
+    const pc_guard = param$1.pc_guard;
+    const pc_rhs = param$1.pc_rhs;
+    const sexp = wrap_unpacks(pc_rhs, unpacks);
     let ty_res$p;
     if (principal.contents) {
       begin_def();
@@ -68476,7 +68948,7 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
       generalize_structure$1(current_level.contents, ty);
       ty_res$p = ty;
     } else {
-      ty_res$p = contains_gadt(env$2, param$1.pc_lhs) ? type_expr(identity, ty_res$1) : ty_res$1;
+      ty_res$p = contains_gadt(env$2, pc_lhs) ? type_expr(identity, ty_res$1) : ty_res$1;
     }
     const guard = pc_guard !== undefined ? type_expect(undefined, ext_env, wrap_unpacks(pc_guard, unpacks), type_bool) : undefined;
     const exp = type_expect(in_function$1, ext_env, sexp, ty_res$p);
@@ -68515,9 +68987,10 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
       if (!param$1) {
         return;
       }
-      const rem = param$1.tl;
       const match = param$1.hd;
       const q = match.c_lhs;
+      const c_guard = match.c_guard;
+      const rem = param$1.tl;
       const qs = {
         hd: q,
         tl: /* [] */ 0
@@ -68562,7 +69035,7 @@ function type_cases(in_function, env, ty_arg, ty_res, partial_flag, loc, caselis
         }
         
       }
-      if (match.c_guard !== undefined) {
+      if (c_guard !== undefined) {
         _param = rem;
         continue;
       }
@@ -68899,11 +69372,11 @@ function type_application(env, funct, sargs) {
                     return true;
                   }
                   const match = param._2.val_kind;
-                  if (match.TAG === /* Val_prim */ 0) {
-                    return match._0.prim_name !== "%identity";
-                  } else {
+                  if (match.TAG !== /* Val_prim */ 0) {
                     return true;
                   }
+                  const match$1 = match._0.prim_name;
+                  return match$1 !== "%identity";
                 };
                 if (ty_fun$3.level >= t1.level && not_identity(funct.exp_desc)) {
                   prerr_warning(sarg1.pexp_loc, /* Unused_argument */ 9);
@@ -69009,33 +69482,37 @@ function type_application(env, funct, sargs) {
   const match$1 = funct.exp_desc;
   if (match$1.TAG === /* Texp_ident */ 0) {
     const match$2 = match$1._2.val_kind;
-    if (match$2.TAG === /* Val_prim */ 0 && match$2._0.prim_name === "%ignore" && sargs) {
-      const match$3 = sargs.hd;
-      if (match$3[0] === "" && !sargs.tl) {
-        const match$4 = filter_arrow(env, instance(undefined, env, funct.exp_type), "");
-        const exp = type_expect(undefined, env, match$3[1], match$4[0]);
-        const match$5 = expand_head(env, exp.exp_type).desc;
-        switch (match$5.TAG) {
-          case /* Tvar */ 0 :
-            add_delayed_check(function (param) {
-              check_application_result(env, false, exp);
-            });
-            break;
-          case /* Tarrow */ 1 :
-            prerr_warning(exp.exp_loc, /* Partial_application */ 2);
-            break;
+    if (match$2.TAG === /* Val_prim */ 0) {
+      const match$3 = match$2._0.prim_name;
+      if (match$3 === "%ignore" && sargs) {
+        const match$4 = sargs.hd;
+        if (match$4[0] === "" && !sargs.tl) {
+          const match$5 = filter_arrow(env, instance(undefined, env, funct.exp_type), "");
+          const exp = type_expect(undefined, env, match$4[1], match$5[0]);
+          const match$6 = expand_head(env, exp.exp_type).desc;
+          switch (match$6.TAG) {
+            case /* Tvar */ 0 :
+              add_delayed_check(function (param) {
+                check_application_result(env, false, exp);
+              });
+              break;
+            case /* Tarrow */ 1 :
+              prerr_warning(exp.exp_loc, /* Partial_application */ 2);
+              break;
+          }
+          return [
+            {
+              hd: [
+                "",
+                exp,
+                /* Required */ 0
+              ],
+              tl: /* [] */ 0
+            },
+            match$5[1]
+          ];
         }
-        return [
-          {
-            hd: [
-              "",
-              exp,
-              /* Required */ 0
-            ],
-            tl: /* [] */ 0
-          },
-          match$4[1]
-        ];
+        
       }
       
     }
@@ -71798,19 +72275,22 @@ function bal$10(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$10(ll) >= height$10(lr)) {
       return create$11(ll, lv, create$11(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$11(create$11(ll, lv, lr.l), lr.v, create$11(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$11(create$11(ll, lv, lrl), lrv, create$11(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -71827,19 +72307,22 @@ function bal$10(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$10(rr) >= height$10(rl)) {
     return create$11(create$11(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$11(create$11(l, v, rl.l), rl.v, create$11(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$11(create$11(l, v, rll), rlv, create$11(rlr, rv, rr));
 }
 
 function add$12(x, t) {
@@ -71852,9 +72335,9 @@ function add$12(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return t;
@@ -71881,11 +72364,14 @@ function mem$6(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Caml.caml_string_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -72093,20 +72579,24 @@ function bal$11(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height$11(ll) >= height$11(lr)) {
       return create$12(ll, lv, ld, create$12(lr, x, d, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$12(create$12(ll, lv, ld, lr.l), lr.v, lr.d, create$12(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create$12(create$12(ll, lv, ld, lrl), lrv, lrd, create$12(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -72124,20 +72614,24 @@ function bal$11(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height$11(rr) >= height$11(rl)) {
     return create$12(create$12(l, x, d, rl), rv, rd, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$12(create$12(l, x, d, rl.l), rl.v, rl.d, create$12(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create$12(create$12(l, x, d, rll), rlv, rld, create$12(rlr, rv, rd, rr));
 }
 
 function add$13(x, data, m) {
@@ -72151,10 +72645,11 @@ function add$13(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     if (d === data) {
@@ -72166,7 +72661,7 @@ function add$13(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -72194,28 +72689,32 @@ function find$6(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = Caml.caml_string_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
 
 function check_coherence(env, loc, id, decl) {
-  let tmp = decl.type_kind;
-  if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" && tmp === /* Type_abstract */ 0) {
+  const match = decl.type_kind;
+  if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* Type_abstract */ 0) {
     return;
   }
   const ty = decl.type_manifest;
   if (ty === undefined) {
     return;
   }
-  const match = repr(ty).desc;
-  if (match.TAG === /* Tconstr */ 3) {
-    const args = match._1;
-    const path = match._0;
+  const match$1 = repr(ty).desc;
+  if (match$1.TAG === /* Tconstr */ 3) {
+    const args = match$1._1;
+    const path = match$1._0;
     try {
       const decl$p = find_type_full(path, env)[0];
       const err = Stdlib__List.length(args) !== Stdlib__List.length(decl.type_params) ? ({
@@ -72944,9 +73443,11 @@ function compute_variance_decl(env, check, decl, rloc) {
   }
   if (tll.TAG === /* Type_record */ 0) {
     return compute_variance_type(env, check, rloc, decl, Stdlib.$at(mn, Stdlib__List.map((function (param) {
+      const ld_mutable = param.ld_mutable;
+      const ld_type = param.ld_type;
       return [
-        param.ld_mutable === /* Mutable */ 1,
-        param.ld_type
+        ld_mutable === /* Mutable */ 1,
+        ld_type
       ];
     }), tll._0)));
   }
@@ -73191,9 +73692,10 @@ function check_duplicates(sdecl_list) {
     } else {
       return Stdlib__List.iter((function (param) {
         const cname = param.pld_name;
+        const loc = param.pld_loc;
         try {
           const name$p = Stdlib__Hashtbl.find(labels, cname.txt);
-          return prerr_warning(param.pld_loc, {
+          return prerr_warning(loc, {
             TAG: /* Duplicate_definitions */ 14,
             _0: "label",
             _1: cname.txt,
@@ -73214,14 +73716,15 @@ function check_duplicates(sdecl_list) {
 }
 
 function name_recursion(sdecl, id, decl) {
-  let tmp = decl.type_kind;
-  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+  const match = decl.type_kind;
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return decl;
   }
-  if (tmp !== /* Type_abstract */ 0) {
+  if (match !== /* Type_abstract */ 0) {
     return decl;
   }
-  if (decl.type_private !== /* Private */ 0) {
+  const match$1 = decl.type_private;
+  if (match$1 !== /* Private */ 0) {
     return decl;
   }
   const ty = decl.type_manifest;
@@ -73377,7 +73880,8 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
         contents: /* Empty */ 0
       };
       Stdlib__List.iter((function (param) {
-        const name = param.pcd_name.txt;
+        const match = param.pcd_name;
+        const name = match.txt;
         if (mem$6(name, all_constrs.contents)) {
           throw new Caml_js_exceptions.MelangeError($$Error$8, {
               MEL_EXN_ID: $$Error$8,
@@ -73454,7 +73958,8 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
         contents: /* Empty */ 0
       };
       Stdlib__List.iter((function (param) {
-        const name = param.pld_name.txt;
+        const match = param.pld_name;
+        const name = match.txt;
         if (mem$6(name, all_labels.contents)) {
           throw new Caml_js_exceptions.MelangeError($$Error$8, {
               MEL_EXN_ID: $$Error$8,
@@ -73469,15 +73974,19 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
       }), lbls);
       const lbls$1 = Stdlib__List.map((function (param) {
         const name = param.pld_name;
-        const arg = force_poly(param.pld_type);
-        const cty = transl_simple_type(temp_env, true, arg);
+        const mut = param.pld_mutable;
+        const arg = param.pld_type;
+        const loc = param.pld_loc;
+        const attrs = param.pld_attributes;
+        const arg$1 = force_poly(arg);
+        const cty = transl_simple_type(temp_env, true, arg$1);
         return {
           ld_id: create(name.txt),
           ld_name: name,
-          ld_mutable: param.pld_mutable,
+          ld_mutable: mut,
           ld_type: cty,
-          ld_loc: param.pld_loc,
-          ld_attributes: param.pld_attributes
+          ld_loc: loc,
+          ld_attributes: attrs
         };
       }), lbls);
       const lbls$p = Stdlib__List.map((function (ld) {
@@ -73780,7 +74289,9 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
         };
       };
       Stdlib__List.iter((function (param) {
-        check_constraints_rec(newenv, get_loc(param.ld_id.name, pl), visited, param.ld_type);
+        const name = param.ld_id;
+        const ty = param.ld_type;
+        check_constraints_rec(newenv, get_loc(name.name, pl), visited, ty);
       }), l._0);
     } else {
       const find_pl$1 = function (pl) {
@@ -73802,10 +74313,12 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
       };
       const pl_index = Stdlib__List.fold_left(foldf, /* Empty */ 0, pl$1);
       Stdlib__List.iter((function (param) {
+        const name = param.cd_id;
+        const tyl = param.cd_args;
         const ret_type = param.cd_res;
         let match;
         try {
-          match = find$6(param.cd_id.name, pl_index);
+          match = find$6(name.name, pl_index);
         }
         catch (raw_exn){
           const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
@@ -73821,10 +74334,11 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
           }
           throw raw_exn;
         }
+        const styl = match.pcd_args;
         const sret_type = match.pcd_res;
         Stdlib__List.iter2((function (sty, ty) {
           check_constraints_rec(newenv, sty.ptyp_loc, visited, ty);
-        }), match.pcd_args, param.cd_args);
+        }), styl, tyl);
         if (sret_type !== undefined && ret_type !== undefined) {
           return check_constraints_rec(newenv, sret_type.ptyp_loc, visited, ret_type);
         }
@@ -74098,11 +74612,13 @@ function transl_type_extension(check_open, env, loc, styext) {
     if (match$1 === /* Type_abstract */ 0 && check_open) {
       try {
         const match$2 = Stdlib__List.find((function (param) {
-          return param.pext_kind.TAG === /* Pext_decl */ 0;
+          const match = param.pext_kind;
+          return match.TAG === /* Pext_decl */ 0;
         }), styext.ptyext_constructors);
+        const pext_loc = match$2.pext_loc;
         throw new Caml_js_exceptions.MelangeError($$Error$8, {
             MEL_EXN_ID: $$Error$8,
-            _1: match$2.pext_loc,
+            _1: pext_loc,
             _2: {
               TAG: /* Not_open_type */ 10,
               _0: type_path
@@ -74268,36 +74784,34 @@ function customize_arity(arity, pval_attributes) {
     contents: arity
   };
   Stdlib__List.iter((function (x) {
-    if (x[0].txt !== "internal.arity") {
+    const match = x[0].txt;
+    if (match !== "internal.arity") {
       return;
     }
-    const match = x[1];
-    switch (match.TAG) {
+    const match$1 = x[1];
+    switch (match$1.TAG) {
       case /* PStr */ 0 :
-        const match$1 = match._0;
-        if (!match$1) {
+        const match$2 = match$1._0;
+        if (!match$2) {
           return;
         }
-        const match$2 = match$1.hd.pstr_desc;
-        if (match$2.TAG !== /* Pstr_eval */ 0) {
+        const match$3 = match$2.hd.pstr_desc;
+        if (match$3.TAG !== /* Pstr_eval */ 0) {
           return;
         }
-        const match$3 = match$2._0.pexp_desc;
-        if (match$3.TAG !== /* Pexp_constant */ 1) {
+        const match$4 = match$3._0.pexp_desc;
+        if (match$4.TAG !== /* Pexp_constant */ 1) {
           return;
         }
-        const i = match$3._0;
+        const i = match$4._0;
         if (i.TAG !== /* Const_int */ 0) {
           return;
         }
-        if (match$1.tl) {
-          return;
-        }
         const i$1 = i._0;
-        if (i$1 < cur_arity.contents) {
-          cur_arity.contents = i$1;
+        if (match$2.tl || i$1 >= cur_arity.contents) {
           return;
         } else {
+          cur_arity.contents = i$1;
           return;
         }
       case /* PTyp */ 1 :
@@ -76107,13 +76621,16 @@ function generalize_class_type(gen, _param) {
         continue;
       case /* Cty_signature */ 1 :
         const match = param._0;
-        gen(match.csig_self);
+        const sty = match.csig_self;
+        const vars = match.csig_vars;
+        const inher = match.csig_inher;
+        gen(sty);
         Curry._2(Meths.iter, (function (param, param$1) {
           gen(param$1[2]);
-        }), match.csig_vars);
+        }), vars);
         return Stdlib__List.iter((function (param) {
           Stdlib__List.iter(gen, param[1]);
-        }), match.csig_inher);
+        }), inher);
       case /* Cty_arrow */ 2 :
         gen(param._1);
         _param = param._2;
@@ -76687,6 +77204,7 @@ function add_val(env, loc, lab, param, val_sig) {
 
 function class_signature$1(env, param) {
   const sty = param.pcsig_self;
+  const sign = param.pcsig_fields;
   const meths = {
     contents: /* Empty */ 0
   };
@@ -76875,7 +77393,7 @@ function class_signature$1(env, param) {
     Meths.empty,
     /* Empty */ 0,
     /* [] */ 0
-  ], param.pcsig_fields);
+  ], sign);
   warning_leave_scope();
   const cty_csig_vars = match[1];
   const cty_csig_concr = match[2];
@@ -77019,6 +77537,7 @@ function class_type$4(env, scty) {
 
 function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
   const spat = param.pcstr_self;
+  const str = param.pcstr_fields;
   const init = spat.ppat_loc;
   const self_loc_loc_start = init.loc_start;
   const self_loc_loc_end = init.loc_end;
@@ -77666,7 +78185,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
     /* [] */ 0,
     /* Empty */ 0,
     /* Empty */ 0
-  ], param.pcstr_fields);
+  ], str);
   const inher = match$1[6];
   const concr_meths = match$1[4];
   warning_leave_scope();
@@ -77992,7 +78511,8 @@ function class_expr(cl_num, val_env, met_env, _scl) {
         if (principal.contents) {
           end_def();
           iter_pattern((function (param) {
-            generalize_structure$1(current_level.contents, param.pat_type);
+            const ty = param.pat_type;
+            generalize_structure$1(current_level.contents, ty);
           }), pat);
         }
         const pv = Stdlib__List.map((function (param) {
@@ -81121,8 +81641,8 @@ function merge_constraint(initial_env, loc, sg, constr) {
                 case /* Pwith_type */ 0 :
                   const sdecl = constr._1;
                   let exit$1 = 0;
-                  let tmp = sdecl.ptype_kind;
-                  if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" && tmp === /* Ptype_abstract */ 0) {
+                  const match = sdecl.ptype_kind;
+                  if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* Ptype_abstract */ 0) {
                     if (id.name === s && is_fixed_type(sdecl)) {
                       const decl_row_type_params = Stdlib__List.map((function (param) {
                         return newty2(100000000, {
@@ -81317,9 +81837,9 @@ function merge_constraint(initial_env, loc, sg, constr) {
                   case /* Pwith_module */ 1 :
                     const lid$p = constr._1;
                     if (id$1.name === s$1) {
-                      const match = find_module$1(initial_env, loc, lid$p.txt);
-                      const md$p = match[1];
-                      const path = match[0];
+                      const match$1 = find_module$1(initial_env, loc, lid$p.txt);
+                      const md$p = match$1[1];
+                      const path = match$1[0];
                       const md$p$p_md_type = remove_aliases$1(env, md$p.md_type);
                       const md$p$p_md_attributes = md$p.md_attributes;
                       const md$p$p_md_loc = md$p.md_loc;
@@ -81363,9 +81883,9 @@ function merge_constraint(initial_env, loc, sg, constr) {
                   case /* Pwith_modsubst */ 3 :
                     const lid$p$1 = constr._1;
                     if (id$1.name === s$1) {
-                      const match$1 = find_module$1(initial_env, loc, lid$p$1.txt);
-                      const path$1 = match$1[0];
-                      const newmd$1 = strengthen_decl(env, match$1[1], path$1);
+                      const match$2 = find_module$1(initial_env, loc, lid$p$1.txt);
+                      const path$1 = match$2[0];
+                      const newmd$1 = strengthen_decl(env, match$2[1], path$1);
                       modtypes$1(env, newmd$1.md_type, md.md_type);
                       real_id.contents = id$1;
                       return [
@@ -81389,13 +81909,13 @@ function merge_constraint(initial_env, loc, sg, constr) {
                 }
               }
               if (exit$2 === 2 && id$1.name === s$1) {
-                const match$2 = merge(env, extract_sig(env, loc, md.md_type), namelist.tl, undefined);
-                const match$3 = match$2[0];
+                const match$3 = merge(env, extract_sig(env, loc, md.md_type), namelist.tl, undefined);
+                const match$4 = match$3[0];
                 return [
                   [
-                    path_concat(id$1, match$3[0]),
+                    path_concat(id$1, match$4[0]),
                     lid,
-                    match$3[2]
+                    match$4[2]
                   ],
                   {
                     hd: {
@@ -81404,7 +81924,7 @@ function merge_constraint(initial_env, loc, sg, constr) {
                       _1: {
                         md_type: {
                           TAG: /* Mty_signature */ 1,
-                          _0: match$2[1]
+                          _0: match$3[1]
                         },
                         md_attributes: md.md_attributes,
                         md_loc: md.md_loc
@@ -81419,12 +81939,12 @@ function merge_constraint(initial_env, loc, sg, constr) {
             }
             break;
         }
-        const match$4 = merge(add_item(item, env), sg.tl, namelist, row_id);
+        const match$5 = merge(add_item(item, env), sg.tl, namelist, row_id);
         return [
-          match$4[0],
+          match$5[0],
           {
             hd: item,
-            tl: match$4[1]
+            tl: match$5[1]
           }
         ];
       }
@@ -81901,19 +82421,22 @@ function bal$12(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$12(ll) >= height$12(lr)) {
       return create$13(ll, lv, create$13(lr, v, r));
     }
-    if (/* tag */ typeof lr === "object" || typeof lr === "function") {
-      return create$13(create$13(ll, lv, lr.l), lr.v, create$13(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$13(create$13(ll, lv, lrl), lrv, create$13(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -81930,19 +82453,22 @@ function bal$12(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$12(rr) >= height$12(rl)) {
     return create$13(create$13(l, v, rl), rv, rr);
   }
-  if (/* tag */ typeof rl === "object" || typeof rl === "function") {
-    return create$13(create$13(l, v, rl.l), rl.v, create$13(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$13(create$13(l, v, rll), rlv, create$13(rlr, rv, rr));
 }
 
 function add$14(x, t) {
@@ -81955,9 +82481,9 @@ function add$14(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
+  const v = t.v;
+  const r = t.r;
   const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return t;
@@ -81984,11 +82510,14 @@ function mem$7(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Caml.caml_string_compare(x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -82549,7 +83078,8 @@ function transl_signature(env, sg) {
       case /* Psig_class */ 9 :
         const cl = sdesc._0;
         Stdlib__List.iter((function (param) {
-          check_name("type", type_names, param.pci_name);
+          const name = param.pci_name;
+          check_name("type", type_names, name);
         }), cl);
         const match$17 = class_descriptions(env, cl);
         const classes = match$17[0];
@@ -82607,7 +83137,8 @@ function transl_signature(env, sg) {
       case /* Psig_class_type */ 10 :
         const cl$1 = sdesc._0;
         Stdlib__List.iter((function (param) {
-          check_name("type", type_names, param.pci_name);
+          const name = param.pci_name;
+          check_name("type", type_names, name);
         }), cl$1);
         const match$19 = class_type_declarations$2(env, cl$1);
         const classes$1 = match$19[0];
@@ -82702,13 +83233,14 @@ function transl_signature(env, sg) {
 }
 
 function transl_modtype_decl(modtype_names, env, loc, param) {
-  const pmtd_loc = param.pmtd_loc;
-  const pmtd_attributes = param.pmtd_attributes;
   const pmtd_name = param.pmtd_name;
+  const pmtd_type = param.pmtd_type;
+  const pmtd_attributes = param.pmtd_attributes;
+  const pmtd_loc = param.pmtd_loc;
   check_name("module type", modtype_names, pmtd_name);
   const tmty = may_map((function (param) {
     return transl_modtype$1(env, param);
-  }), param.pmtd_type);
+  }), pmtd_type);
   const decl_mtd_type = may_map((function (t) {
     return t.mty_type;
   }), tmty);
@@ -83109,10 +83641,11 @@ function package_constraints(env, loc, mty, constrs) {
     switch (item.TAG) {
       case /* Sig_type */ 1 :
         const td = item._1;
-        if (td.type_params) {
+        const id = item._0;
+        const match = td.type_params;
+        if (match) {
           return item;
         }
-        const id = item._0;
         if (!Stdlib__List.mem_assoc({
             hd: id.name,
             tl: /* [] */ 0
@@ -83695,8 +84228,8 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
     contents: /* Empty */ 0
   };
   const type_str_item = function (env, srem, param) {
-    const loc = param.pstr_loc;
     const desc = param.pstr_desc;
+    const loc = param.pstr_loc;
     switch (desc.TAG) {
       case /* Pstr_eval */ 0 :
         const expr = type_expression(env, desc._0);
@@ -83833,11 +84366,12 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
         ];
       case /* Pstr_module */ 6 :
         const match$5 = desc._0;
-        const pmb_loc = match$5.pmb_loc;
-        const attrs = match$5.pmb_attributes;
         const name = match$5.pmb_name;
+        const smodl = match$5.pmb_expr;
+        const attrs = match$5.pmb_attributes;
+        const pmb_loc = match$5.pmb_loc;
         check_name("module", module_names, name);
-        const modl = type_module$1(true, true, funct_body, anchor_submodule(name.txt, anchor), env, match$5.pmb_expr);
+        const modl = type_module$1(true, true, funct_body, anchor_submodule(name.txt, anchor), env, smodl);
         const md_md_type = enrich_module_type(anchor, name.txt, modl.mod_type, env);
         const md = {
           md_type: md_md_type,
@@ -83874,14 +84408,18 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
         ];
       case /* Pstr_recmodule */ 7 :
         const sbind = Stdlib__List.map((function (mb) {
-          const match = mb.pmb_expr.pmod_desc;
-          if (match.TAG === /* Pmod_constraint */ 4) {
+          const name = mb.pmb_name;
+          const match = mb.pmb_expr;
+          const match$1 = match.pmod_desc;
+          if (match$1.TAG === /* Pmod_constraint */ 4) {
+            const attrs = mb.pmb_attributes;
+            const loc = mb.pmb_loc;
             return [
-              mb.pmb_name,
-              match._1,
-              match._0,
-              mb.pmb_attributes,
-              mb.pmb_loc
+              name,
+              match$1._1,
+              match$1._0,
+              attrs,
+              loc
             ];
           }
           throw new Caml_js_exceptions.MelangeError($$Error$10, {
@@ -83906,6 +84444,7 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
         const decls$1 = match$7[0];
         const bindings1 = Stdlib__List.map2((function (param, param$1) {
           const id = param.md_id;
+          const mty = param.md_type;
           const modl = type_module$1(undefined, true, funct_body, {
             TAG: /* Pident */ 0,
             _0: id
@@ -83914,7 +84453,7 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
           return [
             id,
             param$1[0],
-            param.md_type,
+            mty,
             modl,
             mty$p,
             param$1[3],
@@ -83978,7 +84517,8 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
       case /* Pstr_class */ 10 :
         const cl = desc._0;
         Stdlib__List.iter((function (param) {
-          check_name("type", type_names, param.pci_name);
+          const name = param.pci_name;
+          check_name("type", type_names, name);
         }), cl);
         const match$10 = class_declarations$2(env, cl);
         const classes = match$10[0];
@@ -84034,7 +84574,8 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
       case /* Pstr_class_type */ 11 :
         const cl$1 = desc._0;
         Stdlib__List.iter((function (param) {
-          check_name("type", type_names, param.pci_name);
+          const name = param.pci_name;
+          check_name("type", type_names, name);
         }), cl$1);
         const match$11 = class_type_declarations$2(env, cl$1);
         const classes$1 = match$11[0];
@@ -84080,9 +84621,9 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
         ];
       case /* Pstr_include */ 12 :
         const sincl = desc._0;
-        const smodl = sincl.pincl_mod;
-        const modl$1 = type_module$1(undefined, true, funct_body, undefined, env, smodl);
-        const sg = signature$2(identity, extract_sig_open(env, smodl.pmod_loc, modl$1.mod_type));
+        const smodl$1 = sincl.pincl_mod;
+        const modl$1 = type_module$1(undefined, true, funct_body, undefined, env, smodl$1);
+        const sg = signature$2(identity, extract_sig_open(env, smodl$1.pmod_loc, modl$1.mod_type));
         const match$12 = modl$1.mod_desc;
         let sg$1;
         if (match$12.TAG === /* Tmod_ident */ 0) {
@@ -84097,11 +84638,11 @@ function type_structure(toplevelOpt, funct_body, anchor, env, sstr, scope) {
             sg$1 = Stdlib__List.map((function (it) {
               switch (it.TAG) {
                 case /* Sig_value */ 0 :
-                  let tmp = it._1.val_kind;
-                  if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
+                  const match = it._1.val_kind;
+                  if (/* tag */ typeof match === "object" || typeof match === "function") {
                     return it;
                   }
-                  if (tmp !== /* Val_reg */ 0) {
+                  if (match !== /* Val_reg */ 0) {
                     return it;
                   }
                   pos.contents = pos.contents + 1 | 0;
@@ -85445,311 +85986,898 @@ if (match$1) {
     if (match$4) {
       const match$5 = match$4.hd;
       const match$6 = match$5.typ_id;
-      if (match$6.name === "int") {
-        const match$7 = match$6.flags;
-        if (match$7 !== 0) {
+      const match$7 = match$6.name;
+      if (match$7 === "int") {
+        const match$8 = match$6.flags;
+        if (match$8 !== 0) {
           eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
         } else {
-          const match$8 = match$5.typ_name;
-          if (match$8.txt === "int") {
-            const match$9 = match$8.loc;
-            const match$10 = match$9.loc_start;
-            if (match$10.pos_fname === "" && match$10.pos_lnum === 2 && match$10.pos_bol === 1 && match$10.pos_cnum === 6) {
-              const match$11 = match$9.loc_end;
-              if (match$11.pos_fname === "" && !(match$11.pos_lnum !== 2 || match$11.pos_bol !== 1 || match$11.pos_cnum !== 9 || match$9.loc_ghost || match$5.typ_params)) {
-                const match$12 = match$5.typ_type;
-                if (match$12.type_params || match$12.type_arity !== 0) {
+          const match$9 = match$5.typ_name;
+          const match$10 = match$9.txt;
+          if (match$10 === "int") {
+            const match$11 = match$9.loc;
+            const match$12 = match$11.loc_start;
+            const match$13 = match$12.pos_fname;
+            if (match$13 === "") {
+              const match$14 = match$12.pos_lnum;
+              if (match$14 !== 2) {
+                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+              } else {
+                const match$15 = match$12.pos_bol;
+                if (match$15 !== 1) {
                   eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                 } else {
-                  let tmp$1 = match$12.type_kind;
-                  if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function" && tmp$1 === /* Type_abstract */ 0 && !(match$12.type_private === /* Private */ 0 || match$12.type_manifest !== undefined || match$12.type_variance || match$12.type_newtype_level !== undefined)) {
-                    const match$13 = match$12.type_loc;
-                    const match$14 = match$13.loc_start;
-                    if (match$14.pos_fname === "" && match$14.pos_lnum === 2 && match$14.pos_bol === 1 && match$14.pos_cnum === 1) {
-                      const match$15 = match$13.loc_end;
-                      if (match$15.pos_fname === "" && !(match$15.pos_lnum !== 2 || match$15.pos_bol !== 1 || match$15.pos_cnum !== 9 || match$13.loc_ghost || match$12.type_attributes || match$5.typ_cstrs)) {
-                        let tmp$2 = match$5.typ_kind;
-                        if (/* tag */ typeof tmp$2 !== "object" && typeof tmp$2 !== "function" && tmp$2 === /* Ttype_abstract */ 0 && match$5.typ_private !== /* Private */ 0 && match$5.typ_manifest === undefined) {
-                          const match$16 = match$5.typ_loc;
-                          const match$17 = match$16.loc_start;
-                          if (match$17.pos_fname === "" && match$17.pos_lnum === 2 && match$17.pos_bol === 1 && match$17.pos_cnum === 1) {
-                            const match$18 = match$16.loc_end;
-                            if (match$18.pos_fname === "" && !(match$18.pos_lnum !== 2 || match$18.pos_bol !== 1 || match$18.pos_cnum !== 9 || match$16.loc_ghost || match$5.typ_attributes || match$4.tl)) {
-                              const match$19 = match$2.str_loc;
-                              const match$20 = match$19.loc_start;
-                              if (match$20.pos_fname === "" && match$20.pos_lnum === 2 && match$20.pos_bol === 1 && match$20.pos_cnum === 1) {
-                                const match$21 = match$19.loc_end;
-                                if (match$21.pos_fname === "" && !(match$21.pos_lnum !== 2 || match$21.pos_bol !== 1 || match$21.pos_cnum !== 9 || match$19.loc_ghost)) {
-                                  const match$22 = match$1.tl;
-                                  if (match$22) {
-                                    const match$23 = match$22.hd.str_desc;
-                                    if (match$23.TAG === /* Tstr_primitive */ 2) {
-                                      const match$24 = match$23._0;
-                                      const match$25 = match$24.val_id;
-                                      if (match$25.name === "~-") {
-                                        const match$26 = match$25.flags;
-                                        if (match$26 !== 0) {
+                  const match$16 = match$12.pos_cnum;
+                  if (match$16 !== 6) {
+                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                  } else {
+                    const match$17 = match$11.loc_end;
+                    const match$18 = match$17.pos_fname;
+                    if (match$18 === "") {
+                      const match$19 = match$17.pos_lnum;
+                      if (match$19 !== 2) {
+                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                      } else {
+                        const match$20 = match$17.pos_bol;
+                        if (match$20 !== 1) {
+                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                        } else {
+                          const match$21 = match$17.pos_cnum;
+                          if (match$21 !== 9) {
+                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                          } else {
+                            const match$22 = match$11.loc_ghost;
+                            if (match$22) {
+                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                            } else {
+                              const match$23 = match$5.typ_params;
+                              if (match$23) {
+                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                              } else {
+                                const match$24 = match$5.typ_type;
+                                const match$25 = match$24.type_params;
+                                if (match$25) {
+                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                } else {
+                                  const match$26 = match$24.type_arity;
+                                  if (match$26 !== 0) {
+                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                  } else {
+                                    const match$27 = match$24.type_kind;
+                                    if (/* tag */ typeof match$27 !== "object" && typeof match$27 !== "function" && match$27 === /* Type_abstract */ 0) {
+                                      const match$28 = match$24.type_private;
+                                      if (match$28 === /* Private */ 0) {
+                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                      } else {
+                                        const match$29 = match$24.type_manifest;
+                                        if (match$29 !== undefined) {
                                           eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                         } else {
-                                          const match$27 = match$24.val_name;
-                                          if (match$27.txt === "~-") {
-                                            const match$28 = match$27.loc;
-                                            const match$29 = match$28.loc_start;
-                                            if (match$29.pos_fname === "" && match$29.pos_lnum === 3 && match$29.pos_bol === 10 && match$29.pos_cnum === 19) {
-                                              const match$30 = match$28.loc_end;
-                                              if (match$30.pos_fname === "" && !(match$30.pos_lnum !== 3 || match$30.pos_bol !== 10 || match$30.pos_cnum !== 25 || match$28.loc_ghost)) {
-                                                const match$31 = match$24.val_desc;
-                                                const match$32 = match$31.ctyp_desc;
-                                                if (match$32.TAG === /* Ttyp_arrow */ 1 && match$32._0 === "") {
-                                                  const match$33 = match$32._1;
-                                                  const match$34 = match$33.ctyp_desc;
-                                                  if (match$34.TAG === /* Ttyp_constr */ 3) {
-                                                    const match$35 = match$34._0;
-                                                    switch (match$35.TAG) {
-                                                      case /* Pident */ 0 :
-                                                        const match$36 = match$35._0;
-                                                        if (match$36.name === "int") {
-                                                          const match$37 = match$36.flags;
-                                                          if (match$37 !== 0) {
+                                          const match$30 = match$24.type_variance;
+                                          if (match$30) {
+                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                          } else {
+                                            const match$31 = match$24.type_newtype_level;
+                                            if (match$31 !== undefined) {
+                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                            } else {
+                                              const match$32 = match$24.type_loc;
+                                              const match$33 = match$32.loc_start;
+                                              const match$34 = match$33.pos_fname;
+                                              if (match$34 === "") {
+                                                const match$35 = match$33.pos_lnum;
+                                                if (match$35 !== 2) {
+                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                } else {
+                                                  const match$36 = match$33.pos_bol;
+                                                  if (match$36 !== 1) {
+                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                  } else {
+                                                    const match$37 = match$33.pos_cnum;
+                                                    if (match$37 !== 1) {
+                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                    } else {
+                                                      const match$38 = match$32.loc_end;
+                                                      const match$39 = match$38.pos_fname;
+                                                      if (match$39 === "") {
+                                                        const match$40 = match$38.pos_lnum;
+                                                        if (match$40 !== 2) {
+                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                        } else {
+                                                          const match$41 = match$38.pos_bol;
+                                                          if (match$41 !== 1) {
                                                             eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                           } else {
-                                                            const match$38 = match$34._1;
-                                                            const match$39 = match$38.txt;
-                                                            switch (match$39.TAG) {
-                                                              case /* Lident */ 0 :
-                                                                if (match$39._0 === "int") {
-                                                                  const match$40 = match$38.loc;
-                                                                  const match$41 = match$40.loc_start;
-                                                                  if (match$41.pos_fname === "" && match$41.pos_lnum === 3 && match$41.pos_bol === 10 && match$41.pos_cnum === 28) {
-                                                                    const match$42 = match$40.loc_end;
-                                                                    if (match$42.pos_fname === "" && !(match$42.pos_lnum !== 3 || match$42.pos_bol !== 10 || match$42.pos_cnum !== 31 || match$40.loc_ghost || match$34._2)) {
-                                                                      const match$43 = match$33.ctyp_type;
-                                                                      const match$44 = match$43.desc;
-                                                                      if (match$44.TAG === /* Tconstr */ 3) {
-                                                                        const match$45 = match$44._0;
-                                                                        switch (match$45.TAG) {
-                                                                          case /* Pident */ 0 :
-                                                                            const match$46 = match$45._0;
-                                                                            if (match$46.name === "int") {
-                                                                              const match$47 = match$46.flags;
-                                                                              if (match$47 !== 0 || match$44._1) {
+                                                            const match$42 = match$38.pos_cnum;
+                                                            if (match$42 !== 9) {
+                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                            } else {
+                                                              const match$43 = match$32.loc_ghost;
+                                                              if (match$43) {
+                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                              } else {
+                                                                const match$44 = match$24.type_attributes;
+                                                                if (match$44) {
+                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                } else {
+                                                                  const match$45 = match$5.typ_cstrs;
+                                                                  if (match$45) {
+                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                  } else {
+                                                                    const match$46 = match$5.typ_kind;
+                                                                    if (/* tag */ typeof match$46 !== "object" && typeof match$46 !== "function" && match$46 === /* Ttype_abstract */ 0) {
+                                                                      const match$47 = match$5.typ_private;
+                                                                      if (match$47 === /* Private */ 0) {
+                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                      } else {
+                                                                        const match$48 = match$5.typ_manifest;
+                                                                        if (match$48 !== undefined) {
+                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                        } else {
+                                                                          const match$49 = match$5.typ_loc;
+                                                                          const match$50 = match$49.loc_start;
+                                                                          const match$51 = match$50.pos_fname;
+                                                                          if (match$51 === "") {
+                                                                            const match$52 = match$50.pos_lnum;
+                                                                            if (match$52 !== 2) {
+                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                            } else {
+                                                                              const match$53 = match$50.pos_bol;
+                                                                              if (match$53 !== 1) {
                                                                                 eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                               } else {
-                                                                                const match$48 = match$44._2.contents;
-                                                                                if (/* tag */ typeof match$48 !== "object" && typeof match$48 !== "function") {
-                                                                                  const match$49 = match$33.ctyp_loc;
-                                                                                  const match$50 = match$49.loc_start;
-                                                                                  if (match$50.pos_fname === "" && match$50.pos_lnum === 3 && match$50.pos_bol === 10 && match$50.pos_cnum === 28) {
-                                                                                    const match$51 = match$49.loc_end;
-                                                                                    if (match$51.pos_fname === "" && !(match$51.pos_lnum !== 3 || match$51.pos_bol !== 10 || match$51.pos_cnum !== 31 || match$49.loc_ghost || match$33.ctyp_attributes)) {
-                                                                                      const match$52 = match$32._2;
-                                                                                      const match$53 = match$52.ctyp_desc;
-                                                                                      if (match$53.TAG === /* Ttyp_constr */ 3) {
-                                                                                        const match$54 = match$53._0;
-                                                                                        switch (match$54.TAG) {
-                                                                                          case /* Pident */ 0 :
-                                                                                            const match$55 = match$54._0;
-                                                                                            if (match$55.name === "int") {
-                                                                                              const match$56 = match$55.flags;
-                                                                                              if (match$56 !== 0) {
-                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                              } else {
-                                                                                                const match$57 = match$53._1;
-                                                                                                const match$58 = match$57.txt;
-                                                                                                switch (match$58.TAG) {
-                                                                                                  case /* Lident */ 0 :
-                                                                                                    if (match$58._0 === "int") {
-                                                                                                      const match$59 = match$57.loc;
-                                                                                                      const match$60 = match$59.loc_start;
-                                                                                                      if (match$60.pos_fname === "" && match$60.pos_lnum === 3 && match$60.pos_bol === 10 && match$60.pos_cnum === 35) {
-                                                                                                        const match$61 = match$59.loc_end;
-                                                                                                        if (match$61.pos_fname === "" && !(match$61.pos_lnum !== 3 || match$61.pos_bol !== 10 || match$61.pos_cnum !== 38 || match$59.loc_ghost || match$53._2)) {
-                                                                                                          const match$62 = match$52.ctyp_type;
-                                                                                                          const match$63 = match$62.desc;
-                                                                                                          if (match$63.TAG === /* Tconstr */ 3) {
-                                                                                                            const match$64 = match$63._0;
-                                                                                                            switch (match$64.TAG) {
-                                                                                                              case /* Pident */ 0 :
-                                                                                                                const match$65 = match$64._0;
-                                                                                                                if (match$65.name === "int") {
-                                                                                                                  const match$66 = match$65.flags;
-                                                                                                                  if (match$66 !== 0 || match$63._1) {
-                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                  } else {
-                                                                                                                    const match$67 = match$63._2.contents;
-                                                                                                                    if (/* tag */ typeof match$67 !== "object" && typeof match$67 !== "function") {
-                                                                                                                      const match$68 = match$52.ctyp_loc;
-                                                                                                                      const match$69 = match$68.loc_start;
-                                                                                                                      if (match$69.pos_fname === "" && match$69.pos_lnum === 3 && match$69.pos_bol === 10 && match$69.pos_cnum === 35) {
-                                                                                                                        const match$70 = match$68.loc_end;
-                                                                                                                        if (match$70.pos_fname === "" && !(match$70.pos_lnum !== 3 || match$70.pos_bol !== 10 || match$70.pos_cnum !== 38 || match$68.loc_ghost || match$52.ctyp_attributes)) {
-                                                                                                                          const match$71 = match$31.ctyp_type;
-                                                                                                                          const match$72 = match$71.desc;
-                                                                                                                          if (match$72.TAG === /* Tarrow */ 1 && match$72._0 === "") {
-                                                                                                                            const match$73 = match$72._1.desc;
-                                                                                                                            if (match$73.TAG === /* Tconstr */ 3) {
-                                                                                                                              const match$74 = match$73._0;
-                                                                                                                              switch (match$74.TAG) {
-                                                                                                                                case /* Pident */ 0 :
-                                                                                                                                  const match$75 = match$74._0;
-                                                                                                                                  if (match$75.name === "int") {
-                                                                                                                                    const match$76 = match$75.flags;
-                                                                                                                                    if (match$76 !== 0 || match$73._1) {
+                                                                                const match$54 = match$50.pos_cnum;
+                                                                                if (match$54 !== 1) {
+                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                } else {
+                                                                                  const match$55 = match$49.loc_end;
+                                                                                  const match$56 = match$55.pos_fname;
+                                                                                  if (match$56 === "") {
+                                                                                    const match$57 = match$55.pos_lnum;
+                                                                                    if (match$57 !== 2) {
+                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                    } else {
+                                                                                      const match$58 = match$55.pos_bol;
+                                                                                      if (match$58 !== 1) {
+                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                      } else {
+                                                                                        const match$59 = match$55.pos_cnum;
+                                                                                        if (match$59 !== 9) {
+                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                        } else {
+                                                                                          const match$60 = match$49.loc_ghost;
+                                                                                          if (match$60) {
+                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                          } else {
+                                                                                            const match$61 = match$5.typ_attributes;
+                                                                                            if (match$61 || match$4.tl) {
+                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                            } else {
+                                                                                              const match$62 = match$2.str_loc;
+                                                                                              const match$63 = match$62.loc_start;
+                                                                                              const match$64 = match$63.pos_fname;
+                                                                                              if (match$64 === "") {
+                                                                                                const match$65 = match$63.pos_lnum;
+                                                                                                if (match$65 !== 2) {
+                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                } else {
+                                                                                                  const match$66 = match$63.pos_bol;
+                                                                                                  if (match$66 !== 1) {
+                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                  } else {
+                                                                                                    const match$67 = match$63.pos_cnum;
+                                                                                                    if (match$67 !== 1) {
+                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                    } else {
+                                                                                                      const match$68 = match$62.loc_end;
+                                                                                                      const match$69 = match$68.pos_fname;
+                                                                                                      if (match$69 === "") {
+                                                                                                        const match$70 = match$68.pos_lnum;
+                                                                                                        if (match$70 !== 2) {
+                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                        } else {
+                                                                                                          const match$71 = match$68.pos_bol;
+                                                                                                          if (match$71 !== 1) {
+                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                          } else {
+                                                                                                            const match$72 = match$68.pos_cnum;
+                                                                                                            if (match$72 !== 9) {
+                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                            } else {
+                                                                                                              const match$73 = match$62.loc_ghost;
+                                                                                                              if (match$73) {
+                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                              } else {
+                                                                                                                const match$74 = match$1.tl;
+                                                                                                                if (match$74) {
+                                                                                                                  const match$75 = match$74.hd.str_desc;
+                                                                                                                  if (match$75.TAG === /* Tstr_primitive */ 2) {
+                                                                                                                    const match$76 = match$75._0;
+                                                                                                                    const match$77 = match$76.val_id;
+                                                                                                                    const match$78 = match$77.name;
+                                                                                                                    if (match$78 === "~-") {
+                                                                                                                      const match$79 = match$77.flags;
+                                                                                                                      if (match$79 !== 0) {
+                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                      } else {
+                                                                                                                        const match$80 = match$76.val_name;
+                                                                                                                        const match$81 = match$80.txt;
+                                                                                                                        if (match$81 === "~-") {
+                                                                                                                          const match$82 = match$80.loc;
+                                                                                                                          const match$83 = match$82.loc_start;
+                                                                                                                          const match$84 = match$83.pos_fname;
+                                                                                                                          if (match$84 === "") {
+                                                                                                                            const match$85 = match$83.pos_lnum;
+                                                                                                                            if (match$85 !== 3) {
+                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                            } else {
+                                                                                                                              const match$86 = match$83.pos_bol;
+                                                                                                                              if (match$86 !== 10) {
+                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                              } else {
+                                                                                                                                const match$87 = match$83.pos_cnum;
+                                                                                                                                if (match$87 !== 19) {
+                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                } else {
+                                                                                                                                  const match$88 = match$82.loc_end;
+                                                                                                                                  const match$89 = match$88.pos_fname;
+                                                                                                                                  if (match$89 === "") {
+                                                                                                                                    const match$90 = match$88.pos_lnum;
+                                                                                                                                    if (match$90 !== 3) {
                                                                                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                     } else {
-                                                                                                                                      const match$77 = match$73._2.contents;
-                                                                                                                                      if (/* tag */ typeof match$77 !== "object" && typeof match$77 !== "function") {
-                                                                                                                                        const match$78 = match$72._2.desc;
-                                                                                                                                        if (match$78.TAG === /* Tconstr */ 3) {
-                                                                                                                                          const match$79 = match$78._0;
-                                                                                                                                          switch (match$79.TAG) {
-                                                                                                                                            case /* Pident */ 0 :
-                                                                                                                                              const match$80 = match$79._0;
-                                                                                                                                              if (match$80.name === "int") {
-                                                                                                                                                const match$81 = match$80.flags;
-                                                                                                                                                if (match$81 !== 0 || match$78._1) {
-                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                } else {
-                                                                                                                                                  const match$82 = match$78._2.contents;
-                                                                                                                                                  if (/* tag */ typeof match$82 !== "object" && typeof match$82 !== "function") {
-                                                                                                                                                    let tmp$3 = match$72._3;
-                                                                                                                                                    if (/* tag */ typeof tmp$3 !== "object" && typeof tmp$3 !== "function" && tmp$3 === /* Cok */ 0) {
-                                                                                                                                                      const match$83 = match$31.ctyp_loc;
-                                                                                                                                                      const match$84 = match$83.loc_start;
-                                                                                                                                                      if (match$84.pos_fname === "" && match$84.pos_lnum === 3 && match$84.pos_bol === 10 && match$84.pos_cnum === 28) {
-                                                                                                                                                        const match$85 = match$83.loc_end;
-                                                                                                                                                        if (match$85.pos_fname === "" && !(match$85.pos_lnum !== 3 || match$85.pos_bol !== 10 || match$85.pos_cnum !== 38 || match$83.loc_ghost || match$31.ctyp_attributes)) {
-                                                                                                                                                          const match$86 = match$24.val_val;
-                                                                                                                                                          const match$87 = match$86.val_type.desc;
-                                                                                                                                                          if (match$87.TAG === /* Tarrow */ 1 && match$87._0 === "") {
-                                                                                                                                                            const match$88 = match$87._1.desc;
-                                                                                                                                                            if (match$88.TAG === /* Tconstr */ 3) {
-                                                                                                                                                              const match$89 = match$88._0;
-                                                                                                                                                              switch (match$89.TAG) {
-                                                                                                                                                                case /* Pident */ 0 :
-                                                                                                                                                                  const match$90 = match$89._0;
-                                                                                                                                                                  if (match$90.name === "int") {
-                                                                                                                                                                    const match$91 = match$90.flags;
-                                                                                                                                                                    if (match$91 !== 0 || match$88._1) {
+                                                                                                                                      const match$91 = match$88.pos_bol;
+                                                                                                                                      if (match$91 !== 10) {
+                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                      } else {
+                                                                                                                                        const match$92 = match$88.pos_cnum;
+                                                                                                                                        if (match$92 !== 25) {
+                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                        } else {
+                                                                                                                                          const match$93 = match$82.loc_ghost;
+                                                                                                                                          if (match$93) {
+                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                          } else {
+                                                                                                                                            const match$94 = match$76.val_desc;
+                                                                                                                                            const match$95 = match$94.ctyp_desc;
+                                                                                                                                            if (match$95.TAG === /* Ttyp_arrow */ 1 && match$95._0 === "") {
+                                                                                                                                              const match$96 = match$95._1;
+                                                                                                                                              const match$97 = match$96.ctyp_desc;
+                                                                                                                                              if (match$97.TAG === /* Ttyp_constr */ 3) {
+                                                                                                                                                const match$98 = match$97._0;
+                                                                                                                                                switch (match$98.TAG) {
+                                                                                                                                                  case /* Pident */ 0 :
+                                                                                                                                                    const match$99 = match$98._0;
+                                                                                                                                                    const match$100 = match$99.name;
+                                                                                                                                                    if (match$100 === "int") {
+                                                                                                                                                      const match$101 = match$99.flags;
+                                                                                                                                                      if (match$101 !== 0) {
+                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                      } else {
+                                                                                                                                                        const match$102 = match$97._1;
+                                                                                                                                                        const match$103 = match$102.txt;
+                                                                                                                                                        switch (match$103.TAG) {
+                                                                                                                                                          case /* Lident */ 0 :
+                                                                                                                                                            if (match$103._0 === "int") {
+                                                                                                                                                              const match$104 = match$102.loc;
+                                                                                                                                                              const match$105 = match$104.loc_start;
+                                                                                                                                                              const match$106 = match$105.pos_fname;
+                                                                                                                                                              if (match$106 === "") {
+                                                                                                                                                                const match$107 = match$105.pos_lnum;
+                                                                                                                                                                if (match$107 !== 3) {
+                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                } else {
+                                                                                                                                                                  const match$108 = match$105.pos_bol;
+                                                                                                                                                                  if (match$108 !== 10) {
+                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                  } else {
+                                                                                                                                                                    const match$109 = match$105.pos_cnum;
+                                                                                                                                                                    if (match$109 !== 28) {
                                                                                                                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                     } else {
-                                                                                                                                                                      const match$92 = match$88._2.contents;
-                                                                                                                                                                      if (/* tag */ typeof match$92 !== "object" && typeof match$92 !== "function") {
-                                                                                                                                                                        const match$93 = match$87._2.desc;
-                                                                                                                                                                        if (match$93.TAG === /* Tconstr */ 3) {
-                                                                                                                                                                          const match$94 = match$93._0;
-                                                                                                                                                                          switch (match$94.TAG) {
-                                                                                                                                                                            case /* Pident */ 0 :
-                                                                                                                                                                              const match$95 = match$94._0;
-                                                                                                                                                                              if (match$95.name === "int") {
-                                                                                                                                                                                const match$96 = match$95.flags;
-                                                                                                                                                                                if (match$96 !== 0 || match$93._1) {
-                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                                                } else {
-                                                                                                                                                                                  const match$97 = match$93._2.contents;
-                                                                                                                                                                                  if (/* tag */ typeof match$97 !== "object" && typeof match$97 !== "function") {
-                                                                                                                                                                                    let tmp$4 = match$87._3;
-                                                                                                                                                                                    if (/* tag */ typeof tmp$4 !== "object" && typeof tmp$4 !== "function" && tmp$4 === /* Cok */ 0) {
-                                                                                                                                                                                      const match$98 = match$86.val_kind;
-                                                                                                                                                                                      if (match$98.TAG === /* Val_prim */ 0) {
-                                                                                                                                                                                        const match$99 = match$98._0;
-                                                                                                                                                                                        if (match$99.prim_name === "%negint" && !(match$99.prim_arity !== 1 || !(match$99.prim_alloc && match$99.prim_native_name === "" && !match$99.prim_native_float))) {
-                                                                                                                                                                                          const match$100 = match$86.val_loc;
-                                                                                                                                                                                          const match$101 = match$100.loc_start;
-                                                                                                                                                                                          if (match$101.pos_fname === "" && match$101.pos_lnum === 3 && match$101.pos_bol === 10 && match$101.pos_cnum === 10) {
-                                                                                                                                                                                            const match$102 = match$100.loc_end;
-                                                                                                                                                                                            if (match$102.pos_fname === "" && !(match$102.pos_lnum !== 3 || match$102.pos_bol !== 10 || match$102.pos_cnum !== 50 || match$100.loc_ghost || match$86.val_attributes)) {
-                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52028, characters 14-21", true, true);
+                                                                                                                                                                      const match$110 = match$104.loc_end;
+                                                                                                                                                                      const match$111 = match$110.pos_fname;
+                                                                                                                                                                      if (match$111 === "") {
+                                                                                                                                                                        const match$112 = match$110.pos_lnum;
+                                                                                                                                                                        if (match$112 !== 3) {
+                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                        } else {
+                                                                                                                                                                          const match$113 = match$110.pos_bol;
+                                                                                                                                                                          if (match$113 !== 10) {
+                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                          } else {
+                                                                                                                                                                            const match$114 = match$110.pos_cnum;
+                                                                                                                                                                            if (match$114 !== 31) {
+                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                            } else {
+                                                                                                                                                                              const match$115 = match$104.loc_ghost;
+                                                                                                                                                                              if (match$115 || match$97._2) {
+                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                              } else {
+                                                                                                                                                                                const match$116 = match$96.ctyp_type;
+                                                                                                                                                                                const match$117 = match$116.desc;
+                                                                                                                                                                                if (match$117.TAG === /* Tconstr */ 3) {
+                                                                                                                                                                                  const match$118 = match$117._0;
+                                                                                                                                                                                  switch (match$118.TAG) {
+                                                                                                                                                                                    case /* Pident */ 0 :
+                                                                                                                                                                                      const match$119 = match$118._0;
+                                                                                                                                                                                      const match$120 = match$119.name;
+                                                                                                                                                                                      if (match$120 === "int") {
+                                                                                                                                                                                        const match$121 = match$119.flags;
+                                                                                                                                                                                        if (match$121 !== 0 || match$117._1) {
+                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                        } else {
+                                                                                                                                                                                          const match$122 = match$117._2.contents;
+                                                                                                                                                                                          if (/* tag */ typeof match$122 !== "object" && typeof match$122 !== "function") {
+                                                                                                                                                                                            const match$123 = match$96.ctyp_loc;
+                                                                                                                                                                                            const match$124 = match$123.loc_start;
+                                                                                                                                                                                            const match$125 = match$124.pos_fname;
+                                                                                                                                                                                            if (match$125 === "") {
+                                                                                                                                                                                              const match$126 = match$124.pos_lnum;
+                                                                                                                                                                                              if (match$126 !== 3) {
+                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                              } else {
+                                                                                                                                                                                                const match$127 = match$124.pos_bol;
+                                                                                                                                                                                                if (match$127 !== 10) {
+                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                } else {
+                                                                                                                                                                                                  const match$128 = match$124.pos_cnum;
+                                                                                                                                                                                                  if (match$128 !== 28) {
+                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                    const match$129 = match$123.loc_end;
+                                                                                                                                                                                                    const match$130 = match$129.pos_fname;
+                                                                                                                                                                                                    if (match$130 === "") {
+                                                                                                                                                                                                      const match$131 = match$129.pos_lnum;
+                                                                                                                                                                                                      if (match$131 !== 3) {
+                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                        const match$132 = match$129.pos_bol;
+                                                                                                                                                                                                        if (match$132 !== 10) {
+                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                          const match$133 = match$129.pos_cnum;
+                                                                                                                                                                                                          if (match$133 !== 31) {
+                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                            const match$134 = match$123.loc_ghost;
+                                                                                                                                                                                                            if (match$134) {
+                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                              const match$135 = match$96.ctyp_attributes;
+                                                                                                                                                                                                              if (match$135) {
+                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                const match$136 = match$95._2;
+                                                                                                                                                                                                                const match$137 = match$136.ctyp_desc;
+                                                                                                                                                                                                                if (match$137.TAG === /* Ttyp_constr */ 3) {
+                                                                                                                                                                                                                  const match$138 = match$137._0;
+                                                                                                                                                                                                                  switch (match$138.TAG) {
+                                                                                                                                                                                                                    case /* Pident */ 0 :
+                                                                                                                                                                                                                      const match$139 = match$138._0;
+                                                                                                                                                                                                                      const match$140 = match$139.name;
+                                                                                                                                                                                                                      if (match$140 === "int") {
+                                                                                                                                                                                                                        const match$141 = match$139.flags;
+                                                                                                                                                                                                                        if (match$141 !== 0) {
+                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                          const match$142 = match$137._1;
+                                                                                                                                                                                                                          const match$143 = match$142.txt;
+                                                                                                                                                                                                                          switch (match$143.TAG) {
+                                                                                                                                                                                                                            case /* Lident */ 0 :
+                                                                                                                                                                                                                              if (match$143._0 === "int") {
+                                                                                                                                                                                                                                const match$144 = match$142.loc;
+                                                                                                                                                                                                                                const match$145 = match$144.loc_start;
+                                                                                                                                                                                                                                const match$146 = match$145.pos_fname;
+                                                                                                                                                                                                                                if (match$146 === "") {
+                                                                                                                                                                                                                                  const match$147 = match$145.pos_lnum;
+                                                                                                                                                                                                                                  if (match$147 !== 3) {
+                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                    const match$148 = match$145.pos_bol;
+                                                                                                                                                                                                                                    if (match$148 !== 10) {
+                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                      const match$149 = match$145.pos_cnum;
+                                                                                                                                                                                                                                      if (match$149 !== 35) {
+                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                                        const match$150 = match$144.loc_end;
+                                                                                                                                                                                                                                        const match$151 = match$150.pos_fname;
+                                                                                                                                                                                                                                        if (match$151 === "") {
+                                                                                                                                                                                                                                          const match$152 = match$150.pos_lnum;
+                                                                                                                                                                                                                                          if (match$152 !== 3) {
+                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                            const match$153 = match$150.pos_bol;
+                                                                                                                                                                                                                                            if (match$153 !== 10) {
+                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                              const match$154 = match$150.pos_cnum;
+                                                                                                                                                                                                                                              if (match$154 !== 38) {
+                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                const match$155 = match$144.loc_ghost;
+                                                                                                                                                                                                                                                if (match$155 || match$137._2) {
+                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                  const match$156 = match$136.ctyp_type;
+                                                                                                                                                                                                                                                  const match$157 = match$156.desc;
+                                                                                                                                                                                                                                                  if (match$157.TAG === /* Tconstr */ 3) {
+                                                                                                                                                                                                                                                    const match$158 = match$157._0;
+                                                                                                                                                                                                                                                    switch (match$158.TAG) {
+                                                                                                                                                                                                                                                      case /* Pident */ 0 :
+                                                                                                                                                                                                                                                        const match$159 = match$158._0;
+                                                                                                                                                                                                                                                        const match$160 = match$159.name;
+                                                                                                                                                                                                                                                        if (match$160 === "int") {
+                                                                                                                                                                                                                                                          const match$161 = match$159.flags;
+                                                                                                                                                                                                                                                          if (match$161 !== 0 || match$157._1) {
+                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                            const match$162 = match$157._2.contents;
+                                                                                                                                                                                                                                                            if (/* tag */ typeof match$162 !== "object" && typeof match$162 !== "function") {
+                                                                                                                                                                                                                                                              const match$163 = match$136.ctyp_loc;
+                                                                                                                                                                                                                                                              const match$164 = match$163.loc_start;
+                                                                                                                                                                                                                                                              const match$165 = match$164.pos_fname;
+                                                                                                                                                                                                                                                              if (match$165 === "") {
+                                                                                                                                                                                                                                                                const match$166 = match$164.pos_lnum;
+                                                                                                                                                                                                                                                                if (match$166 !== 3) {
+                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                  const match$167 = match$164.pos_bol;
+                                                                                                                                                                                                                                                                  if (match$167 !== 10) {
+                                                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                                                    const match$168 = match$164.pos_cnum;
+                                                                                                                                                                                                                                                                    if (match$168 !== 35) {
+                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                      const match$169 = match$163.loc_end;
+                                                                                                                                                                                                                                                                      const match$170 = match$169.pos_fname;
+                                                                                                                                                                                                                                                                      if (match$170 === "") {
+                                                                                                                                                                                                                                                                        const match$171 = match$169.pos_lnum;
+                                                                                                                                                                                                                                                                        if (match$171 !== 3) {
+                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                          const match$172 = match$169.pos_bol;
+                                                                                                                                                                                                                                                                          if (match$172 !== 10) {
+                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                            const match$173 = match$169.pos_cnum;
+                                                                                                                                                                                                                                                                            if (match$173 !== 38) {
+                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                              const match$174 = match$163.loc_ghost;
+                                                                                                                                                                                                                                                                              if (match$174) {
+                                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                const match$175 = match$136.ctyp_attributes;
+                                                                                                                                                                                                                                                                                if (match$175) {
+                                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                  const match$176 = match$94.ctyp_type;
+                                                                                                                                                                                                                                                                                  const match$177 = match$176.desc;
+                                                                                                                                                                                                                                                                                  if (match$177.TAG === /* Tarrow */ 1 && match$177._0 === "") {
+                                                                                                                                                                                                                                                                                    const match$178 = match$177._1.desc;
+                                                                                                                                                                                                                                                                                    if (match$178.TAG === /* Tconstr */ 3) {
+                                                                                                                                                                                                                                                                                      const match$179 = match$178._0;
+                                                                                                                                                                                                                                                                                      switch (match$179.TAG) {
+                                                                                                                                                                                                                                                                                        case /* Pident */ 0 :
+                                                                                                                                                                                                                                                                                          const match$180 = match$179._0;
+                                                                                                                                                                                                                                                                                          const match$181 = match$180.name;
+                                                                                                                                                                                                                                                                                          if (match$181 === "int") {
+                                                                                                                                                                                                                                                                                            const match$182 = match$180.flags;
+                                                                                                                                                                                                                                                                                            if (match$182 !== 0 || match$178._1) {
+                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                              const match$183 = match$178._2.contents;
+                                                                                                                                                                                                                                                                                              if (/* tag */ typeof match$183 !== "object" && typeof match$183 !== "function") {
+                                                                                                                                                                                                                                                                                                const match$184 = match$177._2.desc;
+                                                                                                                                                                                                                                                                                                if (match$184.TAG === /* Tconstr */ 3) {
+                                                                                                                                                                                                                                                                                                  const match$185 = match$184._0;
+                                                                                                                                                                                                                                                                                                  switch (match$185.TAG) {
+                                                                                                                                                                                                                                                                                                    case /* Pident */ 0 :
+                                                                                                                                                                                                                                                                                                      const match$186 = match$185._0;
+                                                                                                                                                                                                                                                                                                      const match$187 = match$186.name;
+                                                                                                                                                                                                                                                                                                      if (match$187 === "int") {
+                                                                                                                                                                                                                                                                                                        const match$188 = match$186.flags;
+                                                                                                                                                                                                                                                                                                        if (match$188 !== 0 || match$184._1) {
+                                                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                          const match$189 = match$184._2.contents;
+                                                                                                                                                                                                                                                                                                          if (/* tag */ typeof match$189 !== "object" && typeof match$189 !== "function") {
+                                                                                                                                                                                                                                                                                                            let tmp$1 = match$177._3;
+                                                                                                                                                                                                                                                                                                            if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function" && tmp$1 === /* Cok */ 0) {
+                                                                                                                                                                                                                                                                                                              const match$190 = match$94.ctyp_loc;
+                                                                                                                                                                                                                                                                                                              const match$191 = match$190.loc_start;
+                                                                                                                                                                                                                                                                                                              const match$192 = match$191.pos_fname;
+                                                                                                                                                                                                                                                                                                              if (match$192 === "") {
+                                                                                                                                                                                                                                                                                                                const match$193 = match$191.pos_lnum;
+                                                                                                                                                                                                                                                                                                                if (match$193 !== 3) {
+                                                                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                  const match$194 = match$191.pos_bol;
+                                                                                                                                                                                                                                                                                                                  if (match$194 !== 10) {
+                                                                                                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                                                                                                    const match$195 = match$191.pos_cnum;
+                                                                                                                                                                                                                                                                                                                    if (match$195 !== 28) {
+                                                                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                      const match$196 = match$190.loc_end;
+                                                                                                                                                                                                                                                                                                                      const match$197 = match$196.pos_fname;
+                                                                                                                                                                                                                                                                                                                      if (match$197 === "") {
+                                                                                                                                                                                                                                                                                                                        const match$198 = match$196.pos_lnum;
+                                                                                                                                                                                                                                                                                                                        if (match$198 !== 3) {
+                                                                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                          const match$199 = match$196.pos_bol;
+                                                                                                                                                                                                                                                                                                                          if (match$199 !== 10) {
+                                                                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                                                                            const match$200 = match$196.pos_cnum;
+                                                                                                                                                                                                                                                                                                                            if (match$200 !== 38) {
+                                                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                              const match$201 = match$190.loc_ghost;
+                                                                                                                                                                                                                                                                                                                              if (match$201) {
+                                                                                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                                                                const match$202 = match$94.ctyp_attributes;
+                                                                                                                                                                                                                                                                                                                                if (match$202) {
+                                                                                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                  const match$203 = match$76.val_val;
+                                                                                                                                                                                                                                                                                                                                  const match$204 = match$203.val_type;
+                                                                                                                                                                                                                                                                                                                                  const match$205 = match$204.desc;
+                                                                                                                                                                                                                                                                                                                                  if (match$205.TAG === /* Tarrow */ 1 && match$205._0 === "") {
+                                                                                                                                                                                                                                                                                                                                    const match$206 = match$205._1.desc;
+                                                                                                                                                                                                                                                                                                                                    if (match$206.TAG === /* Tconstr */ 3) {
+                                                                                                                                                                                                                                                                                                                                      const match$207 = match$206._0;
+                                                                                                                                                                                                                                                                                                                                      switch (match$207.TAG) {
+                                                                                                                                                                                                                                                                                                                                        case /* Pident */ 0 :
+                                                                                                                                                                                                                                                                                                                                          const match$208 = match$207._0;
+                                                                                                                                                                                                                                                                                                                                          const match$209 = match$208.name;
+                                                                                                                                                                                                                                                                                                                                          if (match$209 === "int") {
+                                                                                                                                                                                                                                                                                                                                            const match$210 = match$208.flags;
+                                                                                                                                                                                                                                                                                                                                            if (match$210 !== 0 || match$206._1) {
+                                                                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                              const match$211 = match$206._2.contents;
+                                                                                                                                                                                                                                                                                                                                              if (/* tag */ typeof match$211 !== "object" && typeof match$211 !== "function") {
+                                                                                                                                                                                                                                                                                                                                                const match$212 = match$205._2.desc;
+                                                                                                                                                                                                                                                                                                                                                if (match$212.TAG === /* Tconstr */ 3) {
+                                                                                                                                                                                                                                                                                                                                                  const match$213 = match$212._0;
+                                                                                                                                                                                                                                                                                                                                                  switch (match$213.TAG) {
+                                                                                                                                                                                                                                                                                                                                                    case /* Pident */ 0 :
+                                                                                                                                                                                                                                                                                                                                                      const match$214 = match$213._0;
+                                                                                                                                                                                                                                                                                                                                                      const match$215 = match$214.name;
+                                                                                                                                                                                                                                                                                                                                                      if (match$215 === "int") {
+                                                                                                                                                                                                                                                                                                                                                        const match$216 = match$214.flags;
+                                                                                                                                                                                                                                                                                                                                                        if (match$216 !== 0 || match$212._1) {
+                                                                                                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                          const match$217 = match$212._2.contents;
+                                                                                                                                                                                                                                                                                                                                                          if (/* tag */ typeof match$217 !== "object" && typeof match$217 !== "function") {
+                                                                                                                                                                                                                                                                                                                                                            let tmp$2 = match$205._3;
+                                                                                                                                                                                                                                                                                                                                                            if (/* tag */ typeof tmp$2 !== "object" && typeof tmp$2 !== "function" && tmp$2 === /* Cok */ 0) {
+                                                                                                                                                                                                                                                                                                                                                              const match$218 = match$203.val_kind;
+                                                                                                                                                                                                                                                                                                                                                              if (match$218.TAG === /* Val_prim */ 0) {
+                                                                                                                                                                                                                                                                                                                                                                const match$219 = match$218._0;
+                                                                                                                                                                                                                                                                                                                                                                const match$220 = match$219.prim_name;
+                                                                                                                                                                                                                                                                                                                                                                if (match$220 === "%negint") {
+                                                                                                                                                                                                                                                                                                                                                                  const match$221 = match$219.prim_arity;
+                                                                                                                                                                                                                                                                                                                                                                  if (match$221 !== 1) {
+                                                                                                                                                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                                                                                                                                                    const match$222 = match$219.prim_alloc;
+                                                                                                                                                                                                                                                                                                                                                                    if (match$222) {
+                                                                                                                                                                                                                                                                                                                                                                      const match$223 = match$219.prim_native_name;
+                                                                                                                                                                                                                                                                                                                                                                      if (match$223 === "") {
+                                                                                                                                                                                                                                                                                                                                                                        const match$224 = match$219.prim_native_float;
+                                                                                                                                                                                                                                                                                                                                                                        if (match$224) {
+                                                                                                                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                          const match$225 = match$203.val_loc;
+                                                                                                                                                                                                                                                                                                                                                                          const match$226 = match$225.loc_start;
+                                                                                                                                                                                                                                                                                                                                                                          const match$227 = match$226.pos_fname;
+                                                                                                                                                                                                                                                                                                                                                                          if (match$227 === "") {
+                                                                                                                                                                                                                                                                                                                                                                            const match$228 = match$226.pos_lnum;
+                                                                                                                                                                                                                                                                                                                                                                            if (match$228 !== 3) {
+                                                                                                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                              const match$229 = match$226.pos_bol;
+                                                                                                                                                                                                                                                                                                                                                                              if (match$229 !== 10) {
+                                                                                                                                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                                                                                                                const match$230 = match$226.pos_cnum;
+                                                                                                                                                                                                                                                                                                                                                                                if (match$230 !== 10) {
+                                                                                                                                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                                  const match$231 = match$225.loc_end;
+                                                                                                                                                                                                                                                                                                                                                                                  const match$232 = match$231.pos_fname;
+                                                                                                                                                                                                                                                                                                                                                                                  if (match$232 === "") {
+                                                                                                                                                                                                                                                                                                                                                                                    const match$233 = match$231.pos_lnum;
+                                                                                                                                                                                                                                                                                                                                                                                    if (match$233 !== 3) {
+                                                                                                                                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                                      const match$234 = match$231.pos_bol;
+                                                                                                                                                                                                                                                                                                                                                                                      if (match$234 !== 10) {
+                                                                                                                                                                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                                                                                                                                                                                        const match$235 = match$231.pos_cnum;
+                                                                                                                                                                                                                                                                                                                                                                                        if (match$235 !== 50) {
+                                                                                                                                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                                                                                                                                                          const match$236 = match$225.loc_ghost;
+                                                                                                                                                                                                                                                                                                                                                                                          if (match$236) {
+                                                                                                                                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                                                                                                                                            const match$237 = match$203.val_attributes;
+                                                                                                                                                                                                                                                                                                                                                                                            if (match$237) {
+                                                                                                                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52028, characters 14-21", true, true);
+                                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                                                                      break;
+                                                                                                                                                                                                                                                                                                                                                    case /* Pdot */ 1 :
+                                                                                                                                                                                                                                                                                                                                                    case /* Papply */ 2 :
+                                                                                                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                      break;
+                                                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                                                                          break;
+                                                                                                                                                                                                                                                                                                                                        case /* Pdot */ 1 :
+                                                                                                                                                                                                                                                                                                                                        case /* Papply */ 2 :
+                                                                                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                          break;
+                                                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                                      break;
+                                                                                                                                                                                                                                                                                                    case /* Pdot */ 1 :
+                                                                                                                                                                                                                                                                                                    case /* Papply */ 2 :
+                                                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                      break;
+                                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                                          } else {
+                                                                                                                                                                                                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                                          break;
+                                                                                                                                                                                                                                                                                        case /* Pdot */ 1 :
+                                                                                                                                                                                                                                                                                        case /* Papply */ 2 :
+                                                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                          break;
+                                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                            } else {
+                                                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                                        break;
+                                                                                                                                                                                                                                                      case /* Pdot */ 1 :
+                                                                                                                                                                                                                                                      case /* Papply */ 2 :
+                                                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                        break;
+                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                  } else {
+                                                                                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                                        } else {
+                                                                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                                }
+                                                                                                                                                                                                                              } else {
+                                                                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                              break;
+                                                                                                                                                                                                                            case /* Ldot */ 1 :
+                                                                                                                                                                                                                            case /* Lapply */ 2 :
+                                                                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                              break;
+                                                                                                                                                                                                                          }
+                                                                                                                                                                                                                        }
+                                                                                                                                                                                                                      } else {
+                                                                                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                      }
+                                                                                                                                                                                                                      break;
+                                                                                                                                                                                                                    case /* Pdot */ 1 :
+                                                                                                                                                                                                                    case /* Papply */ 2 :
+                                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                      break;
+                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                } else {
+                                                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                                }
+                                                                                                                                                                                                              }
+                                                                                                                                                                                                            }
+                                                                                                                                                                                                          }
+                                                                                                                                                                                                        }
+                                                                                                                                                                                                      }
+                                                                                                                                                                                                    } else {
+                                                                                                                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                  }
+                                                                                                                                                                                                }
+                                                                                                                                                                                              }
                                                                                                                                                                                             } else {
                                                                                                                                                                                               eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                                             }
                                                                                                                                                                                           } else {
                                                                                                                                                                                             eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                                           }
-                                                                                                                                                                                        } else {
-                                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                                         }
                                                                                                                                                                                       } else {
                                                                                                                                                                                         eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                                       }
-                                                                                                                                                                                    } else {
+                                                                                                                                                                                      break;
+                                                                                                                                                                                    case /* Pdot */ 1 :
+                                                                                                                                                                                    case /* Papply */ 2 :
                                                                                                                                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                                                    }
-                                                                                                                                                                                  } else {
-                                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                                                      break;
                                                                                                                                                                                   }
+                                                                                                                                                                                } else {
+                                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                                 }
-                                                                                                                                                                              } else {
-                                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                               }
-                                                                                                                                                                              break;
-                                                                                                                                                                            case /* Pdot */ 1 :
-                                                                                                                                                                            case /* Papply */ 2 :
-                                                                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                                              break;
+                                                                                                                                                                            }
                                                                                                                                                                           }
-                                                                                                                                                                        } else {
-                                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                         }
                                                                                                                                                                       } else {
                                                                                                                                                                         eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                       }
                                                                                                                                                                     }
-                                                                                                                                                                  } else {
-                                                                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                                   }
-                                                                                                                                                                  break;
-                                                                                                                                                                case /* Pdot */ 1 :
-                                                                                                                                                                case /* Papply */ 2 :
-                                                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                                  break;
+                                                                                                                                                                }
+                                                                                                                                                              } else {
+                                                                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                               }
                                                                                                                                                             } else {
                                                                                                                                                               eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                             }
-                                                                                                                                                          } else {
+                                                                                                                                                            break;
+                                                                                                                                                          case /* Ldot */ 1 :
+                                                                                                                                                          case /* Lapply */ 2 :
                                                                                                                                                             eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                          }
-                                                                                                                                                        } else {
-                                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
+                                                                                                                                                            break;
                                                                                                                                                         }
-                                                                                                                                                      } else {
-                                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                       }
                                                                                                                                                     } else {
                                                                                                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                                     }
-                                                                                                                                                  } else {
+                                                                                                                                                    break;
+                                                                                                                                                  case /* Pdot */ 1 :
+                                                                                                                                                  case /* Papply */ 2 :
                                                                                                                                                     eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                                  }
+                                                                                                                                                    break;
                                                                                                                                                 }
                                                                                                                                               } else {
                                                                                                                                                 eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                               }
-                                                                                                                                              break;
-                                                                                                                                            case /* Pdot */ 1 :
-                                                                                                                                            case /* Papply */ 2 :
+                                                                                                                                            } else {
                                                                                                                                               eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                              break;
+                                                                                                                                            }
                                                                                                                                           }
-                                                                                                                                        } else {
-                                                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                         }
-                                                                                                                                      } else {
-                                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                       }
                                                                                                                                     }
                                                                                                                                   } else {
                                                                                                                                     eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                                   }
-                                                                                                                                  break;
-                                                                                                                                case /* Pdot */ 1 :
-                                                                                                                                case /* Papply */ 2 :
-                                                                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                                  break;
+                                                                                                                                }
                                                                                                                               }
-                                                                                                                            } else {
-                                                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                             }
                                                                                                                           } else {
                                                                                                                             eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
@@ -85757,152 +86885,82 @@ if (match$1) {
                                                                                                                         } else {
                                                                                                                           eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                         }
-                                                                                                                      } else {
-                                                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                       }
                                                                                                                     } else {
                                                                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                     }
+                                                                                                                  } else {
+                                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                   }
                                                                                                                 } else {
                                                                                                                   eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                                 }
-                                                                                                                break;
-                                                                                                              case /* Pdot */ 1 :
-                                                                                                              case /* Papply */ 2 :
-                                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                                break;
+                                                                                                              }
                                                                                                             }
-                                                                                                          } else {
-                                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                           }
-                                                                                                        } else {
-                                                                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                         }
                                                                                                       } else {
                                                                                                         eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                       }
-                                                                                                    } else {
-                                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                                     }
-                                                                                                    break;
-                                                                                                  case /* Ldot */ 1 :
-                                                                                                  case /* Lapply */ 2 :
-                                                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                                    break;
+                                                                                                  }
                                                                                                 }
+                                                                                              } else {
+                                                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                               }
-                                                                                            } else {
-                                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                             }
-                                                                                            break;
-                                                                                          case /* Pdot */ 1 :
-                                                                                          case /* Papply */ 2 :
-                                                                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                                            break;
+                                                                                          }
                                                                                         }
-                                                                                      } else {
-                                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                       }
-                                                                                    } else {
-                                                                                      eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                     }
                                                                                   } else {
                                                                                     eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                   }
-                                                                                } else {
-                                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                                 }
                                                                               }
-                                                                            } else {
-                                                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                             }
-                                                                            break;
-                                                                          case /* Pdot */ 1 :
-                                                                          case /* Papply */ 2 :
+                                                                          } else {
                                                                             eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                            break;
+                                                                          }
                                                                         }
-                                                                      } else {
-                                                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                       }
                                                                     } else {
                                                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                     }
-                                                                  } else {
-                                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                   }
-                                                                } else {
-                                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                                 }
-                                                                break;
-                                                              case /* Ldot */ 1 :
-                                                              case /* Lapply */ 2 :
-                                                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                                break;
+                                                              }
                                                             }
                                                           }
-                                                        } else {
-                                                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                         }
-                                                        break;
-                                                      case /* Pdot */ 1 :
-                                                      case /* Papply */ 2 :
+                                                      } else {
                                                         eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
-                                                        break;
+                                                      }
                                                     }
-                                                  } else {
-                                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                   }
-                                                } else {
-                                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                                 }
                                               } else {
                                                 eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                               }
-                                            } else {
-                                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                             }
-                                          } else {
-                                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                           }
                                         }
-                                      } else {
-                                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                       }
                                     } else {
                                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                     }
-                                  } else {
-                                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                   }
-                                } else {
-                                  eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                                 }
-                              } else {
-                                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                               }
-                            } else {
-                              eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                             }
-                          } else {
-                            eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                           }
-                        } else {
-                          eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                         }
-                      } else {
-                        eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                       }
                     } else {
                       eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                     }
-                  } else {
-                    eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
                   }
                 }
-              } else {
-                eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
               }
             } else {
               eq("File \"jscomp/test/ocaml_typedtree_test.ml\", line 52029, characters 12-19", true, false);
