@@ -188,7 +188,7 @@ let get_dependency_info_from_cmj (module_id : Lam_module_ident.t) :
   (cmj_table.package_spec, cmj_table.case)
 
 (* Conservative interface *)
-let is_pure_module (oid : Lam_module_ident.t) =
+let is_pure_module ?(if_missing = false) (oid : Lam_module_ident.t) =
   match oid.kind with
   | Runtime -> true
   | External _ -> false
@@ -202,7 +202,7 @@ let is_pure_module (oid : Lam_module_ident.t) =
               Lam_module_ident.Hashtbl.replace cached_tbl ~key:oid
                 ~data:(Ml { cmj_load_info; id = oid.id });
               cmj_load_info.cmj_table.pure
-          | Error (Js_cmj_format.Missing_cmj _) -> false
+          | Error (Js_cmj_format.Missing_cmj _) -> if_missing
           | Error (Js_cmj_format.Cannot_load_cmj exn) -> raise exn))
 
 let add = Lam_module_ident.Hash_set.add
@@ -211,9 +211,13 @@ let cached_env_value_is_pure = function
   | Ml { cmj_load_info = { cmj_table; _ }; id = _ } -> cmj_table.pure
   | External _ -> false
 
-let populate_required_modules extras
+let populate_required_modules ~inline_constants extras
     (hard_dependencies : Lam_module_ident.Hash_set.t) =
   Lam_module_ident.Hashtbl.iter cached_tbl ~f:(fun ~key:id ~data ->
       if not (cached_env_value_is_pure data) then add hard_dependencies id);
   Lam_module_ident.Hash_set.iter extras ~f:(fun id ->
-      if not (is_pure_module id) then add hard_dependencies id)
+      if not (is_pure_module id) then add hard_dependencies id);
+  (* Inline constants can be declared in an interface without an implementation. *)
+  Ident.Set.iter inline_constants ~f:(fun id ->
+      let id = Lam_module_ident.of_ml ~dynamic_import:false id in
+      if not (is_pure_module ~if_missing:true id) then add hard_dependencies id)

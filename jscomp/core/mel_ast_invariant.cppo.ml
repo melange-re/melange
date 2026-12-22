@@ -265,4 +265,27 @@ let check_typed_structure, check_typed_signature =
 #endif
     }
   in
-  iterator.structure iterator, iterator.signature iterator
+  let check_structure structure =
+    (* Inline constants become literals in Lambda. Remember the defining
+       units while the paths and their environments are still available. *)
+    let modules = ref Ident.Set.empty in
+    let expr self (e : Typedtree.expression) =
+      (match e.exp_desc with
+       | Texp_ident ((Pdot _ as path), _,
+           { val_kind = Val_prim { prim_arity = 0; prim_attrs; _ }; _ }) ->
+           (match external_ffi prim_attrs with
+            | Ffi_inline_const _ ->
+                let path = Env.normalize_value_path (Some e.exp_loc) e.exp_env path in
+                let id = Path.head path in
+                if Ident.global id then modules := Ident.Set.add id !modules
+            | _ -> ())
+       | _ -> ());
+      super.expr self e
+    in
+    (* Validate [module type of] expressions without adding runtime imports. *)
+    let module_type _ mty = iterator.module_type iterator mty in
+    let iterator = { iterator with expr; module_type } in
+    iterator.structure iterator structure;
+    !modules
+  in
+  check_structure, iterator.signature iterator

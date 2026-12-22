@@ -107,7 +107,8 @@ let _d s lam =
 
 (* Actually simplify_lets is kind of global optimization since it requires you
    to know whether it's used or not *)
-let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
+let compile ?(inline_constants = Ident.Set.empty) ~package_info
+    (output_prefix: string) (lam: Lambda.lambda) =
   let _j =
     Js_pass_debug.dump
       ~output_dir:(Filename.dirname output_prefix)
@@ -273,7 +274,7 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
           let hard_dependencies =
             Js_fold_basic.calculate_hard_dependencies program.block
           in
-          Lam_compile_env.populate_required_modules
+          Lam_compile_env.populate_required_modules ~inline_constants
             may_required_modules hard_dependencies;
           let module_ids =
             let arr =
