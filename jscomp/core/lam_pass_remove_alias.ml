@@ -120,7 +120,8 @@ let simplify_alias =
     match value with
     | Lam_id_kind.FunctionId
         { arity; call_summary = Lam_call_summary.Direct_primitive primitive; _ }
-      when fully_applied arity args ->
+      when fully_applied arity args && Lam.can_inline_primitive primitive args
+      ->
         Some primitive
     | _ -> None
   in
@@ -443,7 +444,8 @@ let simplify_alias =
               _;
             }
           when Lam_primitive.is_relocatable primitive
-               && fully_applied (Js_cmj_format.call_arity arity) args ->
+               && fully_applied (Js_cmj_format.call_arity arity) args
+               && Lam.can_inline_primitive primitive args ->
             Lam.prim ~primitive
               ~args:(List.map ~f:(simpl meta) args)
               ~loc:ap_info.ap_loc
@@ -519,7 +521,8 @@ let simplify_alias =
             with
             | Direct_primitive primitive
               when fully_applied (Lam_arity_analysis.get_arity meta l1) ap_args
-                   && primitive_summary_is_safe_to_inline primitive ->
+                   && primitive_summary_is_safe_to_inline primitive
+                   && Lam.can_inline_primitive primitive ap_args ->
                 Lam.prim ~primitive ~args:ap_args ~loc:ap_info.ap_loc
             | Unknown | Direct_primitive _ | Direct_external _ -> normal ())
         | Some (_, _, _, []) | None -> normal ())

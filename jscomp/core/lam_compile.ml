@@ -277,6 +277,59 @@ let rec compile_external_field ~dynamic_import
         ~no_effects:no_effects_const
         (E.ml_var_dot ~dynamic_import id name)
 
+(* Finish each operand before the next operand's statements. Even a
+   side-effect-free expression can read a mutable variable. *)
+and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
+  let cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
+  let rec is_method (lam : Lam.t) =
+    match lam with
+    | Lprim { primitive = Pjs_unsafe_downgrade { setter = false; _ }; _ } ->
+        true
+    | Lprim { primitive = Popaque; args = [ fn ]; _ } -> is_method fn
+    | _ -> false
+  in
+  let can_delay arg (value : J.expression) =
+    match value.expression_desc with
+    | Var (Id id) ->
+        not (Ident.is_js id || Ident.Hashtbl.mem cxt.meta.assigned id)
+    | Number _ | Bool _ | Str _ | Undefined _ | Null | Unicode _ | Fun _ -> true
+    | _ -> Lam.can_delay arg
+  in
+  let rec loop callee = function
+    | [] -> ([], [])
+    | arg :: rest ->
+        let { Js_output.block; value; _ } =
+          match arg with
+          | Lam.Lprim { primitive = Pccall { prim_name; _ }; args = []; _ }
+            when kind = `Send ->
+              Js_output.make [] ~value:(E.var (Ident.create_js prim_name))
+          | _ -> compile_lambda cxt arg
+        in
+        let value =
+          match value with Some value -> value | None -> assert false
+        in
+        let blocks, values = loop false rest in
+        if blocks = [] || can_delay arg value then
+          (List.append block blocks, value :: values)
+        else
+          let id = Ident.create_tmp () in
+          let held, value =
+            match value.expression_desc with
+            | Static_index access when callee && is_method arg ->
+                (* Snapshot the receiver, keeping [this] on the call. *)
+                ( access.expr,
+                  {
+                    value with
+                    expression_desc =
+                      Static_index { access with expr = E.var id };
+                  } )
+            | _ -> (value, E.var id)
+          in
+          ( List.append block (S.define_variable ~kind:Strict id held :: blocks),
+            value :: values )
+  in
+  loop (kind = `Apply) args
+
 (* TODO: how nested module call would behave,
    In the future, we should keep in track  of if
    it is fully applied from [Lapply]
@@ -329,19 +382,7 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
         |> Option.map ~f:(fun (t : Js_cmj_format.keyed_cmj_value) -> t.arity)
         |> Option.value ~default:Js_cmj_format.single_na
       in
-      let args_code, args =
-        let dummy = ([], []) in
-        if ap_args = [] then dummy
-        else
-          let arg_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
-          List.fold_right
-            ~f:(fun arg_lambda (args_code, args) ->
-              match compile_lambda arg_cxt arg_lambda with
-              | { block; value = Some b; _ } ->
-                  (List.append block args_code, b :: args)
-              | _ -> assert false)
-            ap_args ~init:dummy
-      in
+      let args_code, args = compile_args lambda_cxt ap_args in
 
       let fn = E.ml_var_dot ~dynamic_import module_id field_name in
       let expression =
@@ -1200,46 +1241,19 @@ and compile_for (id : J.for_ident) (start : Lam.t) (finish : Lam.t)
     (direction : J.for_direction) (body : Lam.t)
     (lambda_cxt : Lam_compile_context.t) =
   mark_assigned lambda_cxt.meta id;
-  let new_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
-  let block =
-    match (compile_lambda new_cxt start, compile_lambda new_cxt finish) with
-    | { value = None; _ }, _ | _, { value = None; _ } -> assert false
-    | { block = b1; value = Some e1; _ }, { block = b2; value = Some e2; _ }
-      -> (
-        (* order b1 -- (e1 -- b2 -- e2)
-            in most cases we can shift it into such scenarios
-            b1, b2, [e1, e2]
-            - b2 is Empty
-            - e1 is pure
-            we can guarantee e1 is pure, if it literally contains a side effect call,
-            put it in the beginning
-        *)
-        let block_body =
-          Js_output.output_as_block
-            (compile_lambda
-               { lambda_cxt with continuation = EffectCall Not_tail }
-               body)
-        in
-        match (b1, b2) with
-        | _, [] -> b1 @ [ S.for_ (Some e1) e2 id direction block_body ]
-        | _, _
-          when Js_analyzer.no_side_effect_expression e1
-               (*
-                     e1 > b2 > e2
-                     re-order
-                     b2 > e1 > e2
-                   *)
-          ->
-            List.append b1 (b2 @ [ S.for_ (Some e1) e2 id direction block_body ])
-        | _, _ ->
-            let start_id = Ident.create (Ident.name id ^ "_start") in
-            List.append b1
-              (S.define_variable ~kind:Strict start_id e1
-              :: (b2
-                 @ [ S.for_ (Some (E.var start_id)) e2 id direction block_body ]
-                 )))
+  let block, bounds = compile_args lambda_cxt [ start; finish ] in
+  let block_body =
+    Js_output.output_as_block
+      (compile_lambda
+         { lambda_cxt with continuation = EffectCall Not_tail }
+         body)
   in
-  Js_output.output_of_block_and_expression lambda_cxt.continuation block E.unit
+  match bounds with
+  | [ start; finish ] ->
+      Js_output.output_of_block_and_expression lambda_cxt.continuation
+        (block @ [ S.for_ (Some start) finish id direction block_body ])
+        E.unit
+  | _ -> assert false
 
 and compile_assign id (lambda : Lam.t) (lambda_cxt : Lam_compile_context.t) =
   mark_assigned lambda_cxt.meta id;
@@ -1361,18 +1375,7 @@ and compile_trywith =
 *)
 and compile_send (meth_kind : Lam_compat.meth_kind) (met : Lam.t) (obj : Lam.t)
     (args : Lam.t list) (lambda_cxt : Lam_compile_context.t) =
-  let new_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
-  match
-    List.split_map (met :: obj :: args) ~f:(fun x ->
-        match x with
-        | Lprim { primitive = Pccall { prim_name; _ }; args = []; _ }
-        (* nullary external call*) ->
-            ([], E.var (Ident.create_js prim_name))
-        | _ -> (
-            match compile_lambda new_cxt x with
-            | { value = None; _ } -> assert false
-            | { block; value = Some b; _ } -> (block, b)))
-  with
+  match compile_args ~kind:`Send lambda_cxt (met :: obj :: args) with
   | _, ([] | [ _ ]) -> assert false
   | args_code, label :: nobj :: args -> (
       let cont3 nobj k =
@@ -1382,8 +1385,7 @@ and compile_send (meth_kind : Lam_compat.meth_kind) (met : Lam.t) (obj : Lam.t)
           | Some (obj_code, v) -> ([ obj_code ], E.var v)
         in
         Js_output.output_of_block_and_expression lambda_cxt.continuation
-          (List.concat args_code @ obj_code)
-          (k cobj)
+          (args_code @ obj_code) (k cobj)
       in
       match meth_kind with
       | Self ->
@@ -1519,14 +1521,8 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
          2. no need create names
       *)
       let ap_func = appinfo.ap_func in
-      let new_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
       let[@ocaml.warning "-partial-match"] args_code, fn_code :: args =
-        List.fold_right (ap_func :: appinfo.ap_args) ~init:([], [])
-          ~f:(fun x (args_code, fn_code) ->
-            match compile_lambda new_cxt x with
-            | { block; value = Some b; _ } ->
-                (List.append block args_code, b :: fn_code)
-            | { value = None; _ } -> assert false)
+        compile_args ~kind:`Apply lambda_cxt (ap_func :: appinfo.ap_args)
       in
       match (ap_func, lambda_cxt.continuation) with
       | ( Lvar fn_id,
@@ -1834,24 +1830,12 @@ and compile_prim (prim_info : Lam.prim_info)
         (Lam_eta_conversion.unsafe_adjust_to_arity ~loc ~to_:arity ?from:None fn)
   | { primitive = Pjs_fn_make _; args = [] | _ :: _ :: _; _ } -> assert false
   | { primitive = Pjs_object_create labels; args; _ } ->
-      let args_block, args_expr =
-        match args with
-        | [] -> ([], [])
-        | _ :: _ ->
-            let new_cxt =
-              { lambda_cxt with continuation = NeedValue Not_tail }
-            in
-            List.split_map args ~f:(fun x ->
-                match compile_lambda new_cxt x with
-                | { block; value = Some b; _ } -> (block, b)
-                | { value = None; _ } -> assert false)
-      in
+      let args_block, args_expr = compile_args lambda_cxt args in
       let block, exp =
         Lam_compile_external_obj.assemble_obj_args labels args_expr
       in
       Js_output.output_of_block_and_expression lambda_cxt.continuation
-        (List.concat args_block @ block)
-        exp
+        (args_block @ block) exp
   | { primitive = Pimport; args = [] | _ :: _ :: _; _ } -> assert false
   | { primitive = Pimport; args = [ mod_ ]; loc } ->
       let module_id, module_value, args_block =
@@ -1926,24 +1910,13 @@ and compile_prim (prim_info : Lam.prim_info)
       Js_output.output_of_block_and_expression lambda_cxt.continuation
         (List.concat args_block) exp
   | { primitive; args; loc } ->
-      let args_block, args_expr =
-        match args with
-        | [] -> ([], [])
-        | _ :: _ ->
-            let new_cxt =
-              { lambda_cxt with continuation = NeedValue Not_tail }
-            in
-            List.split_map args ~f:(fun x ->
-                match compile_lambda new_cxt x with
-                | { block; value = Some b; _ } -> (block, b)
-                | { value = None; _ } -> assert false)
-      in
+      let args_block, args_expr = compile_args lambda_cxt args in
       let exp =
         (* TODO: all can be done in [compile_primitive] *)
         Lam_compile_primitive.translate loc lambda_cxt primitive args_expr
       in
       Js_output.output_of_block_and_expression lambda_cxt.continuation
-        (List.concat args_block) exp
+        args_block exp
 
 and compile_lambda (lambda_cxt : Lam_compile_context.t) (cur_lam : Lam.t) :
     Js_output.t =
