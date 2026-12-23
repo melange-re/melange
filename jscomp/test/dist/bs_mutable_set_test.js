@@ -2,12 +2,12 @@
 'use strict';
 
 const Array_data_util = require("./array_data_util.js");
-const Belt__Belt_Array = require("melange.belt/belt_Array.js");
-const Belt__Belt_List = require("melange.belt/belt_List.js");
+const Belt__Array = require("melange.belt/array.js");
 const Belt__Belt_MutableSetInt = require("melange.belt/belt_MutableSetInt.js");
-const Belt__Belt_Range = require("melange.belt/belt_Range.js");
 const Belt__Belt_internalAVLset = require("melange.belt/belt_internalAVLset.js");
 const Belt__Belt_internalSetInt = require("melange.belt/belt_internalSetInt.js");
+const Belt__List = require("melange.belt/list.js");
+const Belt__Range = require("melange.belt/range.js");
 const Caml_array = require("melange.js/caml_array.js");
 const Mt = require("./mt.js");
 
@@ -113,11 +113,11 @@ const v = {
   data: Belt__Belt_internalSetInt.fromArray(xs$1)
 };
 
-const bs = Belt__Belt_Array.map(Array_data_util.randomRange(500, 1499), (function (x) {
+const bs = Belt__Array.map(Array_data_util.randomRange(500, 1499), (function (x) {
   return Belt__Belt_MutableSetInt.removeCheck(v, x);
 }));
 
-const indeedRemoved = Belt__Belt_Array.reduce(bs, 0, (function (acc, x) {
+const indeedRemoved = Belt__Array.reduce(bs, 0, (function (acc, x) {
   if (x) {
     return acc + 1 | 0;
   } else {
@@ -129,11 +129,11 @@ eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 65, characters 5-12", inde
 
 eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 66, characters 5-12", Belt__Belt_internalAVLset.size(v.data), 501);
 
-const cs = Belt__Belt_Array.map(Array_data_util.randomRange(500, 2000), (function (x) {
+const cs = Belt__Array.map(Array_data_util.randomRange(500, 2000), (function (x) {
   return Belt__Belt_MutableSetInt.addCheck(v, x);
 }));
 
-const indeedAded = Belt__Belt_Array.reduce(cs, 0, (function (acc, x) {
+const indeedAded = Belt__Array.reduce(cs, 0, (function (acc, x) {
   if (x) {
     return acc + 1 | 0;
   } else {
@@ -161,7 +161,7 @@ eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 76, characters 5-12", Belt
   return x + y | 0;
 })), 1876250);
 
-b("File \"jscomp/test/bs_mutable_set_test.ml\", line 77, characters 4-11", Belt__Belt_List.eq(Belt__Belt_internalAVLset.toList(v.data), Belt__Belt_List.makeBy(1501, (function (i) {
+b("File \"jscomp/test/bs_mutable_set_test.ml\", line 77, characters 4-11", Belt__List.eq(Belt__Belt_internalAVLset.toList(v.data), Belt__List.makeBy(1501, (function (i) {
   return i + 500 | 0;
 })), (function (x, y) {
   return x === y;
@@ -185,11 +185,11 @@ const aa = match$1[0];
 
 b("File \"jscomp/test/bs_mutable_set_test.ml\", line 83, characters 4-11", match[1]);
 
-b("File \"jscomp/test/bs_mutable_set_test.ml\", line 84, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLset.toArray(aa.data), Array_data_util.range(500, 999), (function (x, y) {
+b("File \"jscomp/test/bs_mutable_set_test.ml\", line 84, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLset.toArray(aa.data), Array_data_util.range(500, 999), (function (x, y) {
   return x === y;
 })));
 
-b("File \"jscomp/test/bs_mutable_set_test.ml\", line 85, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLset.toArray(bb.data), Array_data_util.range(1001, 2000), (function (prim0, prim1) {
+b("File \"jscomp/test/bs_mutable_set_test.ml\", line 85, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLset.toArray(bb.data), Array_data_util.range(1001, 2000), (function (prim0, prim1) {
   return prim0 === prim1;
 })));
 
@@ -213,11 +213,11 @@ const aa$1 = match$3[0];
 
 b("File \"jscomp/test/bs_mutable_set_test.ml\", line 92, characters 4-11", !match$2[1]);
 
-b("File \"jscomp/test/bs_mutable_set_test.ml\", line 93, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLset.toArray(aa$1.data), Array_data_util.range(500, 999), (function (prim0, prim1) {
+b("File \"jscomp/test/bs_mutable_set_test.ml\", line 93, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLset.toArray(aa$1.data), Array_data_util.range(500, 999), (function (prim0, prim1) {
   return prim0 === prim1;
 })));
 
-b("File \"jscomp/test/bs_mutable_set_test.ml\", line 94, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLset.toArray(bb$1.data), Array_data_util.range(1001, 2000), (function (prim0, prim1) {
+b("File \"jscomp/test/bs_mutable_set_test.ml\", line 94, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLset.toArray(bb$1.data), Array_data_util.range(1001, 2000), (function (prim0, prim1) {
   return prim0 === prim1;
 })));
 
@@ -404,7 +404,7 @@ b("File \"jscomp/test/bs_mutable_set_test.ml\", line 164, characters 4-11", Belt
 
 b("File \"jscomp/test/bs_mutable_set_test.ml\", line 165, characters 4-11", Belt__Belt_MutableSetInt.eq(a2, a4));
 
-Belt__Belt_List.forEach({
+Belt__List.forEach({
   hd: a0,
   tl: {
     hd: a1,
@@ -433,13 +433,13 @@ for (let i$2 = 0; i$2 <= 100000; ++i$2) {
 
 Belt__Belt_internalAVLset.checkInvariantInternal(v$1.data);
 
-b("File \"jscomp/test/bs_mutable_set_test.ml\", line 178, characters 4-11", Belt__Belt_Range.every(0, 100000, (function (i) {
+b("File \"jscomp/test/bs_mutable_set_test.ml\", line 178, characters 4-11", Belt__Range.every(0, 100000, (function (i) {
   return Belt__Belt_internalSetInt.has(v$1.data, i);
 })));
 
 eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 181, characters 5-12", Belt__Belt_internalAVLset.size(v$1.data), 100001);
 
-const u$1 = Belt__Belt_Array.concat(Array_data_util.randomRange(30, 100), Array_data_util.randomRange(40, 120));
+const u$1 = Belt__Array.concat(Array_data_util.randomRange(30, 100), Array_data_util.randomRange(40, 120));
 
 const v$2 = {
   data: undefined
@@ -451,7 +451,7 @@ eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 187, characters 5-12", Bel
 
 eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 188, characters 5-12", Belt__Belt_internalAVLset.toArray(v$2.data), Array_data_util.range(30, 120));
 
-const u$2 = Belt__Belt_Array.concat(Array_data_util.randomRange(0, 100000), Array_data_util.randomRange(0, 100));
+const u$2 = Belt__Array.concat(Array_data_util.randomRange(0, 100000), Array_data_util.randomRange(0, 100));
 
 const v$3 = {
   data: Belt__Belt_internalSetInt.fromArray(u$2)
@@ -477,7 +477,7 @@ eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 206, characters 5-12", Bel
 
 b("File \"jscomp/test/bs_mutable_set_test.ml\", line 207, characters 4-11", Belt__Belt_MutableSetInt.isEmpty(v$3));
 
-const xs$28 = Belt__Belt_Array.makeBy(30, (function (i) {
+const xs$28 = Belt__Array.makeBy(30, (function (i) {
   return i;
 }));
 
@@ -510,7 +510,7 @@ function id(loc, x) {
     data: Belt__Belt_internalAVLset.fromSortedArrayUnsafe(x)
   };
   Belt__Belt_internalAVLset.checkInvariantInternal(u.data);
-  b(loc, Belt__Belt_Array.every2(Belt__Belt_internalAVLset.toArray(u.data), x, (function (prim0, prim1) {
+  b(loc, Belt__Array.every2(Belt__Belt_internalAVLset.toArray(u.data), x, (function (prim0, prim1) {
     return prim0 === prim1;
   })));
 }
@@ -622,7 +622,7 @@ for (let i$6 = 0; i$6 <= 200; ++i$6) {
 
 eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 250, characters 5-12", Belt__Belt_internalAVLset.size(copyV.data), 126);
 
-eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 251, characters 5-12", Belt__Belt_internalAVLset.toArray(copyV.data), Belt__Belt_Array.makeBy(126, (function (i) {
+eq("File \"jscomp/test/bs_mutable_set_test.ml\", line 251, characters 5-12", Belt__Belt_internalAVLset.toArray(copyV.data), Belt__Array.makeBy(126, (function (i) {
   return (i << 3);
 })));
 
@@ -654,7 +654,7 @@ b("File \"jscomp/test/bs_mutable_set_test.ml\", line 260, characters 4-11", Belt
   data: Belt__Belt_internalSetInt.fromArray(xs$32)
 }));
 
-const xs$33 = Belt__Belt_Array.map(Array_data_util.randomRange(0, 1000), (function (x) {
+const xs$33 = Belt__Array.map(Array_data_util.randomRange(0, 1000), (function (x) {
   return (x << 1);
 }));
 
@@ -666,7 +666,7 @@ const match$8 = Belt__Belt_MutableSetInt.split(d, 1001);
 
 const match$9 = match$8[0];
 
-const xs$34 = Belt__Belt_Array.makeBy(501, (function (x) {
+const xs$34 = Belt__Array.makeBy(501, (function (x) {
   return (x << 1);
 }));
 
@@ -674,7 +674,7 @@ b("File \"jscomp/test/bs_mutable_set_test.ml\", line 263, characters 4-11", Belt
   data: Belt__Belt_internalSetInt.fromArray(xs$34)
 }));
 
-const xs$35 = Belt__Belt_Array.makeBy(500, (function (x) {
+const xs$35 = Belt__Array.makeBy(500, (function (x) {
   return 1002 + (x << 1) | 0;
 }));
 

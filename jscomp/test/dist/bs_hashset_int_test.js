@@ -2,7 +2,7 @@
 'use strict';
 
 const Array_data_util = require("./array_data_util.js");
-const Belt__Belt_Array = require("melange.belt/belt_Array.js");
+const Belt__Array = require("melange.belt/array.js");
 const Belt__Belt_HashSetInt = require("melange.belt/belt_HashSetInt.js");
 const Belt__Belt_SortArrayInt = require("melange.belt/belt_SortArrayInt.js");
 const Belt__Belt_internalAVLset = require("melange.belt/belt_internalAVLset.js");
@@ -41,7 +41,7 @@ function sum2(h) {
   return v.contents;
 }
 
-const u = Belt__Belt_Array.concat(Array_data_util.randomRange(30, 100), Array_data_util.randomRange(40, 120));
+const u = Belt__Array.concat(Array_data_util.randomRange(30, 100), Array_data_util.randomRange(40, 120));
 
 const v = Belt__Belt_HashSetInt.fromArray(u);
 
@@ -55,7 +55,7 @@ eq("File \"jscomp/test/bs_hashset_int_test.ml\", line 23, characters 5-12", Belt
 
 eq("File \"jscomp/test/bs_hashset_int_test.ml\", line 24, characters 5-12", sum2(v), 6825);
 
-const u$1 = Belt__Belt_Array.concat(Array_data_util.randomRange(0, 100000), Array_data_util.randomRange(0, 100));
+const u$1 = Belt__Array.concat(Array_data_util.randomRange(0, 100000), Array_data_util.randomRange(0, 100));
 
 const v$1 = Belt__Belt_internalBucketsType.make(undefined, undefined, 40);
 
@@ -89,9 +89,9 @@ for (let i$3 = 0; i$3 <= 1000; ++i$3) {
   Belt__Belt_HashSetInt.remove(u0, i$3);
 }
 
-const v0 = Belt__Belt_Array.concat(Array_data_util.range(0, 1000), Belt__Belt_internalSetBuckets.toArray(u0));
+const v0 = Belt__Array.concat(Array_data_util.range(0, 1000), Belt__Belt_internalSetBuckets.toArray(u0));
 
-const v1 = Belt__Belt_Array.concat(Array_data_util.range(0, 2000), Belt__Belt_internalSetBuckets.toArray(u1));
+const v1 = Belt__Array.concat(Array_data_util.range(0, 2000), Belt__Belt_internalSetBuckets.toArray(u1));
 
 Belt__Belt_SortArrayInt.stableSortInPlace(v0);
 
@@ -107,7 +107,7 @@ b("File \"jscomp/test/bs_hashset_int_test.ml\", line 62, characters 4-11", histo
 
 Mt.from_pair_suites("Bs_hashset_int_test", suites.contents);
 
-const $plus$plus = Belt__Belt_Array.concat;
+const $plus$plus = Belt__Array.concat;
 
 module.exports = {
   suites,

@@ -2,11 +2,11 @@
 'use strict';
 
 const Array_data_util = require("./array_data_util.js");
-const Belt__Belt_Array = require("melange.belt/belt_Array.js");
-const Belt__Belt_Id = require("melange.belt/belt_Id.js");
-const Belt__Belt_MutableMap = require("melange.belt/belt_MutableMap.js");
-const Belt__Belt_Set = require("melange.belt/belt_Set.js");
+const Belt__Array = require("melange.belt/array.js");
 const Belt__Belt_internalAVLtree = require("melange.belt/belt_internalAVLtree.js");
+const Belt__Id = require("melange.belt/id.js");
+const Belt__MutableMap = require("melange.belt/mutableMap.js");
+const Belt__Set = require("melange.belt/set.js");
 const Caml = require("melange.js/caml.js");
 const Mt = require("./mt.js");
 
@@ -26,18 +26,18 @@ function b(loc, v) {
   Mt.bool_suites(test_id, suites, loc, v);
 }
 
-const Icmp = Belt__Belt_Id.comparable(Caml.caml_int_compare);
+const Icmp = Belt__Id.comparable(Caml.caml_int_compare);
 
 function f(x) {
-  return Belt__Belt_MutableMap.fromArray(x, Icmp);
+  return Belt__MutableMap.fromArray(x, Icmp);
 }
 
 function ff(x) {
-  return Belt__Belt_Set.fromArray(x, Icmp);
+  return Belt__Set.fromArray(x, Icmp);
 }
 
 function randomRange(i, j) {
-  return Belt__Belt_Array.map(Array_data_util.randomRange(i, j), (function (x) {
+  return Belt__Array.map(Array_data_util.randomRange(i, j), (function (x) {
     return [
       x,
       x
@@ -45,13 +45,13 @@ function randomRange(i, j) {
   }));
 }
 
-const a0 = Belt__Belt_MutableMap.fromArray(randomRange(0, 10), Icmp);
+const a0 = Belt__MutableMap.fromArray(randomRange(0, 10), Icmp);
 
-Belt__Belt_MutableMap.set(a0, 3, 33);
+Belt__MutableMap.set(a0, 3, 33);
 
-eq("File \"jscomp/test/bs_poly_mutable_map_test.ml\", line 29, characters 5-12", Belt__Belt_MutableMap.getExn(a0, 3), 33);
+eq("File \"jscomp/test/bs_poly_mutable_map_test.ml\", line 29, characters 5-12", Belt__MutableMap.getExn(a0, 3), 33);
 
-Belt__Belt_MutableMap.removeMany(a0, [
+Belt__MutableMap.removeMany(a0, [
   7,
   8,
   0,
@@ -70,19 +70,19 @@ eq("File \"jscomp/test/bs_poly_mutable_map_test.ml\", line 31, characters 5-12",
   10
 ]);
 
-Belt__Belt_MutableMap.removeMany(a0, Array_data_util.randomRange(0, 100));
+Belt__MutableMap.removeMany(a0, Array_data_util.randomRange(0, 100));
 
-b("File \"jscomp/test/bs_poly_mutable_map_test.ml\", line 33, characters 4-11", Belt__Belt_MutableMap.isEmpty(a0));
+b("File \"jscomp/test/bs_poly_mutable_map_test.ml\", line 33, characters 4-11", Belt__MutableMap.isEmpty(a0));
 
-const a0$1 = Belt__Belt_MutableMap.fromArray(randomRange(0, 10000), Icmp);
+const a0$1 = Belt__MutableMap.fromArray(randomRange(0, 10000), Icmp);
 
-Belt__Belt_MutableMap.set(a0$1, 2000, 33);
+Belt__MutableMap.set(a0$1, 2000, 33);
 
-Belt__Belt_MutableMap.removeMany(a0$1, Belt__Belt_Array.map(randomRange(0, 1998), (function (prim) {
+Belt__MutableMap.removeMany(a0$1, Belt__Array.map(randomRange(0, 1998), (function (prim) {
   return prim[0];
 })));
 
-Belt__Belt_MutableMap.removeMany(a0$1, Belt__Belt_Array.map(randomRange(2002, 11000), (function (prim) {
+Belt__MutableMap.removeMany(a0$1, Belt__Array.map(randomRange(2002, 11000), (function (prim) {
   return prim[0];
 })));
 
