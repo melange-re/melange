@@ -34,6 +34,21 @@ cycles, untouched fields and how many times the source was evaluated.
   >   let rec get i = if i = 0 then source () else get (i - 1) in
   >   { (get 1) with next = n; value = 6 }
   > ML
+
+Only field "0" changes. An untouched field determines the copy's layout.
+
+  $ fields= values=
+  $ for i in $(seq 1 19); do
+  >   fields="$fields f$i : int [@mel.as \"$i\"];"
+  >   values="$values f$i = $i;"
+  > done
+  $ cat > dense.ml <<ML
+  > type t = { next : t [@mel.as "0"]; $fields }
+  > let rec base = { next = base; $values }
+  > let self x = let rec a = { x with next = a } in a
+  > let mutual x = let rec a = { x with next = b } and b = { x with next = a } in a
+  > ML
+  $ sed 's/"19"/"last"/' dense.ml > mixed.ml
   $ dune build @melange
   $ cd _build/default/out
   $ node <<'JS'
@@ -46,6 +61,12 @@ cycles, untouched fields and how many times the source was evaluated.
   > check(mutual);
   > check(nested, 'link');
   > check(function top() { return require('./top.js').n; });
+  > for (const file of ['dense', 'mixed']) {
+  >   const {base, self, mutual} = require('./' + file + '.js');
+  >   for (const copy of [self, mutual]) {
+  >     try { copy(base); } catch (e) { console.log(file, copy.name, e.name); }
+  >   }
+  > }
   > JS
   copy
   local true 1 1 17
@@ -56,3 +77,7 @@ cycles, untouched fields and how many times the source was evaluated.
   nested true 4 5 17
   copy
   top true 6 6 17
+  dense self ReferenceError
+  dense mutual ReferenceError
+  mixed self ReferenceError
+  mixed mutual ReferenceError
