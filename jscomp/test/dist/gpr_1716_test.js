@@ -29,13 +29,11 @@ function eq(loc, x, y) {
   };
 }
 
-let a = {};
-
 let b = {};
 
-Caml_obj.update_dummy(a, {
+const a = {
   b
-});
+};
 
 Caml_obj.update_dummy(b, {
   a

@@ -63,6 +63,78 @@ let keep_recursive_forwarder uninitialized (body : J.block) =
       ]
   | _ -> body
 
+(* Scan initializers in emission order. A binding needs a placeholder
+   only if it is read by an earlier initializer or by its own. Reads in
+   function bodies are delayed. *)
+let recursive_reads bindings =
+  let reads = ref Ident.Set.empty in
+  let rec visit (lam : Lam.t) =
+    match lam with
+    | Lfunction _ -> ()
+    | Lvar id | Lmutvar id -> reads := Ident.Set.add id !reads
+    | Lassign (id, rhs) ->
+        reads := Ident.Set.add id !reads;
+        visit rhs
+    | _ -> Lam_iter.iter lam ~f:visit
+  in
+  List.map bindings ~f:(fun (id, rhs) ->
+      let forward = Ident.Set.mem id !reads in
+      visit rhs;
+      let use =
+        if forward then `Forward
+        else if Ident.Set.mem id !reads then `Self
+        else `Delayed
+      in
+      (id, rhs, use))
+
+(* Follow the returned value through prefixes, aliases and options.
+   Only a known block can be backpatched. In particular, Some None is not
+   a block even though the runtime represents it with an object. *)
+let recursive_dummy =
+  let rec constant = function
+    | Lam.Constant.Const_block (_, info, _) -> `Block info
+    | Const_some inner -> constant inner
+    | _ -> `Unknown
+  in
+  let rec layout env (lam : Lam.t) =
+    match lam with
+    | Lprim { primitive = Pmakeblock (_, info, _); _ } -> `Block info
+    | Lconst c -> constant c
+    | Lvar id -> Ident.Map.find_default id env ~default:`Unknown
+    | Llet (_, id, rhs, body) ->
+        let env =
+          match layout env rhs with
+          | `Unknown -> env
+          | data -> Ident.Map.add ~key:id ~data env
+        in
+        layout env body
+    | Lprim { primitive = Pduprecord _; _ } -> `Copy
+    | Lsequence
+        ( Lprim
+            {
+              primitive = Psetfield (index, Fld_record_set name);
+              args = [ Lvar id; _ ];
+              _;
+            },
+          body )
+      when name <> string_of_int index && Ident.Map.find_opt id env = Some `Copy
+      ->
+        (* Pduprecord drops the field layout. A field whose name differs
+           from its index rules out an array-backed record. *)
+        layout (Ident.Map.add ~key:id ~data:`Object env) body
+    | Lsequence (_, body)
+    | Lmutlet (_, _, body)
+    | Lletrec (_, body)
+    | Lprim { primitive = Psome | Psome_not_nest; args = [ body ]; _ } ->
+        layout env body
+    | _ -> `Unknown
+  in
+  fun arg ->
+    match layout Ident.Map.empty arg with
+    | `Block info -> Some (E.dummy_obj info)
+    | `Object -> Some (E.obj [])
+    | `Copy | `Unknown -> None
+
 let append_args xs ys =
   match xs with
   | [] -> ys
@@ -284,99 +356,19 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
       Js_output.output_of_block_and_expression lambda_cxt.continuation args_code
         expression
 
-(*
-    The second return values are values which need to be wrapped using
-   [update_dummy]
-
-   Invariant:  jmp_table can not across function boundary,
-       here we share env
-
-*)
+(* Return the initialization code and any declarations to hoist before
+   the first initializer in the recursive group. *)
 and compile_recursive_let :
-    all_bindings:(Ident.t * Lam.t) list ->
+    use:[ `Forward | `Self | `Delayed ] ->
     uninitialized:Ident.Set.t ->
     Lam_compile_context.t ->
     Ident.t ->
     Lam.t ->
     Js_output.t * initialization =
-  let args_either_function_or_const (args : Lam.t list) =
-    List.for_all args ~f:(function
-      | Lam.Lfunction _ | Lconst _ -> true
-      | _ -> false)
+  let direct (cxt : Lam_compile_context.t) id arg =
+    (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
   in
-  let rec hit_variable_outside_functions (id : Ident.t) (lam : Lam.t) =
-    match lam with
-    | Lvar other_id | Lmutvar other_id -> Ident.same id other_id
-    | Lassign (other_id, expr) ->
-        Ident.same id other_id || hit_variable_outside_functions id expr
-    | Lstaticcatch (expr1, (_, _vars), expr2) ->
-        hit_variable_outside_functions id expr1
-        || hit_variable_outside_functions id expr2
-    | Ltrywith (expr1, _exn, expr2) ->
-        hit_variable_outside_functions id expr1
-        || hit_variable_outside_functions id expr2
-    | Lfunction _ -> false
-    | Llet (_, _id, arg, body) | Lmutlet (_id, arg, body) ->
-        hit_variable_outside_functions id arg
-        || hit_variable_outside_functions id body
-    | Lletrec (decl, body) ->
-        hit_variable_outside_functions id body
-        || List.exists decl ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-    | Lfor (_v, e1, e2, _dir, e3) ->
-        hit_variable_outside_functions id e1
-        || hit_variable_outside_functions id e2
-        || hit_variable_outside_functions id e3
-    | Lconst _ | Lglobal_module _ -> false
-    | Lapply { ap_func; ap_args; _ } ->
-        hit_variable_outside_functions id ap_func
-        || List.exists ap_args ~f:(hit_variable_outside_functions id)
-    | Lprim { args; _ } ->
-        List.exists args ~f:(hit_variable_outside_functions id)
-    | Lswitch (arg, sw) -> (
-        hit_variable_outside_functions id arg
-        || List.exists sw.sw_consts ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-        || List.exists sw.sw_blocks ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-        ||
-        match sw.sw_failaction with
-        | None -> false
-        | Some lam -> hit_variable_outside_functions id lam)
-    | Lstringswitch (arg, cases, default) -> (
-        hit_variable_outside_functions id arg
-        || List.exists cases ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-        ||
-        match default with
-        | None -> false
-        | Some lam -> hit_variable_outside_functions id lam)
-    | Lstaticraise (_, args) ->
-        List.exists args ~f:(hit_variable_outside_functions id)
-    | Lifthenelse (e1, e2, e3) ->
-        hit_variable_outside_functions id e1
-        || hit_variable_outside_functions id e2
-        || hit_variable_outside_functions id e3
-    | Lsequence (e1, e2) | Lwhile (e1, e2) ->
-        hit_variable_outside_functions id e1
-        || hit_variable_outside_functions id e2
-    | Lsend (_kind, meth, obj, args, _loc) ->
-        hit_variable_outside_functions id meth
-        || hit_variable_outside_functions id obj
-        || List.exists args ~f:(hit_variable_outside_functions id)
-    | Lifused (_id, expr) -> hit_variable_outside_functions id expr
-  in
-  fun ~all_bindings
-    ~uninitialized
-    (cxt : Lam_compile_context.t)
-    (id : Ident.t)
-    (arg : Lam.t)
-  ->
-    let has_eager_reference =
-      List.exists all_bindings ~f:(fun (other_id, other_arg) ->
-          (not (Ident.same other_id id))
-          && hit_variable_outside_functions id other_arg)
-    in
+  fun ~use ~uninitialized (cxt : Lam_compile_context.t) id arg ->
     match arg with
     | Lfunction { params; body; attr = { return_unit; _ }; _ } ->
         (* TODO: Think about recursive value
@@ -439,10 +431,7 @@ and compile_recursive_let :
             result
             ~no_effects:(lazy (Lam_analysis.no_side_effects arg)),
           [] )
-    | Lprim { primitive = Pmakeblock (_, _, _); args; _ }
-      when args_either_function_or_const args && not has_eager_reference ->
-        (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
-        (* case of lazy blocks, treat it as usual *)
+    | _ when use = `Delayed -> direct cxt id arg
     | Lprim
         {
           primitive =
@@ -455,25 +444,12 @@ and compile_recursive_let :
           args = ls;
           _;
         }
-      when List.for_all
-             ~f:(fun (x : Lam.t) ->
-               match x with
-               | Lvar pid ->
-                   Ident.same pid id
-                   || not
-                      @@ List.exists
-                           ~f:(fun (other, _) -> Ident.same other pid)
-                           all_bindings
-               | Lconst _ -> true
-               | _ -> false)
-             ls ->
-        (* capture cases like for {!Queue}
-         {[let rec cell = { content = x; next = cell} ]}
-         #1716: be careful not to optimize such cases:
-         {[ let rec a = { b} and b = { a} ]} they are indeed captured
-         and need to be declared first
-         TODO: this should be inlined based on tag info
-      *)
+      when use = `Self
+           && List.for_all ls ~f:(function
+             | Lam.Lvar _ | Lconst _ -> true
+             | _ -> false) ->
+        (* A self-reference can be initialized field by field here. A
+         forward reference needs its declaration before the group (#1716). *)
         ( Js_output.make
             (S.define_variable ~kind:Variable id (E.dummy_obj tag_info)
             :: List.mapi
@@ -496,63 +472,32 @@ and compile_recursive_let :
                         | _ -> assert false)))
                  ls),
           [] )
-    | Lprim { primitive = Pmakeblock (_, tag_info, _); _ } -> (
-        (* Lconst should not appear here if we do [scc]
-         optimization, since it's faked recursive value,
-         however it would affect scope issues, we have to declare it first
-      *)
-        match
-          compile_lambda { cxt with continuation = NeedValue Not_tail } arg
-        with
-        | { block = b; value = Some v; _ } ->
-            (* TODO: check recursive value ..
-              could be improved for simple cases
-          *)
-            ( Js_output.make
-                (List.append b
-                   [
-                     S.exp
-                       (E.runtime_call
-                          ~module_name:Js_runtime_modules.obj_runtime
-                          ~fn_name:"update_dummy"
-                          [ E.var id; v ]);
-                   ]),
-              [ S.define_variable ~kind:Variable id (E.dummy_obj tag_info) ] )
-        | _ -> assert false)
-    | _ ->
-        (* pathological case:
-          fail to capture taill call?
-         {[ let rec a =
-              if  g > 30 then .. fun () -> a ()
-         ]}
-
-          Neither  below is not allowed in ocaml:
-         {[
-           let rec v =
-             if sum 0 10 > 20 then
-               1::v
-             else 2:: v
-         ]}
-         {[
-           let rec v =
-             if sum 0 10 > 20 then
-               fun _ -> print_endline "hi"; v ()
-             else
-               fun _-> print_endline "hey"; v ()
-         ]}
-      *)
-        (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
+    | _ -> (
+        match recursive_dummy arg with
+        | None -> direct cxt id arg
+        | Some dummy -> (
+            match
+              compile_lambda { cxt with continuation = NeedValue Not_tail } arg
+            with
+            | { block; value = Some value; _ } ->
+                let update =
+                  E.runtime_call ~module_name:Js_runtime_modules.obj_runtime
+                    ~fn_name:"update_dummy"
+                    [ E.var id; value ]
+                in
+                ( Js_output.make (block @ [ S.exp update ]),
+                  [ S.define_variable ~kind:Variable id dummy ] )
+            | _ -> assert false))
 
 and compile_recursive_lets_aux cxt (id_args : Lam_scc.bindings) : Js_output.t =
   (* #1716 *)
   let output_code, ids, _ =
-    let id_args = Nonempty_list.to_list id_args in
+    let id_args = recursive_reads (Nonempty_list.to_list id_args) in
     List.fold_right id_args ~init:(Js_output.dummy, [], Ident.Set.empty)
-      ~f:(fun (ident, arg) (acc, ids, uninitialized) ->
+      ~f:(fun (ident, arg, use) (acc, ids, uninitialized) ->
         let uninitialized = Ident.Set.add ident uninitialized in
         let code, declare_ids =
-          compile_recursive_let ~all_bindings:id_args ~uninitialized cxt ident
-            arg
+          compile_recursive_let ~use ~uninitialized cxt ident arg
         in
         ( Js_output.append_output code acc,
           List.append declare_ids ids,

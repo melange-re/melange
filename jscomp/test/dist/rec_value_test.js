@@ -30,16 +30,14 @@ Caml_obj.update_dummy(y0, {
   VAL: y0
 });
 
-let a = {};
-
 let b = {};
 
 let c = {};
 
-Caml_obj.update_dummy(a, {
+const a = {
   hd: 2,
   tl: b
-});
+};
 
 Caml_obj.update_dummy(b, {
   hd: 3,
@@ -343,7 +341,7 @@ const suites_1 = {
         (function (param) {
           let tmp;
           if (a) {
-            const match = a.tl;
+            const match = b;
             if (match) {
               tmp = match.hd;
             } else {

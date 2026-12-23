@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve recursive record layouts and cycles when initializers
+  contain effects, local bindings, record updates or nested options
+  ([#2171](https://github.com/melange-re/melange/pull/2171),
+  [#2175](https://github.com/melange-re/melange/pull/2175)).
+
 - compiler: preserve values captured before mutation in tuples, records,
   variants, closures and inlined function arguments
   ([#2168](https://github.com/melange-re/melange/pull/2168),
