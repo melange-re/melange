@@ -20,14 +20,14 @@ placeholder is needed for a cycle.
   > for (const n of [a, b, c, make(6), sparse])
   >   console.log(Array.isArray(n), n[0][0] === n, n[1] ?? n[2]);
   > console.log("copy", Array.isArray(copy), copy[0] === a, copy[1]);
-  > try { const n = init(7); console.log(Array.isArray(n), n[0] === n, n[1]); }
-  > catch (e) { console.log(e.name); }
+  > const n = init(7);
+  > console.log(Array.isArray(n), n[0] === n, n[1]);
   > JS
-  false true 1
-  false true 2
-  false true 3
-  false true 6
+  true true 1
+  true true 2
+  true true 3
+  true true 6
   false true 5
   copy true true 4
   init
-  ReferenceError
+  true true 7

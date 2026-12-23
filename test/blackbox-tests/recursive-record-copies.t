@@ -39,10 +39,8 @@ cycles, untouched fields and how many times the source was evaluated.
   $ node <<'JS'
   > const {local, mutual, nested} = require('./run.js');
   > function check(make, key = 'next') {
-  >   try {
-  >     const n = make();
-  >     console.log(make.name, n[key][key] === n, n.value, n[key].value, n.q);
-  >   } catch (e) { console.log(make.name, e.name); }
+  >   const n = make();
+  >   console.log(make.name, n[key][key] === n, n.value, n[key].value, n.q);
   > }
   > check(local);
   > check(mutual);
@@ -50,10 +48,11 @@ cycles, untouched fields and how many times the source was evaluated.
   > check(function top() { return require('./top.js').n; });
   > JS
   copy
-  local ReferenceError
+  local true 1 1 17
   copy
-  mutual ReferenceError
+  mutual true 2 3 17
   copy
-  nested ReferenceError
   copy
-  top ReferenceError
+  nested true 4 5 17
+  copy
+  top true 6 6 17

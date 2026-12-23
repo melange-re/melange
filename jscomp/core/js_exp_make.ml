@@ -243,19 +243,20 @@ let ocaml_fun ?loc ?comment ?immutable_mask ~return_unit params block : t =
 let method_ ?loc ?comment ?immutable_mask ~return_unit params block : t =
   fun_ ?loc ?comment ?immutable_mask ~return_unit params block ~method_:true
 
-(** ATTENTION: This is coupuled with {!Caml_obj.caml_update_dummy} *)
+(* The placeholder updated by Caml_obj.update_dummy must have the same
+   representation as the final block. *)
 let dummy_obj ?loc ?comment (info : Lam.Tag_info.t) : t =
-  (* TODO:
-     for record it is [{}]
-     for other it is [[]]
-  *)
-  match info with
-  | Blk_record _ | Blk_module _ | Blk_constructor _ | Blk_record_inlined _
-  | Blk_poly_var | Blk_extension _ | Blk_record_ext _ ->
-      make_expression ?loc ?comment (Object [])
-  | Blk_tuple | Blk_array | Blk_na _ | Blk_class | Blk_module_export ->
-      make_expression ?loc ?comment
-        (Array { items = []; mutable_flag = Mutable })
+  let is_array =
+    match info with
+    | Blk_record fields -> Lam.Tag_info.record_is_array fields
+    | Blk_module _ | Blk_constructor _ | Blk_record_inlined _ | Blk_poly_var
+    | Blk_extension _ | Blk_record_ext _ ->
+        false
+    | Blk_tuple | Blk_array | Blk_na _ | Blk_class | Blk_module_export -> true
+  in
+  make_expression ?loc ?comment
+    (if is_array then Array { items = []; mutable_flag = Mutable }
+     else Object [])
 
 (* TODO: complete
     pure ...
