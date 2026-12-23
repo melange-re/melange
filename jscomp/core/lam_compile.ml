@@ -110,18 +110,14 @@ let recursive_dummy =
         layout env body
     | Lprim { primitive = Pduprecord _; _ } -> `Copy
     | Lsequence
-        ( Lprim
-            {
-              primitive = Psetfield (index, Fld_record_set name);
-              args = [ Lvar id; _ ];
-              _;
-            },
+        ( Lprim { primitive = Psetfield (_, field); args = [ Lvar id; _ ]; _ },
           body )
-      when name <> string_of_int index && Ident.Map.find_opt id env = Some `Copy
-      ->
-        (* Pduprecord drops the field layout. A field whose name differs
-           from its index rules out an array-backed record. *)
-        layout (Ident.Map.add ~key:id ~data:`Object env) body
+      when Ident.Map.find_opt id env = Some `Copy ->
+        (* The first write tells us whether the copy uses indexed fields. *)
+        let data =
+          if field = Fld_set_na then `Block Lam.Tag_info.Blk_array else `Object
+        in
+        layout (Ident.Map.add ~key:id ~data env) body
     | Lsequence (_, body)
     | Lmutlet (_, _, body)
     | Lletrec (_, body)
