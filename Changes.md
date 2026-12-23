@@ -19,9 +19,12 @@ Unreleased
   ([#1154](https://github.com/melange-re/melange/issues/1154))
 
 - compiler: preserve recursive record layouts and cycles when initializers
-  contain effects, local bindings, record updates or nested options
+  contain effects, local bindings, nested options or record updates,
+  including updates to fields with numeric names
   ([#2171](https://github.com/melange-re/melange/pull/2171),
-  [#2175](https://github.com/melange-re/melange/pull/2175)).
+  [#2175](https://github.com/melange-re/melange/pull/2175),
+  [#2383](https://github.com/melange-re/melange/pull/2383),
+  [#2385](https://github.com/melange-re/melange/pull/2385)).
 
 - compiler: preserve values captured before mutation in tuples, records,
   variants, closures and inlined function arguments

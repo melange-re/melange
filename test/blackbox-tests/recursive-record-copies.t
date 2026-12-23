@@ -61,10 +61,12 @@ Only field "0" changes. An untouched field determines the copy's layout.
   > check(mutual);
   > check(nested, 'link');
   > check(function top() { return require('./top.js').n; });
-  > for (const file of ['dense', 'mixed']) {
+  > for (const [file, last] of [['dense', 19], ['mixed', 'last']]) {
   >   const {base, self, mutual} = require('./' + file + '.js');
   >   for (const copy of [self, mutual]) {
-  >     try { copy(base); } catch (e) { console.log(file, copy.name, e.name); }
+  >     const a = copy(base), b = a[0];
+  >     const layout = Array.isArray(b) ? 'array' : 'object';
+  >     console.log(file, a === b ? 'self' : 'mutual', layout, a !== base && b[0] === a, b[last]);
   >   }
   > }
   > JS
@@ -77,7 +79,7 @@ Only field "0" changes. An untouched field determines the copy's layout.
   nested true 4 5 17
   copy
   top true 6 6 17
-  dense self ReferenceError
-  dense mutual ReferenceError
-  mixed self ReferenceError
-  mixed mutual ReferenceError
+  dense self array true 19
+  dense mutual array true 19
+  mixed self object true 19
+  mixed mutual object true 19
