@@ -2,7 +2,7 @@
 'use strict';
 
 const Array_data_util = require("./array_data_util.js");
-const Belt__Belt_Array = require("melange.belt/belt_Array.js");
+const Belt__Array = require("melange.belt/array.js");
 const Belt__Belt_SetInt = require("melange.belt/belt_SetInt.js");
 const Belt__Belt_internalAVLset = require("melange.belt/belt_internalAVLset.js");
 const Belt__Belt_internalSetInt = require("melange.belt/belt_internalSetInt.js");
@@ -166,7 +166,7 @@ function approx(loc, x, y) {
 
 eq("File \"jscomp/test/bs_set_int_test.ml\", line 74, characters 5-12", Belt__Belt_internalAVLset.reduce(v$1, 0, (function (x, y) {
   return x + y | 0;
-})), Belt__Belt_Array.reduce(ss, 0, (function (prim0, prim1) {
+})), Belt__Array.reduce(ss, 0, (function (prim0, prim1) {
   return prim0 + prim1 | 0;
 })));
 
@@ -218,7 +218,7 @@ const v$10 = Belt__Belt_SetInt.remove(v$9, 1);
 
 b("File \"jscomp/test/bs_set_int_test.ml\", line 95, characters 4-11", v$10 === undefined);
 
-const v$11 = Belt__Belt_Array.makeByAndShuffle(1000000, (function (i) {
+const v$11 = Belt__Array.makeByAndShuffle(1000000, (function (i) {
   return i;
 }));
 
@@ -226,9 +226,9 @@ const u$1 = Belt__Belt_internalSetInt.fromArray(v$11);
 
 Belt__Belt_internalAVLset.checkInvariantInternal(u$1);
 
-const firstHalf = Belt__Belt_Array.slice(v$11, 0, 2000);
+const firstHalf = Belt__Array.slice(v$11, 0, 2000);
 
-const xx = Belt__Belt_Array.reduce(firstHalf, u$1, Belt__Belt_SetInt.remove);
+const xx = Belt__Array.reduce(firstHalf, u$1, Belt__Belt_SetInt.remove);
 
 Belt__Belt_internalAVLset.checkInvariantInternal(u$1);
 
@@ -343,11 +343,11 @@ const v3 = Belt__Belt_SetInt.removeMany(v2, [
   2001
 ]);
 
-const us = Belt__Belt_Array.map(Array_data_util.randomRange(1000, 3000), (function (x) {
+const us = Belt__Array.map(Array_data_util.randomRange(1000, 3000), (function (x) {
   return Belt__Belt_internalSetInt.has(v$12, x);
 }));
 
-const counted = Belt__Belt_Array.reduce(us, 0, (function (acc, x) {
+const counted = Belt__Array.reduce(us, 0, (function (acc, x) {
   if (x) {
     return acc + 1 | 0;
   } else {
