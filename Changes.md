@@ -18,6 +18,11 @@ Unreleased
   of `Js__Js_exn.Error`; rebuild dependent code
   ([#1154](https://github.com/melange-re/melange/issues/1154))
 
+- PPX: reject invalid JavaScript globals and scope roots in external
+  declarations and allow arbitrary property names on modules and receivers
+  ([#2208](https://github.com/melange-re/melange/pull/2208),
+  [#2210](https://github.com/melange-re/melange/pull/2210)).
+
 - compiler: preserve eager argument evaluation during inlining and keep
   each operand's effects and result together when generating JavaScript
   statements

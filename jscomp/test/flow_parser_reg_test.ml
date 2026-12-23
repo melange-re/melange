@@ -13352,8 +13352,6 @@ end = struct
     regexp
 end
 
-external throw : 'a -> 'b = "throw"
-
 (* let parse_options jsopts = Parser_env.(
   let opts = default_parse_options in
 
@@ -13403,8 +13401,7 @@ let parse content options =
   with Parse_error.Error l ->
     let e = newError ((string_of_int (List.length l)) ^ " errors") in
     setEName e "name" "Parse Error";
-    ignore (throw e);
-    [%mel.raw "{}"]
+    raise e
 
 end
 module RunParser

@@ -8,7 +8,7 @@ Demonstrate PPX error messages
   File "x.ml", line 1, characters 0-44:
   1 | external join : string -> string = "join!me"
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  Error: "join!me" isn't a valid JavaScript identifier
+  Error: Invalid JavaScript global name "join!me"
   [2]
 
   $ cat > x.ml <<EOF
