@@ -4,7 +4,7 @@
 const Caml_exceptions = require("melange.js/caml_exceptions.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
 const Curry = require("melange.js/curry.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 const Stdlib = require("melange/stdlib.js");
 
 function f(param) {
@@ -63,7 +63,7 @@ function test_js_error2(param) {
   }
   catch (raw_e){
     const e = Caml_js_exceptions.internalToOCamlException(raw_e);
-    if (e.MEL_EXN_ID === Js__Js_exn.$$Error) {
+    if (e.MEL_EXN_ID === Js__Exn.$$Error) {
       console.log(e._1.stack);
       throw raw_e;
     }
@@ -93,4 +93,4 @@ module.exports = {
   test_js_error2,
   test_js_error3,
 }
-/* Js__Js_exn Not a pure module */
+/* Js__Exn Not a pure module */

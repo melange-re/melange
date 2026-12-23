@@ -3,7 +3,7 @@
 
 const Belt__Belt_MutableQueue = require("melange.belt/belt_MutableQueue.js");
 const Belt__Belt_MutableStack = require("melange.belt/belt_MutableStack.js");
-const Js__Js_undefined = require("melange.js/js_undefined.js");
+const Js__Undefined = require("melange.js/undefined.js");
 const Mt = require("./mt.js");
 
 const suites = {
@@ -104,8 +104,8 @@ function inOrder2(v) {
 function n(l, r, a) {
   return {
     value: a,
-    left: Js__Js_undefined.fromOption(l),
-    right: Js__Js_undefined.fromOption(r)
+    left: Js__Undefined.fromOption(l),
+    right: Js__Undefined.fromOption(r)
   };
 }
 

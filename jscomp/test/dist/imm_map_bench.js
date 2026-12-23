@@ -4,7 +4,7 @@
 const Belt__Belt_Array = require("melange.belt/belt_Array.js");
 const Belt__Belt_internalMapInt = require("melange.belt/belt_internalMapInt.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 const Immutable = require("immutable");
 
 const empty = new Immutable.OrderedMap();

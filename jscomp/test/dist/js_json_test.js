@@ -6,8 +6,8 @@ const Belt__Belt_List = require("melange.belt/belt_List.js");
 const Caml_array = require("melange.js/caml_array.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
 const Caml_option = require("melange.js/caml_option.js");
-const Js__Js_dict = require("melange.js/js_dict.js");
-const Js__Js_json = require("melange.js/js_json.js");
+const Js__Dict = require("melange.js/dict.js");
+const Js__Json = require("melange.js/json.js");
 const Mt = require("./mt.js");
 const Stdlib__Array = require("melange/array.js");
 
@@ -62,21 +62,21 @@ function true_(loc) {
 const v = JSON.parse(" { \"x\" : [1, 2, 3 ] } ");
 
 add_test("File \"jscomp/test/js_json_test.ml\", line 24, characters 11-18", (function (param) {
-  const ty = Js__Js_json.classify(v);
+  const ty = Js__Json.classify(v);
   if (ty.TAG !== /* JSONObject */ 2) {
     return {
       TAG: /* Ok */ 4,
       _0: false
     };
   }
-  const v$1 = Js__Js_dict.get(ty._0, "x");
+  const v$1 = Js__Dict.get(ty._0, "x");
   if (v$1 === undefined) {
     return {
       TAG: /* Ok */ 4,
       _0: false
     };
   }
-  const ty2 = Js__Js_json.classify(Caml_option.valFromOption(v$1));
+  const ty2 = Js__Json.classify(Caml_option.valFromOption(v$1));
   if (ty2.TAG !== /* JSONArray */ 3) {
     return {
       TAG: /* Ok */ 4,
@@ -84,7 +84,7 @@ add_test("File \"jscomp/test/js_json_test.ml\", line 24, characters 11-18", (fun
     };
   }
   ty2._0.forEach(function (x) {
-    const ty3 = Js__Js_json.classify(x);
+    const ty3 = Js__Json.classify(x);
     if (ty3.TAG === /* JSONNumber */ 1) {
       return;
     }
@@ -103,11 +103,11 @@ add_test("File \"jscomp/test/js_json_test.ml\", line 24, characters 11-18", (fun
   };
 }));
 
-eq("File \"jscomp/test/js_json_test.ml\", line 49, characters 5-12", Js__Js_json.test(v, /* Object */ 2), true);
+eq("File \"jscomp/test/js_json_test.ml\", line 49, characters 5-12", Js__Json.test(v, /* Object */ 2), true);
 
 const json = JSON.parse(JSON.stringify(null));
 
-const ty = Js__Js_json.classify(json);
+const ty = Js__Json.classify(json);
 
 if (/* tag */ typeof ty !== "object" && typeof ty !== "function") {
   if (ty === /* JSONNull */ 2) {
@@ -138,7 +138,7 @@ if (/* tag */ typeof ty !== "object" && typeof ty !== "function") {
 
 const json$1 = JSON.parse(JSON.stringify("test string"));
 
-const ty$1 = Js__Js_json.classify(json$1);
+const ty$1 = Js__Json.classify(json$1);
 
 if (ty$1.TAG === /* JSONString */ 0) {
   eq("File \"jscomp/test/js_json_test.ml\", line 65, characters 25-32", ty$1._0, "test string");
@@ -153,7 +153,7 @@ if (ty$1.TAG === /* JSONString */ 0) {
 
 const json$2 = JSON.parse(JSON.stringify(1.23456789));
 
-const ty$2 = Js__Js_json.classify(json$2);
+const ty$2 = Js__Json.classify(json$2);
 
 let exit = 0;
 
@@ -174,7 +174,7 @@ if (exit === 1) {
 
 const json$3 = JSON.parse(JSON.stringify(-1347440721));
 
-const ty$3 = Js__Js_json.classify(json$3);
+const ty$3 = Js__Json.classify(json$3);
 
 let exit$1 = 0;
 
@@ -195,7 +195,7 @@ if (exit$1 === 1) {
 
 function test(v) {
   const json = JSON.parse(JSON.stringify(v));
-  const ty = Js__Js_json.classify(json);
+  const ty = Js__Json.classify(json);
   if (/* tag */ typeof ty === "object" || typeof ty === "function") {
     return add_test("File \"jscomp/test/js_json_test.ml\", line 97, characters 18-25", (function (param) {
       return {
@@ -245,11 +245,11 @@ dict["b"] = 123.0;
 
 const json$4 = JSON.parse(JSON.stringify(dict));
 
-const ty$4 = Js__Js_json.classify(json$4);
+const ty$4 = Js__Json.classify(json$4);
 
 if (ty$4.TAG === /* JSONObject */ 2) {
   const x = ty$4._0;
-  const ta = Js__Js_json.classify(option_get(Js__Js_dict.get(x, "a")));
+  const ta = Js__Json.classify(option_get(Js__Dict.get(x, "a")));
   if (ta.TAG === /* JSONString */ 0) {
     if (ta._0 !== "test string") {
       add_test("File \"jscomp/test/js_json_test.ml\", line 124, characters 18-25", (function (param) {
@@ -259,7 +259,7 @@ if (ty$4.TAG === /* JSONObject */ 2) {
         };
       }));
     } else {
-      const ty$5 = Js__Js_json.classify(option_get(Js__Js_dict.get(x, "b")));
+      const ty$5 = Js__Json.classify(option_get(Js__Dict.get(x, "b")));
       if (ty$5.TAG === /* JSONNumber */ 1) {
         const b = ty$5._0;
         add_test("File \"jscomp/test/js_json_test.ml\", line 130, characters 19-26", (function (param) {
@@ -296,7 +296,7 @@ if (ty$4.TAG === /* JSONObject */ 2) {
 }
 
 function eq_at_i(loc, json, i, kind, expected) {
-  const ty = Js__Js_json.classify(json);
+  const ty = Js__Json.classify(json);
   if (ty.TAG !== /* JSONArray */ 3) {
     return add_test(loc, (function (param) {
       return {
@@ -305,7 +305,7 @@ function eq_at_i(loc, json, i, kind, expected) {
       };
     }));
   }
-  const ty$1 = Js__Js_json.classify(Caml_array.get(ty._0, i));
+  const ty$1 = Js__Json.classify(Caml_array.get(ty._0, i));
   switch (kind) {
     case /* String */ 0 :
       if (ty$1.TAG === /* JSONString */ 0) {
@@ -485,12 +485,12 @@ const a$3 = [
 
 const json$10 = JSON.parse(JSON.stringify(a$3));
 
-const ty$6 = Js__Js_json.classify(json$10);
+const ty$6 = Js__Json.classify(json$10);
 
 if (ty$6.TAG === /* JSONArray */ 3) {
-  const ty$7 = Js__Js_json.classify(Caml_array.get(ty$6._0, 1));
+  const ty$7 = Js__Json.classify(Caml_array.get(ty$6._0, 1));
   if (ty$7.TAG === /* JSONObject */ 2) {
-    const ty$8 = Js__Js_json.classify(option_get(Js__Js_dict.get(ty$7._0, "a")));
+    const ty$8 = Js__Json.classify(option_get(Js__Dict.get(ty$7._0, "a")));
     if (ty$8.TAG === /* JSONString */ 0) {
       eq("File \"jscomp/test/js_json_test.ml\", line 278, characters 34-41", ty$8._0, "bbb");
     } else {
@@ -554,84 +554,84 @@ eq("File \"jscomp/test/js_json_test.ml\", line 304, characters 12-19", JSON.stri
 
 eq("File \"jscomp/test/js_json_test.ml\", line 306, characters 12-19", JSON.stringify(undefined), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 309, characters 5-12", Js__Js_json.decodeString("test"), "test");
+eq("File \"jscomp/test/js_json_test.ml\", line 309, characters 5-12", Js__Json.decodeString("test"), "test");
 
-eq("File \"jscomp/test/js_json_test.ml\", line 311, characters 5-12", Js__Js_json.decodeString(true), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 311, characters 5-12", Js__Json.decodeString(true), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 313, characters 5-12", Js__Js_json.decodeString([]), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 313, characters 5-12", Js__Json.decodeString([]), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 315, characters 5-12", Js__Js_json.decodeString(null), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 315, characters 5-12", Js__Json.decodeString(null), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 317, characters 5-12", Js__Js_json.decodeString({}), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 317, characters 5-12", Js__Json.decodeString({}), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 319, characters 5-12", Js__Js_json.decodeString(1.23), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 319, characters 5-12", Js__Json.decodeString(1.23), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 323, characters 5-12", Js__Js_json.decodeNumber("test"), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 323, characters 5-12", Js__Json.decodeNumber("test"), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 325, characters 5-12", Js__Js_json.decodeNumber(true), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 325, characters 5-12", Js__Json.decodeNumber(true), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 327, characters 5-12", Js__Js_json.decodeNumber([]), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 327, characters 5-12", Js__Json.decodeNumber([]), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 329, characters 5-12", Js__Js_json.decodeNumber(null), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 329, characters 5-12", Js__Json.decodeNumber(null), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 331, characters 5-12", Js__Js_json.decodeNumber({}), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 331, characters 5-12", Js__Json.decodeNumber({}), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 333, characters 5-12", Js__Js_json.decodeNumber(1.23), 1.23);
+eq("File \"jscomp/test/js_json_test.ml\", line 333, characters 5-12", Js__Json.decodeNumber(1.23), 1.23);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 337, characters 5-12", Js__Js_json.decodeObject("test"), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 337, characters 5-12", Js__Json.decodeObject("test"), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 339, characters 5-12", Js__Js_json.decodeObject(true), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 339, characters 5-12", Js__Json.decodeObject(true), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 341, characters 5-12", Js__Js_json.decodeObject([]), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 341, characters 5-12", Js__Json.decodeObject([]), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 343, characters 5-12", Js__Js_json.decodeObject(null), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 343, characters 5-12", Js__Json.decodeObject(null), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 345, characters 5-12", Js__Js_json.decodeObject({}), {});
+eq("File \"jscomp/test/js_json_test.ml\", line 345, characters 5-12", Js__Json.decodeObject({}), {});
 
-eq("File \"jscomp/test/js_json_test.ml\", line 348, characters 5-12", Js__Js_json.decodeObject(1.23), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 348, characters 5-12", Js__Json.decodeObject(1.23), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 352, characters 5-12", Js__Js_json.decodeArray("test"), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 352, characters 5-12", Js__Json.decodeArray("test"), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 354, characters 5-12", Js__Js_json.decodeArray(true), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 354, characters 5-12", Js__Json.decodeArray(true), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 356, characters 5-12", Js__Js_json.decodeArray([]), []);
+eq("File \"jscomp/test/js_json_test.ml\", line 356, characters 5-12", Js__Json.decodeArray([]), []);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 358, characters 5-12", Js__Js_json.decodeArray(null), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 358, characters 5-12", Js__Json.decodeArray(null), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 360, characters 5-12", Js__Js_json.decodeArray({}), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 360, characters 5-12", Js__Json.decodeArray({}), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 362, characters 5-12", Js__Js_json.decodeArray(1.23), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 362, characters 5-12", Js__Json.decodeArray(1.23), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 366, characters 5-12", Js__Js_json.decodeBoolean("test"), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 366, characters 5-12", Js__Json.decodeBoolean("test"), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 368, characters 5-12", Js__Js_json.decodeBoolean(true), true);
+eq("File \"jscomp/test/js_json_test.ml\", line 368, characters 5-12", Js__Json.decodeBoolean(true), true);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 370, characters 5-12", Js__Js_json.decodeBoolean([]), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 370, characters 5-12", Js__Json.decodeBoolean([]), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 372, characters 5-12", Js__Js_json.decodeBoolean(null), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 372, characters 5-12", Js__Json.decodeBoolean(null), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 374, characters 5-12", Js__Js_json.decodeBoolean({}), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 374, characters 5-12", Js__Json.decodeBoolean({}), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 376, characters 5-12", Js__Js_json.decodeBoolean(1.23), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 376, characters 5-12", Js__Json.decodeBoolean(1.23), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 380, characters 5-12", Js__Js_json.decodeNull("test"), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 380, characters 5-12", Js__Json.decodeNull("test"), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 382, characters 5-12", Js__Js_json.decodeNull(true), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 382, characters 5-12", Js__Json.decodeNull(true), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 384, characters 5-12", Js__Js_json.decodeNull([]), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 384, characters 5-12", Js__Json.decodeNull([]), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 386, characters 5-12", Js__Js_json.decodeNull(null), null);
+eq("File \"jscomp/test/js_json_test.ml\", line 386, characters 5-12", Js__Json.decodeNull(null), null);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 388, characters 5-12", Js__Js_json.decodeNull({}), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 388, characters 5-12", Js__Json.decodeNull({}), undefined);
 
-eq("File \"jscomp/test/js_json_test.ml\", line 390, characters 5-12", Js__Js_json.decodeNull(1.23), undefined);
+eq("File \"jscomp/test/js_json_test.ml\", line 390, characters 5-12", Js__Json.decodeNull(1.23), undefined);
 
 function id(obj) {
-  return Js__Js_json.deserializeUnsafe(Js__Js_json.serializeExn(obj));
+  return Js__Json.deserializeUnsafe(Js__Json.serializeExn(obj));
 }
 
 function idtest(obj) {
-  eq("File \"jscomp/test/js_json_test.ml\", line 399, characters 5-12", obj, Js__Js_json.deserializeUnsafe(Js__Js_json.serializeExn(obj)));
+  eq("File \"jscomp/test/js_json_test.ml\", line 399, characters 5-12", obj, Js__Json.deserializeUnsafe(Js__Json.serializeExn(obj)));
 }
 
 idtest(undefined);

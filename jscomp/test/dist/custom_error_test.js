@@ -3,7 +3,7 @@
 
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
 const Caml_option = require("melange.js/caml_option.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 
 function test_js_error(param) {
   let e;
@@ -12,7 +12,7 @@ function test_js_error(param) {
   }
   catch (raw_err){
     const err = Caml_js_exceptions.internalToOCamlException(raw_err);
-    if (err.MEL_EXN_ID === Js__Js_exn.$$Error) {
+    if (err.MEL_EXN_ID === Js__Exn.$$Error) {
       console.log(err._1.stack);
       return;
     }
@@ -27,7 +27,7 @@ function test_js_error2(param) {
   }
   catch (raw_e){
     const e = Caml_js_exceptions.internalToOCamlException(raw_e);
-    if (e.MEL_EXN_ID === Js__Js_exn.$$Error) {
+    if (e.MEL_EXN_ID === Js__Exn.$$Error) {
       console.log(e._1.stack);
       throw raw_e;
     }
@@ -42,7 +42,7 @@ function example1(param) {
   }
   catch (raw_err){
     const err = Caml_js_exceptions.internalToOCamlException(raw_err);
-    if (err.MEL_EXN_ID === Js__Js_exn.$$Error) {
+    if (err.MEL_EXN_ID === Js__Exn.$$Error) {
       console.log(err._1.stack);
       return;
     }
@@ -57,7 +57,7 @@ function example2(param) {
   }
   catch (raw_exn){
     const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-    if (exn.MEL_EXN_ID === Js__Js_exn.$$Error) {
+    if (exn.MEL_EXN_ID === Js__Exn.$$Error) {
       return;
     }
     throw raw_exn;
@@ -70,4 +70,4 @@ module.exports = {
   example1,
   example2,
 }
-/* Js__Js_exn Not a pure module */
+/* Js__Exn Not a pure module */

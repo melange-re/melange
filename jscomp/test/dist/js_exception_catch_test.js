@@ -4,7 +4,7 @@
 const Caml_exceptions = require("melange.js/caml_exceptions.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
 const Curry = require("melange.js/curry.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 const Mt = require("./mt.js");
 const Stdlib = require("melange/stdlib.js");
 
@@ -66,7 +66,7 @@ try {
 }
 catch (raw_x){
   const x = Caml_js_exceptions.internalToOCamlException(raw_x);
-  if (x.MEL_EXN_ID === Js__Js_exn.$$Error) {
+  if (x.MEL_EXN_ID === Js__Exn.$$Error) {
     add_test("File \"jscomp/test/js_exception_catch_test.ml\", line 21, characters 10-17", (function (param) {
       return {
         TAG: /* Ok */ 4,
@@ -122,7 +122,7 @@ function test(f) {
       } else {
         return "C";
       }
-    } else if (e.MEL_EXN_ID === Js__Js_exn.$$Error) {
+    } else if (e.MEL_EXN_ID === Js__Exn.$$Error) {
       return "Js_error";
     } else {
       return "Any";

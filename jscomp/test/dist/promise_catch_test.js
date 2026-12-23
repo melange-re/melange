@@ -3,7 +3,7 @@
 
 const Caml_exceptions = require("melange.js/caml_exceptions.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 const Mt = require("./mt.js");
 const Stdlib = require("melange/stdlib.js");
 const Stdlib__Option = require("melange/option.js");
@@ -34,7 +34,7 @@ function eq(loc, x, y) {
 }
 
 function handler(e) {
-  if (e.MEL_EXN_ID === Js__Js_exn.$$Error) {
+  if (e.MEL_EXN_ID === Js__Exn.$$Error) {
     console.log("js error");
     return Promise.resolve(0);
   }
@@ -56,7 +56,7 @@ function myHandler(match) {
   if (Caml_exceptions.caml_is_extension(match)) {
     if (match.MEL_EXN_ID === Stdlib.Not_found) {
       return 1;
-    } else if (match.MEL_EXN_ID === Js__Js_exn.$$Error) {
+    } else if (match.MEL_EXN_ID === Js__Exn.$$Error) {
       return 2;
     } else {
       return;
