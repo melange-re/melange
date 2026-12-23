@@ -41,6 +41,7 @@ open Import
 (* type alias_tbl =  Ident.t Ident.Hash.t *)
 
 type t = {
+  assigned : unit Ident.Hashtbl.t;
   export_idents : Ident.Set.t;
   exports : Ident.t list; (* It is kept since order matters? *)
   ident_tbl : Lam_id_kind.t Ident.Hashtbl.t;
@@ -87,6 +88,7 @@ let print (v : t) =
 
 let make ~export_idents ~export_ident_sets : t =
   {
+    assigned = Ident.Hashtbl.create 17;
     ident_tbl = Ident.Hashtbl.create 31;
     exports = export_idents;
     export_idents = export_ident_sets;

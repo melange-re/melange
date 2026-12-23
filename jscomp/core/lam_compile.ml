@@ -26,6 +26,11 @@ open Import
 module E = Js_exp_make
 module S = Js_stmt_make
 
+(* Record mutations during lowering to include late inlined bodies and avoid
+   counting branches that initialize an immutable binding as mutations. *)
+let mark_assigned (meta : Lam_stats.t) id =
+  Ident.Hashtbl.replace meta.assigned ~key:id ~data:()
+
 (* Eta reduction would read the callee while initializing this binding. Keep
    the wrapper when that member of the recursive group is not initialized. *)
 let keep_recursive_forwarder uninitialized (body : J.block) =
@@ -1249,6 +1254,7 @@ and compile_while (predicate : Lam.t) (body : Lam.t)
 and compile_for (id : J.for_ident) (start : Lam.t) (finish : Lam.t)
     (direction : J.for_direction) (body : Lam.t)
     (lambda_cxt : Lam_compile_context.t) =
+  mark_assigned lambda_cxt.meta id;
   let new_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
   let block =
     match (compile_lambda new_cxt start, compile_lambda new_cxt finish) with
@@ -1291,9 +1297,10 @@ and compile_for (id : J.for_ident) (start : Lam.t) (finish : Lam.t)
   Js_output.output_of_block_and_expression lambda_cxt.continuation block E.unit
 
 and compile_assign id (lambda : Lam.t) (lambda_cxt : Lam_compile_context.t) =
+  mark_assigned lambda_cxt.meta id;
   let block =
     match lambda with
-    | Lprim { primitive = Poffsetint v; args = [ Lvar bid ]; _ }
+    | Lprim { primitive = Poffsetint v; args = [ (Lvar bid | Lmutvar bid) ]; _ }
       when Ident.same id bid ->
         [ S.exp (E.assign (E.var id) (E.int32_add (E.var id) (E.small_int v))) ]
     | _ -> (
@@ -1624,7 +1631,9 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
                 | Some v, None | None, Some v -> Some v
                 | Some _, Some _ | None, None -> assert false);
           let block =
-            List.map ~f:(fun (param, arg) -> S.assign param arg) assigned_params
+            List.map assigned_params ~f:(fun (param, arg) ->
+                mark_assigned lambda_cxt.meta param;
+                S.assign param arg)
             @ [ S.continue_ ]
           in
           (* Note true and continue needed to be handled together*)
