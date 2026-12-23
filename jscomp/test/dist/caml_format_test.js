@@ -155,6 +155,8 @@ const v = Curry._1(Stdlib__Printf.sprintf({
   _1: "%3d"
 }), 3333);
 
+const tmp = from_of_string(of_string);
+
 const pairs = [
   [
     /* FP_infinite */ 3,
@@ -178,34 +180,7 @@ const pairs = [
   ]
 ];
 
-const pairs$1 = [
-  [
-    3232,
-    "32_32.0"
-  ],
-  [
-    1.000,
-    "1.000"
-  ],
-  [
-    12.000,
-    "12.000"
-  ]
-];
-
-const suites = Stdlib.$at(from_of_string(of_string), Stdlib.$at({
-  hd: [
-    "isnan_of_string",
-    (function (param) {
-      return {
-        TAG: /* Eq */ 0,
-        _0: true,
-        _1: Stdlib.classify_float(Caml_format.caml_float_of_string("nan")) === /* FP_nan */ 4
-      };
-    })
-  ],
-  tl: /* [] */ 0
-}, Stdlib.$at(Stdlib__Array.to_list(Stdlib__Array.mapi((function (i, param) {
+const tmp$1 = Stdlib__Array.to_list(Stdlib__Array.mapi((function (i, param) {
   const b = param[1];
   const a = param[0];
   return [
@@ -232,7 +207,36 @@ const suites = Stdlib.$at(from_of_string(of_string), Stdlib.$at({
       };
     })
   ];
-}), pairs)), Stdlib.$at({
+}), pairs));
+
+const pairs$1 = [
+  [
+    3232,
+    "32_32.0"
+  ],
+  [
+    1.000,
+    "1.000"
+  ],
+  [
+    12.000,
+    "12.000"
+  ]
+];
+
+const suites = Stdlib.$at(tmp, Stdlib.$at({
+  hd: [
+    "isnan_of_string",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: true,
+        _1: Stdlib.classify_float(Caml_format.caml_float_of_string("nan")) === /* FP_nan */ 4
+      };
+    })
+  ],
+  tl: /* [] */ 0
+}, Stdlib.$at(tmp$1, Stdlib.$at({
   hd: [
     "throw",
     (function (param) {

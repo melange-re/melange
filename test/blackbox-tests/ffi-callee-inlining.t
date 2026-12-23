@@ -38,10 +38,10 @@ The argument must run before the wrapper reads the global, method or live import
   > const r = {x: 1};
   > console.log("field", m.field({get run() { r.x++; return x => x; }}, r));
   > EOF
-  direct 2
-  wrapped 2
-  immediate 2
-  higher 2
-  import 2
-  method 2
-  field 2
+  direct 101
+  wrapped 101
+  immediate 101
+  higher 101
+  import 101
+  method 101
+  field 1

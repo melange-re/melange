@@ -25,13 +25,14 @@ Either evaluation order gives 1 and 2. Interleaving the operands gives 2 twice.
   > const {test} = require('./_build/default/out/input.js');
   > test(() => 0, (a, b) => [a, b], {n: 10, add(a, b) { return this.n + a + b; }});
   > EOF
-  [ 2, 2 ]
-  [ 2, 2 ]
-  { x: 2, y: 2 }
-  { x: 2, y: 2 }
-  [ 2, 2 ]
-  -2
-  [ 2, 2 ]
-  [ 2, 2 ]
-  14
+  [ 1, 2 ]
+  [ 1, 2 ]
+  { x: 1, y: 2 }
+  { x: 1, y: 2 }
+  [ 1, 2 ]
+  2
+  [ 1, 2 ]
+  [ 1, 2 ]
+  13
+  1
   2

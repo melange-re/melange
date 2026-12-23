@@ -1130,8 +1130,9 @@ b("File \"jscomp/test/bs_array_test.ml\", line 246, characters 4-11", (Belt__Arr
 })), c$1.contents === 6));
 
 function id(loc, x) {
+  const tmp = Belt__Array.reverse(x);
   const u = x.slice(0);
-  eq("File \"jscomp/test/bs_array_test.ml\", line 256, characters 5-12", Belt__Array.reverse(x), (Belt__Array.reverseInPlace(u), u));
+  eq("File \"jscomp/test/bs_array_test.ml\", line 256, characters 5-12", tmp, (Belt__Array.reverseInPlace(u), u));
 }
 
 id("File \"jscomp/test/bs_array_test.ml\", line 261, characters 5-12", []);

@@ -2256,12 +2256,13 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
           ];
         case /* Beg_of_word */ 2 :
           const c$3 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.not_letter);
+          const tmp = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$3
+          });
           const c$4 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.letter);
           return [
-            seq$1(ids, "First", mk_expr(ids, {
-              TAG: /* After */ 7,
-              _0: c$3
-            }), mk_expr(ids, {
+            seq$1(ids, "First", tmp, mk_expr(ids, {
               TAG: /* Before */ 6,
               _0: c$4
             })),
@@ -2269,34 +2270,42 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
           ];
         case /* End_of_word */ 3 :
           const c$5 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.letter);
+          const tmp$1 = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$5
+          });
           const c$6 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.not_letter);
           return [
-            seq$1(ids, "First", mk_expr(ids, {
-              TAG: /* After */ 7,
-              _0: c$5
-            }), mk_expr(ids, {
+            seq$1(ids, "First", tmp$1, mk_expr(ids, {
               TAG: /* Before */ 6,
               _0: c$6
             })),
             kind
           ];
         case /* Not_bound */ 4 :
+          const c$7 = Re_automata_Category.letter;
+          const tmp$2 = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$7
+          });
+          const c$8 = Re_automata_Category.letter;
+          const tmp$3 = seq$1(ids, "First", tmp$2, mk_expr(ids, {
+            TAG: /* Before */ 6,
+            _0: c$8
+          }));
+          const c$9 = Re_automata_Category.letter;
+          const tmp$4 = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$9
+          });
+          const c$10 = Re_automata_Category.letter;
           return [
             alt(ids, {
-              hd: seq$1(ids, "First", mk_expr(ids, {
-                TAG: /* After */ 7,
-                _0: Re_automata_Category.letter
-              }), mk_expr(ids, {
-                TAG: /* Before */ 6,
-                _0: Re_automata_Category.letter
-              })),
+              hd: tmp$3,
               tl: {
-                hd: seq$1(ids, "First", mk_expr(ids, {
-                  TAG: /* After */ 7,
-                  _0: Re_automata_Category.letter
-                }), mk_expr(ids, {
+                hd: seq$1(ids, "First", tmp$4, mk_expr(ids, {
                   TAG: /* Before */ 6,
-                  _0: Re_automata_Category.letter
+                  _0: c$10
                 })),
                 tl: /* [] */ 0
               }
@@ -2304,43 +2313,47 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
             kind
           ];
         case /* Beg_of_str */ 5 :
+          const c$11 = Re_automata_Category.inexistant;
           return [
             mk_expr(ids, {
               TAG: /* After */ 7,
-              _0: Re_automata_Category.inexistant
+              _0: c$11
             }),
             kind
           ];
         case /* End_of_str */ 6 :
+          const c$12 = Re_automata_Category.inexistant;
           return [
             mk_expr(ids, {
               TAG: /* Before */ 6,
-              _0: Re_automata_Category.inexistant
+              _0: c$12
             }),
             kind
           ];
         case /* Last_end_of_line */ 7 :
-          const c$7 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.lastnewline);
+          const c$13 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.lastnewline);
           return [
             mk_expr(ids, {
               TAG: /* Before */ 6,
-              _0: c$7
+              _0: c$13
             }),
             kind
           ];
         case /* Start */ 8 :
+          const c$14 = Re_automata_Category.search_boundary;
           return [
             mk_expr(ids, {
               TAG: /* After */ 7,
-              _0: Re_automata_Category.search_boundary
+              _0: c$14
             }),
             kind
           ];
         case /* Stop */ 9 :
+          const c$15 = Re_automata_Category.search_boundary;
           return [
             mk_expr(ids, {
               TAG: /* Before */ 6,
-              _0: Re_automata_Category.search_boundary
+              _0: c$15
             }),
             kind
           ];
@@ -2428,13 +2441,16 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
           const p = pos.contents;
           pos.contents = pos.contents + 2 | 0;
           const match$3 = translate(ids, kind, ign_group, ign_case, greedy, pos, cache, c, r$p);
+          const tmp$5 = mk_expr(ids, {
+            TAG: /* Mark */ 4,
+            _0: p
+          });
+          const tmp$6 = match$3[0];
+          const m = p + 1 | 0;
           return [
-            seq$1(ids, "First", mk_expr(ids, {
+            seq$1(ids, "First", tmp$5, seq$1(ids, "First", tmp$6, mk_expr(ids, {
               TAG: /* Mark */ 4,
-              _0: p
-            }), seq$1(ids, "First", match$3[0], mk_expr(ids, {
-              TAG: /* Mark */ 4,
-              _0: p + 1 | 0
+              _0: m
             }))),
             match$3[1]
           ];
@@ -3129,10 +3145,11 @@ function exec_internal(name, posOpt, lenOpt, groups, re, s) {
   let partial = false;
   const slen = s.length;
   const last = len === -1 ? slen : pos + len | 0;
-  let tmp;
+  const tmp = re.cols;
+  let tmp$1;
   if (groups) {
     const n = re.tbl.contents.length + 1 | 0;
-    tmp = n <= 10 ? [
+    tmp$1 = n <= 10 ? [
         0,
         0,
         0,
@@ -3145,12 +3162,12 @@ function exec_internal(name, posOpt, lenOpt, groups, re, s) {
         0
       ] : Caml_array.make(n, 0);
   } else {
-    tmp = [];
+    tmp$1 = [];
   }
   const info = {
     re,
-    i_cols: re.cols,
-    positions: tmp,
+    i_cols: tmp,
+    positions: tmp$1,
     pos,
     last
   };

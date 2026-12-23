@@ -61,14 +61,16 @@ Inlined arguments must retain their object identity, including across JavaScript
       x: 1,
       y: 2
     };
+    const tmp = (remember(x$2), seen(x$2));
     const x$3 = Caml_option.some(undefined);
+    const tmp$1 = (remember(x$3), seen(x$3));
     const x$4 = [
       0,
       42
     ];
     console.log([
-      (remember(x$2), seen(x$2)),
-      (remember(x$3), seen(x$3)),
+      tmp,
+      tmp$1,
       (remember(x$4), seen(x$4))
     ]);
     console.log([
@@ -80,12 +82,13 @@ Inlined arguments must retain their object identity, including across JavaScript
       1,
       2
     ];
+    const tmp$2 = x$5 === x$5;
     const x$6 = {
       mx: 1,
       my: 2
     };
     console.log([
-      x$5 === x$5,
+      tmp$2,
       x$6 === x$6
     ]);
     const x_x = tick();
