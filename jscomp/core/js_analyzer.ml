@@ -306,6 +306,11 @@ let rev_toplevel_flatten block =
      is_constant a && is_constant b
    | _ -> false *)
 
+let is_local_variable (e : J.expression) =
+  match e.expression_desc with
+  | Var (Id id) -> not (Ident.is_js id)
+  | _ -> false
+
 let rec is_okay_to_duplicate (e : J.expression) =
   match e.expression_desc with
   | Var _ | Bool _ | Str _ | Unicode _ | Number _ -> true

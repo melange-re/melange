@@ -1825,13 +1825,6 @@ and compile_prim (prim_info : Lam.prim_info)
       compile_lambda lambda_cxt
         (Lam_eta_conversion.unsafe_adjust_to_arity ~loc ~to_:arity ?from:None fn)
   | { primitive = Pjs_fn_make _; args = [] | _ :: _ :: _; _ } -> assert false
-  | { primitive = Pjs_object_create labels; args; _ } ->
-      let args_block, args_expr = compile_args lambda_cxt args in
-      let block, exp =
-        Lam_compile_external_obj.assemble_obj_args labels args_expr
-      in
-      Js_output.output_of_block_and_expression lambda_cxt.continuation
-        (args_block @ block) exp
   | { primitive = Pimport; args = [] | _ :: _ :: _; _ } -> assert false
   | { primitive = Pimport; args = [ mod_ ]; loc } ->
       let module_id, module_value, args_block =
@@ -1907,12 +1900,20 @@ and compile_prim (prim_info : Lam.prim_info)
         (List.concat args_block) exp
   | { primitive; args; loc } ->
       let args_block, args_expr = compile_args lambda_cxt args in
-      let exp =
-        (* TODO: all can be done in [compile_primitive] *)
-        Lam_compile_primitive.translate loc lambda_cxt primitive args_expr
+      let block, exp =
+        match primitive with
+        | Pjs_object_create labels ->
+            Lam_compile_external_obj.assemble_obj_args labels args_expr
+        | Pjs_call { arg_types; ffi; dynamic_import; _ } ->
+            Lam_compile_external_call.translate_ffi lambda_cxt arg_types ffi
+              args_expr ~dynamic_import
+        | _ ->
+            ( [],
+              Lam_compile_primitive.translate loc lambda_cxt primitive args_expr
+            )
       in
-      Js_output.output_of_block_and_expression lambda_cxt.continuation
-        args_block exp
+      let block = if block = [] then args_block else args_block @ block in
+      Js_output.output_of_block_and_expression lambda_cxt.continuation block exp
 
 and compile_lambda (lambda_cxt : Lam_compile_context.t) (cur_lam : Lam.t) :
     Js_output.t =
