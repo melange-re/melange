@@ -37,6 +37,11 @@ Unreleased
   ([#2170](https://github.com/melange-re/melange/pull/2170),
   [#2176](https://github.com/melange-re/melange/pull/2176)).
 
+- compiler: reject duplicate JavaScript tags in a variant, checking
+  constant constructors separately from constructors with payloads
+  ([#2213](https://github.com/melange-re/melange/pull/2213),
+  [#2214](https://github.com/melange-re/melange/pull/2214)).
+
 - compiler: preserve values captured before mutation in tuples, records,
   variants, closures and inlined function arguments
   ([#2168](https://github.com/melange-re/melange/pull/2168),

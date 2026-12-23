@@ -194,6 +194,38 @@ let external_ffi attrs =
   let ffi = List.fold_left attrs ~init:None ~f:read in
   Melange_ffi.External_ffi_types.from_string (Option.value ~default:"" ffi)
 
+let check_variant_tags constructors =
+  let open Typedtree in
+  let has_tag c =
+    List.exists c.cd_attributes ~f:(fun a -> a.Parsetree.attr_name.txt = "mel.as")
+  in
+  if List.exists constructors ~f:has_tag then (
+    (* Constants and blocks have independent ordinals. Until the first
+       collision, each table's size is also its next default tag. *)
+    let constants = Hashtbl.create 8 and blocks = Hashtbl.create 8 in
+    List.iter constructors ~f:(fun { cd_name; cd_args; cd_attributes; _ } ->
+      let tags =
+        match cd_args with
+        | Cstr_tuple [] -> constants
+        | Cstr_tuple _ | Cstr_record _ -> blocks
+      in
+      let tag =
+        match Record_attributes_check.find_mel_as_name cd_attributes with
+        | None -> Lambda.Int (Hashtbl.length tags)
+        | Some (Int i) -> Int (Int32.to_int (Int32.of_int i))
+        | Some tag -> tag
+        | exception Failure _ ->
+            Location.raise_errorf ~loc:cd_name.loc
+              "Integer representation for constructor %s is out of range"
+              cd_name.txt
+      in
+      match Hashtbl.find_opt tags tag with
+      | None -> Hashtbl.add tags ~key:tag ~data:cd_name.txt
+      | Some previous ->
+          Location.raise_errorf ~loc:cd_name.loc
+            "Constructors %s and %s have the same JavaScript representation"
+            previous cd_name.txt))
+
 let check_typed_structure, check_typed_signature =
   let check_inline ~env ~typ ~loc (constant : Melange_ffi.Lam_constant.t) =
     let path =
@@ -249,6 +281,11 @@ let check_typed_structure, check_typed_signature =
   let super = Tast_iterator.default_iterator in
   let iterator =
     { super with
+      type_declaration = (fun self decl ->
+          (match decl.typ_kind with
+          | Ttype_variant constructors -> check_variant_tags constructors
+          | _ -> ());
+          super.type_declaration self decl);
 #if OCAML_VERSION >= (5, 6, 0)
       primitive_description = (fun self p ->
           (match p.prim_kind with

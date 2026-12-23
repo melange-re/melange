@@ -31,7 +31,7 @@ let searchForSureExists xs k =
 
 type a =
   | A0
-  | A1 [@mel.as 3]
+  | A1 [@mel.as 4]
   | A2
   | A3
 
