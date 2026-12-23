@@ -33,15 +33,15 @@ Structural equality in both operand orders, with identical CommonJS and ESM resu
   > check("date/object", new Date(0), {});
   > check("array/object", [], {length: 0});
   > JS
-  message true true
-  name true true
-  cause true true
+  message false false
+  name false false
+  cause false false
   same cause true true
   extra field false false
-  error/object true true
+  error/object false false
   exception payload true true
-  symbol true true
-  symbol/string true false
-  boolean/object false true
-  date/object true true
-  array/object true true
+  symbol false false
+  symbol/string false false
+  boolean/object false false
+  date/object false false
+  array/object false false

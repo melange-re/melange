@@ -27,6 +27,18 @@ type t = Obj.t
 module O = struct
   external isArray : 'a -> bool = "Array.isArray"
 
+  type kind = Array | Date | Native_error | Object
+
+  (* Compare OCaml exceptions by their payload, even when wrapped in a
+     JavaScript Error. *)
+  let kind (x : t) =
+    if isArray x then Array
+    else if [%raw {|x instanceof Date|}] then Date
+    else if
+      [%raw {|x instanceof Error|}] && not (Caml_exceptions.caml_is_extension x)
+    then Native_error
+    else Object
+
   type key = string
 
   let for_in : Obj.t -> (key -> unit) -> unit =
@@ -275,31 +287,18 @@ and aux_obj_compare (a : Obj.t) (b : Obj.t) =
 
 type eq = Obj.t -> Obj.t -> bool
 
-(** It is easier to do equality check than comparision, since as long as its
-    basic type is not the same, it will not equal
-*)
 let rec caml_equal (a : Obj.t) (b : Obj.t) : bool =
-  (*front and foremost, we do not compare function values*)
   if a == b then true
   else
     let a_type = Js.typeof a in
-    if
-      a_type = "string" || a_type = "number" || a_type = "bigint"
-      || a_type = "boolean" || a_type = "undefined"
-      || a == [%raw {|null|}]
+    if (a_type <> "object" && a_type <> "function") || a == Obj.repr Js.null
     then false
     else
       let b_type = Js.typeof b in
       if a_type = "function" || b_type = "function" then
         raise (Invalid_argument "equal: functional value")
-        (* first, check using reference equality *)
-      else if
-        (* a_type = "object" || "symbol" *)
-        b_type = "number" || b_type = "bigint" || b_type = "undefined"
-        || b == [%raw {|null|}]
-      then false
+      else if b_type <> "object" || b == Obj.repr Js.null then false
       else
-        (* [a] [b] could not be null, so it can not raise *)
         let tag_a = Obj.tag a in
         let tag_b = Obj.tag b in
         if tag_a = 248 (* object/exception *) then
@@ -308,18 +307,22 @@ let rec caml_equal (a : Obj.t) (b : Obj.t) : bool =
           raise (Invalid_argument "equal: abstract value")
         else if tag_a <> tag_b then false
         else
-          let len_a = Obj.size a in
-          let len_b = Obj.size b in
-          if len_a = len_b then
-            if O.isArray a then
-              aux_equal_length
-                (Obj.magic a : Obj.t array)
-                (Obj.magic b : Obj.t array)
-                0 len_a
-            else if [%raw {|a instanceof Date && b instanceof Date|}] then
-              not (Js.unsafe_gt a b || Js.unsafe_lt a b)
-            else aux_obj_equal a b
-          else false
+          let kind = O.kind a in
+          if kind <> O.kind b then false
+          else
+            match kind with
+            | Array ->
+                let len = Obj.size a in
+                len = Obj.size b
+                && aux_equal_length (Obj.magic a) (Obj.magic b) 0 len
+            | Date -> not (Js.unsafe_gt a b || Js.unsafe_lt a b)
+            | Native_error ->
+                let[@inline] field key =
+                  caml_equal (O.get_value a key) (O.get_value b key)
+                in
+                field "name" && field "message" && field "cause"
+                && aux_obj_equal a b
+            | Object -> aux_obj_equal a b
 
 and aux_equal_length (a : Obj.t array) (b : Obj.t array) i same_length =
   if i = same_length then true

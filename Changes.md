@@ -30,6 +30,12 @@ Unreleased
   ([#2169](https://github.com/melange-re/melange/pull/2169),
   [#2174](https://github.com/melange-re/melange/pull/2174)).
 
+- runtime: compare native JavaScript errors by name, message, cause and
+  enumerable fields, and distinguish symbols, arrays, dates and plain objects
+  in structural equality
+  ([#2076](https://github.com/melange-re/melange/pull/2076),
+  [#2083](https://github.com/melange-re/melange/pull/2083)).
+
 - compiler: simplify redundant `typeof` checks next to strict comparisons
   with literals on the same local variable
   ([#2088](https://github.com/melange-re/melange/pull/2088),
