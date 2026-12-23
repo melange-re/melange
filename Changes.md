@@ -1,6 +1,14 @@
 Unreleased
 ----------
 
+- BREAKING(Belt): rename the `Belt` compilation units so that `Belt.X` is an
+  alias of `Belt__X` (e.g. `Belt__Belt_Array` is now `Belt__Array`). Type errors
+  now print `Belt.MutableStack.t` instead of `Belt__Belt_MutableStack.t`.
+  Compiled artifacts (`.cmi`, `.cmj`) and generated JavaScript file names for
+  `melange.belt` change, for example `melange.belt/belt_Array.js` is now
+  `melange.belt/array.js`; rebuild dependent code. Source code is unaffected
+  ([#1154](https://github.com/melange-re/melange/issues/1154))
+
 - BREAKING(runtime): rename the `Js` compilation units so that `Js.X` is an
   alias of `Js__X` (e.g. `Js__Js_date` is now `Js__Date`). Type errors now print
   `Js.Date.t` instead of `Js.Date.t = Js__Js_date.t`. Compiled artifacts
