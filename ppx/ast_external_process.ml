@@ -950,99 +950,68 @@ module From_attributes = struct
     dont_inline_cross_module : bool;
   }
 
-  let check_ffi =
-    let valid_js_char =
-      let a =
-        Array.init 256 ~f:(fun i ->
-            let c = Char.chr i in
-            (c >= 'a' && c <= 'z')
-            || (c >= 'A' && c <= 'Z')
-            || (c >= '0' && c <= '9')
-            || c = '_' || c = '$')
-      in
-      fun c -> Array.unsafe_get a (Char.code c)
+  (* Only the first scope (or the unscoped name) is printed verbatim.
+     Later components, module exports and receiver fields are property keys. *)
+  let check_global_name ~loc name scopes =
+    let path =
+      match scopes with
+      | [] -> name
+      | "import" :: "meta" :: _ -> "import.meta"
+      | [ "import" ] when name = "meta" -> "import.meta"
+      | root :: _ -> root
     in
-    let valid_first_js_char =
-      let a =
-        Array.init 256 ~f:(fun i ->
-            let c = Char.chr i in
-            (c >= 'a' && c <= 'z')
-            || (c >= 'A' && c <= 'Z')
-            || c = '_' || c = '$')
+    let open Js_parser in
+    let valid_name ~root s =
+      let valid s =
+        Parser_flow.string_is_valid_identifier_name s
+        && not
+             (root
+             && Parser_env.(
+                  is_reserved s || is_strict_reserved s
+                  || is_contextually_reserved s))
       in
-      fun c -> Array.unsafe_get a (Char.code c)
+      if not (String.contains s '\\') then valid s
+      else
+        (* Check escaped names after decoding too: \\u0063lass is still reserved. *)
+        let env = Parser_env.init_env None s in
+        match Parser_env.Peek.token env with
+        | T_IDENTIFIER { raw; value; _ } ->
+            raw = s && Parser_env.Peek.errors env = [] && valid value
+        | _ -> false
     in
-    (* Approximation could be improved *)
-    let valid_ident (s : string) =
-      let len = String.length s in
-      len > 0
-      && valid_js_char s.[0]
-      && valid_first_js_char s.[0]
-      &&
-      let module E = struct
-        exception E
-      end in
+    let valid =
       try
-        for i = 1 to len - 1 do
-          if not (valid_js_char (String.unsafe_get s i)) then raise E.E
-        done;
-        true
-      with E.E -> false
+        match String.split_on_char ~sep:'.' path with
+        | "import" :: "meta" :: rest
+        | ("this" | "null" | "true" | "false") :: rest ->
+            List.for_all rest ~f:(valid_name ~root:false)
+        | root :: rest ->
+            valid_name ~root:true root
+            && List.for_all rest ~f:(valid_name ~root:false)
+        | [] -> false
+      with Flow_sedlexing.MalFormed | Failure _ -> false
     in
-    let check_external_module_name ~loc x =
-      match x with
-      | { External_ffi_types.External_module_name.bundle = ""; _ }
-      | { module_bind_name = Phint_name ""; _ } ->
-          Location.raise_errorf ~loc "`@mel.module' name cannot be empty"
-      | _ -> ()
-    in
-    let valid_global_name ~loc txt =
-      if not (valid_ident txt) then
-        let v = String.split_by txt ~keep_empty:true ~f:(Char.equal '.') in
-        List.iter
-          ~f:(fun s ->
-            if not (valid_ident s) then
-              Location.raise_errorf ~loc
-                "%S isn't a valid JavaScript identifier" txt)
-          v
-    in
-    fun ~loc ffi : bool ->
-      let xrelative = ref false in
-      let upgrade bool = if not !xrelative then xrelative := bool in
-      (match ffi with
-      | External_ffi_types.External_spec.Js_var
-          { name; external_module_name; _ } ->
-          upgrade (Paths.is_relative_module_specifier name);
-          Option.iter
-            ~f:(fun (name : External_ffi_types.External_module_name.t) ->
-              upgrade (Paths.is_relative_module_specifier name.bundle))
-            external_module_name;
-          valid_global_name ~loc name
-      | Js_send _ | Js_set _ | Js_get _ ->
-          (* see https://github.com/rescript-lang/rescript-compiler/issues/2583 *)
-          ()
-      | Js_get_index _ (* TODO: check scopes *) | Js_set_index _ -> ()
-      | Js_module_as_var external_module_name
-      | Js_module_as_fn { external_module_name; variadic = _ }
-      | Js_module_as_class external_module_name ->
-          upgrade
-            (Paths.is_relative_module_specifier external_module_name.bundle);
-          check_external_module_name ~loc external_module_name
-      | Js_new { external_module_name; name; _ }
-      | Js_call { external_module_name; name; variadic = _; scopes = _ } ->
-          Option.iter
-            ~f:(fun
-                (external_module_name :
-                  External_ffi_types.External_module_name.t)
-              ->
-              upgrade
-                (Paths.is_relative_module_specifier external_module_name.bundle))
-            external_module_name;
-          Option.iter
-            ~f:(fun name -> check_external_module_name ~loc name)
-            external_module_name;
-          valid_global_name ~loc name);
-      !xrelative
+    if not valid then
+      Location.raise_errorf ~loc "Invalid JavaScript global name %S" path
+
+  let check_ffi ~loc (ffi : External_ffi_types.External_spec.t) =
+    match ffi with
+    | Js_var { external_module_name = None; name; scopes }
+    | Js_call { external_module_name = None; name; scopes; _ }
+    | Js_new { external_module_name = None; name; scopes; _ } ->
+        check_global_name ~loc name scopes;
+        false
+    | Js_var { external_module_name = Some m; _ }
+    | Js_call { external_module_name = Some m; _ }
+    | Js_new { external_module_name = Some m; _ }
+    | Js_module_as_var m
+    | Js_module_as_fn { external_module_name = m; _ }
+    | Js_module_as_class m -> (
+        match m with
+        | { bundle = ""; _ } | { module_bind_name = Phint_name ""; _ } ->
+            Location.raise_errorf ~loc "`@mel.module' name cannot be empty"
+        | _ -> Paths.is_relative_module_specifier m.bundle)
+    | Js_send _ | Js_set _ | Js_get _ | Js_get_index _ | Js_set_index _ -> false
 
   let check_return_wrapper ~loc ~is_uncurried
       (wrapper : External_ffi_types.return_wrapper) result_type =
