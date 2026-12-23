@@ -73,7 +73,7 @@ let count_collects (* collect used status*) (stats : int ref Ident.Hashtbl.t)
     ident = (fun _ id -> add_use stats id);
   }
 
-let get_stats (program : J.program) : J.variable_declaration Ident.Hashtbl.t =
+let get_stats (program : J.program) =
   let stats : int ref Ident.Hashtbl.t = Ident.Hashtbl.create 83 in
   let defined_idents : J.variable_declaration Ident.Hashtbl.t =
     Ident.Hashtbl.create 83
@@ -81,4 +81,5 @@ let get_stats (program : J.program) : J.variable_declaration Ident.Hashtbl.t =
   let my_export_set = program.export_set in
   let obj = count_collects stats defined_idents in
   obj.program obj program;
-  post_process_stats my_export_set defined_idents stats
+  let definitions = post_process_stats my_export_set defined_idents stats in
+  (definitions, Ident.Hashtbl.mem stats)

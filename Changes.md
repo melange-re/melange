@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- compiler: preserve values captured before mutation in tuples, records,
+  variants, closures and inlined function arguments
+  ([#2168](https://github.com/melange-re/melange/pull/2168),
+  [#2172](https://github.com/melange-re/melange/pull/2172)).
+
 - compiler: preserve module initialization when only an inline constant is used
   ([#2341](https://github.com/melange-re/melange/pull/2341),
   [#2346](https://github.com/melange-re/melange/pull/2346)).

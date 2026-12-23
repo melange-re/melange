@@ -256,13 +256,13 @@ let compile ?(inline_constants = Ident.Set.empty) ~package_info
     ; block = body
     }
   in
+  let js = js |> _j "initial" |> Js_pass_flatten.program |> _j "flatten" in
+  let stats, is_used = Js_pass_get_used.get_stats js in
+  let is_stable id = not (Ident.is_js id || Ident.Hashtbl.mem meta.assigned id) in
   js
-  |> _j "initial"
-  |> Js_pass_flatten.program
-  |> _j "flatten"
-  |> Js_pass_tailcall_inline.tailcall_inline
+  |> Js_pass_tailcall_inline.tailcall_inline ~is_stable ~stats
   |> _j "inline_and_shake"
-  |> Js_pass_flatten_and_mark_dead.program
+  |> Js_pass_flatten_and_mark_dead.program ~is_stable ~is_used
   |> _j "flatten_and_mark_dead"
   |> Js_pass_scope.program
   |> Js_shake.shake_program

@@ -24,4 +24,8 @@
 
 (** A pass to mark some declarations in JS IR as dead code *)
 
-val program : J.program -> J.program
+val program :
+  is_stable:(Ident.t -> bool) ->
+  is_used:(Ident.t -> bool) ->
+  J.program ->
+  J.program
