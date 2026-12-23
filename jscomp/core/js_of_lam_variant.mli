@@ -27,7 +27,7 @@
 type arg_expression =
   | Splice0
   | Splice1 of J.expression
-  | Splice2 of J.expression * J.expression
+  | Splice2 of J.expression * J.expression * J.block
 
 val eval :
   J.expression ->

@@ -55,12 +55,6 @@ let external_var
    | None -> None
 *)
 
-let append_list x xs =
-  match x with
-  | Js_of_lam_variant.Splice0 -> xs
-  | Splice1 a -> a :: xs
-  | Splice2 (a, b) -> a :: b :: xs
-
 (* The first return value is value, the second argument is side effect expressions
     Only the [unit] with no label will be ignored
     When  we are passing a boxed value to external(optional), we need
@@ -151,7 +145,9 @@ let rec ocaml_to_js_eff =
         | _, _ -> assert false)
     | Nothing -> (Splice1 arg, [])
 
-let add_eff eff e = match eff with None -> e | Some v -> E.seq v e
+let add_eff (decls, eff) e =
+  ( decls,
+    match eff with [] -> e | x :: xs -> E.seq (E.fuse_to_seq (x :: xs)) e )
 
 type specs = External_arg_spec.Arg_label.t External_arg_spec.Param.t list
 type exprs = E.t list
@@ -194,36 +190,36 @@ module Trailing_undefined = struct
 end
 
 let assemble_args =
-  let rec aux ~variadic (labels : specs) (args : exprs) : exprs * exprs =
+  let rec aux ~variadic (labels : specs) (args : exprs) =
     match (labels, args) with
     | [], _ ->
         assert (args = []);
-        ([], [])
+        ([], [], [])
     | { arg_type = Arg_cst cst; _ } :: labels, args ->
-        let accs, eff = aux ~variadic labels args in
-        (Lam_compile_const.translate_arg_cst cst :: accs, eff)
+        let accs, decls, eff = aux ~variadic labels args in
+        (Lam_compile_const.translate_arg_cst cst :: accs, decls, eff)
     | [ _ ], [ arg ] when variadic -> (
         (* The PPX requires the final variadic argument to be an array. *)
         match arg.expression_desc with
-        | Array { items; _ } -> (items, [])
-        | _ -> ([ E.spread arg ], []))
-    | { arg_label; arg_type } :: labels, arg :: args ->
-        let accs, eff = aux ~variadic labels args in
+        | Array { items; _ } -> (items, [], [])
+        | _ -> ([ E.spread arg ], [], []))
+    | { arg_label; arg_type } :: labels, arg :: args -> (
+        let accs, decls, eff = aux ~variadic labels args in
         let acc, new_eff = ocaml_to_js_eff ~arg_label ~arg_type arg in
-        (append_list acc accs, List.append new_eff eff)
+        let eff = List.append new_eff eff in
+        match acc with
+        | Splice0 -> (accs, decls, eff)
+        | Splice1 a -> (a :: accs, decls, eff)
+        | Splice2 (tag, payload, temps) ->
+            (tag :: payload :: accs, temps @ decls, eff))
     | _ :: _, [] -> assert false
   in
   fun ?(variadic = false) (args : exprs) (arg_types : specs) ->
-    let args, eff = aux ~variadic arg_types args in
+    let args, decls, eff = aux ~variadic arg_types args in
     let args =
       if variadic then args else Trailing_undefined.strip arg_types args
     in
-    ( args,
-      match eff with
-      | [] -> None
-      | x :: xs ->
-          (* FIXME: the order of effects? *)
-          Some (E.fuse_to_seq (x :: xs)) )
+    (args, (decls, eff))
 
 let translate_scoped_module_val
     (module_name : External_ffi_types.External_module_name.t option)
@@ -271,7 +267,7 @@ let translate_ffi :
     External_ffi_types.External_spec.t ->
     J.expression list ->
     dynamic_import:bool ->
-    J.expression =
+    J.block * J.expression =
   let js_send_self_and_args =
     let rec aux ~self_idx args specs (acc_args, acc_specs, cur_idx) =
       match (args, specs) with
@@ -332,7 +328,7 @@ let translate_ffi :
                  - arg types were extracted to process attributes, but there
                    are no args since the function is being used as a value.
             *)
-            fn
+            ([], fn)
         | _ ->
             let args, eff = assemble_args ~variadic args arg_types in
             add_eff eff
@@ -356,15 +352,17 @@ let translate_ffi :
         let args, eff = assemble_args ~variadic args arg_types in
         let self = translate_scoped_access scopes self in
         add_eff eff (process_send ~new_ self name args)
-    | Js_module_as_var module_name -> external_var ~dynamic_import module_name
+    | Js_module_as_var module_name ->
+        ([], external_var ~dynamic_import module_name)
     | Js_var { name; external_module_name; scopes } ->
         (* TODO #11
            1. check args -- error checking
            2. support [@@scope "window"]
            we need know whether we should call [add_js_module] or not
         *)
-        translate_scoped_module_val external_module_name name scopes
-          ~dynamic_import
+        ( [],
+          translate_scoped_module_val external_module_name name scopes
+            ~dynamic_import )
     | Js_module_as_class module_name ->
         let fn = external_var ~dynamic_import module_name in
         let args, eff = assemble_args args arg_types in

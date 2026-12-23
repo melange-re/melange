@@ -18,7 +18,7 @@ Expanding a variant or checking an optional field must only evaluate it once.
   $ echo '(melange.emit (emit_stdlib false) (target out) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ dune build @melange
   $ node _build/default/out/input.js
-  get get click 1
-  get get click 2
-  get get undefined
-  get get { x: undefined }
+  get click 1
+  get click 2
+  get undefined
+  get { x: undefined }

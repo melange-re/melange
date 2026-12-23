@@ -37,7 +37,7 @@ val translate_ffi :
   Melange_ffi.External_ffi_types.External_spec.t ->
   J.expression list ->
   dynamic_import:bool ->
-  J.expression
+  J.block * J.expression
 
 (** TODO: document supported attributes
     Attributes starting with `js` are reserved

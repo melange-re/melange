@@ -32,6 +32,11 @@ Unreleased
   [#2383](https://github.com/melange-re/melange/pull/2383),
   [#2385](https://github.com/melange-re/melange/pull/2385)).
 
+- compiler: evaluate polymorphic variant arguments and optional getters
+  once in JavaScript calls and object construction
+  ([#2170](https://github.com/melange-re/melange/pull/2170),
+  [#2176](https://github.com/melange-re/melange/pull/2176)).
+
 - compiler: preserve values captured before mutation in tuples, records,
   variants, closures and inlined function arguments
   ([#2168](https://github.com/melange-re/melange/pull/2168),
