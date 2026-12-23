@@ -3,7 +3,7 @@
 
 const Caml_exceptions = require("melange.js/caml_exceptions.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 const Mt = require("./mt.js");
 const Stdlib = require("melange/stdlib.js");
 

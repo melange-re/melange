@@ -2,7 +2,7 @@
 'use strict';
 
 const Caml_option = require("melange.js/caml_option.js");
-const Js__Js_undefined = require("melange.js/js_undefined.js");
+const Js__Undefined = require("melange.js/undefined.js");
 const Mt = require("./mt.js");
 
 const suites_0 = [
@@ -67,7 +67,7 @@ const suites_1 = {
               return {
                 TAG: /* Eq */ 0,
                 _0: undefined,
-                _1: Js__Js_undefined.bind((function (v) {
+                _1: Js__Undefined.bind((function (v) {
                   return v;
                 }), undefined)
               };
@@ -80,7 +80,7 @@ const suites_1 = {
                 return {
                   TAG: /* Eq */ 0,
                   _0: 4,
-                  _1: Js__Js_undefined.map((function (n) {
+                  _1: Js__Undefined.map((function (n) {
                     return (n << 1);
                   }), 2)
                 };
@@ -93,7 +93,7 @@ const suites_1 = {
                   const hit = {
                     contents: false
                   };
-                  Js__Js_undefined.iter((function (param) {
+                  Js__Undefined.iter((function (param) {
                     hit.contents = true;
                   }), undefined);
                   return {
@@ -110,7 +110,7 @@ const suites_1 = {
                     const hit = {
                       contents: 0
                     };
-                    Js__Js_undefined.iter((function (v) {
+                    Js__Undefined.iter((function (v) {
                       hit.contents = v;
                     }), 2);
                     return {
@@ -127,7 +127,7 @@ const suites_1 = {
                       return {
                         TAG: /* Eq */ 0,
                         _0: undefined,
-                        _1: Js__Js_undefined.fromOption(undefined)
+                        _1: Js__Undefined.fromOption(undefined)
                       };
                     })
                   ],
@@ -138,7 +138,7 @@ const suites_1 = {
                         return {
                           TAG: /* Eq */ 0,
                           _0: 2,
-                          _1: Js__Js_undefined.fromOption(2)
+                          _1: Js__Undefined.fromOption(2)
                         };
                       })
                     ],

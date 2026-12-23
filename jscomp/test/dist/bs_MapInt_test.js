@@ -4,11 +4,11 @@
 const Belt__Belt_MapInt = require("melange.belt/belt_MapInt.js");
 const Belt__Belt_internalAVLtree = require("melange.belt/belt_internalAVLtree.js");
 const Belt__Belt_internalMapInt = require("melange.belt/belt_internalMapInt.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 
 function should(b) {
   if (!b) {
-    return Js__Js_exn.raiseError("IMPOSSIBLE");
+    return Js__Exn.raiseError("IMPOSSIBLE");
   }
   
 }

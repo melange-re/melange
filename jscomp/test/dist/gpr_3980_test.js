@@ -2,7 +2,7 @@
 'use strict';
 
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Js__Js_math = require("melange.js/js_math.js");
+const Js__Math = require("melange.js/math.js");
 
 if (1 !== 1) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -28,6 +28,6 @@ if (match !== 1) {
         ]
       });
   }
-  Js__Js_math.floor_int(1);
+  Js__Math.floor_int(1);
 }
 /*  Not a pure module */
