@@ -17700,8 +17700,7 @@ function parse(content, options) {
     if (l.MEL_EXN_ID === $$Error) {
       const e = new Error(String(Stdlib__List.length(l._1)) + " errors");
       e["name"] = "Parse Error";
-      throw(e);
-      return {};
+      throw e;
     }
     throw raw_l;
   }
