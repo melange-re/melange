@@ -4054,13 +4054,16 @@ function seq_of_enum_(c, param) {
   if (/* tag */ typeof c !== "object" && typeof c !== "function") {
     return /* Nil */ 0;
   }
+  const tmp_0 = c._0;
+  const tmp_1 = c._1;
+  const tmp = [
+    tmp_0,
+    tmp_1
+  ];
   const partial_arg = cons_enum(c._2, c._3);
   return {
     TAG: /* Cons */ 0,
-    _0: [
-      c._0,
-      c._1
-    ],
+    _0: tmp,
     _1: (function (param) {
       return seq_of_enum_(partial_arg, param);
     })
@@ -4101,13 +4104,16 @@ function rev_seq_of_enum_(c, param) {
   if (/* tag */ typeof c !== "object" && typeof c !== "function") {
     return /* Nil */ 0;
   }
+  const tmp_0 = c._0;
+  const tmp_1 = c._1;
+  const tmp = [
+    tmp_0,
+    tmp_1
+  ];
   const partial_arg = snoc_enum(c._2, c._3);
   return {
     TAG: /* Cons */ 0,
-    _0: [
-      c._0,
-      c._1
-    ],
+    _0: tmp,
     _1: (function (param) {
       return rev_seq_of_enum_(partial_arg, param);
     })
@@ -6062,13 +6068,14 @@ function it_path(p) {
 function copy_row(f, fixed, row, keep, more) {
   const fields = Stdlib__List.map((function (param) {
     const fi = param[1];
+    const tmp = param[0];
     const match = row_field_repr_aux(/* [] */ 0, fi);
-    let tmp;
+    let tmp$1;
     if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      tmp = fi;
+      tmp$1 = fi;
     } else if (match.TAG === /* Rpresent */ 0) {
       const ty = match._0;
-      tmp = ty !== undefined ? ({
+      tmp$1 = ty !== undefined ? ({
           TAG: /* Rpresent */ 0,
           _0: Curry._1(f, ty)
         }) : fi;
@@ -6078,7 +6085,7 @@ function copy_row(f, fixed, row, keep, more) {
         });
       const m = row.row_fixed ? fixed : match._2;
       const tl = Stdlib__List.map(f, match._1);
-      tmp = {
+      tmp$1 = {
         TAG: /* Reither */ 1,
         _0: match._0,
         _1: tl,
@@ -6087,8 +6094,8 @@ function copy_row(f, fixed, row, keep, more) {
       };
     }
     return [
-      param[0],
-      tmp
+      tmp,
+      tmp$1
     ];
   }), row.row_fields);
   const match = row.row_name;
@@ -9716,11 +9723,12 @@ function map$1(sub, param) {
       return poly(loc$1, attrs$1, desc._0, Curry._2(sub.typ, sub, desc._1));
     case /* Ptyp_package */ 9 :
       const match = desc._0;
+      const tmp = map_loc(sub, match[0]);
       const partial_arg = Curry._1(sub.typ, sub);
       const partial_arg$1 = function (param) {
         return map_loc(sub, param);
       };
-      return $$package(loc$1, attrs$1, map_loc(sub, match[0]), Stdlib__List.map((function (param) {
+      return $$package(loc$1, attrs$1, tmp, Stdlib__List.map((function (param) {
         return map_tuple(partial_arg$1, partial_arg, param);
       }), match[1]));
     case /* Ptyp_extension */ 10 :
@@ -9737,13 +9745,16 @@ function map_type_declaration(sub, param) {
   const ptype_manifest = param.ptype_manifest;
   const ptype_attributes = param.ptype_attributes;
   const ptype_loc = param.ptype_loc;
+  const tmp = Curry._2(sub.location, sub, ptype_loc);
+  const tmp$1 = Curry._2(sub.attributes, sub, ptype_attributes);
   const partial_arg = Curry._1(sub.typ, sub);
+  const tmp$2 = Stdlib__List.map((function (param) {
+    return map_fst(partial_arg, param);
+  }), ptype_params);
   const partial_arg$1 = Curry._1(sub.location, sub);
   const partial_arg$2 = Curry._1(sub.typ, sub);
   const partial_arg$3 = Curry._1(sub.typ, sub);
-  return mk$19(Curry._2(sub.location, sub, ptype_loc), Curry._2(sub.attributes, sub, ptype_attributes), undefined, undefined, Stdlib__List.map((function (param) {
-    return map_fst(partial_arg, param);
-  }), ptype_params), Stdlib__List.map((function (param) {
+  return mk$19(tmp, tmp$1, undefined, undefined, tmp$2, Stdlib__List.map((function (param) {
     return [
       Curry._1(partial_arg$3, param[0]),
       Curry._1(partial_arg$2, param[1]),
@@ -9778,8 +9789,9 @@ function map_type_extension(sub, param) {
   const ptyext_constructors = param.ptyext_constructors;
   const ptyext_private = param.ptyext_private;
   const ptyext_attributes = param.ptyext_attributes;
+  const tmp = Curry._2(sub.attributes, sub, ptyext_attributes);
   const partial_arg = Curry._1(sub.typ, sub);
-  return mk$20(Curry._2(sub.attributes, sub, ptyext_attributes), undefined, Stdlib__List.map((function (param) {
+  return mk$20(tmp, undefined, Stdlib__List.map((function (param) {
     return map_fst(partial_arg, param);
   }), ptyext_params), ptyext_private, map_loc(sub, ptyext_path), Stdlib__List.map(Curry._1(sub.extension_constructor, sub), ptyext_constructors));
 }
@@ -10121,8 +10133,10 @@ function map$5(sub, param) {
     case /* Pexp_fun */ 4 :
       return Ast_helper_Exp.fun_(loc$1, attrs$1, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1), Curry._2(sub.pat, sub, desc._2), Curry._2(sub.expr, sub, desc._3));
     case /* Pexp_apply */ 5 :
+      const tmp = Ast_helper_Exp.apply;
+      const tmp$1 = Curry._2(sub.expr, sub, desc._0);
       const partial_arg = Curry._1(sub.expr, sub);
-      return Ast_helper_Exp.apply(loc$1, attrs$1, Curry._2(sub.expr, sub, desc._0), Stdlib__List.map((function (param) {
+      return tmp(loc$1, attrs$1, tmp$1, Stdlib__List.map((function (param) {
         return map_snd(partial_arg, param);
       }), desc._1));
     case /* Pexp_match */ 6 :
@@ -10136,11 +10150,12 @@ function map$5(sub, param) {
     case /* Pexp_variant */ 10 :
       return Ast_helper_Exp.variant(loc$1, attrs$1, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1));
     case /* Pexp_record */ 11 :
+      const tmp$2 = Ast_helper_Exp.record;
       const partial_arg$1 = Curry._1(sub.expr, sub);
       const partial_arg$2 = function (param) {
         return map_loc(sub, param);
       };
-      return Ast_helper_Exp.record(loc$1, attrs$1, Stdlib__List.map((function (param) {
+      return tmp$2(loc$1, attrs$1, Stdlib__List.map((function (param) {
         return map_tuple(partial_arg$2, partial_arg$1, param);
       }), desc._0), map_opt(Curry._1(sub.expr, sub), desc._1));
     case /* Pexp_field */ 12 :
@@ -10168,11 +10183,12 @@ function map$5(sub, param) {
     case /* Pexp_setinstvar */ 23 :
       return Ast_helper_Exp.setinstvar(loc$1, attrs$1, map_loc(sub, desc._0), Curry._2(sub.expr, sub, desc._1));
     case /* Pexp_override */ 24 :
+      const tmp$3 = Ast_helper_Exp.override;
       const partial_arg$3 = Curry._1(sub.expr, sub);
       const partial_arg$4 = function (param) {
         return map_loc(sub, param);
       };
-      return Ast_helper_Exp.override(loc$1, attrs$1, Stdlib__List.map((function (param) {
+      return tmp$3(loc$1, attrs$1, Stdlib__List.map((function (param) {
         return map_tuple(partial_arg$4, partial_arg$3, param);
       }), desc._0));
     case /* Pexp_letmodule */ 25 :
@@ -10261,8 +10277,9 @@ function map$7(sub, param) {
     case /* Pcl_fun */ 2 :
       return fun_$1(loc$1, attrs$1, desc._0, map_opt(Curry._1(sub.expr, sub), desc._1), Curry._2(sub.pat, sub, desc._2), Curry._2(sub.class_expr, sub, desc._3));
     case /* Pcl_apply */ 3 :
+      const tmp = Curry._2(sub.class_expr, sub, desc._0);
       const partial_arg = Curry._1(sub.expr, sub);
-      return apply$2(loc$1, attrs$1, Curry._2(sub.class_expr, sub, desc._0), Stdlib__List.map((function (param) {
+      return apply$2(loc$1, attrs$1, tmp, Stdlib__List.map((function (param) {
         return map_snd(partial_arg, param);
       }), desc._1));
     case /* Pcl_let */ 4 :
@@ -10332,8 +10349,10 @@ function class_infos(sub, f, param) {
   const pci_expr = param.pci_expr;
   const pci_loc = param.pci_loc;
   const pci_attributes = param.pci_attributes;
+  const tmp = Curry._2(sub.location, sub, pci_loc);
+  const tmp$1 = Curry._2(sub.attributes, sub, pci_attributes);
   const partial_arg = Curry._1(sub.typ, sub);
-  return mk$18(Curry._2(sub.location, sub, pci_loc), Curry._2(sub.attributes, sub, pci_attributes), undefined, undefined, pci_virt, Stdlib__List.map((function (param) {
+  return mk$18(tmp, tmp$1, undefined, undefined, pci_virt, Stdlib__List.map((function (param) {
     return map_fst(partial_arg, param);
   }), pl), map_loc(sub, pci_name), Curry._1(f, pci_expr));
 }
@@ -10970,10 +10989,11 @@ function typexp(s, ty) {
           };
           break;
         case /* Tobject */ 4 :
+          const tmp$1 = typexp(s, desc$1._0);
           const match = desc$1._1.contents;
           tmp = {
             TAG: /* Tobject */ 4,
-            _0: typexp(s, desc$1._0),
+            _0: tmp$1,
             _1: {
               contents: match !== undefined ? [
                   type_path(s, match[0]),
@@ -11039,18 +11059,18 @@ function typexp(s, ty) {
           if (exit$2 === 4) {
             let dup = true;
             if (!s.for_saving) {
-              let tmp$1 = true;
+              let tmp$2 = true;
               if (more.level !== 100000000) {
-                let tmp$2 = true;
+                let tmp$3 = true;
                 if (!static_row(row)) {
                   const match$5 = more.desc;
-                  let tmp$3;
-                  tmp$3 = match$5.TAG === /* Tconstr */ 3;
-                  tmp$2 = tmp$3;
+                  let tmp$4;
+                  tmp$4 = match$5.TAG === /* Tconstr */ 3;
+                  tmp$3 = tmp$4;
                 }
-                tmp$1 = tmp$2;
+                tmp$2 = tmp$3;
               }
-              dup = tmp$1;
+              dup = tmp$2;
             }
             const ty$2 = more.desc;
             let more$p;
@@ -11163,9 +11183,13 @@ function type_expr(s, ty) {
 }
 
 function type_declaration(s, decl) {
+  const tmp = Stdlib__List.map((function (param) {
+    return typexp(s, param);
+  }), decl.type_params);
+  const tmp$1 = decl.type_arity;
   const cstrs = decl.type_kind;
-  let tmp;
-  tmp = /* tag */ typeof cstrs !== "object" && typeof cstrs !== "function" ? (
+  let tmp$2;
+  tmp$2 = /* tag */ typeof cstrs !== "object" && typeof cstrs !== "function" ? (
       cstrs === /* Type_abstract */ 0 ? /* Type_abstract */ 0 : /* Type_open */ 1
     ) : (
       cstrs.TAG === /* Type_record */ 0 ? ({
@@ -11197,21 +11221,17 @@ function type_declaration(s, decl) {
           }), cstrs._0)
         })
     );
+  const tmp$3 = decl.type_private;
   const ty = decl.type_manifest;
-  const decl_type_params = Stdlib__List.map((function (param) {
-    return typexp(s, param);
-  }), decl.type_params);
-  const decl_type_arity = decl.type_arity;
-  const decl_type_private = decl.type_private;
   const decl_type_manifest = ty !== undefined ? typexp(s, ty) : undefined;
   const decl_type_variance = decl.type_variance;
   const decl_type_loc = loc(s, decl.type_loc);
   const decl_type_attributes = attrs(s, decl.type_attributes);
   const decl$1 = {
-    type_params: decl_type_params,
-    type_arity: decl_type_arity,
-    type_kind: tmp,
-    type_private: decl_type_private,
+    type_params: tmp,
+    type_arity: tmp$1,
+    type_kind: tmp$2,
+    type_private: tmp$3,
     type_manifest: decl_type_manifest,
     type_variance: decl_type_variance,
     type_newtype_level: undefined,
@@ -11271,13 +11291,16 @@ function class_type(s, sign) {
 }
 
 function class_declaration(s, decl) {
+  const tmp = Stdlib__List.map((function (param) {
+    return typexp(s, param);
+  }), decl.cty_params);
+  const tmp$1 = class_type(s, decl.cty_type);
+  const tmp$2 = type_path(s, decl.cty_path);
   const ty = decl.cty_new;
   const decl$1 = {
-    cty_params: Stdlib__List.map((function (param) {
-      return typexp(s, param);
-    }), decl.cty_params),
-    cty_type: class_type(s, decl.cty_type),
-    cty_path: type_path(s, decl.cty_path),
+    cty_params: tmp,
+    cty_type: tmp$1,
+    cty_path: tmp$2,
     cty_new: ty !== undefined ? typexp(s, ty) : undefined,
     cty_variance: decl.cty_variance,
     cty_loc: loc(s, decl.cty_loc),
@@ -15262,13 +15285,15 @@ function fold_modules(f, lid, env, acc) {
     const c = force(components_of_module_maker, match[1]);
     if (c.TAG === /* Structure_comps */ 0) {
       return fold$4((function (s, param, acc) {
-        const md_type = force(subst_modtype_maker, param[0]);
-        return Curry._4(f, s, {
+        const tmp_2 = param[1];
+        const tmp = {
           TAG: /* Pdot */ 1,
           _0: p,
           _1: s,
-          _2: param[1]
-        }, {
+          _2: tmp_2
+        };
+        const md_type = force(subst_modtype_maker, param[0]);
+        return Curry._4(f, s, tmp, {
           md_type,
           md_attributes: /* [] */ 0,
           md_loc: none
@@ -15921,22 +15946,23 @@ function from_pair_suites(name, suites) {
                 Assert.notStrictEqual(spec._0, spec._1);
                 return;
               case /* Ok */ 4 :
-                Assert.ok(spec._0);
+                const a = spec._0;
+                Assert.ok(a);
                 return;
               case /* Approx */ 5 :
                 const b = spec._1;
-                const a = spec._0;
-                if (!close_enough(undefined, a, b)) {
-                  Assert.deepEqual(a, b);
+                const a$1 = spec._0;
+                if (!close_enough(undefined, a$1, b)) {
+                  Assert.deepEqual(a$1, b);
                   return;
                 } else {
                   return;
                 }
               case /* ApproxThreshold */ 6 :
                 const b$1 = spec._2;
-                const a$1 = spec._1;
-                if (!close_enough(spec._0, a$1, b$1)) {
-                  Assert.deepEqual(a$1, b$1);
+                const a$2 = spec._1;
+                if (!close_enough(spec._0, a$2, b$1)) {
+                  Assert.deepEqual(a$2, b$1);
                   return;
                 } else {
                   return;
@@ -16552,15 +16578,18 @@ function mkexp_constraint(e, param) {
 }
 
 function array_function(str, name) {
+  const d_0 = {
+    TAG: /* Lident */ 0,
+    _0: str
+  };
+  const d_1 = fast.contents ? "unsafe_" + name : name;
+  const d = {
+    TAG: /* Ldot */ 1,
+    _0: d_0,
+    _1: d_1
+  };
   return {
-    txt: {
-      TAG: /* Ldot */ 1,
-      _0: {
-        TAG: /* Lident */ 0,
-        _0: str
-      },
-      _1: fast.contents ? "unsafe_" + name : name
-    },
+    txt: d,
     loc: symbol_gloc()
   };
 }
@@ -18955,6 +18984,12 @@ const yyact = [
       }
       return mk$17(lb.lb_loc, undefined, undefined, undefined, lb.lb_pattern, lb.lb_expression);
     }), _1.lbs_bindings);
+    const attrs_0 = _1.lbs_extension;
+    const attrs_1 = _1.lbs_attributes;
+    const attrs = [
+      attrs_0,
+      attrs_1
+    ];
     const d_0 = _1.lbs_rec;
     const d_1 = Stdlib__List.rev(bindings);
     const d = {
@@ -18963,10 +18998,7 @@ const yyact = [
       _1: d_1,
       _2: _3
     };
-    return wrap_exp_attrs(mkexp(d), [
-      _1.lbs_extension,
-      _1.lbs_attributes
-    ]);
+    return wrap_exp_attrs(mkexp(d), attrs);
   }),
   (function (__caml_parser_env) {
     const _3 = Stdlib__Parsing.peek_val(__caml_parser_env, 4);
@@ -21594,14 +21626,18 @@ const yyact = [
     const _4 = Stdlib__Parsing.peek_val(__caml_parser_env, 2);
     const _5 = Stdlib__Parsing.peek_val(__caml_parser_env, 1);
     const _6 = Stdlib__Parsing.peek_val(__caml_parser_env, 0);
+    const tmp_loc = rhs_loc(3);
+    const tmp = {
+      txt: _3,
+      loc: tmp_loc
+    };
+    const tmp$1 = symbol_rloc();
+    const tmp$2 = Stdlib__List.rev(_6);
     const rhs = last$1(_3);
     return {
       TAG: /* Pwith_type */ 0,
-      _0: {
-        txt: _3,
-        loc: rhs_loc(3)
-      },
-      _1: mk$19(symbol_rloc(), undefined, undefined, undefined, _2, Stdlib__List.rev(_6), undefined, _4, _5, {
+      _0: tmp,
+      _1: mk$19(tmp$1, undefined, undefined, undefined, _2, tmp$2, undefined, _4, _5, {
         txt: rhs,
         loc: rhs_loc(3)
       })
@@ -27819,6 +27855,8 @@ catch (raw_exn$2){
   }
 }
 
+const tmp$1 = TypedtreeMap_MakeMap;
+
 function leave_pattern(p) {
   return {
     pat_desc: p.pat_desc,
@@ -27941,7 +27979,7 @@ function leave_class_type(c) {
   };
 }
 
-const ClearEnv = TypedtreeMap_MakeMap({
+const ClearEnv = tmp$1({
   enter_structure,
   enter_value_description,
   enter_type_declaration,
@@ -29947,18 +29985,19 @@ function copy(env, partial, keep_names, ty) {
           exit$1 = 2;
         }
         if (exit$1 === 2) {
+          const tmp$1 = Stdlib__List.map(copy$1, tl);
           const abbrev = abbreviations.contents.contents;
-          let tmp$1;
-          tmp$1 = /* tag */ typeof abbrev !== "object" && typeof abbrev !== "function" || abbrev.TAG !== /* Mcons */ 0 ? abbrev : ({
+          let tmp$2;
+          tmp$2 = /* tag */ typeof abbrev !== "object" && typeof abbrev !== "function" || abbrev.TAG !== /* Mcons */ 0 ? abbrev : ({
               TAG: /* Mlink */ 1,
               _0: abbreviations.contents
             });
           tmp = {
             TAG: /* Tconstr */ 3,
             _0: p,
-            _1: Stdlib__List.map(copy$1, tl),
+            _1: tmp$1,
             _2: {
-              contents: tmp$1
+              contents: tmp$2
             }
           };
         }
@@ -30056,7 +30095,12 @@ function copy(env, partial, keep_names, ty) {
               break;
             case 4 :
               save_desc(more, more.desc);
-              more$p = keep ? more : newty2(current_level.contents, more.desc);
+              if (keep) {
+                more$p = more;
+              } else {
+                const desc$1 = more.desc;
+                more$p = newty2(current_level.contents, desc$1);
+              }
               break;
           }
           const match$4 = repr(more$p);
@@ -30297,9 +30341,11 @@ function instance_parameterized_type(keep_names, sch_args, sch) {
 }
 
 function instance_declaration(decl) {
+  const tmp = Stdlib__List.map(simple_copy, decl.type_params);
+  const tmp$1 = decl.type_arity;
   const cl = decl.type_kind;
-  let tmp;
-  tmp = /* tag */ typeof cl !== "object" && typeof cl !== "function" ? (
+  let tmp$2;
+  tmp$2 = /* tag */ typeof cl !== "object" && typeof cl !== "function" ? (
       cl === /* Type_abstract */ 0 ? /* Type_abstract */ 0 : /* Type_open */ 1
     ) : (
       cl.TAG === /* Type_record */ 0 ? ({
@@ -30327,8 +30373,6 @@ function instance_declaration(decl) {
           }), cl._0)
         })
     );
-  const decl_type_params = Stdlib__List.map(simple_copy, decl.type_params);
-  const decl_type_arity = decl.type_arity;
   const decl_type_private = decl.type_private;
   const decl_type_manifest = may_map(simple_copy, decl.type_manifest);
   const decl_type_variance = decl.type_variance;
@@ -30336,9 +30380,9 @@ function instance_declaration(decl) {
   const decl_type_loc = decl.type_loc;
   const decl_type_attributes = decl.type_attributes;
   const decl$1 = {
-    type_params: decl_type_params,
-    type_arity: decl_type_arity,
-    type_kind: tmp,
+    type_params: tmp,
+    type_arity: tmp$1,
+    type_kind: tmp$2,
     type_private: decl_type_private,
     type_manifest: decl_type_manifest,
     type_variance: decl_type_variance,
@@ -30511,7 +30555,8 @@ function copy_sep(fixed, free, bound, visited, ty) {
         case /* Tpoly */ 10 :
           const tl = Stdlib__List.map(repr, row0._1);
           const tl$p = Stdlib__List.map((function (t) {
-            return newty2(current_level.contents, t.desc);
+            const desc = t.desc;
+            return newty2(current_level.contents, desc);
           }), tl);
           const bound$1 = Stdlib.$at(tl, bound);
           const visited$2 = Stdlib.$at(Stdlib__List.map2((function (ty, t) {
@@ -33406,7 +33451,9 @@ function unify3(env, t1, t1$p, t2, t2$p) {
                   } else {
                     let inj;
                     try {
-                      inj = Stdlib__List.map(Types_Variance.mem(/* Inj */ 3), find_type_full(p1, env.contents)[0].type_variance);
+                      const tmp$1 = Types_Variance.mem(/* Inj */ 3);
+                      const env$1 = env.contents;
+                      inj = Stdlib__List.map(tmp$1, find_type_full(p1, env$1)[0].type_variance);
                     }
                     catch (raw_exn){
                       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
@@ -33515,20 +33562,20 @@ function unify3(env, t1, t1$p, t2, t2$p) {
                     const match$6 = match$5[1];
                     if (match$6) {
                       const match$7 = repr(match$6.hd).desc;
-                      let tmp$1;
+                      let tmp$2;
                       if (/* tag */ typeof match$7 !== "object" && typeof match$7 !== "function") {
-                        tmp$1 = true;
+                        tmp$2 = true;
                       } else {
                         switch (match$7.TAG) {
                           case /* Tvar */ 0 :
                           case /* Tunivar */ 9 :
-                            tmp$1 = true;
+                            tmp$2 = true;
                             break;
                           default:
-                            tmp$1 = false;
+                            tmp$2 = false;
                         }
                       }
-                      if (!tmp$1) {
+                      if (!tmp$2) {
                         exit$8 = 6;
                       }
                       
@@ -33833,6 +33880,7 @@ function unify_fields(env, ty1, ty2) {
             _2: t1,
             _3: desc_3
           };
+          const tmp = newty2(current_level.contents, desc);
           const desc_3$1 = newty2(current_level.contents, /* Tnil */ 0);
           const desc$1 = {
             TAG: /* Tfield */ 5,
@@ -33845,7 +33893,7 @@ function unify_fields(env, ty1, ty2) {
               MEL_EXN_ID: Unify,
               _1: {
                 hd: [
-                  newty2(current_level.contents, desc),
+                  tmp,
                   newty2(current_level.contents, desc$1)
                 ],
                 tl: trace._1
@@ -38183,7 +38231,8 @@ function unalias_object(ty) {
     case /* Tvar */ 0 :
       return newty2(ty$1.level, ty$1.desc);
     case /* Tconstr */ 3 :
-      return newty2(ty$1.level, {
+      const level = ty$1.level;
+      return newty2(level, {
         TAG: /* Tvar */ 0,
         _0: undefined
       });
@@ -38361,9 +38410,10 @@ function normalize_type_rec(env, visited, ty) {
       const fields = Stdlib__List.map((function (param) {
         const f0 = param[1];
         const f = row_field_repr_aux(/* [] */ 0, f0);
-        let tmp;
+        const tmp = param[0];
+        let tmp$1;
         if (/* tag */ typeof f !== "object" && typeof f !== "function" || f.TAG === /* Rpresent */ 0) {
-          tmp = f;
+          tmp$1 = f;
         } else {
           const match = f._1;
           if (match) {
@@ -38390,7 +38440,7 @@ function normalize_type_rec(env, visited, ty) {
                 hd: match.hd,
                 tl: /* [] */ 0
               }, tyl);
-              tmp = f !== f0 || Stdlib__List.length(tyl$p) < Stdlib__List.length(tyl) ? ({
+              tmp$1 = f !== f0 || Stdlib__List.length(tyl$p) < Stdlib__List.length(tyl) ? ({
                   TAG: /* Reither */ 1,
                   _0: f._0,
                   _1: Stdlib__List.rev(tyl$p),
@@ -38398,15 +38448,15 @@ function normalize_type_rec(env, visited, ty) {
                   _3: f._3
                 }) : f;
             } else {
-              tmp = f;
+              tmp$1 = f;
             }
           } else {
-            tmp = f;
+            tmp$1 = f;
           }
         }
         return [
-          param[0],
-          tmp
+          tmp,
+          tmp$1
         ];
       }), row$1.row_fields);
       const fields$1 = Stdlib__List.sort((function (param, param$1) {
@@ -38512,24 +38562,25 @@ function nondep_type_rec(env, id, _ty) {
               }
               break;
             case /* Tobject */ 4 :
+              const tmp$1 = nondep_type_rec(env, id, row._0);
               const match = row._1.contents;
-              let tmp$1;
+              let tmp$2;
               if (match !== undefined) {
                 const p$1 = match[0];
-                tmp$1 = isfree(id, p$1) ? undefined : [
+                tmp$2 = isfree(id, p$1) ? undefined : [
                     p$1,
                     Stdlib__List.map((function (param) {
                       return nondep_type_rec(env, id, param);
                     }), match[1])
                   ];
               } else {
-                tmp$1 = undefined;
+                tmp$2 = undefined;
               }
               tmp = {
                 TAG: /* Tobject */ 4,
-                _0: nondep_type_rec(env, id, row._0),
+                _0: tmp$1,
                 _1: {
-                  contents: tmp$1
+                  contents: tmp$2
                 }
               };
               break;
@@ -38886,13 +38937,16 @@ function nondep_class_declaration(env, id, decl) {
         ]
       });
   }
+  const tmp = Stdlib__List.map((function (param) {
+    return nondep_type_rec(env, id, param);
+  }), decl.cty_params);
+  const tmp$1 = nondep_class_type(env, id, decl.cty_type);
+  const tmp$2 = decl.cty_path;
   const ty = decl.cty_new;
   const decl$1 = {
-    cty_params: Stdlib__List.map((function (param) {
-      return nondep_type_rec(env, id, param);
-    }), decl.cty_params),
-    cty_type: nondep_class_type(env, id, decl.cty_type),
-    cty_path: decl.cty_path,
+    cty_params: tmp,
+    cty_type: tmp$1,
+    cty_path: tmp$2,
     cty_new: ty !== undefined ? nondep_type_rec(env, id, ty) : undefined,
     cty_variance: decl.cty_variance,
     cty_loc: decl.cty_loc,
@@ -46069,26 +46123,28 @@ function tree_of_label(l) {
 function tree_of_constructor(cd) {
   const name = cd.cd_id.name;
   const res = cd.cd_res;
-  if (res === undefined) {
+  if (res !== undefined) {
+    const nm = names.contents;
+    names.contents = /* [] */ 0;
+    const ret = tree_of_typexp(false, res);
+    const tyl = cd.cd_args;
+    const args = Stdlib__List.map((function (param) {
+      return tree_of_typexp(false, param);
+    }), tyl);
+    names.contents = nm;
     return [
       name,
-      Stdlib__List.map((function (param) {
-        return tree_of_typexp(false, param);
-      }), cd.cd_args),
-      undefined
+      args,
+      ret
     ];
   }
-  const nm = names.contents;
-  names.contents = /* [] */ 0;
-  const ret = tree_of_typexp(false, res);
-  const args = Stdlib__List.map((function (param) {
-    return tree_of_typexp(false, param);
-  }), cd.cd_args);
-  names.contents = nm;
+  const tyl$1 = cd.cd_args;
   return [
     name,
-    args,
-    ret
+    Stdlib__List.map((function (param) {
+      return tree_of_typexp(false, param);
+    }), tyl$1),
+    undefined
   ];
 }
 
@@ -46296,19 +46352,21 @@ function tree_of_extension_constructor(id, ext, es) {
     const nm = names.contents;
     names.contents = /* [] */ 0;
     const ret = tree_of_typexp(false, res);
+    const tyl = ext.ext_args;
     const args = Stdlib__List.map((function (param) {
       return tree_of_typexp(false, param);
-    }), ext.ext_args);
+    }), tyl);
     names.contents = nm;
     match = [
       args,
       ret
     ];
   } else {
+    const tyl$1 = ext.ext_args;
     match = [
       Stdlib__List.map((function (param) {
         return tree_of_typexp(false, param);
-      }), ext.ext_args),
+      }), tyl$1),
       undefined
     ];
   }
@@ -46602,7 +46660,8 @@ function tree_of_class_declaration(id, cl, rs) {
   reset();
   Stdlib__List.iter(add_alias, params);
   prepare_class_type(params, cl.cty_type);
-  const sty = repr(signature_of_class_type(cl.cty_type).csig_self);
+  const cty = cl.cty_type;
+  const sty = repr(signature_of_class_type(cty).csig_self);
   Stdlib__List.iter(mark_loops, params);
   Stdlib__List.iter(check_name_of_type, Stdlib__List.map(proxy, params));
   if (is_aliased(sty)) {
@@ -46629,7 +46688,8 @@ function tree_of_cltype_declaration(id, cl, rs) {
   reset();
   Stdlib__List.iter(add_alias, params);
   prepare_class_type(params, cl.clty_type);
-  const sty = repr(signature_of_class_type(cl.clty_type).csig_self);
+  const cty = cl.clty_type;
+  const sty = repr(signature_of_class_type(cty).csig_self);
   Stdlib__List.iter(mark_loops, params);
   Stdlib__List.iter(check_name_of_type, Stdlib__List.map(proxy, params));
   if (is_aliased(sty)) {
@@ -47379,12 +47439,14 @@ function hide_variant_name(t) {
   if (row_repr_aux(/* [] */ 0, row$1).row_name === undefined) {
     return t;
   }
+  const tmp = t$1.level;
   const init = row_repr_aux(/* [] */ 0, row$1);
+  const tmp$1 = init.row_fields;
   const level = row_more(row$1).level;
-  return newty2(t$1.level, {
+  return newty2(tmp, {
     TAG: /* Tvariant */ 8,
     _0: {
-      row_fields: init.row_fields,
+      row_fields: tmp$1,
       row_more: newty2(level, {
         TAG: /* Tvar */ 0,
         _0: undefined
@@ -55891,9 +55953,10 @@ function simple_match_args(p1, _p2) {
     const args$1 = p1.pat_desc;
     switch (args$1.TAG) {
       case /* Tpat_tuple */ 3 :
+        const l = args$1._0;
         return Stdlib__List.map((function (param) {
           return omega;
-        }), args$1._0);
+        }), l);
       case /* Tpat_construct */ 4 :
         return Stdlib__List.map((function (param) {
           return omega;
@@ -55908,13 +55971,15 @@ function simple_match_args(p1, _p2) {
           return /* [] */ 0;
         }
       case /* Tpat_record */ 6 :
+        const l$1 = args$1._0;
         return Stdlib__List.map((function (param) {
           return omega;
-        }), args$1._0);
+        }), l$1);
       case /* Tpat_array */ 7 :
+        const l$2 = args$1._0;
         return Stdlib__List.map((function (param) {
           return omega;
-        }), args$1._0);
+        }), l$2);
       case /* Tpat_lazy */ 9 :
         return {
           hd: omega,
@@ -59951,13 +60016,15 @@ function transl_fields(loc, env, policy, seen, o, param) {
       hd: s,
       tl: seen
     }, o, param.tl);
-    return newty2(current_level.contents, {
+    const desc_2 = match[2].ctyp_type;
+    const desc = {
       TAG: /* Tfield */ 5,
       _0: s,
       _1: /* Fpresent */ 0,
-      _2: match[2].ctyp_type,
+      _2: desc_2,
       _3: ty2
-    });
+    };
+    return newty2(current_level.contents, desc);
   }
   if (o === /* Closed */ 0) {
     return newty2(current_level.contents, /* Tnil */ 0);
@@ -60052,13 +60119,16 @@ function transl_type(env, policy, styp) {
       const l = name._0;
       const cty1 = transl_type(env, policy, name._1);
       const cty2 = transl_type(env, policy, name._2);
-      const ty$2 = newty2(current_level.contents, {
+      const desc_1 = cty1.ctyp_type;
+      const desc_2 = cty2.ctyp_type;
+      const desc = {
         TAG: /* Tarrow */ 1,
         _0: l,
-        _1: cty1.ctyp_type,
-        _2: cty2.ctyp_type,
+        _1: desc_1,
+        _2: desc_2,
         _3: /* Cok */ 0
-      });
+      };
+      const ty$2 = newty2(current_level.contents, desc);
       return ctyp({
         TAG: /* Ttyp_arrow */ 1,
         _0: l,
@@ -60073,13 +60143,13 @@ function transl_type(env, policy, styp) {
       const ctys = Stdlib__List.map((function (param) {
         return transl_type(env, policy, param);
       }), stl);
-      const desc = {
+      const desc$1 = {
         TAG: /* Ttuple */ 2,
         _0: Stdlib__List.map((function (ctyp) {
           return ctyp.ctyp_type;
         }), ctys)
       };
-      const ty$3 = newty2(current_level.contents, desc);
+      const ty$3 = newty2(current_level.contents, desc$1);
       return ctyp({
         TAG: /* Ttyp_tuple */ 2,
         _0: ctys
@@ -60356,13 +60426,14 @@ function transl_type(env, policy, styp) {
           const row$1 = row_repr_aux(/* [] */ 0, row._0);
           const fields$1 = Stdlib__List.map((function (param) {
             const f = param[1];
+            const tmp = param[0];
             const match = row_field_repr_aux(/* [] */ 0, f);
-            let tmp;
+            let tmp$1;
             if (/* tag */ typeof match !== "object" && typeof match !== "function" || match.TAG !== /* Rpresent */ 0) {
-              tmp = f;
+              tmp$1 = f;
             } else {
               const ty = match._0;
-              tmp = ty !== undefined ? ({
+              tmp$1 = ty !== undefined ? ({
                   TAG: /* Reither */ 1,
                   _0: false,
                   _1: {
@@ -60384,8 +60455,8 @@ function transl_type(env, policy, styp) {
                 });
             }
             return [
-              param[0],
-              tmp
+              tmp,
+              tmp$1
             ];
           }), row$1.row_fields);
           const row_row_more = newvar(validate_name(undefined), undefined);
@@ -60956,19 +61027,19 @@ function transl_type(env, policy, styp) {
         ];
       }), l$1);
       const path$2 = Curry._3(transl_modtype_longident.contents, styp.ptyp_loc, env, p.txt);
-      const desc_1 = Stdlib__List.map((function (param) {
+      const desc_1$1 = Stdlib__List.map((function (param) {
         return param[0].txt;
       }), l$1);
-      const desc_2 = Stdlib__List.map((function (param) {
+      const desc_2$1 = Stdlib__List.map((function (param) {
         return param[1].ctyp_type;
       }), ptys);
-      const desc$1 = {
+      const desc$2 = {
         TAG: /* Tpackage */ 11,
         _0: path$2,
-        _1: desc_1,
-        _2: desc_2
+        _1: desc_1$1,
+        _2: desc_2$1
       };
-      const ty$12 = newty2(current_level.contents, desc$1);
+      const ty$12 = newty2(current_level.contents, desc$2);
       return ctyp({
         TAG: /* Ttyp_package */ 9,
         _0: {
@@ -61147,9 +61218,10 @@ function transl_simple_type_univars(env, styp) {
   }), new_variables);
   globalize_used_variables(env, false)();
   end_def();
+  const ty = typ.ctyp_type;
   iter_generalize$1({
     contents: /* [] */ 0
-  }, typ.ctyp_type);
+  }, ty);
   const univs = Stdlib__List.fold_left((function (acc, v) {
     const v$1 = repr(v);
     const name = v$1.desc;
@@ -61166,9 +61238,9 @@ function transl_simple_type_univars(env, styp) {
       return acc;
     }
   }), /* [] */ 0, pre_univars.contents);
-  const ty = typ.ctyp_type;
-  make_fixed_univars(ty);
-  unmark_type(ty);
+  const ty$1 = typ.ctyp_type;
+  make_fixed_univars(ty$1);
+  unmark_type(ty$1);
   return {
     ctyp_desc: typ.ctyp_desc,
     ctyp_type: instance(undefined, env, newty2(100000000, {
@@ -61200,9 +61272,10 @@ function transl_type_scheme(env, styp) {
   begin_def();
   const typ = transl_simple_type(env, false, styp);
   end_def();
+  const ty = typ.ctyp_type;
   iter_generalize$1({
     contents: /* [] */ 0
-  }, typ.ctyp_type);
+  }, ty);
   return typ;
 }
 
@@ -66184,11 +66257,12 @@ function type_expect_(in_function, env, sexp, ty_expected) {
               TAG: /* Lident */ 0,
               _0: "self-" + match$1._1
             }, env);
+            const tmp$1 = match$2[0];
             const txt = lid$1.txt;
-            let tmp$1;
+            let tmp$2;
             switch (txt.TAG) {
               case /* Lident */ 0 :
-                tmp$1 = {
+                tmp$2 = {
                   txt: txt._0,
                   loc: lid$1.loc
                 };
@@ -66206,9 +66280,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             }
             tmp = {
               TAG: /* Texp_instvar */ 20,
-              _0: match$2[0],
+              _0: tmp$1,
               _1: path,
-              _2: tmp$1
+              _2: tmp$2
             };
             break;
           case /* Val_self */ 2 :
@@ -66486,9 +66560,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const funct = type_exp(env, lid._0);
       if (principal.contents) {
         end_def();
-        generalize_structure$1(current_level.contents, funct.exp_type);
+        const ty = funct.exp_type;
+        generalize_structure$1(current_level.contents, ty);
       }
-      const ty = instance(undefined, env, funct.exp_type);
+      const ty$1 = instance(undefined, env, funct.exp_type);
       end_def();
       wrap_trace_gadt_instances(env, (function (param) {
         let _seen = /* [] */ 0;
@@ -66528,7 +66603,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           };
           continue;
         };
-      }), ty);
+      }), ty$1);
       begin_def();
       const match$11 = type_application(env, funct, sargs);
       end_def();
@@ -66550,9 +66625,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const arg = type_exp(env, lid._0);
       end_def();
       if (is_nonexpansive(arg)) {
+        const ty$2 = arg.exp_type;
         iter_generalize$1({
           contents: /* [] */ 0
-        }, arg.exp_type);
+        }, ty$2);
       } else {
         generalize_expansive$1(env, arg.exp_type);
       }
@@ -66839,8 +66915,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
                   });
               }
               if (match$22.TAG === /* Rpresent */ 0) {
-                const ty$1 = match$22._0;
-                if (ty$1 !== undefined) {
+                const ty$3 = match$22._0;
+                if (ty$3 !== undefined) {
                   if (/* tag */ typeof match$23 !== "object" && typeof match$23 !== "function") {
                     throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
                         MEL_EXN_ID: Stdlib.Not_found
@@ -66849,7 +66925,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
                   if (match$23.TAG === /* Rpresent */ 0) {
                     const ty0 = match$23._0;
                     if (ty0 !== undefined) {
-                      const arg$1 = type_argument(env, sarg$1, ty$1, ty0);
+                      const arg$1 = type_argument(env, sarg$1, ty$3, ty0);
                       return re({
                         exp_desc: {
                           TAG: /* Texp_variant */ 9,
@@ -66954,7 +67030,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const exp = type_exp(env, opt_sexp);
         if (principal.contents) {
           end_def();
-          generalize_structure$1(current_level.contents, exp.exp_type);
+          const ty$4 = exp.exp_type;
+          generalize_structure$1(current_level.contents, ty$4);
         }
         opt_exp = exp;
       } else {
@@ -66990,11 +67067,11 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           const p$p = op$1[1];
           const decl = find_type_full(p$p, env)[0];
           begin_def();
-          const ty$2 = newconstr(p$p, instance_list(env, decl.type_params));
+          const ty$5 = newconstr(p$p, instance_list(env, decl.type_params));
           end_def();
-          generalize_structure$1(current_level.contents, ty$2);
+          generalize_structure$1(current_level.contents, ty$5);
           match$24 = [
-            ty$2,
+            ty$5,
             op$1
           ];
         } else {
@@ -67206,14 +67283,14 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         exp_attributes: sexp.pexp_attributes
       });
     case /* Pexp_array */ 14 :
-      const ty$3 = newty2(100000000, {
+      const ty$6 = newty2(100000000, {
         TAG: /* Tvar */ 0,
         _0: undefined
       });
-      const to_unify$1 = type_array(ty$3);
+      const to_unify$1 = type_array(ty$6);
       unify_exp_types(loc, env, to_unify$1, ty_expected);
       const argl = Stdlib__List.map((function (sarg) {
-        return type_expect(undefined, env, sarg, ty$3);
+        return type_expect(undefined, env, sarg, ty$6);
       }), lid._0);
       return re({
         exp_desc: {
@@ -67347,11 +67424,11 @@ function type_expect_(in_function, env, sexp, ty_expected) {
     case /* Pexp_constraint */ 19 :
       begin_def();
       const cty = transl_simple_type(env, false, lid._1);
-      const ty$4 = cty.ctyp_type;
+      const ty$7 = cty.ctyp_type;
       end_def();
-      generalize_structure$1(current_level.contents, ty$4);
-      const arg$3 = type_argument(env, lid._0, ty$4, instance(undefined, env, ty$4));
-      const ty$p = instance(undefined, env, ty$4);
+      generalize_structure$1(current_level.contents, ty$7);
+      const arg$3 = type_argument(env, lid._0, ty$7, instance(undefined, env, ty$7));
+      const ty$p = instance(undefined, env, ty$7);
       return rue({
         exp_desc: arg$3.exp_desc,
         exp_loc: arg$3.exp_loc,
@@ -67381,10 +67458,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         const cty$1 = match$32[0];
         const match$33 = transl_simple_type_delayed(env, sty$p);
         const cty$p = match$33[0];
-        const ty$5 = cty$1.ctyp_type;
+        const ty$8 = cty$1.ctyp_type;
         const ty$p$1 = cty$p.ctyp_type;
         try {
-          const force$p$p = subtype(env, ty$5, ty$p$1);
+          const force$p$p = subtype(env, ty$8, ty$p$1);
           Curry._1(match$32[1], undefined);
           Curry._1(match$33[1], undefined);
           force$p$p();
@@ -67406,10 +67483,10 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           throw raw_exn$2;
         }
         end_def();
-        generalize_structure$1(current_level.contents, ty$5);
+        generalize_structure$1(current_level.contents, ty$8);
         generalize_structure$1(current_level.contents, ty$p$1);
         match$31 = [
-          type_argument(env, sarg$2, ty$5, instance(undefined, env, ty$5)),
+          type_argument(env, sarg$2, ty$8, instance(undefined, env, ty$8)),
           instance(undefined, env, ty$p$1),
           cty$1,
           cty$p
@@ -67451,28 +67528,28 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         }
         if (exit$2 === 1) {
           if (Caml_obj.caml_equal(free_variables$1(Caml_option.some(env), arg$4.exp_type), /* [] */ 0) && Caml_obj.caml_equal(free_variables$1(Caml_option.some(env), ty$p$2), /* [] */ 0)) {
-            let tmp$2 = false;
+            let tmp$3 = false;
             if (!gen) {
               const snap = snapshot();
               const match$40 = enlarge_type(env, ty$p$2);
-              let tmp$3;
+              let tmp$4;
               try {
                 Curry._1(force, undefined);
                 unify$2(env, arg$4.exp_type, match$40[0]);
-                tmp$3 = true;
+                tmp$4 = true;
               }
               catch (raw_exn$3){
                 const exn$3 = Caml_js_exceptions.internalToOCamlException(raw_exn$3);
                 if (exn$3.MEL_EXN_ID === Unify) {
                   backtrack(snap);
-                  tmp$3 = false;
+                  tmp$4 = false;
                 } else {
                   throw raw_exn$3;
                 }
               }
-              tmp$2 = tmp$3;
+              tmp$3 = tmp$4;
             }
-            if (!tmp$2) {
+            if (!tmp$3) {
               try {
                 const force$p = subtype(env, arg$4.exp_type, ty$p$2);
                 Curry._1(force, undefined);
@@ -67720,13 +67797,13 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           end_def();
           generalize_structure$1(current_level.contents, typ$2);
         }
-        const ty$6 = repr(typ$2);
-        const match$51 = ty$6.desc;
+        const ty$9 = repr(typ$2);
+        const match$51 = ty$9.desc;
         let typ$3;
         switch (match$51.TAG) {
           case /* Tvar */ 0 :
             const ty$p$3 = newvar(undefined, undefined);
-            unify$2(env, instance_def(ty$6), newty2(current_level.contents, {
+            unify$2(env, instance_def(ty$9), newty2(current_level.contents, {
               TAG: /* Tpoly */ 10,
               _0: ty$p$3,
               _1: /* [] */ 0
@@ -67734,18 +67811,18 @@ function type_expect_(in_function, env, sexp, ty_expected) {
             typ$3 = ty$p$3;
             break;
           case /* Tpoly */ 10 :
-            const ty$7 = match$51._0;
+            const ty$10 = match$51._0;
             if (match$51._1) {
-              const l$2 = ty$6.level;
+              const l$2 = ty$9.level;
               if (principal.contents && l$2 !== 100000000) {
                 prerr_warning(loc, {
                   TAG: /* Not_principal */ 8,
                   _0: "this use of a polymorphic method"
                 });
               }
-              typ$3 = instance_poly(undefined, false, match$51._1, ty$7)[1];
+              typ$3 = instance_poly(undefined, false, match$51._1, ty$10)[1];
             } else {
-              typ$3 = instance(undefined, env, ty$7);
+              typ$3 = instance(undefined, env, ty$10);
             }
             break;
           default:
@@ -67793,8 +67870,8 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const cl = lid._0;
       const match$52 = find_class$1(env, loc, cl.txt);
       const cl_decl = match$52[1];
-      const ty$8 = cl_decl.cty_new;
-      if (ty$8 !== undefined) {
+      const ty$11 = cl_decl.cty_new;
+      if (ty$11 !== undefined) {
         return rue({
           exp_desc: {
             TAG: /* Texp_new */ 19,
@@ -67804,7 +67881,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           },
           exp_loc: loc,
           exp_extra: /* [] */ 0,
-          exp_type: instance_def(ty$8),
+          exp_type: instance_def(ty$11),
           exp_env: env,
           exp_attributes: sexp.pexp_attributes
         });
@@ -67997,9 +68074,9 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         });
     case /* Pexp_letmodule */ 25 :
       const name$2 = lid._0;
-      const ty$9 = newvar(undefined, undefined);
+      const ty$12 = newvar(undefined, undefined);
       begin_def();
-      set_current_time(ty$9.level);
+      set_current_time(ty$12.level);
       const context = narrow();
       const modl = Curry._2(type_module.contents, env, lid._1);
       const match$59 = enter_module(undefined, name$2.txt, modl.mod_type, env);
@@ -68009,7 +68086,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const body$4 = type_expect(undefined, new_env, lid._2, ty_expected);
       end_def();
       try {
-        unify_var(new_env, ty$9, body$4.exp_type);
+        unify_var(new_env, ty$12, body$4.exp_type);
       }
       catch (raw_exn$9){
         const exn$9 = Caml_js_exceptions.internalToOCamlException(raw_exn$9);
@@ -68037,7 +68114,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         },
         exp_loc: loc,
         exp_extra: /* [] */ 0,
-        exp_type: ty$9,
+        exp_type: ty$12,
         exp_env: env,
         exp_attributes: sexp.pexp_attributes
       });
@@ -68063,13 +68140,13 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         exp_attributes: sexp.pexp_attributes
       });
     case /* Pexp_lazy */ 27 :
-      const ty$10 = newty2(100000000, {
+      const ty$13 = newty2(100000000, {
         TAG: /* Tvar */ 0,
         _0: undefined
       });
-      const to_unify$2 = type_lazy_t(ty$10);
+      const to_unify$2 = type_lazy_t(ty$13);
       unify_exp_types(loc, env, to_unify$2, ty_expected);
-      const arg$6 = type_expect(undefined, env, lid._0, ty$10);
+      const arg$6 = type_expect(undefined, env, lid._0, ty$13);
       return re({
         exp_desc: {
           TAG: /* Texp_lazy */ 25,
@@ -68101,38 +68178,40 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           undefined
         ];
       }
-      const ty$11 = match$62[0];
+      const ty$14 = match$62[0];
       if (principal.contents) {
         end_def();
-        generalize_structure$1(current_level.contents, ty$11);
+        generalize_structure$1(current_level.contents, ty$14);
       }
       if (sty$1 !== undefined) {
-        unify_exp_types(loc, env, instance(undefined, env, ty$11), instance(undefined, env, ty_expected));
+        unify_exp_types(loc, env, instance(undefined, env, ty$14), instance(undefined, env, ty_expected));
       }
-      const match$63 = expand_head(env, ty$11).desc;
+      const match$63 = expand_head(env, ty$14).desc;
       let exp$2;
       switch (match$63.TAG) {
         case /* Tvar */ 0 :
           const exp$3 = type_exp(env, sbody$1);
-          const exp_exp_desc = exp$3.exp_desc;
-          const exp_exp_loc = exp$3.exp_loc;
-          const exp_exp_extra = exp$3.exp_extra;
-          const exp_exp_type = newty2(current_level.contents, {
+          const tmp$5 = exp$3.exp_desc;
+          const tmp$6 = exp$3.exp_loc;
+          const tmp$7 = exp$3.exp_extra;
+          const desc_0 = exp$3.exp_type;
+          const desc$5 = {
             TAG: /* Tpoly */ 10,
-            _0: exp$3.exp_type,
+            _0: desc_0,
             _1: /* [] */ 0
-          });
+          };
+          const exp_exp_type = newty2(current_level.contents, desc$5);
           const exp_exp_env = exp$3.exp_env;
           const exp_exp_attributes = exp$3.exp_attributes;
           const exp$4 = {
-            exp_desc: exp_exp_desc,
-            exp_loc: exp_exp_loc,
-            exp_extra: exp_exp_extra,
+            exp_desc: tmp$5,
+            exp_loc: tmp$6,
+            exp_extra: tmp$7,
             exp_type: exp_exp_type,
             exp_env: exp_exp_env,
             exp_attributes: exp_exp_attributes
           };
-          unify_exp(env, exp$4, ty$11);
+          unify_exp(env, exp$4, ty$14);
           exp$2 = exp$4;
           break;
         case /* Tpoly */ 10 :
@@ -68155,7 +68234,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
               exp_desc: exp$5.exp_desc,
               exp_loc: exp$5.exp_loc,
               exp_extra: exp$5.exp_extra,
-              exp_type: instance(undefined, env, ty$11),
+              exp_type: instance(undefined, env, ty$14),
               exp_env: exp$5.exp_env,
               exp_attributes: exp$5.exp_attributes
             };
@@ -68165,7 +68244,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
               exp_desc: exp$6.exp_desc,
               exp_loc: exp$6.exp_loc,
               exp_extra: exp$6.exp_extra,
-              exp_type: instance(undefined, env, ty$11),
+              exp_type: instance(undefined, env, ty$14),
               exp_env: exp$6.exp_env,
               exp_attributes: exp$6.exp_attributes
             };
@@ -68215,7 +68294,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       });
     case /* Pexp_newtype */ 30 :
       const name$3 = lid._0;
-      const ty$12 = newvar(undefined, undefined);
+      const ty$15 = newvar(undefined, undefined);
       begin_def();
       const level = current_level.contents;
       const decl_type_newtype_level = [
@@ -68233,7 +68312,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         type_loc: loc,
         type_attributes: /* [] */ 0
       };
-      set_current_time(ty$12.level);
+      set_current_time(ty$15.level);
       const match$66 = enter_type(name$3, decl$1, env);
       const id = match$66[0];
       init_def(currentstamp.contents);
@@ -68252,7 +68331,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
         switch (id$p.TAG) {
           case /* Pident */ 0 :
             if (id === id$p._0) {
-              return link_type(t, ty$12);
+              return link_type(t, ty$15);
             } else {
               return iter_type_expr(replace, t);
             }
@@ -68483,7 +68562,8 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
   }), pat_list);
   const pat_list$1 = principal.contents ? (end_def(), Stdlib__List.map((function (pat) {
       iter_pattern((function (pat) {
-        generalize_structure$1(current_level.contents, pat.pat_type);
+        const ty = pat.pat_type;
+        generalize_structure$1(current_level.contents, ty);
       }), pat);
       return {
         pat_desc: pat.pat_desc,
@@ -68642,9 +68722,10 @@ function type_let(checkOpt, check_strictOpt, env, rec_flag, spat_sexp_list, scop
   }), pat_list$1, exp_list);
   Stdlib__List.iter((function (pat) {
     iter_pattern((function (pat) {
+      const ty = pat.pat_type;
       iter_generalize$1({
         contents: /* [] */ 0
-      }, pat.pat_type);
+      }, ty);
     }), pat);
   }), pat_list$1);
   const l = Stdlib__List.combine(pat_list$1, exp_list);
@@ -69556,7 +69637,8 @@ function type_argument(env, sarg, ty_expected$p, ty_expected) {
       const texp = type_exp(env, sarg);
       if (principal.contents) {
         end_def();
-        generalize_structure$1(current_level.contents, texp.exp_type);
+        const ty = texp.exp_type;
+        generalize_structure$1(current_level.contents, ty);
       }
       const make_args = function (_args, _ty_fun) {
         while (true) {
@@ -69896,7 +69978,8 @@ function type_label_access(env, loc, srecord, lid) {
   const record = type_exp(env, srecord);
   if (principal.contents) {
     end_def();
-    generalize_structure$1(current_level.contents, record.exp_type);
+    const ty = record.exp_type;
+    generalize_structure$1(current_level.contents, ty);
   }
   const ty_exp = record.exp_type;
   let opath;
@@ -69998,9 +70081,10 @@ function type_expression(env, sexp) {
   const exp = type_exp(env, sexp);
   end_def();
   if (is_nonexpansive(exp)) {
+    const ty = exp.exp_type;
     iter_generalize$1({
       contents: /* [] */ 0
-    }, exp.exp_type);
+    }, ty);
   } else {
     generalize_expansive$1(env, exp.exp_type);
   }
@@ -72087,15 +72171,15 @@ add_delayed_check_forward.contents = add_delayed_check;
 const $$Error$8 = /* @__PURE__ */ Caml_exceptions.create("Ocaml_typedtree_test.Typedecl.Error");
 
 function enter_type$1(env, sdecl, id) {
-  const match = sdecl.ptype_manifest;
-  const decl_type_params = Stdlib__List.map((function (param) {
+  const tmp = Stdlib__List.map((function (param) {
     return newty2(100000000, {
       TAG: /* Tvar */ 0,
       _0: undefined
     });
   }), sdecl.ptype_params);
-  const decl_type_arity = Stdlib__List.length(sdecl.ptype_params);
-  const decl_type_private = sdecl.ptype_private;
+  const tmp$1 = Stdlib__List.length(sdecl.ptype_params);
+  const tmp$2 = sdecl.ptype_private;
+  const match = sdecl.ptype_manifest;
   const decl_type_manifest = match !== undefined ? newvar(undefined, undefined) : undefined;
   const decl_type_variance = Stdlib__List.map((function (param) {
     return Types_Variance.full;
@@ -72103,10 +72187,10 @@ function enter_type$1(env, sdecl, id) {
   const decl_type_loc = sdecl.ptype_loc;
   const decl_type_attributes = sdecl.ptype_attributes;
   const decl = {
-    type_params: decl_type_params,
-    type_arity: decl_type_arity,
+    type_params: tmp,
+    type_arity: tmp$1,
     type_kind: /* Type_abstract */ 0,
-    type_private: decl_type_private,
+    type_private: tmp$2,
     type_manifest: decl_type_manifest,
     type_variance: decl_type_variance,
     type_newtype_level: undefined,
@@ -72428,9 +72512,10 @@ function generalize_decl(decl) {
     v === /* Type_abstract */ 0;
   } else if (v.TAG === /* Type_record */ 0) {
     Stdlib__List.iter((function (l) {
+      const ty = l.ld_type;
       iter_generalize$1({
         contents: /* [] */ 0
-      }, l.ld_type);
+      }, ty);
     }), v._0);
   } else {
     Stdlib__List.iter((function (c) {
@@ -76666,14 +76751,15 @@ function class_body(_cty) {
 
 function extract_constraints(cty) {
   const sign = signature_of_class_type(cty);
+  const tmp = Curry._3(Meths.fold, (function (lab, param, vars) {
+    return {
+      hd: lab,
+      tl: vars
+    };
+  }), sign.csig_vars, /* [] */ 0);
   const match = flatten_fields(object_fields(sign.csig_self));
   return [
-    Curry._3(Meths.fold, (function (lab, param, vars) {
-      return {
-        hd: lab,
-        tl: vars
-      };
-    }), sign.csig_vars, /* [] */ 0),
+    tmp,
     Stdlib__List.fold_left((function (meths, param) {
       const lab = param[0];
       if (lab === dummy_method) {
@@ -77141,11 +77227,15 @@ function type_constraint(val_env, sty, sty$p, loc) {
 }
 
 function make_method(loc, cl_num, expr) {
-  return Ast_helper_Exp.fun_(expr.pexp_loc, undefined, "", undefined, alias$1(loc, undefined, $$var$1(loc, undefined, {
+  const tmp = Ast_helper_Exp.fun_;
+  const tmp$1 = expr.pexp_loc;
+  const tmp$2 = $$var$1(loc, undefined, {
     txt: "self-*",
     loc
-  }), {
-    txt: "self-" + cl_num,
+  });
+  const s = "self-" + cl_num;
+  return tmp(tmp$1, undefined, "", undefined, alias$1(loc, undefined, tmp$2, {
+    txt: s,
     loc
   }), expr);
 }
@@ -77248,8 +77338,9 @@ function class_signature$1(env, param) {
             break;
         }
         const match$1 = inheritance(self_type, env, undefined, concr_meths, /* Empty */ 0, sparent$1.pcty_loc, parent.cltyp_type);
+        const tmp = Meths.fold;
         const partial_arg = sparent$1.pcty_loc;
-        const val_sig$1 = Curry._3(Meths.fold, (function (param, param$1, param$2) {
+        const val_sig$1 = Curry._3(tmp, (function (param, param$1, param$2) {
           return add_val(env, partial_arg, param, param$1, param$2);
         }), match$1[0].csig_vars, val_sig);
         return [
@@ -77826,7 +77917,8 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
         }
         if (principal.contents) {
           end_def();
-          generalize_structure$1(current_level.contents, exp.exp_type);
+          const ty$1 = exp.exp_type;
+          generalize_structure$1(current_level.contents, ty$1);
         }
         const match$8 = enter_val(cl_num, vars, false, lab.txt, mut, /* Concrete */ 1, exp.exp_type, val_env, met_env, par_env, loc);
         const met_env$p$1 = match$8[2];
@@ -77937,7 +78029,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
             });
         }
         const match$11 = filter_self_method(val_env, lab$1.txt, priv, meths, self_type);
-        const ty$1 = match$11[1];
+        const ty$2 = match$11[1];
         try {
           const match$12 = expr$2.pexp_desc;
           if (match$12.TAG === /* Pexp_poly */ 28) {
@@ -77947,9 +78039,9 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
               const sty$2 = force_poly(sty$1);
               const cty$p = transl_simple_type(val_env, false, sty$2);
               const ty$p = cty$p.ctyp_type;
-              unify$2(val_env, ty$p, ty$1);
+              unify$2(val_env, ty$p, ty$2);
             }
-            const match$13 = repr(ty$1).desc;
+            const match$13 = repr(ty$2).desc;
             switch (match$13.TAG) {
               case /* Tvar */ 0 :
                 const ty$p$1 = newvar(undefined, undefined);
@@ -77957,7 +78049,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
                   TAG: /* Tpoly */ 10,
                   _0: ty$p$1,
                   _1: /* [] */ 0
-                }), ty$1);
+                }), ty$2);
                 unify$2(val_env, type_approx(val_env, sbody), ty$p$1);
                 break;
               case /* Tpoly */ 10 :
@@ -78012,7 +78104,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
               TAG: /* Tarrow */ 1,
               _0: "",
               _1: self_type,
-              _2: ty$1,
+              _2: ty$2,
               _3: /* Cok */ 0
             });
             raise_nongen_level();
@@ -78725,19 +78817,21 @@ function class_expr(cl_num, val_env, met_env, _scl) {
                               _0: l
                             });
                           }
-                          let tmp;
+                          const tmp = match$3[2];
+                          const tmp$1 = match$3[3];
+                          let tmp$2;
                           if (optional === /* Required */ 0 || is_optional(l$p$1)) {
-                            tmp = type_argument(val_env, sarg0$1, ty, ty0);
+                            tmp$2 = type_argument(val_env, sarg0$1, ty, ty0);
                           } else {
                             const ty$p = extract_option_type(val_env, ty);
                             const ty0$p = extract_option_type(val_env, ty0);
                             const arg = type_argument(val_env, sarg0$1, ty$p, ty0$p);
-                            tmp = option_some(arg);
+                            tmp$2 = option_some(arg);
                           }
                           match = [
-                            match$3[2],
-                            match$3[3],
-                            tmp
+                            tmp,
+                            tmp$1,
+                            tmp$2
                           ];
                         }
                         catch (raw_exn$1){
@@ -78891,9 +78985,10 @@ function class_expr(cl_num, val_env, met_env, _scl) {
             exp_attributes: /* [] */ 0
           };
           end_def();
+          const ty = expr_exp_type;
           iter_generalize$1({
             contents: /* [] */ 0
-          }, expr_exp_type);
+          }, ty);
           const desc_val_type = expr_exp_type;
           const desc_val_kind = {
             TAG: /* Val_ivar */ 1,
@@ -78946,8 +79041,10 @@ function class_expr(cl_num, val_env, met_env, _scl) {
         const clty$1 = class_type$4(val_env, cl_str._1);
         widen(context$1);
         end_def();
-        limited_generalize$1(row_variable(repr(signature_of_class_type(cl$4.cl_type).csig_self)), cl$4.cl_type);
-        limited_generalize$1(row_variable(repr(signature_of_class_type(clty$1.cltyp_type).csig_self)), clty$1.cltyp_type);
+        const cty = cl$4.cl_type;
+        limited_generalize$1(row_variable(repr(signature_of_class_type(cty).csig_self)), cl$4.cl_type);
+        const cty$1 = clty$1.cltyp_type;
+        limited_generalize$1(row_variable(repr(signature_of_class_type(cty$1).csig_self)), clty$1.cltyp_type);
         const error = class_types(val_env, cl$4.cl_type, clty$1.cltyp_type);
         if (error) {
           throw new Caml_js_exceptions.MelangeError($$Error$9, {
@@ -82804,15 +82901,18 @@ function transl_signature(env, sg) {
         const tdesc = match[0];
         const match$1 = transl_sig(match[1], srem);
         const rem = match$1[1];
+        const tmp_0 = mksig$1({
+          TAG: /* Tsig_value */ 0,
+          _0: tdesc
+        }, env, loc);
+        const tmp_1 = match$1[0];
+        const tmp = {
+          hd: tmp_0,
+          tl: tmp_1
+        };
         const partial_arg = tdesc.val_id;
         return [
-          {
-            hd: mksig$1({
-              TAG: /* Tsig_value */ 0,
-              _0: tdesc
-            }, env, loc),
-            tl: match$1[0]
-          },
+          tmp,
           Stdlib__List.exists((function (param) {
             return equal(partial_arg, param);
           }), get_values(rem)) ? rem : ({
@@ -84101,7 +84201,8 @@ function type_module$1(aliasOpt, sttn, funct_body, anchor, env, smod) {
       const exp = type_exp(env, lid._0);
       if (principal.contents) {
         end_def();
-        generalize_structure$1(current_level.contents, exp.exp_type);
+        const ty = exp.exp_type;
+        generalize_structure$1(current_level.contents, ty);
       }
       const match$3 = expand_head(env, exp.exp_type);
       let mty$4;
@@ -85040,6 +85141,7 @@ function type_implementation_more(sourcefile, outputprefix, modulename, initial_
         dclsig
       ];
     }
+    const str$1 = str.str_items;
     Stdlib__List.iter((function (param) {
       const match = param.str_desc;
       switch (match.TAG) {
@@ -85076,7 +85178,7 @@ function type_implementation_more(sourcefile, outputprefix, modulename, initial_
         default:
           return;
       }
-    }), str.str_items);
+    }), str$1);
     normalize_signature(finalenv)(simple_sg);
     const coercion$1 = compunit(initial_env, sourcefile, sg, "(inferred signature)", simple_sg);
     force_delayed_checks();
@@ -86457,8 +86559,8 @@ if (match$1) {
                                                                                                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                                                                                                           const match$189 = match$184._2.contents;
                                                                                                                                                                                                                                                                                                           if (/* tag */ typeof match$189 !== "object" && typeof match$189 !== "function") {
-                                                                                                                                                                                                                                                                                                            let tmp$1 = match$177._3;
-                                                                                                                                                                                                                                                                                                            if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function" && tmp$1 === /* Cok */ 0) {
+                                                                                                                                                                                                                                                                                                            let tmp$2 = match$177._3;
+                                                                                                                                                                                                                                                                                                            if (/* tag */ typeof tmp$2 !== "object" && typeof tmp$2 !== "function" && tmp$2 === /* Cok */ 0) {
                                                                                                                                                                                                                                                                                                               const match$190 = match$94.ctyp_loc;
                                                                                                                                                                                                                                                                                                               const match$191 = match$190.loc_start;
                                                                                                                                                                                                                                                                                                               const match$192 = match$191.pos_fname;
@@ -86530,8 +86632,8 @@ if (match$1) {
                                                                                                                                                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                                                                                                                                                           const match$217 = match$212._2.contents;
                                                                                                                                                                                                                                                                                                                                                           if (/* tag */ typeof match$217 !== "object" && typeof match$217 !== "function") {
-                                                                                                                                                                                                                                                                                                                                                            let tmp$2 = match$205._3;
-                                                                                                                                                                                                                                                                                                                                                            if (/* tag */ typeof tmp$2 !== "object" && typeof tmp$2 !== "function" && tmp$2 === /* Cok */ 0) {
+                                                                                                                                                                                                                                                                                                                                                            let tmp$3 = match$205._3;
+                                                                                                                                                                                                                                                                                                                                                            if (/* tag */ typeof tmp$3 !== "object" && typeof tmp$3 !== "function" && tmp$3 === /* Cok */ 0) {
                                                                                                                                                                                                                                                                                                                                                               const match$218 = match$203.val_kind;
                                                                                                                                                                                                                                                                                                                                                               if (match$218.TAG === /* Val_prim */ 0) {
                                                                                                                                                                                                                                                                                                                                                                 const match$219 = match$218._0;

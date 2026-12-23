@@ -53,10 +53,10 @@ Calling the saved callback must return 1, even after the reference changes.
   
   let r = original;
   
-  const partial_arg = r;
+  const f = r;
   
   const saved = HelperCjs.register(function () {
-    return Curry._1(partial_arg, undefined);
+    return Curry._1(f, undefined);
   });
   
   r = replacement;

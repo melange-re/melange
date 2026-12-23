@@ -38,13 +38,7 @@ const epsilon_float = Caml_int64.float_of_bits([
   0
 ]);
 
-const match = Caml_float.caml_frexp_float(12.0);
-
-const match$1 = Caml_float.caml_frexp_float(0);
-
-const match$2 = Caml_float.caml_frexp_float(-12.0);
-
-const results = Stdlib__Array.append([
+const tmp = [
   [
     Math.log10(2),
     0.301029995663981198
@@ -97,7 +91,15 @@ const results = Stdlib__Array.append([
     Math.log1p(1e-10),
     9.9999999995000007e-11
   ]
-], [
+];
+
+const match = Caml_float.caml_frexp_float(12.0);
+
+const match$1 = Caml_float.caml_frexp_float(0);
+
+const match$2 = Caml_float.caml_frexp_float(-12.0);
+
+const results = Stdlib__Array.append(tmp, [
   [
     match$1[0],
     0

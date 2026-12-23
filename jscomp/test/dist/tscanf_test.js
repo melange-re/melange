@@ -4978,7 +4978,8 @@ function reader(ib, ob) {
     count.contents = l + count.contents | 0;
     if (count.contents >= 100) {
       send_string(ob, "stop");
-      send_string(ob, String(count.contents));
+      const i = count.contents;
+      send_string(ob, String(i));
     } else {
       send_string(ob, String(l));
     }

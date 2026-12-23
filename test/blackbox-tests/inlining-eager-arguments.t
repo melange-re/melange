@@ -34,5 +34,11 @@ A short-circuiting body must still receive evaluated arguments.
   raised
   1
   $ node _build/default/out/input.js
+  and
+  or
+  flipped
+  apply
+  imported
   unused
-  11
+  raised
+  1

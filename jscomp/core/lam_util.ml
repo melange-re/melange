@@ -30,6 +30,12 @@ let add_required_modules ( x : Ident.t list) (meta : Lam_stats.t) =
   List.iter (fun x -> add meta_require_modules (Lam_module_ident.of_ml x)) x
 *)
 
+let can_fold_argument primitive arg =
+  match (primitive : Lam_primitive.t) with
+  | Pmakeblock _ -> false
+  | Pjs_call _ -> Lam.can_inline_primitive primitive [ arg ]
+  | _ -> true
+
 (*
     It's impossible to have a case like below:
    {[
@@ -47,10 +53,7 @@ let refine_let ~kind param (arg : Lam.t) (l : Lam.t) : Lam.t =
     ->
       arg (* TODO: optimize here -- it's safe to do substitution here *)
   | _, _, Lprim { primitive; args = [ Lvar w ]; loc; _ }
-    when Ident.same w param
-         && (function Lam_primitive.Pmakeblock _ -> false | _ -> true)
-              primitive
-         (* don't inline inside a block *) ->
+    when Ident.same w param && can_fold_argument primitive arg ->
       Lam.prim ~primitive ~args:[ arg ] ~loc
   (* we can not do this substitution when capttured *)
   (* | _, Lvar _, _ -> (\* let u = h in xxx*\) *)

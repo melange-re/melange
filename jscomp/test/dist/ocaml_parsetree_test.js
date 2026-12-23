@@ -2058,22 +2058,23 @@ function from_pair_suites(name, suites) {
                 Assert.notStrictEqual(spec._0, spec._1);
                 return;
               case /* Ok */ 4 :
-                Assert.ok(spec._0);
+                const a = spec._0;
+                Assert.ok(a);
                 return;
               case /* Approx */ 5 :
                 const b = spec._1;
-                const a = spec._0;
-                if (!close_enough(undefined, a, b)) {
-                  Assert.deepEqual(a, b);
+                const a$1 = spec._0;
+                if (!close_enough(undefined, a$1, b)) {
+                  Assert.deepEqual(a$1, b);
                   return;
                 } else {
                   return;
                 }
               case /* ApproxThreshold */ 6 :
                 const b$1 = spec._2;
-                const a$1 = spec._1;
-                if (!close_enough(spec._0, a$1, b$1)) {
-                  Assert.deepEqual(a$1, b$1);
+                const a$2 = spec._1;
+                if (!close_enough(spec._0, a$2, b$1)) {
+                  Assert.deepEqual(a$2, b$1);
                   return;
                 } else {
                   return;
@@ -4054,15 +4055,18 @@ function mkexp_constraint(e, param) {
 }
 
 function array_function(str, name) {
+  const d_0 = {
+    TAG: /* Lident */ 0,
+    _0: str
+  };
+  const d_1 = fast.contents ? "unsafe_" + name : name;
+  const d = {
+    TAG: /* Ldot */ 1,
+    _0: d_0,
+    _1: d_1
+  };
   return {
-    txt: {
-      TAG: /* Ldot */ 1,
-      _0: {
-        TAG: /* Lident */ 0,
-        _0: str
-      },
-      _1: fast.contents ? "unsafe_" + name : name
-    },
+    txt: d,
     loc: symbol_gloc()
   };
 }
@@ -6457,6 +6461,12 @@ const yyact = [
       }
       return mk$17(lb.lb_loc, undefined, undefined, undefined, lb.lb_pattern, lb.lb_expression);
     }), _1.lbs_bindings);
+    const attrs_0 = _1.lbs_extension;
+    const attrs_1 = _1.lbs_attributes;
+    const attrs = [
+      attrs_0,
+      attrs_1
+    ];
     const d_0 = _1.lbs_rec;
     const d_1 = Stdlib__List.rev(bindings);
     const d = {
@@ -6465,10 +6475,7 @@ const yyact = [
       _1: d_1,
       _2: _3
     };
-    return wrap_exp_attrs(mkexp(d), [
-      _1.lbs_extension,
-      _1.lbs_attributes
-    ]);
+    return wrap_exp_attrs(mkexp(d), attrs);
   }),
   (function (__caml_parser_env) {
     const _3 = Stdlib__Parsing.peek_val(__caml_parser_env, 4);
@@ -9096,14 +9103,18 @@ const yyact = [
     const _4 = Stdlib__Parsing.peek_val(__caml_parser_env, 2);
     const _5 = Stdlib__Parsing.peek_val(__caml_parser_env, 1);
     const _6 = Stdlib__Parsing.peek_val(__caml_parser_env, 0);
+    const tmp_loc = rhs_loc(3);
+    const tmp = {
+      txt: _3,
+      loc: tmp_loc
+    };
+    const tmp$1 = symbol_rloc();
+    const tmp$2 = Stdlib__List.rev(_6);
     const rhs = last(_3);
     return {
       TAG: /* Pwith_type */ 0,
-      _0: {
-        txt: _3,
-        loc: rhs_loc(3)
-      },
-      _1: mk$19(symbol_rloc(), undefined, undefined, undefined, _2, Stdlib__List.rev(_6), undefined, _4, _5, {
+      _0: tmp,
+      _1: mk$19(tmp$1, undefined, undefined, undefined, _2, tmp$2, undefined, _4, _5, {
         txt: rhs,
         loc: rhs_loc(3)
       })

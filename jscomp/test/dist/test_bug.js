@@ -8,30 +8,31 @@ const Test_char = require("./test_char.js");
 function escaped(s) {
   let n = 0;
   for (let i = 0, i_finish = s.length; i < i_finish; ++i) {
+    const tmp = n;
     const c = s[i];
-    let tmp;
+    let tmp$1;
     let exit = 0;
     if (c >= 14) {
       if (c !== 34 && c !== 92) {
         exit = 1;
       } else {
-        tmp = 2;
+        tmp$1 = 2;
       }
     } else if (c >= 11) {
       if (c >= 13) {
-        tmp = 2;
+        tmp$1 = 2;
       } else {
         exit = 1;
       }
     } else if (c >= 8) {
-      tmp = 2;
+      tmp$1 = 2;
     } else {
       exit = 1;
     }
     if (exit === 1) {
-      tmp = Test_char.caml_is_printable(c) ? 1 : 4;
+      tmp$1 = Test_char.caml_is_printable(c) ? 1 : 4;
     }
-    n = n + tmp | 0;
+    n = tmp + tmp$1 | 0;
   }
   if (n === s.length) {
     return Stdlib__Bytes.copy(s);

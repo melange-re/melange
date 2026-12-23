@@ -73,9 +73,11 @@ function dyn_log4(prim) {
   console.log(prim.VAL);
 }
 
-console.log({
+const prim_1 = {
   foo: 2
-});
+};
+
+console.log(prim_1);
 
 function f(x) {
   console.log(x.VAL);

@@ -2044,8 +2044,9 @@ function get_result_and_clear_state(param) {
       ];
       break;
     case 2 :
+      const lexbuf = env.lex_lb;
       match$1 = [
-        from_lb(env.lex_source, env.lex_lb),
+        from_lb(env.lex_source, lexbuf),
         Stdlib__Lexing.lexeme(env.lex_lb)
       ];
       break;
@@ -2072,12 +2073,16 @@ function lex_error(env, loc, err) {
     hd: lex_errors_acc_0,
     tl: lex_errors_acc_1
   };
+  const tmp = env.lex_source;
+  const tmp$1 = env.lex_lb;
+  const tmp$2 = env.lex_in_comment_syntax;
+  const tmp$3 = env.lex_enable_comment_syntax;
   const init = env.lex_state;
   return {
-    lex_source: env.lex_source,
-    lex_lb: env.lex_lb,
-    lex_in_comment_syntax: env.lex_in_comment_syntax,
-    lex_enable_comment_syntax: env.lex_enable_comment_syntax,
+    lex_source: tmp,
+    lex_lb: tmp$1,
+    lex_in_comment_syntax: tmp$2,
+    lex_enable_comment_syntax: tmp$3,
     lex_state: {
       lex_errors_acc,
       lex_comments_acc: init.lex_comments_acc
@@ -2353,12 +2358,16 @@ function save_comment(env, start, _end, buf, multiline) {
     hd: lex_comments_acc_0,
     tl: lex_comments_acc_1
   };
+  const tmp = env.lex_source;
+  const tmp$1 = env.lex_lb;
+  const tmp$2 = env.lex_in_comment_syntax;
+  const tmp$3 = env.lex_enable_comment_syntax;
   const init = env.lex_state;
   return {
-    lex_source: env.lex_source,
-    lex_lb: env.lex_lb,
-    lex_in_comment_syntax: env.lex_in_comment_syntax,
-    lex_enable_comment_syntax: env.lex_enable_comment_syntax,
+    lex_source: tmp,
+    lex_lb: tmp$1,
+    lex_in_comment_syntax: tmp$2,
+    lex_enable_comment_syntax: tmp$3,
     lex_state: {
       lex_errors_acc: init.lex_errors_acc,
       lex_comments_acc
@@ -11779,15 +11788,15 @@ function declare_function(env, start_loc) {
     loc,
     value
   ];
+  const tmp = btwn(id[0], end_loc);
   const init = id[1];
-  const id_0 = btwn(id[0], end_loc);
   const id_1 = {
     name: init.name,
     typeAnnotation,
     optional: init.optional
   };
   const id$1 = [
-    id_0,
+    tmp,
     id_1
   ];
   const end_loc$1 = Parser_env_Peek.semicolon_loc(undefined, env);
@@ -15318,14 +15327,18 @@ function parse(content, options) {
       }
     };
     const position = function (p) {
+      const x = p.line;
+      const tmp_1 = number$1(x);
+      const tmp = [
+        "line",
+        tmp_1
+      ];
+      const x$1 = p.column;
       return obj([
-        [
-          "line",
-          number$1(p.line)
-        ],
+        tmp,
         [
           "column",
-          number$1(p.column)
+          number$1(x$1)
         ]
       ]);
     };
@@ -15350,9 +15363,12 @@ function parse(content, options) {
       ]);
     };
     const range = function ($$location) {
+      const x = $$location.start.offset;
+      const tmp = number$1(x);
+      const x$1 = $$location._end.offset;
       return array([
-        number$1($$location.start.offset),
-        number$1($$location._end.offset)
+        tmp,
+        number$1(x$1)
       ]);
     };
     const node = function (_type, $$location, props) {
@@ -16380,21 +16396,23 @@ function parse(content, options) {
           const lit = m.id;
           let id$2;
           id$2 = lit.TAG === /* Identifier */ 0 ? identifier(lit._0) : literal(lit._0);
+          const tmp_1 = block(m.body);
+          const tmp = [
+            "body",
+            tmp_1
+          ];
           const match$2 = m.kind;
-          let tmp;
-          tmp = match$2.TAG === /* CommonJS */ 0 ? string("CommonJS") : string("ES");
+          let tmp$1;
+          tmp$1 = match$2.TAG === /* CommonJS */ 0 ? string("CommonJS") : string("ES");
           return node("DeclareModule", loc, [
             [
               "id",
               id$2
             ],
-            [
-              "body",
-              block(m.body)
-            ],
+            tmp,
             [
               "kind",
-              tmp
+              tmp$1
             ]
           ]);
         case /* DeclareModuleExports */ 26 :

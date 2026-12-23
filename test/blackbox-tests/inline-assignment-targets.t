@@ -33,12 +33,13 @@ Both calls should return 14, and the constant calls should return [12, 4].
     if (x > 3) {
       r = (r << 1);
     }
+    const tmp = r;
     let r$1 = y;
     r$1 = r$1 + 1 | 0;
     if (y > 3) {
       r$1 = (r$1 << 1);
     }
-    return r + r$1 | 0;
+    return tmp + r$1 | 0;
   }
   
   let r = 5;
@@ -47,12 +48,14 @@ Both calls should return 14, and the constant calls should return [12, 4].
   
   r = (r << 1);
   
+  const tmp = r;
+  
   let r$1 = 3;
   
   r$1 = r$1 + 1 | 0;
   
   const constants = [
-    r,
+    tmp,
     r$1
   ];
   

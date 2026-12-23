@@ -66,8 +66,7 @@ module Beta_reduce = struct
       | _ :: _ -> raise_notrace Not_simple_apply
     in
     match (body : Lam.t) with
-    | Lprim { primitive; args = ap_args; loc = ap_loc }
-    (* There is no lambda in primitive *) -> (
+    | Lprim { primitive; args = ap_args; loc = ap_loc } -> (
         (* catch a special case of primitives *)
         let () =
           List.iter2
@@ -78,6 +77,8 @@ module Beta_reduce = struct
         in
         try
           let new_args = aux_exn [] ap_args in
+          if not (Lam.can_inline_primitive primitive new_args) then
+            raise_notrace Not_simple_apply;
           let result =
             Ident.Hashtbl.fold param_hash
               ~init:(Lam.prim ~primitive ~args:new_args ~loc:ap_loc)
@@ -207,26 +208,35 @@ let propagate_beta_reduce_with_map (meta : Lam_stats.t)
   match Beta_reduce.simple_beta_reduce params body args with
   | Some x -> x
   | None ->
+      (* A side-effect-free argument can read mutable state. Keep its value
+         before the body or another argument can change that state. *)
+      let can_move_reads =
+        lazy
+          (List.for_all args ~f:Lam_analysis.no_side_effects
+          &&
+          match body with
+          | Lprim { primitive = Pjs_call _; _ } -> false
+          | Lprim { args = operands; _ } ->
+              List.for_all operands ~f:Lam_analysis.no_side_effects
+          | _ -> Lam_analysis.no_side_effects body)
+      in
       let rest_bindings, rev_new_params =
         List.fold_left2
           ~f:(fun (rest_bindings, acc) old_param (arg : Lam.t) ->
-            match arg with
-            | arg when can_duplicate_argument arg -> (rest_bindings, arg :: acc)
-            | Lglobal_module _ ->
-                let p = Ident.rename old_param in
-                ((p, arg) :: rest_bindings, Lam.var p :: acc)
-            | _ ->
-                if Lam_analysis.no_side_effects arg then
-                  match Ident.Map.find old_param map with
-                  | stat ->
-                      if Lam_var_stats.top_and_used_zero_or_one stat then
-                        (rest_bindings, arg :: acc)
-                      else
-                        let p = Ident.rename old_param in
-                        ((p, arg) :: rest_bindings, Lam.var p :: acc)
-                else
-                  let p = Ident.rename old_param in
-                  ((p, arg) :: rest_bindings, Lam.var p :: acc))
+            let substitute =
+              can_duplicate_argument arg
+              ||
+              match arg with
+              | Lglobal_module _ -> false
+              | _ ->
+                  Lam_var_stats.top_and_used_zero_or_one
+                    (Ident.Map.find old_param map)
+                  && (Lam.can_delay arg || Lazy.force can_move_reads)
+            in
+            if substitute then (rest_bindings, arg :: acc)
+            else
+              let p = Ident.rename old_param in
+              ((p, arg) :: rest_bindings, Lam.var p :: acc))
           ~init:([], []) params args
       in
       let new_body =

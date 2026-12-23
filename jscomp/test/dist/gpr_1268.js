@@ -4,7 +4,9 @@
 const Curry = require("melange.js/curry.js");
 
 function f_add2(a, b, x, y) {
-  return add(Curry._1(b, y), Curry._1(a, x));
+  const prim1 = Curry._1(a, x);
+  const prim0 = Curry._1(b, y);
+  return add(prim0, prim1);
 }
 
 function f(a, b, x, y) {

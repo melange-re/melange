@@ -109,20 +109,22 @@ const suites_1 = {
             hd: [
               "typed_array - buffer",
               (function (param) {
+                const tmp = new Int8Array([
+                    3,
+                    4,
+                    5
+                  ]);
+                const a = new Int8Array([
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ]).buffer;
                 return {
                   TAG: /* Eq */ 0,
-                  _0: new Int8Array([
-                      3,
-                      4,
-                      5
-                    ]),
-                  _1: new Int8Array(new Int8Array([
-                        1,
-                        2,
-                        3,
-                        4,
-                        5
-                      ]).buffer, 2)
+                  _0: tmp,
+                  _1: new Int8Array(a, 2)
                 };
               })
             ],

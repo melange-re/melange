@@ -100,6 +100,14 @@ val var : ident -> t
 val mutvar : ident -> t
 val global_module : dynamic_import:bool -> ident -> t
 val const : Constant.t -> t
+
+val can_delay : t -> bool
+(** The expression has no effects or mutable reads and can be evaluated later. *)
+
+val can_inline_primitive : Lam_primitive.t -> t list -> bool
+(** Can the primitive consume these arguments directly without changing when
+    they are evaluated? *)
+
 val apply : t -> t list -> ap_info -> t
 
 val function_ :

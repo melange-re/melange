@@ -123,9 +123,6 @@ let abs_int x = if x < 0 then -x else x
 let no_over_flow x = abs_int x < 0x1fff_ffff
 let no_over_flow_int32 x = Int32.abs x < 0x1fff_ffffl
 
-let lam_is_var (x : Lam.t) (y : Ident.t) =
-  match x with Lvar y2 | Lmutvar y2 -> Ident.same y2 y | _ -> false
-
 (* Make sure no int range overflow happens
     also we only check [int] *)
 let happens_to_be_diff (sw_consts : (int * Lam.t) list) sw_names : int32 option =
@@ -1058,27 +1055,6 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
     Lam.mutlet id new_e new_body
   and convert_possible_pipe_application (f : Lam.t) (x : Lam.t) outer_loc =
     match f with
-    | Lfunction
-        {
-          params = [ param ];
-          body = Lprim { primitive; args = [ Lvar inner_arg ]; _ };
-          _;
-        }
-      when Ident.same param inner_arg ->
-        Lam.prim ~primitive ~args:[ x ]
-          ~loc:(Debuginfo.Scoped_location.to_location outer_loc)
-    | Lapply
-        {
-          ap_func =
-            Lfunction
-              { params; body = Lprim { primitive; args = inner_args; _ }; _ };
-          ap_args = args;
-          _;
-        }
-      when List.for_all2_no_exn inner_args params ~f:lam_is_var
-           && List.length_larger_than_n inner_args args 1 ->
-        Lam.prim ~primitive ~args:(args @ [ x ])
-          ~loc:(Debuginfo.Scoped_location.to_location outer_loc)
     | Lapply { ap_func; ap_args; ap_info } ->
         Lam.apply ap_func (ap_args @ [ x ])
           {

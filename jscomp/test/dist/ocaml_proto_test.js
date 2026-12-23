@@ -4342,7 +4342,8 @@ function strong_connect(g, sccs, stack, index, v) {
   }), apply_arg$1, apply_arg$2, apply_arg$3);
   const apply_arg$4 = "[" + (Stdlib__String.concat(";", Stdlib__List.map((function (param) {
     const match = param.core;
-    return String(match.id);
+    const id = match.id;
+    return String(id);
   }), stack$2)) + "]");
   Curry._1(log({
     TAG: /* Format */ 0,

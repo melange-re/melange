@@ -1294,10 +1294,11 @@ function seq_of_enum_(c, param) {
   if (/* tag */ typeof c !== "object" && typeof c !== "function") {
     return /* Nil */ 0;
   }
+  const tmp = c._0;
   const partial_arg = cons_enum(c._1, c._2);
   return {
     TAG: /* Cons */ 0,
-    _0: c._0,
+    _0: tmp,
     _1: (function (param) {
       return seq_of_enum_(partial_arg, param);
     })
@@ -1336,10 +1337,11 @@ function rev_seq_of_enum_(c, param) {
   if (/* tag */ typeof c !== "object" && typeof c !== "function") {
     return /* Nil */ 0;
   }
+  const tmp = c._0;
   const partial_arg = snoc_enum(c._1, c._2);
   return {
     TAG: /* Cons */ 0,
-    _0: c._0,
+    _0: tmp,
     _1: (function (param) {
       return rev_seq_of_enum_(partial_arg, param);
     })

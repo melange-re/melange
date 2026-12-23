@@ -18,6 +18,12 @@ Unreleased
   of `Js__Js_exn.Error`; rebuild dependent code
   ([#1154](https://github.com/melange-re/melange/issues/1154))
 
+- compiler: preserve eager argument evaluation during inlining and keep
+  each operand's effects and result together when generating JavaScript
+  statements
+  ([#2141](https://github.com/melange-re/melange/pull/2141),
+  [#2142](https://github.com/melange-re/melange/pull/2142)).
+
 - compiler: preserve recursive record layouts and cycles when initializers
   contain effects, local bindings, nested options or record updates,
   including updates to fields with numeric names

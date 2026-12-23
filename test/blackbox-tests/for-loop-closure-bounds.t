@@ -22,16 +22,16 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   ;
   
   function up(param) {
-    const i_start$1 = (i_start()
+    const tmp = (i_start()
     );
-    let tmp;
+    let tmp$1;
     try {
-      tmp = bound(2);
+      tmp$1 = bound(2);
     }
     catch (exn){
-      tmp = 0;
+      tmp$1 = 0;
     }
-    for (let i = i_start$1, i_finish = tmp; i <= i_finish; ++i) {
+    for (let i = tmp, i_finish = tmp$1; i <= i_finish; ++i) {
       save(function (param) {
         return i;
       });
@@ -39,15 +39,15 @@ Loop closures must return 0, 1, 2 and 2, 1, 0, with each bound evaluated once.
   }
   
   function down(param) {
-    const i_start$1 = bound(2);
-    let tmp;
+    const tmp = bound(2);
+    let tmp$1;
     try {
-      tmp = bound(0);
+      tmp$1 = bound(0);
     }
     catch (exn){
-      tmp = 2;
+      tmp$1 = 2;
     }
-    for (let i = i_start$1, i_finish = tmp; i >= i_finish; --i) {
+    for (let i = tmp, i_finish = tmp$1; i >= i_finish; --i) {
       save(function (param) {
         return i;
       });
