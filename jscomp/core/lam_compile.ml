@@ -311,13 +311,12 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
           let id = Ident.create_tmp () in
           let held, value =
             match value.expression_desc with
-            | Static_index access when callee && is_method arg ->
+            | Ffi_get access when callee && is_method arg ->
                 (* Snapshot the receiver, keeping [this] on the call. *)
                 ( access.expr,
                   {
                     value with
-                    expression_desc =
-                      Static_index { access with expr = E.var id };
+                    expression_desc = Ffi_get { access with expr = E.var id };
                   } )
             | _ -> (value, E.var id)
           in
@@ -1637,16 +1636,17 @@ and compile_prim (prim_info : Lam.prim_info)
       with
       | { value = None; _ } -> assert false
       | { block; value = Some b; _ } ->
-          let blocks, ret =
+          let blocks, receiver =
             match block with
-            | [] -> ([], E.dot b property)
+            | [] -> ([], b)
             | _ :: _ -> (
                 match S.named_expression b with
-                | None -> (block, E.dot b property)
-                | Some (x, b) -> (block @ [ x ], E.dot (E.var b) property))
+                | None -> (block, b)
+                | Some (x, b) -> (block @ [ x ], E.var b))
           in
           Js_output.output_of_block_and_expression lambda_cxt.continuation
-            blocks ret)
+            blocks
+            (E.ffi_get receiver property))
   | {
    primitive = Pfull_apply;
    args =

@@ -196,6 +196,9 @@ and expression_desc =
         All exported declarations have to be OCaml identifiers
      2. Javascript dot (need to be preserved/or using quote)
   *)
+  (* Foreign property reads can invoke getters or proxy traps. *)
+  | Ffi_get of { expr : expression; field : string }
+  | Ffi_get_index of { expr : expression; index : expression }
   | Spread of expression
       (** Argument spread can invoke an effectful iterator. *)
   | New of { expr : expression; args : expression list }

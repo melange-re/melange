@@ -1,4 +1,5 @@
 Discarding a foreign read must still run the proxy trap and any getter.
+An object literal at the start of a scoped read needs parentheses.
 
   $ . ./setup.sh
   $ cat > run.ml <<'ML'
@@ -9,6 +10,8 @@ Discarding a foreign read must still run the proxy trap and any getter.
   >   ignore (index o "y");
   >   ignore o##z;
   >   get o
+  > external scoped : 'a -> int = "x" [@@mel.get] [@@mel.scope "inner"]
+  > let () = ignore (scoped [%mel.raw "{inner:{x:1}}"])
   > ML
   $ melc -ppx melppx -o run.js run.ml
   $ cat run.js
@@ -17,13 +20,18 @@ Discarding a foreign read must still run the proxy trap and any getter.
   
   
   function read(o) {
+    o.x;
+    o["y"];
+    o.z;
     return o.x;
   }
+  
+  ({inner:{x:1}}.inner.x);
   
   module.exports = {
     read,
   }
-  /* No side effect */
+  /*  Not a pure module */
   $ node <<'JS'
   > let hits = 0;
   > const obj = {get x() { return ++hits; }, y: 0, z: 0};
@@ -31,4 +39,7 @@ Discarding a foreign read must still run the proxy trap and any getter.
   > console.log(require('./run.js').read(proxy));
   > JS
   x
-  1
+  y
+  z
+  x
+  2

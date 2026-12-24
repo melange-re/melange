@@ -380,7 +380,7 @@ let translate_ffi :
           (match args with
           | [ obj ] ->
               let obj = translate_scoped_access scopes obj in
-              E.dot obj name
+              E.ffi_get obj name
           | _ -> assert false)
         (* Note these assertion happens in call site *)
     | Js_set { name; scopes } ->
@@ -396,7 +396,7 @@ let translate_ffi :
         let args, cur_eff = assemble_args args arg_types in
         add_eff cur_eff
           (match args with
-          | [ obj; v ] -> E.array_index (translate_scoped_access scopes obj) v
+          | [ obj; v ] -> E.ffi_get_index (translate_scoped_access scopes obj) v
           | _ -> assert false)
     | Js_set_index { scopes } ->
         let args, cur_eff = assemble_args args arg_types in

@@ -9,6 +9,8 @@ const v = {
   open: 2
 };
 
+v["Content-Type"];
+
 const b = v.l;
 
 const c = v.open;
