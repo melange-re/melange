@@ -192,9 +192,9 @@ let rec eq_expression ({ expression_desc = x0; _ } : J.expression)
   | Array_index { expr = a0; index = a1 }, Array_index { expr = b0; index = b1 }
     ->
       eq_expression a0 b0 && eq_expression a1 b1
-  | Call { expr = a0; args = args00; _ }, Call { expr = b0; args = args10; _ }
-    ->
-      eq_expression a0 b0 && eq_expression_list args00 args10
+  | ( Call { expr = a; args = xs; info },
+      Call { expr = b; args = ys; info = other } ) ->
+      info = other && eq_expression a b && eq_expression_list xs ys
   | Var x, Var y -> same_vident x y
   | ( Bin { op = op0; expr1 = a0; expr2 = b0 },
       Bin { op = op1; expr1 = a1; expr2 = b1 } ) ->
