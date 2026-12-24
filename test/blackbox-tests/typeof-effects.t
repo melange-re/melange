@@ -1,4 +1,4 @@
-typeof must retain operand calls and exceptions. The getter case remains unfixed.
+typeof must retain operand calls, getters and exceptions.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
@@ -30,7 +30,7 @@ typeof must retain operand calls and exceptions. The getter case remains unfixed
   }
   
   function getter(o) {
-    return "object";
+    return typeof [o.x];
   }
   
   module.exports = {
@@ -58,6 +58,7 @@ typeof must retain operand calls and exceptions. The getter case remains unfixed
   array
   number
   object
+  getter
   object
   operand
   operand
