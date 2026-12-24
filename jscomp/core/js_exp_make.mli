@@ -130,6 +130,8 @@ val is_out : ?comment:string -> t -> t -> t
 (** [is_out e range] is equivalent to [e > range or e <0] *)
 
 val dot : ?loc:Location.t -> ?comment:string -> t -> string -> t
+val ffi_get : t -> string -> t
+val ffi_get_index : t -> t -> t
 val module_access : t -> string -> int32 -> t
 val array_length : ?loc:Location.t -> ?comment:string -> t -> t
 val string_length : ?loc:Location.t -> ?comment:string -> t -> t

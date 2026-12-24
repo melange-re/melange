@@ -358,7 +358,8 @@ function element(keyOpt, refOpt, component) {
 
 function wrapReasonForJs(component, jsPropsToReason) {
   const uncurriedJsPropsToReason = Curry.__1(jsPropsToReason);
-  component.reactClassInternal.prototype.jsPropsToReason = uncurriedJsPropsToReason;
+  const tmp = component.reactClassInternal.prototype;
+  tmp.jsPropsToReason = uncurriedJsPropsToReason;
   return component.reactClassInternal;
 }
 

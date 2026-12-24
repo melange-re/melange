@@ -1639,11 +1639,11 @@ and compile_prim (prim_info : Lam.prim_info)
       | { block; value = Some b; _ } ->
           let blocks, ret =
             match block with
-            | [] -> ([], E.dot b property)
+            | [] -> ([], E.ffi_get b property)
             | _ :: _ -> (
                 match S.named_expression b with
-                | None -> (block, E.dot b property)
-                | Some (x, b) -> (block @ [ x ], E.dot (E.var b) property))
+                | None -> (block, E.ffi_get b property)
+                | Some (x, b) -> (block @ [ x ], E.ffi_get (E.var b) property))
           in
           Js_output.output_of_block_and_expression lambda_cxt.continuation
             blocks ret)

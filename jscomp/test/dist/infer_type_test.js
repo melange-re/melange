@@ -7,6 +7,8 @@ const hh = {
   lo: 20
 };
 
+hh.width;
+
 const v = {
   hi: 32,
   lo: 3
