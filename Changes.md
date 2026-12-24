@@ -34,6 +34,11 @@ Unreleased
   ([#2141](https://github.com/melange-re/melange/pull/2141),
   [#2142](https://github.com/melange-re/melange/pull/2142)).
 
+- compiler: preserve JavaScript `this` when one branch calls a method
+  directly and another calls it as a standalone function
+  ([#2388](https://github.com/melange-re/melange/pull/2388),
+  [#2390](https://github.com/melange-re/melange/pull/2390)).
+
 - compiler: initialize recursive arrays before their elements or earlier
   members of the recursive group refer to them
   ([#2399](https://github.com/melange-re/melange/pull/2399),
