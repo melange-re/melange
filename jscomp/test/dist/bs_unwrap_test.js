@@ -30,7 +30,7 @@ const arg_pair = {
 
 console.log(arg_pair.VAL);
 
-console.log();
+console.log(undefined);
 
 console.log(1);
 
@@ -45,14 +45,29 @@ const some_arg = {
   VAL: true
 };
 
-console.log(5, Caml_option.option_unwrap(some_arg));
+console.log(5, ...Caml_option.trailing_args([(function (optional) {
+    if (optional !== undefined) {
+      return Caml_option.some(Caml_option.option_unwrap(optional));
+    }
+    
+  })(some_arg)]));
 
 console.log(6);
 
-console.log(7, Caml_option.option_unwrap((console.log("trace"), undefined)));
+console.log(7, ...Caml_option.trailing_args([(function (optional) {
+    if (optional !== undefined) {
+      return Caml_option.some(Caml_option.option_unwrap(optional));
+    }
+    
+  })((console.log("trace"), undefined))]));
 
 function dyn_log3(prim0, prim1, prim2) {
-  console.log(prim0.VAL, Caml_option.option_unwrap(prim1));
+  console.log(prim0.VAL, ...Caml_option.trailing_args([(function (optional) {
+      if (optional !== undefined) {
+        return Caml_option.some(Caml_option.option_unwrap(optional));
+      }
+      
+    })(prim1)]));
 }
 
 dyn_log3({

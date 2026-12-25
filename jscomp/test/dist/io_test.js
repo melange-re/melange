@@ -4,9 +4,9 @@
 
 function f(param) {
   console.error("x");
-  console.log();
+  console.log(undefined);
   console.log("hi");
-  console.log();
+  console.log(undefined);
 }
 
 module.exports = {

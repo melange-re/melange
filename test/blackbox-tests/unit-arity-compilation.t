@@ -26,8 +26,7 @@ Show that unit application omits the "undefined" argument
   }
   /*  Not a pure module */
 
-With `[@mel.unwrap]`, show `Js.undefined` must be used if you want the explicit
-argument
+With `[@mel.unwrap]`, unit and `Js.undefined` are both explicit payloads.
 
   $ cat > x.ml <<'EOF'
   > external log2 : ([ `Unit of unit ] [@mel.unwrap]) -> unit = "log"
@@ -42,7 +41,7 @@ argument
   'use strict';
   
   
-  console.log();
+  console.log(undefined);
   
   console.log(undefined);
   /*  Not a pure module */

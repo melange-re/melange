@@ -112,15 +112,18 @@ let rec ocaml_to_js_eff =
     match arg_type with
     | External_arg_spec.Arg_cst _ | Fn_uncurry_arity _ -> assert false
     (* has to be preprocessed by {!Lam} module first *)
-    | Extern_unit ->
-        let splice =
-          match arg_label with
-          | Arg_empty -> Js_of_lam_variant.Splice0
-          | Arg_optional | Arg_label -> Splice1 E.unit
-        in
-        ( splice,
-          if Js_analyzer.no_side_effect_expression arg then [] else [ arg ] )
-        (* leave up later to decide *)
+    | Extern_unit -> (
+        match arg_label with
+        | Arg_empty ->
+            ( Js_of_lam_variant.Splice0,
+              if Js_analyzer.no_side_effect_expression arg then [] else [ arg ]
+            )
+        | Arg_optional | Arg_label ->
+            let value =
+              if Js_analyzer.no_side_effect_expression arg then E.undefined
+              else E.seq arg E.undefined
+            in
+            (Splice1 value, []))
     | Ignore ->
         ( Splice0,
           if Js_analyzer.no_side_effect_expression arg then [] else [ arg ] )
@@ -152,72 +155,117 @@ let add_eff (decls, eff) e =
 type specs = External_arg_spec.Arg_label.t External_arg_spec.Param.t list
 type exprs = E.t list
 
-module Trailing_undefined = struct
-  type t = Trailing | Trailing_empty | None
+(* Keep presence information attached to each emitted argument, after ignored
+   parameters, constants, and variant expansions have changed the positions. *)
+type assembled_arg =
+  | Required of E.t
+  | Optional of { raw : E.t; arg_type : External_arg_spec.t; value : E.t }
 
-  let strip =
-    let rec has_undefined_trailing_args arg_types args =
-      match (arg_types, args) with
-      | ( [ External_arg_spec.{ Param.arg_label = Arg_label.Arg_optional; _ } ],
-          [ { J.expression_desc = Undefined { is_unit = false }; _ } ] ) ->
-          Trailing
-      | ( [ { arg_label = Arg_optional; _ }; { arg_label = Arg_empty; _ } ],
-          [ { expression_desc = Undefined { is_unit = false }; _ } ] ) ->
-          (* NOTE(anmonteiro: this is the case where the trailing `unit` argument
-           is ignored, e.g. `external foo: int -> unit -> unit` => `foo(42)` *)
-          Trailing_empty
-      | _ :: arg_types, _ :: args -> has_undefined_trailing_args arg_types args
-      | _, _ -> None
-    in
-    let rec strip_undefined_trailing_args arg_types args =
-      match (arg_types, args) with
-      | ( External_arg_spec.{ Param.arg_label = Arg_label.Arg_optional; _ }
-          :: arg_types,
-          { J.expression_desc = Undefined { is_unit = false }; _ } :: args ) ->
-          strip_undefined_trailing_args arg_types args
-      | _ -> args
-    in
-    fun (arg_types : specs) (args : exprs) ->
-      match has_undefined_trailing_args arg_types args with
-      | Trailing ->
-          strip_undefined_trailing_args (List.rev arg_types) (List.rev args)
-          |> List.rev
-      | Trailing_empty ->
-          let[@ocaml.warning "-8"] (empty :: tl) = List.rev arg_types in
-          assert (empty.arg_label = Arg_empty);
-          strip_undefined_trailing_args tl (List.rev args) |> List.rev
-      | None -> args
-end
+let optional_is_present (raw : E.t) =
+  match raw.expression_desc with
+  | Optional_block _ | Number _ | Str _ | Unicode _ | Bool _ | Null -> true
+  | _ -> false
 
 let assemble_args =
+  let value = function Required value | Optional { value; _ } -> value in
+  let boxed_optional = function
+    | Required _ -> assert false
+    | Optional { raw; arg_type; value } -> (
+        if Js_of_lam_option.is_none_static raw.expression_desc then E.undefined
+        else if optional_is_present raw then E.optional_block value
+        else
+          match arg_type with
+          | Nothing | Extern_unit -> raw
+          | _ ->
+              (* Transform a present value while retaining the option wrapper.
+                 Capture first so effectful optional expressions run once. *)
+              let id = Ident.create_local "optional" in
+              let var = E.var id in
+              let converted, eff =
+                ocaml_to_js_eff ~arg_label:Arg_optional ~arg_type var
+              in
+              let converted =
+                match converted with
+                | Splice1 x -> x
+                | Splice0 | Splice2 _ -> assert false
+              in
+              assert (eff = []);
+              let result =
+                E.econd
+                  (Js_of_lam_option.is_not_none var)
+                  (E.optional_block converted)
+                  E.undefined
+              in
+              E.call
+                ~info:{ arity = Full; call_info = Call_na }
+                (E.ocaml_fun ~return_unit:false [ id ]
+                   [ Js_stmt_make.return_stmt result ])
+                [ raw ])
+  in
   let rec aux ~variadic (labels : specs) (args : exprs) =
     match (labels, args) with
-    | [], _ ->
-        assert (args = []);
-        ([], [], [])
+    | [], [] -> ([], [], [])
     | { arg_type = Arg_cst cst; _ } :: labels, args ->
         let accs, decls, eff = aux ~variadic labels args in
-        (Lam_compile_const.translate_arg_cst cst :: accs, decls, eff)
+        (Required (Lam_compile_const.translate_arg_cst cst) :: accs, decls, eff)
     | [ _ ], [ arg ] when variadic -> (
         (* The PPX requires the final variadic argument to be an array. *)
         match arg.expression_desc with
-        | Array { items; _ } -> (items, [], [])
-        | _ -> ([ E.spread arg ], [], []))
+        | Array { items; _ } ->
+            (List.map items ~f:(fun item -> Required item), [], [])
+        | _ -> ([ Required (E.spread arg) ], [], []))
     | { arg_label; arg_type } :: labels, arg :: args -> (
         let accs, decls, eff = aux ~variadic labels args in
         let acc, new_eff = ocaml_to_js_eff ~arg_label ~arg_type arg in
         let eff = List.append new_eff eff in
         match acc with
         | Splice0 -> (accs, decls, eff)
-        | Splice1 a -> (a :: accs, decls, eff)
+        | Splice1 value when arg_label = Arg_optional ->
+            (Optional { raw = arg; arg_type; value } :: accs, decls, eff)
+        | Splice1 value -> (Required value :: accs, decls, eff)
         | Splice2 (tag, payload, temps) ->
-            (tag :: payload :: accs, temps @ decls, eff))
-    | _ :: _, [] -> assert false
+            (Required tag :: Required payload :: accs, temps @ decls, eff))
+    | _ -> assert false
   in
-  fun ?(variadic = false) (args : exprs) (arg_types : specs) ->
-    let args, decls, eff = aux ~variadic arg_types args in
+  let rec trim = function
+    | Optional { raw; _ } :: rest
+      when Js_of_lam_option.is_none_static raw.expression_desc ->
+        trim rest
+    | rest -> rest
+  in
+  let rec split_optional acc = function
+    | (Optional _ as arg) :: rest -> split_optional (arg :: acc) rest
+    | prefix -> (List.rev prefix, acc)
+  in
+  fun ?(variadic = false)
+    ?(omit_optional = true)
+    (args : exprs)
+    (arg_types : specs)
+  ->
+    let assembled, decls, eff = aux ~variadic arg_types args in
     let args =
-      if variadic then args else Trailing_undefined.strip arg_types args
+      if variadic || not omit_optional then List.map assembled ~f:value
+      else
+        let reversed = trim (List.rev assembled) in
+        match reversed with
+        | Optional { raw; _ } :: _ when not (optional_is_present raw) ->
+            let prefix, optional = split_optional [] reversed in
+            List.map prefix ~f:value
+            @ [
+                E.spread
+                  (E.runtime_call ~module_name:Js_runtime_modules.option
+                     ~fn_name:"trailing_args"
+                     [ E.array Immutable (List.map optional ~f:boxed_optional) ]);
+              ]
+        | _ -> List.rev_map reversed ~f:value
+    in
+    (* Unlabelled unit parameters were erased above. A remaining singleton
+       unit is a real JS argument, including after variadic expansion. *)
+    let args =
+      match args with
+      | [ { J.expression_desc = Undefined { is_unit = true }; _ } ] ->
+          [ E.undefined ]
+      | _ -> args
     in
     (args, (decls, eff))
 
@@ -375,7 +423,7 @@ let translate_ffi :
            | EffectCall _ | NeedValue _ -> ());
            E.new_ fn args)
     | Js_get { name; scopes } ->
-        let args, cur_eff = assemble_args args arg_types in
+        let args, cur_eff = assemble_args ~omit_optional:false args arg_types in
         add_eff cur_eff
           (match args with
           | [ obj ] ->
@@ -385,7 +433,7 @@ let translate_ffi :
         (* Note these assertion happens in call site *)
     | Js_set { name; scopes } ->
         (* assert (js_splice = false) ;  *)
-        let args, cur_eff = assemble_args args arg_types in
+        let args, cur_eff = assemble_args ~omit_optional:false args arg_types in
         add_eff cur_eff
           (match (args, arg_types) with
           | [ obj; v ], _ ->
@@ -393,13 +441,13 @@ let translate_ffi :
               E.assign (E.dot obj name) v
           | _ -> assert false)
     | Js_get_index { scopes } ->
-        let args, cur_eff = assemble_args args arg_types in
+        let args, cur_eff = assemble_args ~omit_optional:false args arg_types in
         add_eff cur_eff
           (match args with
           | [ obj; v ] -> E.array_index (translate_scoped_access scopes obj) v
           | _ -> assert false)
     | Js_set_index { scopes } ->
-        let args, cur_eff = assemble_args args arg_types in
+        let args, cur_eff = assemble_args ~omit_optional:false args arg_types in
         add_eff cur_eff
           (match args with
           | [ obj; v; value ] ->

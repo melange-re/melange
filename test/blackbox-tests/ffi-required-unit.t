@@ -20,16 +20,16 @@ An external's own unlabelled unit parameter is erased.
   
   function arity(b) {
     if (b) {
-      return count();
+      return count(undefined);
     } else {
       return count();
     }
   }
   
   function fill(a) {
-    a.push();
-    a.unshift();
-    return a.push();
+    a.push(undefined);
+    a.unshift(undefined);
+    return a.push(undefined);
   }
   
   module.exports = {
@@ -44,5 +44,5 @@ An external's own unlabelled unit parameter is erased.
   > const a = [];
   > console.log(fill(a), a);
   > JS
-  0 0
-  0 []
+  1 0
+  3 [ undefined, undefined, undefined ]

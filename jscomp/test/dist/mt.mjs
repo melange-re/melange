@@ -192,7 +192,7 @@ function from_pair_suites(name, suites) {
   
 }
 
-const val_unit = Promise.resolve();
+const val_unit = Promise.resolve(undefined);
 
 function from_promise_suites(name, suites) {
   const match = Stdlib__Array.to_list(Process.argv);
