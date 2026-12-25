@@ -71,7 +71,7 @@ function andThenTest(param) {
   });
 }
 
-const h = Promise.resolve();
+const h = Promise.resolve(undefined);
 
 function assertIsNotFound(x) {
   const match = Caml_exceptions.caml_is_extension(x) && x.MEL_EXN_ID === Stdlib.Not_found ? 0 : undefined;
@@ -300,7 +300,7 @@ Promise.all([
     2,
     3
   ]);
-  return Promise.resolve();
+  return Promise.resolve(undefined);
 });
 
 console.log(Stdlib__List.length(suites.contents));

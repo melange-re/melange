@@ -16061,7 +16061,7 @@ function from_pair_suites(name, suites) {
   
 }
 
-Promise.resolve();
+Promise.resolve(undefined);
 
 const $$Error$3 = /* @__PURE__ */ Caml_exceptions.create("Ocaml_typedtree_test.Syntaxerr.Error");
 

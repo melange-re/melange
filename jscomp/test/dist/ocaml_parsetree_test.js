@@ -2173,7 +2173,7 @@ function from_pair_suites(name, suites) {
   
 }
 
-Promise.resolve();
+Promise.resolve(undefined);
 
 const docstrings = {
   contents: /* [] */ 0

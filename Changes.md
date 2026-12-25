@@ -32,6 +32,11 @@ Unreleased
   [#2383](https://github.com/melange-re/melange/pull/2383),
   [#2385](https://github.com/melange-re/melange/pull/2385)).
 
+- compiler: pass explicit unit and undefined values to JavaScript and
+  omit trailing optional arguments only when absent
+  ([#2085](https://github.com/melange-re/melange/pull/2085),
+  [#2097](https://github.com/melange-re/melange/pull/2097)).
+
 - compiler: evaluate polymorphic variant arguments and optional getters
   once in JavaScript calls and object construction
   ([#2170](https://github.com/melange-re/melange/pull/2170),
