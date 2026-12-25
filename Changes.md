@@ -51,6 +51,11 @@ Unreleased
   ([#2362](https://github.com/melange-re/melange/pull/2362),
   [#2363](https://github.com/melange-re/melange/pull/2363)).
 
+- compiler: prevent JavaScript getters from interrupting the evaluation of
+  an external argument that requires multiple statements
+  ([#2377](https://github.com/melange-re/melange/pull/2377),
+  [#2378](https://github.com/melange-re/melange/pull/2378)).
+
 - compiler: report embedded JavaScript diagnostics at their original source
   positions, accounting for Unicode, escapes and line endings
   ([#2355](https://github.com/melange-re/melange/pull/2355),
