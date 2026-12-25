@@ -17,7 +17,8 @@ Both complete orders return 102. A getter in the middle sees the wrong method.
   
   function call(o) {
     const x = start();
-    return o.run((finish(x, x), 2));
+    const tmp = (finish(x, x), 2);
+    return o.run(tmp);
   }
   
   module.exports = {
@@ -34,7 +35,7 @@ Both complete orders return 102. A getter in the middle sees the wrong method.
   >   get run() { return busy ? x => x : function(x) { return this.base + x; }; }
   > }));
   > JS
-  2
+  102
 
 A long sequence ending in unit must finish before lookup and pass one argument.
 
@@ -58,5 +59,5 @@ A long sequence ending in unit must finish before lookup and pass one argument.
   >   }
   > }));
   > JS
-  steps at lookup 0
+  steps at lookup 1025
   1

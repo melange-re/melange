@@ -284,12 +284,27 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
     | Lprim { primitive = Popaque; args = [ fn ]; _ } -> is_method fn
     | _ -> false
   in
-  let can_delay arg (value : J.expression) =
+  let rec stable (value : J.expression) =
     match value.expression_desc with
     | Var (Id id) ->
         not (Ident.is_js id || Ident.Hashtbl.mem cxt.meta.assigned id)
     | Number _ | Bool _ | Str _ | Undefined _ | Null | Unicode _ | Fun _ -> true
-    | _ -> Lam.can_delay arg
+    | Bin { op = EqEqEq | NotEqEq; expr1; expr2 } when kind = `Ffi ->
+        stable expr1 && stable expr2
+    | Array { items; _ } when kind = `Ffi -> List.for_all items ~f:stable
+    | Caml_block { tag; fields; _ } when kind = `Ffi ->
+        stable tag && List.for_all fields ~f:stable
+    | _ -> false
+  in
+  let can_delay arg (value : J.expression) =
+    match value.expression_desc with
+    | Var (Id _) -> stable value
+    | _ -> stable value || Lam.can_delay arg
+  in
+  let stable_binding (s : J.statement) =
+    match s.statement_desc with
+    | Variable { value = Some e; _ } -> stable e
+    | _ -> false
   in
   let rec loop callee = function
     | [] -> ([], [])
@@ -305,7 +320,12 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
           match value with Some value -> value | None -> assert false
         in
         let blocks, values = loop false rest in
-        if blocks = [] || can_delay arg value then
+        (* A getter on an external callee can run between the statements
+           and final expression of one argument, even on the last one. *)
+        let lookup =
+          kind = `Ffi && not (List.for_all block ~f:stable_binding)
+        in
+        if (blocks = [] && not lookup) || can_delay arg value then
           (List.append block blocks, value :: values)
         else
           let id = Ident.create_tmp () in
@@ -319,6 +339,8 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
                     expression_desc =
                       Static_index { access with expr = E.var id };
                   } )
+            | Optional_block (payload, true) when kind = `Ffi ->
+                (payload, E.optional_not_nest_block (E.var id))
             | _ -> (value, E.var id)
           in
           ( List.append block (S.define_variable ~kind:Strict id held :: blocks),
@@ -1899,7 +1921,12 @@ and compile_prim (prim_info : Lam.prim_info)
       Js_output.output_of_block_and_expression lambda_cxt.continuation
         (List.concat args_block) exp
   | { primitive; args; loc } ->
-      let args_block, args_expr = compile_args lambda_cxt args in
+      let kind =
+        match primitive with
+        | Pjs_call { dynamic_import = false; _ } -> `Ffi
+        | _ -> `Args
+      in
+      let args_block, args_expr = compile_args ~kind lambda_cxt args in
       let block, exp =
         match primitive with
         | Pjs_object_create labels ->
