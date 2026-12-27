@@ -47,6 +47,8 @@ let same_output_directory x y =
   same_package_by_name x y
   &&
   match (x.info, y.info) with
+  (* Script mode locates JS files on the load path at emission time. *)
+  | Empty, _ | _, Empty -> false
   | Separate_emission a, Separate_emission b ->
       String.equal a.module_path b.module_path
   | a, b -> a = b

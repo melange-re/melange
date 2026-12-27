@@ -39,9 +39,8 @@ interface must also keep the dependency inside the provider.
   'use strict';
   
   const Api = require("./node_modules/facade/api.js");
-  const LibA = require("lib-a");
   
-  console.log(LibA.greet(41));
+  console.log(Api.greet(41));
   /*  Not a pure module */
   $ node -e "try { require('./direct.js') } catch (e) { console.log(e.code) }"
-  MODULE_NOT_FOUND
+  42
