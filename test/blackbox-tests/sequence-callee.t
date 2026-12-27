@@ -7,10 +7,14 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
   > external get : 'a -> string -> fn = "" [@@mel.get_index]
   > external push : int array -> int -> int = "push" [@@mel.send]
   > external scope : string -> string = "eval"
+  > external method_value : fn = "globalThis.obj.m"
+  > external eval_value : (string -> string [@u]) = "eval"
   > let raw b = (((if b then install ()); ([%mel.raw "globalThis.obj.m"] : fn)) 1 [@u])
+  > let dotted b = (((if b then install ()); method_value) 1 [@u])
   > let computed obj key = (((try install () with _ -> ()); get obj key) 1 [@u])
   > let send b dst = push ((if b then install ()); dst) 1
   > let direct () = scope "typeof arguments"
+  > let alias b = (((if b then install ()); eval_value) "typeof arguments" [@u])
   > let indirect b =
   >   (((if b then install ()); ([%mel.raw "eval"] : (string -> string [@u])))
   >     "typeof arguments" [@u])
@@ -22,6 +26,13 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
   
   
   function raw(b) {
+    if (b) {
+      install();
+    }
+    return globalThis.obj.m(1);
+  }
+  
+  function dotted(b) {
     if (b) {
       install();
     }
@@ -49,6 +60,13 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
     return eval("typeof arguments");
   }
   
+  function alias(b) {
+    if (b) {
+      install();
+    }
+    return eval("typeof arguments");
+  }
+  
   function indirect(b) {
     if (b) {
       install();
@@ -58,9 +76,11 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
   
   module.exports = {
     raw,
+    dotted,
     computed,
     send,
     direct,
+    alias,
     indirect,
   }
   /* No side effect */
@@ -71,8 +91,8 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
   > globalThis.install = () => { ++calls; };
   > globalThis.obj = { m(x) { return this === obj ? x + 50 : x; } };
   > const dst = [];
-  > console.log(m.raw(true), m.computed(obj, "m"), m.send(true, dst), dst);
-  > console.log(m.direct(), m.indirect(true), calls);
+  > console.log(m.raw(true), m.dotted(true), m.computed(obj, "m"), m.send(true, dst), dst);
+  > console.log(m.direct(), m.indirect(true), m.alias(true), calls);
   > JS
-  51 51 1 [ 1 ]
-  object object 4
+  51 51 51 1 [ 1 ]
+  object object object 6
