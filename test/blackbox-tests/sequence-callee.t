@@ -29,14 +29,14 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
     if (b) {
       install();
     }
-    return globalThis.obj.m(1);
+    return (0, globalThis.obj.m)(1);
   }
   
   function dotted(b) {
     if (b) {
       install();
     }
-    return globalThis.obj.m(1);
+    return (0, globalThis.obj.m)(1);
   }
   
   function computed(obj, key) {
@@ -46,7 +46,7 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
     catch (exn){
       
     }
-    return obj[key](1);
+    return (0, obj[key])(1);
   }
   
   function send(b, dst) {
@@ -64,14 +64,14 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
     if (b) {
       install();
     }
-    return eval("typeof arguments");
+    return (0, eval)("typeof arguments");
   }
   
   function indirect(b) {
     if (b) {
       install();
     }
-    return eval("typeof arguments");
+    return (0, eval)("typeof arguments");
   }
   
   module.exports = {
@@ -94,5 +94,5 @@ A sequence yields a function value. A sequence in the receiver keeps the method.
   > console.log(m.raw(true), m.dotted(true), m.computed(obj, "m"), m.send(true, dst), dst);
   > console.log(m.direct(), m.indirect(true), m.alias(true), calls);
   > JS
-  51 51 51 1 [ 1 ]
-  object object object 6
+  1 1 1 1 [ 1 ]
+  object number number 6
