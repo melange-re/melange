@@ -15,7 +15,7 @@
   > ML
   $ dune build @melange
   $ node _build/default/out/run.js
-  null TypeError
-  record TypeError
-  array TypeError
+  null 7
+  record 7
+  array 7
   undefined 7

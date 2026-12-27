@@ -181,6 +181,11 @@ Unreleased
   ([#2091](https://github.com/melange-re/melange/pull/2091),
   [#2093](https://github.com/melange-re/melange/pull/2093)).
 
+- runtime: handle JavaScript `null` in polymorphic hashing, including
+  inside records and arrays
+  ([#2395](https://github.com/melange-re/melange/pull/2395),
+  [#2397](https://github.com/melange-re/melange/pull/2397)).
+
 - compiler: preserve the timing of side effects when partially applying
   wrappers around imported functions
   ([#2315](https://github.com/melange-re/melange/pull/2315),
