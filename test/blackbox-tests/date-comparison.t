@@ -14,8 +14,10 @@ Date equality follows millisecond equality. Comparison orders invalid dates firs
   > console.log(check(bad, new Date(NaN)), check(bad, bad));
   > console.log(check(epoch, new Date(0)), check(epoch, new Date(2592000000)));
   > console.log(check({d: bad}, {d: epoch}), check([bad], [epoch]));
+  > console.log(check(epoch, Object.assign(new Date(0), {length: 1})));
   > JS
   [ true, NaN, NaN ]
   [ true, NaN, NaN ] [ true, 0, 0 ]
   [ true, 0, 0 ] [ false, -2592000000, 2592000000 ]
   [ true, 0, 0 ] [ true, NaN, NaN ]
+  [ true, -1, 1 ]
