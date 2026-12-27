@@ -143,6 +143,10 @@ Unreleased
   ([#2116](https://github.com/melange-re/melange/pull/2116),
   [#2117](https://github.com/melange-re/melange/pull/2117)).
 
+- runtime: compare JavaScript dates by timestamp, including invalid dates
+  and differences outside the range of an OCaml integer
+  ([#2393](https://github.com/melange-re/melange/pull/2393)).
+
 - runtime: include exception payload fields named `name`, `message`, `stack`
   or `cause` in structural equality and hashing
   ([#2091](https://github.com/melange-re/melange/pull/2091),
