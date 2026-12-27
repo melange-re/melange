@@ -1576,6 +1576,30 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
           (* Note true and continue needed to be handled together*)
           Js_output.make ~output_finished:True (List.append args_code block)
       | _ ->
+          let rec sequenced (fn : Lam.t) =
+            match fn with
+            | Lsequence _ -> true
+            | Lprim { primitive = Popaque; args = [ fn ]; _ }
+            | Llet (_, _, _, fn)
+            | Lmutlet (_, _, fn)
+            | Lletrec (_, fn) ->
+                sequenced fn
+            | _ -> false
+          in
+          let fn_code =
+            match fn_code.expression_desc with
+            | Var (Id id) when not (Ident.is_js id) -> fn_code
+            | (Var _ | Static_index _ | Array_index _ | Raw_js_code _)
+              when sequenced ap_func ->
+                (* A sequence yields a value. Keep calls unbound and eval
+                   indirect even when the prefix became statements. A JS
+                   identifier can itself contain a dotted path. *)
+                {
+                  fn_code with
+                  expression_desc = Seq (E.zero_int_literal, fn_code);
+                }
+            | _ -> fn_code
+          in
           Js_output.output_of_block_and_expression lambda_cxt.continuation
             args_code
             (E.call

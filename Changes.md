@@ -37,6 +37,10 @@ Unreleased
   ([#2170](https://github.com/melange-re/melange/pull/2170),
   [#2176](https://github.com/melange-re/melange/pull/2176)).
 
+- compiler: keep calls through sequenced function values unbound and
+  preserve indirect `eval` when the sequence starts with statements
+  ([#2392](https://github.com/melange-re/melange/pull/2392)).
+
 - compiler: preserve values captured before mutation in tuples, records,
   variants, closures and inlined function arguments
   ([#2168](https://github.com/melange-re/melange/pull/2168),
