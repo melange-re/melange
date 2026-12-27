@@ -26,6 +26,7 @@ type t = Obj.t
 
 module O = struct
   external isArray : 'a -> bool = "Array.isArray"
+  external getTime : t -> float = "getTime" [@@mel.send]
 
   type kind = Array | Date | Native_error | Object
 
@@ -206,6 +207,8 @@ let rec caml_compare (a : Obj.t) (b : Obj.t) : int =
           else if tag_a = 251 (* abstract_tag *) then
             raise (Invalid_argument "equal: abstract value")
           else if tag_a <> tag_b then if tag_a < tag_b then -1 else 1
+          else if [%raw {|a instanceof Date && b instanceof Date|}] then
+            Stdlib.compare (O.getTime a) (O.getTime b)
           else
             let len_a = Obj.size a in
             let len_b = Obj.size b in
@@ -215,8 +218,6 @@ let rec caml_compare (a : Obj.t) (b : Obj.t) : int =
                   (Obj.magic a : Obj.t array)
                   (Obj.magic b : Obj.t array)
                   0 len_a
-              else if [%raw {|a instanceof Date && b instanceof Date|}] then
-                [%raw {|a - b|}]
               else aux_obj_compare a b
             else if len_a < len_b then
               (* at least one is not zero, so it is an array block*)
@@ -315,7 +316,7 @@ let rec caml_equal (a : Obj.t) (b : Obj.t) : bool =
                 let len = Obj.size a in
                 len = Obj.size b
                 && aux_equal_length (Obj.magic a) (Obj.magic b) 0 len
-            | Date -> not (Js.unsafe_gt a b || Js.unsafe_lt a b)
+            | Date -> O.getTime a = O.getTime b
             | Native_error ->
                 let[@inline] field key =
                   caml_equal (O.get_value a key) (O.get_value b key)
