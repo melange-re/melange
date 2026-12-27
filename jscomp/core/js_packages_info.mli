@@ -42,7 +42,7 @@ val module_case : t -> output_prefix:string -> file_case
 
 type path_info = {
   rel_path : string;
-  pkg_rel_path : string;
+  package_name : string option;
   module_name : string option;
 }
 

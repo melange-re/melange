@@ -75,6 +75,36 @@ let get_runtime_module_path ~package_info ~output_info
             (Filename.dirname (Filename.dirname Sys.executable_name)
             // dep_path // js_file))
 
+let fix_path_for_windows =
+  let replace_backward_slash x =
+    match String.index x '\\' with
+    | _i -> String.map ~f:(function '\\' -> '/' | x -> x) x
+    | exception Not_found -> x
+  in
+  if Sys.win32 || Sys.cygwin then replace_backward_slash else Fun.id
+
+(* Node matches package exports before resolving dot segments. Normalize
+   only the generated subpath, never the package name or a literal FFI path. *)
+let package_import (path : Js_packages_info.path_info) file =
+  match path.package_name with
+  | None -> path.rel_path // file
+  | Some name ->
+      let outside () =
+        Location.raise_errorf ~loc:Location.none
+          "Output path %S is outside package %S" path.rel_path name
+      in
+      if not (Filename.is_relative path.rel_path) then outside ();
+      let add parts = function
+        | "" | "." -> parts
+        | ".." -> ( match parts with [] -> outside () | _ :: rest -> rest)
+        | part -> part :: parts
+      in
+      let parts =
+        String.split_on_char ~sep:'/' (fix_path_for_windows path.rel_path)
+      in
+      let rev = List.fold_left parts ~init:[] ~f:add in
+      String.concat ~sep:"/" (name :: List.rev_append rev [ file ])
+
 (* [output_dir] is decided by the command line argument *)
 let string_of_module_id ~package_info ~output_info
     (dep_module_id : Lam_module_ident.t) ~(output_dir : string) : string =
@@ -109,7 +139,7 @@ let string_of_module_id ~package_info ~output_info
                (Ident.name dep_module_id.id))
       | Package_found path_info, Package_script ->
           let js_file = js_file_name ~case ~suffix ~path_info dep_module_id in
-          path_info.pkg_rel_path // js_file
+          package_import path_info js_file
       | Package_found dep_info, Package_found cur_pkg -> (
           let js_file =
             js_file_name ~case ~suffix ~path_info:dep_info dep_module_id
@@ -123,7 +153,7 @@ let string_of_module_id ~package_info ~output_info
                 ~to_:dep_info.rel_path js_file
           | false -> (
               match module_system with
-              | CommonJS | ESM -> dep_info.pkg_rel_path // js_file
+              | CommonJS | ESM -> package_import dep_info js_file
               (* Note we did a post-processing when working on Windows *)
               | ESM_global ->
                   Paths.rel_normalized_absolute_path
@@ -152,14 +182,6 @@ let string_of_module_id ~package_info ~output_info
           | exception Not_found -> Mel_exception.error (Js_not_found js_file)))
 
 let string_of_module_id =
-  let fix_path_for_windows =
-    let replace_backward_slash x =
-      match String.index x '\\' with
-      | _i -> String.map ~f:(function '\\' -> '/' | x -> x) x
-      | exception Not_found -> x
-    in
-    if Sys.win32 || Sys.cygwin then replace_backward_slash else Fun.id
-  in
-  fun ~package_info ~output_info dep_module_id ~output_dir ->
-    string_of_module_id ~package_info ~output_info dep_module_id ~output_dir
-    |> fix_path_for_windows
+ fun ~package_info ~output_info dep_module_id ~output_dir ->
+  string_of_module_id ~package_info ~output_info dep_module_id ~output_dir
+  |> fix_path_for_windows

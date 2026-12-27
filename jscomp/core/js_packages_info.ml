@@ -90,7 +90,7 @@ let dump_packages_info (fmt : Format.formatter) ({ name; info } : t) =
 
 type path_info = {
   rel_path : string;
-  pkg_rel_path : string;
+  package_name : string option;
   module_name : string option;
 }
 
@@ -117,27 +117,14 @@ let query_package_infos (t : t) (module_system : Module_system.t) : info_query =
   match t.info with
   | Empty -> (
       match t.name with Some _ -> Package_not_found | None -> Package_script)
-  | Separate_emission { module_path; module_name } -> (
-      match t.name with
-      | Some pkg_name ->
-          Package_found
-            {
-              rel_path = module_path;
-              pkg_rel_path = pkg_name // module_path;
-              module_name;
-            }
-      | None ->
-          Package_found
-            { rel_path = module_path; pkg_rel_path = module_path; module_name })
+  | Separate_emission { module_path; module_name } ->
+      Package_found
+        { rel_path = module_path; package_name = t.name; module_name }
   | Batch_compilation module_systems -> (
       match find_batch_info module_systems module_system with
       | k ->
-          let pkg_rel_path =
-            match t.name with
-            | Some pkg_name -> pkg_name // k.path
-            | None -> k.path
-          in
-          Package_found { rel_path = k.path; pkg_rel_path; module_name = None }
+          Package_found
+            { rel_path = k.path; package_name = t.name; module_name = None }
       | exception Not_found -> (
           match t.name with
           | Some _ -> Package_not_found
