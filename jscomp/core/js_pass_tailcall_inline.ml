@@ -39,6 +39,23 @@ module S = Js_stmt_make
 
 let super = Js_record_map.super
 
+let has_raw_js_reads =
+  let exception Found in
+  let iter =
+    {
+      Js_record_iter.super with
+      expression =
+        (fun self exp ->
+          match exp.expression_desc with
+          | Raw_js_code raw when Melange_ffi.Js_raw_info.may_read_variables raw
+            ->
+              raise_notrace Found
+          | _ -> Js_record_iter.super.expression self exp);
+    }
+  in
+  fun block ->
+    match iter.block iter block with () -> false | exception Found -> true
+
 let substitute_variables (map : Ident.t Ident.Map.t) =
   { super with ident = (fun _ id -> Ident.Map.find_default id map ~default:id) }
 
@@ -199,7 +216,8 @@ let subst ~is_stable (stats : J.variable_declaration Ident.Hashtbl.t) =
                 ident_info = { used_stats = Once_pure };
                 ident = _;
               } as v
-              when List.same_length params args ->
+              when List.same_length params args && not (has_raw_js_reads block)
+              ->
                 Js_op.update_used_stats v.ident_info Dead_pure;
                 let no_tailcall = Js_fun_env.no_tailcall env in
                 let processed_blocks =
@@ -240,7 +258,7 @@ let subst ~is_stable (stats : J.variable_declaration Ident.Hashtbl.t) =
            _;
          };
         ]
-          when List.same_length params args ->
+          when List.same_length params args && not (has_raw_js_reads block) ->
             let no_tailcall = Js_fun_env.no_tailcall env in
             let processed_blocks =
               self.block self block

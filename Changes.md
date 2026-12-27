@@ -42,6 +42,9 @@ Unreleased
   ([#2168](https://github.com/melange-re/melange/pull/2168),
   [#2172](https://github.com/melange-re/melange/pull/2172)).
 
+- compiler: preserve the lexical scope of raw JavaScript during inlining
+  ([#2408](https://github.com/melange-re/melange/pull/2408)).
+
 - compiler: preserve module initialization when only an inline constant is used
   ([#2341](https://github.com/melange-re/melange/pull/2341),
   [#2346](https://github.com/melange-re/melange/pull/2346)).

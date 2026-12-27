@@ -155,7 +155,7 @@ module Count = struct
           count bv body
           (* Note there is a difference here when do beta reduction for *)
       | Lapply { ap_func = Lfunction { params; body; _ }; ap_args = args; _ }
-        when List.same_length params args ->
+        when List.same_length params args && not (Lam_analysis.has_raw_js_reads body) ->
           count bv (Lam_beta_reduce.no_names_beta_reduce params body args)
       (* | Lapply{fn = Lfunction{function_kind = Tupled; params; body}; *)
       (*          args = [Lprim {primitive = Pmakeblock _;  args; _}]; _} *)
@@ -421,7 +421,7 @@ let lets_helper (occ : Count.t) lam : Lam.t =
         if used v then Lam.seq (simplif l1) (simplif l2) else simplif l2
     | Lsequence (l1, l2) -> Lam.seq (simplif l1) (simplif l2)
     | Lapply { ap_func = Lfunction { params; body; _ }; ap_args = args; _ }
-      when List.same_length params args ->
+      when List.same_length params args && not (Lam_analysis.has_raw_js_reads body) ->
         simplif (Lam_beta_reduce.no_names_beta_reduce params body args)
         (* | Lapply{ fn = Lfunction{function_kind = Tupled; params; body}; *)
         (*           args = [Lprim {primitive = Pmakeblock _;  args; _}]; _} *)

@@ -28,6 +28,7 @@ val no_side_effects : Lam.t -> bool
 (** No side effect, but it might depend on data store *)
 
 val size : Lam.t -> int
+val has_raw_js_reads : Lam.t -> bool
 val ok_to_inline_fun_when_app : Lam.lfunction -> Lam.t list -> bool
 val small_inline_size : int
 val exit_inline_size : int

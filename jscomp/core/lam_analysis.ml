@@ -272,11 +272,18 @@ let destruct_pattern (body : Lam.t) params args =
       | Some _ | None -> false)
   | _ -> false
 
+(* Substitution cannot rewrite names inside a raw JavaScript fragment. *)
+let rec has_raw_js_reads (lam : Lam.t) =
+  match lam with
+  | Lprim { primitive = Praw_js_code raw; _ } ->
+      Melange_ffi.Js_raw_info.may_read_variables raw
+  | _ -> Lam_iter.exists lam ~f:has_raw_js_reads
+
 (* Hints to inlining *)
 let ok_to_inline_fun_when_app (m : Lam.lfunction) (args : Lam.t list) =
   match m.attr.inline with
   | Hint_inline | Unroll _ -> false
-  | Always_inline -> true
+  | Always_inline -> not (has_raw_js_reads m.body)
   | Never_inline -> false
   | Default_inline -> (
       match m with
