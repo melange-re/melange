@@ -14,7 +14,9 @@ A recursive forwarder must stay a function until its callee is initialized.
   
   console.log("a");
   
-  const a = b;
+  function a(x) {
+    return b(x);
+  }
   
   console.log("b");
   
@@ -22,7 +24,11 @@ A recursive forwarder must stay a function until its callee is initialized.
   
   console.log("self");
   
-  const self = self;
+  function self(x) {
+    while (true) {
+      continue;
+    };
+  }
   
   module.exports = {
     a,
@@ -37,4 +43,6 @@ A recursive forwarder must stay a function until its callee is initialized.
   > } catch (e) { console.log(e.name); }
   > JS
   a
-  ReferenceError
+  b
+  self
+  function function function
