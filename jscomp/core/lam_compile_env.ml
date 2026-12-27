@@ -94,18 +94,57 @@ let add_js_module
       register_external_id module_id module_name;
       module_id
 
+(* Moving a package import changes where Node looks for its dependencies.
+   Keep the original call and its arity when the caller emits elsewhere. *)
+let query_value (table : Js_cmj_format.t) name =
+  let imports_module = function
+    | Lam_primitive.Pjs_call
+        {
+          ffi =
+            ( Js_var { external_module_name = Some _; _ }
+            | Js_call { external_module_name = Some _; _ }
+            | Js_new { external_module_name = Some _; _ }
+            | Js_module_as_var _ | Js_module_as_fn _ | Js_module_as_class _ );
+          _;
+        } ->
+        true
+    | _ -> false
+  in
+  let rec has_import (lam : Lam.t) =
+    match lam with
+    | Lprim { primitive; _ } when imports_module primitive -> true
+    | _ -> Lam_iter.exists lam ~f:has_import
+  in
+  let value = Js_cmj_format.query_by_name table name in
+  if
+    Js_packages_info.same_output_directory table.package_spec
+      (Js_packages_state.get_packages_info ())
+  then value
+  else
+    match (value.call_summary, value.persistent_closed_lambda) with
+    | Direct_primitive p, _ when imports_module p ->
+        {
+          value with
+          call_summary = Unknown;
+          persistent_closed_lambda = None;
+          nested_call_summary = Js_cmj_format.call_summary_unknown;
+        }
+    | _, Some (lam, _) when has_import lam ->
+        { value with persistent_closed_lambda = None }
+    | _ -> value
+
 let query_external_id_info ~dynamic_import (module_id : Ident.t) name =
   let oid = Lam_module_ident.of_ml ~dynamic_import module_id in
   match Lam_module_ident.Hashtbl.find_opt cached_tbl oid with
   | Some (Ml { cmj_load_info = { cmj_table; _ }; id = _ }) ->
-      Some (Js_cmj_format.query_by_name cmj_table name)
+      Some (query_value cmj_table name)
   | Some (External _) -> assert false
   | None -> (
       match Js_cmj_format.load_unit (Ident.name module_id) with
       | Ok ({ cmj_table; _ } as cmj_load_info) ->
           Lam_module_ident.Hashtbl.replace cached_tbl ~key:oid
             ~data:(Ml { cmj_load_info; id = module_id });
-          Some (Js_cmj_format.query_by_name cmj_table name)
+          Some (query_value cmj_table name)
       | Error (Js_cmj_format.Missing_cmj unit_name) ->
           if
             !Js_config.cross_module_inline

@@ -51,6 +51,10 @@ Unreleased
   ([#2362](https://github.com/melange-re/melange/pull/2362),
   [#2363](https://github.com/melange-re/melange/pull/2363)).
 
+- compiler: keep private npm imports in their defining output directory
+  when optimizing calls across modules
+  ([#2415](https://github.com/melange-re/melange/pull/2415)).
+
 - compiler: report embedded JavaScript diagnostics at their original source
   positions, accounting for Unicode, escapes and line endings
   ([#2355](https://github.com/melange-re/melange/pull/2355),

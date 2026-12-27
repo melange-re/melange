@@ -16,12 +16,11 @@ Only the defining package can resolve its private JavaScript dependency.
   'use strict';
   
   const Facade = require("facade/facade.js");
-  const LibA = require("lib-a");
   
   console.log([
-    LibA.greet(41),
-    LibA.greet(40) + 1 | 0
+    Facade.via(41),
+    Facade.wrap(40)
   ]);
   /*  Not a pure module */
   $ node -e "try { require('./run.js') } catch (e) { console.log(e.code) }"
-  MODULE_NOT_FOUND
+  [ 42, 42 ]
