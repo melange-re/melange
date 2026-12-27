@@ -994,8 +994,24 @@ module From_attributes = struct
     if not valid then
       Location.raise_errorf ~loc "Invalid JavaScript global name %S" path
 
-  let check_ffi ~loc (ffi : External_ffi_types.External_spec.t) =
+  let check_ffi ~loc
+      (args : External_arg_spec.Arg_label.t External_arg_spec.Param.t list)
+      (ffi : External_ffi_types.External_spec.t) =
     match ffi with
+    | Js_var { external_module_name = None; name; scopes = [] }
+      when External_ffi_types.is_keyword_operator name ->
+        (* A type alias can hide the arrow until type checking. *)
+        false
+    | Js_call
+        { external_module_name = None; name; scopes = []; variadic = false }
+      when External_ffi_types.is_keyword_operator name ->
+        (match args with
+        | [ { arg_type = Extern_unit | Ignore; _ } ]
+        | [ { arg_label = Arg_optional; _ } ] ->
+            check_global_name ~loc name []
+        | [ _ ] -> ()
+        | _ -> check_global_name ~loc name []);
+        false
     | Js_var { external_module_name = None; name; scopes }
     | Js_call { external_module_name = None; name; scopes; _ }
     | Js_new { external_module_name = None; name; scopes; _ } ->
@@ -1210,7 +1226,7 @@ module From_attributes = struct
                 external_spec_of_desc ~loc external_desc prim_name_or_pval_name
                   arg_type_specs_length arg_types_ty arg_type_specs
               in
-              let relative = check_ffi ~loc ffi in
+              let relative = check_ffi ~loc arg_type_specs ffi in
               (* result type can not be labeled *)
               (* currently we don't process attributes of return type, in the
                  future we may *)

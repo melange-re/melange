@@ -43,6 +43,10 @@ module Operator = struct
   let is_infix = function Pipe | Method | Setter -> true | Property -> false
 end
 
+let is_keyword_operator = function
+  | "typeof" | "void" | "delete" | "new" | "await" | "import" -> true
+  | _ -> false
+
 module Literals = struct
   let setter_suffix = Operator.to_string Operator.Setter
   (* let gentype_import = "genType.import" *)
