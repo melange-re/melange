@@ -29,6 +29,11 @@ Unreleased
   ([#2141](https://github.com/melange-re/melange/pull/2141),
   [#2142](https://github.com/melange-re/melange/pull/2142)).
 
+- compiler: initialize recursive arrays before their elements or earlier
+  members of the recursive group refer to them
+  ([#2399](https://github.com/melange-re/melange/pull/2399),
+  [#2400](https://github.com/melange-re/melange/pull/2400)).
+
 - compiler: preserve recursive record layouts and cycles when initializers
   contain effects, local bindings, nested options or record updates,
   including updates to fields with numeric names
