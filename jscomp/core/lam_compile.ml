@@ -1495,6 +1495,36 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
         | ap_args, outer_args -> append_args ap_args outer_args
       in
       compile_lambda lambda_cxt (Lam.apply ap_func ap_args ap_info)
+  (* An aliased function type makes the PPX emit a value followed by an
+     application. A keyword cannot be passed to Curry as a value. *)
+  | {
+   ap_func =
+     Lprim
+       {
+         primitive =
+           Pjs_call
+             {
+               ffi = Js_var { name; external_module_name = None; scopes = [] };
+               prim_name;
+               dynamic_import;
+               _;
+             };
+         args = [];
+         loc;
+       };
+   ap_args = [ arg ];
+   _;
+  }
+    when Melange_ffi.External_ffi_types.is_keyword_operator name ->
+      let ffi =
+        Melange_ffi.External_ffi_types.External_spec.Js_call
+          { name; external_module_name = None; scopes = []; variadic = false }
+      in
+      let arg_types = [ Melange_ffi.External_arg_spec.dummy ] in
+      compile_lambda lambda_cxt
+        (Lam.prim
+           ~primitive:(Pjs_call { prim_name; arg_types; ffi; dynamic_import })
+           ~args:[ arg ] ~loc)
   (* External function call: it can not be tailcall in this case*)
   | {
    ap_func =
@@ -1898,6 +1928,16 @@ and compile_prim (prim_info : Lam.prim_info)
       in
       Js_output.output_of_block_and_expression lambda_cxt.continuation
         (List.concat args_block) exp
+  | {
+   primitive =
+     Pjs_call
+       { ffi = Js_var { name; external_module_name = None; scopes = [] }; _ };
+   loc;
+   _;
+  }
+    when Melange_ffi.External_ffi_types.is_keyword_operator name ->
+      Location.raise_errorf ~loc "JavaScript operator %S requires an operand"
+        name
   | { primitive; args; loc } ->
       let args_block, args_expr = compile_args lambda_cxt args in
       let block, exp =

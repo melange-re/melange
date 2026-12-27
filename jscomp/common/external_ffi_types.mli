@@ -30,6 +30,8 @@ module Operator : sig
   val is_infix : t -> bool
 end
 
+val is_keyword_operator : string -> bool
+
 module Literals : sig
   val setter_suffix : string
 end

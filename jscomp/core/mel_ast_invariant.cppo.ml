@@ -238,6 +238,10 @@ let check_typed_structure, check_typed_signature =
   in
   let check ~env ~typ ~loc attrs =
     match external_ffi attrs with
+    | Ffi_mel (_, _, Js_var { name; external_module_name = None; scopes = [] })
+      when Melange_ffi.External_ffi_types.is_keyword_operator name
+           && not (is_function env typ) ->
+        Location.raise_errorf ~loc "Invalid JavaScript global name %S" name
     | Ffi_mel ((Params [] | Param_number 0), _, (Js_new _ | Js_module_as_class _))
       when is_function env typ ->
         Location.raise_errorf ~loc
