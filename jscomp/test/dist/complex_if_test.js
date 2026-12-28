@@ -16,8 +16,9 @@ function fib(n) {
 function escaped(s) {
   let n = 0;
   for (let i = 0, i_finish = s.length; i < i_finish; ++i) {
+    const tmp = n;
     const match = s[i];
-    n = n + (
+    n = tmp + (
       match >= 32 ? (
           match > 92 || match < 34 ? (
               match >= 127 ? 4 : 1
@@ -101,9 +102,9 @@ function escaped(s) {
         n = n + 1 | 0;
         s$p[n] = 48 + (c / 100 | 0) | 0;
         n = n + 1 | 0;
-        s$p[n] = 48 + (c / 10 | 0) % 10 | 0;
+        s$p[n] = 48 + ((c / 10 | 0) % 10 | 0) | 0;
         n = n + 1 | 0;
-        s$p[n] = 48 + c % 10 | 0;
+        s$p[n] = 48 + (c % 10 | 0) | 0;
         break;
       case 2 :
         s$p[n] = /* '\\' */92;

@@ -79,7 +79,9 @@ let values_of_export =
   in
   let summarize meta lambda =
     let call_summary =
-      Lam_call_summary.of_lambda lambda ~find_ident:(find_ident_summary meta)
+      Lam_call_summary.of_lambda lambda
+        ~arity_of:(Lam_arity_analysis.get_arity meta)
+        ~find_ident:(find_ident_summary meta)
         ~find_external:Lam_compile_env.resolve_external_call_summary
     in
     if Lam_call_summary.is_relocatable call_summary then call_summary
@@ -128,7 +130,26 @@ let values_of_export =
         let arity =
           memoize arity_cache x (fun () ->
               match Ident.Hashtbl.find meta.ident_tbl x with
-              | FunctionId { arity; _ } -> Js_cmj_format.Single arity
+              | FunctionId { arity; _ } -> (
+                  match Ident.Map.find_opt x export_map with
+                  | Some
+                      (Lfunction { body; attr = { is_a_functor = true; _ }; _ })
+                    -> (
+                      match Lam.result_expression body with
+                      | Lprim
+                          { primitive = Pmakeblock (_, _, Immutable); args; _ }
+                        ->
+                          Js_cmj_format.Functor
+                            {
+                              arity;
+                              result =
+                                Array.of_list_map args
+                                  ~f:
+                                    (arity_of_lambda meta
+                                       (Ident.Set.singleton x));
+                            }
+                      | _ -> Js_cmj_format.Single arity)
+                  | Some _ | None -> Js_cmj_format.Single arity)
               | ImmutableBlock elems ->
                   (* FIXME: field name for dumping *)
                   Submodule

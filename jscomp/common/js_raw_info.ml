@@ -24,7 +24,7 @@
 
 type exp =
   | Js_function of { arity : int; arrow : bool }
-  | Js_literal of { comment : string option }
+  | Js_literal of { comment : string option; has_comments : bool }
   (* A special handling of
      [%raw "/*lint*/ 0"]
   *)

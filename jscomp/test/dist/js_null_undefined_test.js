@@ -2,7 +2,7 @@
 'use strict';
 
 const Caml_option = require("melange.js/caml_option.js");
-const Js__Js_nullable = require("melange.js/js_nullable.js");
+const Js__Nullable = require("melange.js/nullable.js");
 const Mt = require("./mt.js");
 
 const suites_0 = [
@@ -111,7 +111,7 @@ const suites_1 = {
                       return {
                         TAG: /* StrictEq */ 2,
                         _0: null,
-                        _1: Js__Js_nullable.map((function (v) {
+                        _1: Js__Nullable.map((function (v) {
                           return v;
                         }), null)
                       };
@@ -124,7 +124,7 @@ const suites_1 = {
                         return {
                           TAG: /* StrictEq */ 2,
                           _0: undefined,
-                          _1: Js__Js_nullable.map((function (v) {
+                          _1: Js__Nullable.map((function (v) {
                             return v;
                           }), undefined)
                         };
@@ -137,7 +137,7 @@ const suites_1 = {
                           return {
                             TAG: /* StrictEq */ 2,
                             _0: undefined,
-                            _1: Js__Js_nullable.map((function (v) {
+                            _1: Js__Nullable.map((function (v) {
                               return v;
                             }), undefined)
                           };
@@ -150,7 +150,7 @@ const suites_1 = {
                             return {
                               TAG: /* Eq */ 0,
                               _0: 4,
-                              _1: Js__Js_nullable.map((function (n) {
+                              _1: Js__Nullable.map((function (n) {
                                 return (n << 1);
                               }), 2)
                             };
@@ -163,7 +163,7 @@ const suites_1 = {
                               const hit = {
                                 contents: false
                               };
-                              Js__Js_nullable.iter((function (param) {
+                              Js__Nullable.iter((function (param) {
                                 hit.contents = true;
                               }), null);
                               return {
@@ -180,7 +180,7 @@ const suites_1 = {
                                 const hit = {
                                   contents: false
                                 };
-                                Js__Js_nullable.iter((function (param) {
+                                Js__Nullable.iter((function (param) {
                                   hit.contents = true;
                                 }), undefined);
                                 return {
@@ -197,7 +197,7 @@ const suites_1 = {
                                   const hit = {
                                     contents: false
                                   };
-                                  Js__Js_nullable.iter((function (param) {
+                                  Js__Nullable.iter((function (param) {
                                     hit.contents = true;
                                   }), undefined);
                                   return {
@@ -214,7 +214,7 @@ const suites_1 = {
                                     const hit = {
                                       contents: 0
                                     };
-                                    Js__Js_nullable.iter((function (v) {
+                                    Js__Nullable.iter((function (v) {
                                       hit.contents = v;
                                     }), 2);
                                     return {
@@ -231,7 +231,7 @@ const suites_1 = {
                                       return {
                                         TAG: /* Eq */ 0,
                                         _0: undefined,
-                                        _1: Js__Js_nullable.fromOption(undefined)
+                                        _1: Js__Nullable.fromOption(undefined)
                                       };
                                     })
                                   ],
@@ -242,7 +242,7 @@ const suites_1 = {
                                         return {
                                           TAG: /* Eq */ 0,
                                           _0: 2,
-                                          _1: Js__Js_nullable.fromOption(2)
+                                          _1: Js__Nullable.fromOption(2)
                                         };
                                       })
                                     ],

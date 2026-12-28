@@ -26,6 +26,112 @@ open Import
 module E = Js_exp_make
 module S = Js_stmt_make
 
+(* Record mutations during lowering to include late inlined bodies and avoid
+   counting branches that initialize an immutable binding as mutations. *)
+let mark_assigned (meta : Lam_stats.t) id =
+  Ident.Hashtbl.replace meta.assigned ~key:id ~data:()
+
+(* Eta reduction would read the callee while initializing this binding. Keep
+   the wrapper when that member of the recursive group is not initialized. *)
+let keep_recursive_forwarder uninitialized (body : J.block) =
+  match body with
+  | [
+   ({
+      statement_desc =
+        Return
+          ({
+             expression_desc =
+               Call ({ expr = { expression_desc = Var (Id id); _ }; _ } as call);
+             _;
+           } as value);
+      _;
+    } as statement);
+  ]
+    when Ident.Set.mem id uninitialized ->
+      [
+        {
+          statement with
+          statement_desc =
+            Return
+              {
+                value with
+                expression_desc =
+                  Call
+                    { call with info = { call.info with call_info = Call_na } };
+              };
+        };
+      ]
+  | _ -> body
+
+(* Scan initializers in emission order. A binding needs a placeholder
+   only if it is read by an earlier initializer or by its own. Reads in
+   function bodies are delayed. *)
+let recursive_reads bindings =
+  let reads = ref Ident.Set.empty in
+  let rec visit (lam : Lam.t) =
+    match lam with
+    | Lfunction _ -> ()
+    | Lvar id | Lmutvar id -> reads := Ident.Set.add id !reads
+    | Lassign (id, rhs) ->
+        reads := Ident.Set.add id !reads;
+        visit rhs
+    | _ -> Lam_iter.iter lam ~f:visit
+  in
+  List.map bindings ~f:(fun (id, rhs) ->
+      let forward = Ident.Set.mem id !reads in
+      visit rhs;
+      let use =
+        if forward then `Forward
+        else if Ident.Set.mem id !reads then `Self
+        else `Delayed
+      in
+      (id, rhs, use))
+
+(* Follow the returned value through prefixes, aliases and options.
+   Only a known block can be backpatched. In particular, Some None is not
+   a block even though the runtime represents it with an object. *)
+let recursive_dummy =
+  let rec constant = function
+    | Lam.Constant.Const_block (_, info, _) -> `Block info
+    | Const_some inner -> constant inner
+    | _ -> `Unknown
+  in
+  let rec layout env (lam : Lam.t) =
+    match lam with
+    | Lprim { primitive = Pmakeblock (_, info, _); _ } -> `Block info
+    | Lprim { primitive = Pmakearray; _ } -> `Block Lam.Tag_info.Blk_array
+    | Lconst c -> constant c
+    | Lvar id -> Ident.Map.find_default id env ~default:`Unknown
+    | Llet (_, id, rhs, body) ->
+        let env =
+          match layout env rhs with
+          | `Unknown -> env
+          | data -> Ident.Map.add ~key:id ~data env
+        in
+        layout env body
+    | Lprim { primitive = Pduprecord _; _ } -> `Copy
+    | Lsequence
+        ( Lprim { primitive = Psetfield (_, field); args = [ Lvar id; _ ]; _ },
+          body )
+      when Ident.Map.find_opt id env = Some `Copy ->
+        (* The first write tells us whether the copy uses indexed fields. *)
+        let data =
+          if field = Fld_set_na then `Block Lam.Tag_info.Blk_array else `Object
+        in
+        layout (Ident.Map.add ~key:id ~data env) body
+    | Lsequence (_, body)
+    | Lmutlet (_, _, body)
+    | Lletrec (_, body)
+    | Lprim { primitive = Psome | Psome_not_nest; args = [ body ]; _ } ->
+        layout env body
+    | _ -> `Unknown
+  in
+  fun arg ->
+    match layout Ident.Map.empty arg with
+    | `Block info -> Some (E.dummy_obj info)
+    | `Object -> Some (E.obj [])
+    | `Copy | `Unknown -> None
+
 let append_args xs ys =
   match xs with
   | [] -> ys
@@ -75,12 +181,19 @@ let apply_with_arity =
     | len -> (
         match arity with
         | x :: rest ->
+            let info =
+              if x = 0 then
+                (* Consuming an OCaml argument does not change the callee's
+                   runtime arity. Keep unary forwarding wrappers intact. *)
+                { Js_call_info.arity = Full; call_info = Call_na }
+              else Js_call_info.ml_full_call
+            in
             let x = if x = 0 then 1 else x in
             (* Relax when x = 0 *)
             if len >= x then
               let first_part, continue = List.split_at args x in
               apply_with_arity
-                (E.call ~info:Js_call_info.ml_full_call fn first_part)
+                (E.call ~info fn first_part)
                 rest continue (len - x)
             else if
               (* GPR #1423 *)
@@ -161,6 +274,59 @@ let rec compile_external_field ~dynamic_import
         ~no_effects:no_effects_const
         (E.ml_var_dot ~dynamic_import id name)
 
+(* Finish each operand before the next operand's statements. Even a
+   side-effect-free expression can read a mutable variable. *)
+and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
+  let cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
+  let rec is_method (lam : Lam.t) =
+    match lam with
+    | Lprim { primitive = Pjs_unsafe_downgrade { setter = false; _ }; _ } ->
+        true
+    | Lprim { primitive = Popaque; args = [ fn ]; _ } -> is_method fn
+    | _ -> false
+  in
+  let can_delay arg (value : J.expression) =
+    match value.expression_desc with
+    | Var (Id id) ->
+        not (Ident.is_js id || Ident.Hashtbl.mem cxt.meta.assigned id)
+    | Number _ | Bool _ | Str _ | Undefined _ | Null | Unicode _ | Fun _ -> true
+    | _ -> Lam.can_delay arg
+  in
+  let rec loop callee = function
+    | [] -> ([], [])
+    | arg :: rest ->
+        let { Js_output.block; value; _ } =
+          match arg with
+          | Lam.Lprim { primitive = Pccall { prim_name; _ }; args = []; _ }
+            when kind = `Send ->
+              Js_output.make [] ~value:(E.var (Ident.create_js prim_name))
+          | _ -> compile_lambda cxt arg
+        in
+        let value =
+          match value with Some value -> value | None -> assert false
+        in
+        let blocks, values = loop false rest in
+        if blocks = [] || can_delay arg value then
+          (List.append block blocks, value :: values)
+        else
+          let id = Ident.create_tmp () in
+          let held, value =
+            match value.expression_desc with
+            | Static_index access when callee && is_method arg ->
+                (* Snapshot the receiver, keeping [this] on the call. *)
+                ( access.expr,
+                  {
+                    value with
+                    expression_desc =
+                      Static_index { access with expr = E.var id };
+                  } )
+            | _ -> (value, E.var id)
+          in
+          ( List.append block (S.define_variable ~kind:Strict id held :: blocks),
+            value :: values )
+  in
+  loop (kind = `Apply) args
+
 (* TODO: how nested module call would behave,
    In the future, we should keep in track  of if
    it is fully applied from [Lapply]
@@ -213,19 +379,7 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
         |> Option.map ~f:(fun (t : Js_cmj_format.keyed_cmj_value) -> t.arity)
         |> Option.value ~default:Js_cmj_format.single_na
       in
-      let args_code, args =
-        let dummy = ([], []) in
-        if ap_args = [] then dummy
-        else
-          let arg_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
-          List.fold_right
-            ~f:(fun arg_lambda (args_code, args) ->
-              match compile_lambda arg_cxt arg_lambda with
-              | { block; value = Some b; _ } ->
-                  (List.append block args_code, b :: args)
-              | _ -> assert false)
-            ap_args ~init:dummy
-      in
+      let args_code, args = compile_args lambda_cxt ap_args in
 
       let fn = E.ml_var_dot ~dynamic_import module_id field_name in
       let expression =
@@ -233,106 +387,26 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
         | (App_infer_full | App_uncurry) as ap_status ->
             E.call ~info:(call_info_of_apply_status ap_status) fn args
         | App_na -> (
-            match arity with
-            | Submodule _ | Single Arity_na ->
-                E.call ~info:Js_call_info.dummy fn args
-            | Single x ->
-                apply_with_arity fn ~arity:(Lam_arity.extract_arity x) args)
+            match Js_cmj_format.call_arity arity with
+            | Arity_na -> E.call ~info:Js_call_info.dummy fn args
+            | Arity_info (arity, _) -> apply_with_arity fn ~arity args)
       in
       Js_output.output_of_block_and_expression lambda_cxt.continuation args_code
         expression
 
-(*
-    The second return values are values which need to be wrapped using
-   [update_dummy]
-
-   Invariant:  jmp_table can not across function boundary,
-       here we share env
-
-*)
+(* Return the initialization code and any declarations to hoist before
+   the first initializer in the recursive group. *)
 and compile_recursive_let :
-    all_bindings:(Ident.t * Lam.t) list ->
+    use:[ `Forward | `Self | `Delayed ] ->
+    uninitialized:Ident.Set.t ->
     Lam_compile_context.t ->
     Ident.t ->
     Lam.t ->
     Js_output.t * initialization =
-  let args_either_function_or_const (args : Lam.t list) =
-    List.for_all args ~f:(function
-      | Lam.Lfunction _ | Lconst _ -> true
-      | _ -> false)
+  let direct (cxt : Lam_compile_context.t) id arg =
+    (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
   in
-  let rec hit_variable_outside_functions (id : Ident.t) (lam : Lam.t) =
-    match lam with
-    | Lvar other_id | Lmutvar other_id -> Ident.same id other_id
-    | Lassign (other_id, expr) ->
-        Ident.same id other_id || hit_variable_outside_functions id expr
-    | Lstaticcatch (expr1, (_, _vars), expr2) ->
-        hit_variable_outside_functions id expr1
-        || hit_variable_outside_functions id expr2
-    | Ltrywith (expr1, _exn, expr2) ->
-        hit_variable_outside_functions id expr1
-        || hit_variable_outside_functions id expr2
-    | Lfunction _ -> false
-    | Llet (_, _id, arg, body) | Lmutlet (_id, arg, body) ->
-        hit_variable_outside_functions id arg
-        || hit_variable_outside_functions id body
-    | Lletrec (decl, body) ->
-        hit_variable_outside_functions id body
-        || List.exists decl ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-    | Lfor (_v, e1, e2, _dir, e3) ->
-        hit_variable_outside_functions id e1
-        || hit_variable_outside_functions id e2
-        || hit_variable_outside_functions id e3
-    | Lconst _ | Lglobal_module _ -> false
-    | Lapply { ap_func; ap_args; _ } ->
-        hit_variable_outside_functions id ap_func
-        || List.exists ap_args ~f:(hit_variable_outside_functions id)
-    | Lprim { args; _ } ->
-        List.exists args ~f:(hit_variable_outside_functions id)
-    | Lswitch (arg, sw) -> (
-        hit_variable_outside_functions id arg
-        || List.exists sw.sw_consts ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-        || List.exists sw.sw_blocks ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-        ||
-        match sw.sw_failaction with
-        | None -> false
-        | Some lam -> hit_variable_outside_functions id lam)
-    | Lstringswitch (arg, cases, default) -> (
-        hit_variable_outside_functions id arg
-        || List.exists cases ~f:(fun (_, lam) ->
-            hit_variable_outside_functions id lam)
-        ||
-        match default with
-        | None -> false
-        | Some lam -> hit_variable_outside_functions id lam)
-    | Lstaticraise (_, args) ->
-        List.exists args ~f:(hit_variable_outside_functions id)
-    | Lifthenelse (e1, e2, e3) ->
-        hit_variable_outside_functions id e1
-        || hit_variable_outside_functions id e2
-        || hit_variable_outside_functions id e3
-    | Lsequence (e1, e2) | Lwhile (e1, e2) ->
-        hit_variable_outside_functions id e1
-        || hit_variable_outside_functions id e2
-    | Lsend (_kind, meth, obj, args, _loc) ->
-        hit_variable_outside_functions id meth
-        || hit_variable_outside_functions id obj
-        || List.exists args ~f:(hit_variable_outside_functions id)
-    | Lifused (_id, expr) -> hit_variable_outside_functions id expr
-  in
-  fun ~all_bindings
-    (cxt : Lam_compile_context.t)
-    (id : Ident.t)
-    (arg : Lam.t)
-  ->
-    let has_eager_reference =
-      List.exists all_bindings ~f:(fun (other_id, other_arg) ->
-          (not (Ident.same other_id id))
-          && hit_variable_outside_functions id other_arg)
-    in
+  fun ~use ~uninitialized (cxt : Lam_compile_context.t) id arg ->
     match arg with
     | Lfunction { params; body; attr = { return_unit; _ }; _ } ->
         (* TODO: Think about recursive value
@@ -386,17 +460,16 @@ and compile_recursive_let :
               ]
           else
             (* TODO:  save computation of length several times *)
-            E.ocaml_fun params ~return_unit (Js_output.output_as_block output)
+            E.ocaml_fun params ~return_unit
+              (keep_recursive_forwarder uninitialized
+                 (Js_output.output_as_block output))
         in
         ( Js_output.output_of_expression
             (Declare (Alias, id))
             result
             ~no_effects:(lazy (Lam_analysis.no_side_effects arg)),
           [] )
-    | Lprim { primitive = Pmakeblock (_, _, _); args; _ }
-      when args_either_function_or_const args && not has_eager_reference ->
-        (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
-        (* case of lazy blocks, treat it as usual *)
+    | _ when use = `Delayed -> direct cxt id arg
     | Lprim
         {
           primitive =
@@ -409,25 +482,12 @@ and compile_recursive_let :
           args = ls;
           _;
         }
-      when List.for_all
-             ~f:(fun (x : Lam.t) ->
-               match x with
-               | Lvar pid ->
-                   Ident.same pid id
-                   || not
-                      @@ List.exists
-                           ~f:(fun (other, _) -> Ident.same other pid)
-                           all_bindings
-               | Lconst _ -> true
-               | _ -> false)
-             ls ->
-        (* capture cases like for {!Queue}
-         {[let rec cell = { content = x; next = cell} ]}
-         #1716: be careful not to optimize such cases:
-         {[ let rec a = { b} and b = { a} ]} they are indeed captured
-         and need to be declared first
-         TODO: this should be inlined based on tag info
-      *)
+      when use = `Self
+           && List.for_all ls ~f:(function
+             | Lam.Lvar _ | Lconst _ -> true
+             | _ -> false) ->
+        (* A self-reference can be initialized field by field here. A
+         forward reference needs its declaration before the group (#1716). *)
         ( Js_output.make
             (S.define_variable ~kind:Variable id (E.dummy_obj tag_info)
             :: List.mapi
@@ -450,63 +510,36 @@ and compile_recursive_let :
                         | _ -> assert false)))
                  ls),
           [] )
-    | Lprim { primitive = Pmakeblock (_, tag_info, _); _ } -> (
-        (* Lconst should not appear here if we do [scc]
-         optimization, since it's faked recursive value,
-         however it would affect scope issues, we have to declare it first
-      *)
-        match
-          compile_lambda { cxt with continuation = NeedValue Not_tail } arg
-        with
-        | { block = b; value = Some v; _ } ->
-            (* TODO: check recursive value ..
-              could be improved for simple cases
-          *)
-            ( Js_output.make
-                (List.append b
-                   [
-                     S.exp
-                       (E.runtime_call
-                          ~module_name:Js_runtime_modules.obj_runtime
-                          ~fn_name:"update_dummy"
-                          [ E.var id; v ]);
-                   ]),
-              [ S.define_variable ~kind:Variable id (E.dummy_obj tag_info) ] )
-        | _ -> assert false)
-    | _ ->
-        (* pathological case:
-          fail to capture taill call?
-         {[ let rec a =
-              if  g > 30 then .. fun () -> a ()
-         ]}
-
-          Neither  below is not allowed in ocaml:
-         {[
-           let rec v =
-             if sum 0 10 > 20 then
-               1::v
-             else 2:: v
-         ]}
-         {[
-           let rec v =
-             if sum 0 10 > 20 then
-               fun _ -> print_endline "hi"; v ()
-             else
-               fun _-> print_endline "hey"; v ()
-         ]}
-      *)
-        (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
+    | _ -> (
+        match recursive_dummy arg with
+        | None -> direct cxt id arg
+        | Some dummy -> (
+            match
+              compile_lambda { cxt with continuation = NeedValue Not_tail } arg
+            with
+            | { block; value = Some value; _ } ->
+                let update =
+                  E.runtime_call ~module_name:Js_runtime_modules.obj_runtime
+                    ~fn_name:"update_dummy"
+                    [ E.var id; value ]
+                in
+                ( Js_output.make (block @ [ S.exp update ]),
+                  [ S.define_variable ~kind:Variable id dummy ] )
+            | _ -> assert false))
 
 and compile_recursive_lets_aux cxt (id_args : Lam_scc.bindings) : Js_output.t =
   (* #1716 *)
-  let output_code, ids =
-    let id_args = Nonempty_list.to_list id_args in
-    List.fold_right id_args ~init:(Js_output.dummy, [])
-      ~f:(fun (ident, arg) (acc, ids) ->
+  let output_code, ids, _ =
+    let id_args = recursive_reads (Nonempty_list.to_list id_args) in
+    List.fold_right id_args ~init:(Js_output.dummy, [], Ident.Set.empty)
+      ~f:(fun (ident, arg, use) (acc, ids, uninitialized) ->
+        let uninitialized = Ident.Set.add ident uninitialized in
         let code, declare_ids =
-          compile_recursive_let ~all_bindings:id_args cxt ident arg
+          compile_recursive_let ~use ~uninitialized cxt ident arg
         in
-        (Js_output.append_output code acc, List.append declare_ids ids))
+        ( Js_output.append_output code acc,
+          List.append declare_ids ids,
+          uninitialized ))
   in
   match ids with
   | [] -> output_code
@@ -779,6 +812,27 @@ and compile_switch =
       | None -> None
     in
     let tag_name = get_tag_name sw_names in
+    (* Both defaults come from sw_failaction. Ordinary integer constructors
+       have no TAG, so they can fall through to the block default. *)
+    let direct_tag_dispatch =
+      sw_consts = [] && sw_blocks <> []
+      && (match (sw_num_default, sw_blocks_default) with
+        | Default _, Default _ -> true
+        | _ -> false)
+      &&
+      match sw_names with
+      | None -> false
+      | Some { consts; blocks } ->
+          (* Remapped constants may be nullish, and a tag can itself be
+             undefined or refer to a property of the constant. *)
+          Array.for_all consts ~f:(fun { Lambda.as_modifier; _ } ->
+              Option.is_none as_modifier)
+          && Array.for_all blocks ~f:(function
+            | { Lambda.cstr_name = { as_modifier = None; _ }; tag_name = None }
+              ->
+                true
+            | _ -> false)
+    in
     let compile_whole (cxt : Lam_compile_context.t) =
       let[@ocaml.warning "-partial-match"] {
                                          Js_output.block;
@@ -789,7 +843,7 @@ and compile_switch =
       in
       block
       @
-      if sw_consts_full && sw_consts = [] then
+      if (sw_consts_full && sw_consts = []) || direct_tag_dispatch then
         compile_cases cxt (E.tag ~name:tag_name e) sw_blocks sw_blocks_default
           ~get_cstr_name:get_block_name
       else if sw_blocks_full && sw_blocks = [] then
@@ -1183,48 +1237,26 @@ and compile_while (predicate : Lam.t) (body : Lam.t)
 and compile_for (id : J.for_ident) (start : Lam.t) (finish : Lam.t)
     (direction : J.for_direction) (body : Lam.t)
     (lambda_cxt : Lam_compile_context.t) =
-  let new_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
-  let block =
-    match (compile_lambda new_cxt start, compile_lambda new_cxt finish) with
-    | { value = None; _ }, _ | _, { value = None; _ } -> assert false
-    | { block = b1; value = Some e1; _ }, { block = b2; value = Some e2; _ }
-      -> (
-        (* order b1 -- (e1 -- b2 -- e2)
-            in most cases we can shift it into such scenarios
-            b1, b2, [e1, e2]
-            - b2 is Empty
-            - e1 is pure
-            we can guarantee e1 is pure, if it literally contains a side effect call,
-            put it in the beginning
-        *)
-        let block_body =
-          Js_output.output_as_block
-            (compile_lambda
-               { lambda_cxt with continuation = EffectCall Not_tail }
-               body)
-        in
-        match (b1, b2) with
-        | _, [] -> b1 @ [ S.for_ (Some e1) e2 id direction block_body ]
-        | _, _
-          when Js_analyzer.no_side_effect_expression e1
-               (*
-                     e1 > b2 > e2
-                     re-order
-                     b2 > e1 > e2
-                   *)
-          ->
-            List.append b1 (b2 @ [ S.for_ (Some e1) e2 id direction block_body ])
-        | _, _ ->
-            List.append b1
-              (S.define_variable ~kind:Variable id e1
-              :: (b2 @ [ S.for_ None e2 id direction block_body ])))
+  mark_assigned lambda_cxt.meta id;
+  let block, bounds = compile_args lambda_cxt [ start; finish ] in
+  let block_body =
+    Js_output.output_as_block
+      (compile_lambda
+         { lambda_cxt with continuation = EffectCall Not_tail }
+         body)
   in
-  Js_output.output_of_block_and_expression lambda_cxt.continuation block E.unit
+  match bounds with
+  | [ start; finish ] ->
+      Js_output.output_of_block_and_expression lambda_cxt.continuation
+        (block @ [ S.for_ (Some start) finish id direction block_body ])
+        E.unit
+  | _ -> assert false
 
 and compile_assign id (lambda : Lam.t) (lambda_cxt : Lam_compile_context.t) =
+  mark_assigned lambda_cxt.meta id;
   let block =
     match lambda with
-    | Lprim { primitive = Poffsetint v; args = [ Lvar bid ]; _ }
+    | Lprim { primitive = Poffsetint v; args = [ (Lvar bid | Lmutvar bid) ]; _ }
       when Ident.same id bid ->
         [ S.exp (E.assign (E.var id) (E.int32_add (E.var id) (E.small_int v))) ]
     | _ -> (
@@ -1340,18 +1372,7 @@ and compile_trywith =
 *)
 and compile_send (meth_kind : Lam_compat.meth_kind) (met : Lam.t) (obj : Lam.t)
     (args : Lam.t list) (lambda_cxt : Lam_compile_context.t) =
-  let new_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
-  match
-    List.split_map (met :: obj :: args) ~f:(fun x ->
-        match x with
-        | Lprim { primitive = Pccall { prim_name; _ }; args = []; _ }
-        (* nullary external call*) ->
-            ([], E.var (Ident.create_js prim_name))
-        | _ -> (
-            match compile_lambda new_cxt x with
-            | { value = None; _ } -> assert false
-            | { block; value = Some b; _ } -> (block, b)))
-  with
+  match compile_args ~kind:`Send lambda_cxt (met :: obj :: args) with
   | _, ([] | [ _ ]) -> assert false
   | args_code, label :: nobj :: args -> (
       let cont3 nobj k =
@@ -1361,8 +1382,7 @@ and compile_send (meth_kind : Lam_compat.meth_kind) (met : Lam.t) (obj : Lam.t)
           | Some (obj_code, v) -> ([ obj_code ], E.var v)
         in
         Js_output.output_of_block_and_expression lambda_cxt.continuation
-          (List.concat args_code @ obj_code)
-          (k cobj)
+          (args_code @ obj_code) (k cobj)
       in
       match meth_kind with
       | Self ->
@@ -1394,159 +1414,67 @@ and compile_send (meth_kind : Lam_compat.meth_kind) (met : Lam.t) (obj : Lam.t)
           cont3 nobj (fun aobj ->
               E.public_method_call name aobj label (Int32.of_int cache) args))
 
-and compile_ifthenelse (predicate : Lam.t) (t_branch : Lam.t) (f_branch : Lam.t)
-    (lambda_cxt : Lam_compile_context.t) =
+and compile_ifthenelse predicate t_branch f_branch (cxt : Lam_compile_context.t)
+    =
   match
-    compile_lambda
-      { lambda_cxt with continuation = NeedValue Not_tail }
-      predicate
+    compile_lambda { cxt with continuation = NeedValue Not_tail } predicate
   with
   | { value = None; _ } -> assert false
-  | { block = b; value = Some e; _ } -> (
-      match lambda_cxt.continuation with
-      | NeedValue _ -> (
-          match
-            ( compile_lambda lambda_cxt t_branch,
-              compile_lambda lambda_cxt f_branch )
-          with
-          | ( { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) ->
-              (* speical optimization *)
-              Js_output.make b ~value:(E.econd e out1 out2)
-          | _, _ -> (
-              (* we can not reuse -- here we need they have the same name,
-                     TODO: could be optimized by inspecting assigment statement *)
-              let id = Ident.create_tmp () in
-              let assign_cxt = { lambda_cxt with continuation = Assign id } in
-              match
-                ( compile_lambda assign_cxt t_branch,
-                  compile_lambda assign_cxt f_branch )
-              with
-              | out1, out2 ->
-                  Js_output.make
-                    (List.append
-                       (S.declare_variable ~kind:Variable id :: b)
-                       [
-                         S.if_ e
-                           (Js_output.output_as_block out1)
-                           ~else_:(Js_output.output_as_block out2);
-                       ])
-                    ~value:(E.var id)))
-      | Declare (kind, id) -> (
-          let declare_cxt =
-            { lambda_cxt with continuation = NeedValue Not_tail }
-          in
-          match
-            ( compile_lambda declare_cxt t_branch,
-              compile_lambda declare_cxt f_branch )
-          with
-          | ( { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) ->
-              (* Invariant: should_return is false*)
+  | { block; value = Some e; _ } -> (
+      let statement stmt = Js_output.make (block @ [ stmt ]) in
+      (* Compile each branch once for the statement form. Trying a ternary
+         first and retrying on failure can double the work at every level. *)
+      let destination : Lam_compile_context.continuation =
+        match cxt.continuation with
+        | NeedValue _ -> Assign (Ident.create_tmp ())
+        | Declare (_, id) -> Assign id
+        | (Assign _ | EffectCall _) as cont -> cont
+      in
+      let compile branch =
+        Js_output.output_as_block
+          (compile_lambda { cxt with continuation = destination } branch)
+      in
+      let t = compile t_branch in
+      let f = compile f_branch in
+      (* Recover a ternary only when both branches produce their result
+         at the expected destination, keeping any preceding effects. *)
+      let rec as_value (body : J.block) =
+        match (destination, body) with
+        | ( EffectCall (Maybe_tail_is_return _),
+            [ { statement_desc = Return x; _ } ] ) ->
+            Some x
+        | _, { statement_desc = Exp x; _ } :: rest -> (
+            match (x.expression_desc, rest, destination) with
+            | Raw_js_code { code_info = Stmt _; _ }, _, _ -> None
+            | _, _ :: _, _ -> Option.map (as_value rest) ~f:(E.seq x)
+            | _, [], EffectCall Not_tail -> Some x
+            | ( Bin
+                  {
+                    op = Eq;
+                    expr1 = { expression_desc = Var (Id target); _ };
+                    expr2;
+                  },
+                [],
+                Assign id )
+              when Ident.same id target ->
+                Some expr2
+            | _ -> None)
+        | _ -> None
+      in
+      match (as_value t, as_value f) with
+      | Some x, Some y ->
+          Js_output.output_of_block_and_expression cxt.continuation block
+            (E.econd e x y)
+      | _ -> (
+          match (cxt.continuation, destination) with
+          | NeedValue _, Assign id ->
               Js_output.make
-                (b @ [ S.define_variable ~kind id (E.econd e out1 out2) ])
-          | _, _ ->
-              Js_output.make
-                (b
-                @ [
-                    S.if_ ~declaration:(kind, id) e
-                      (Js_output.output_as_block
-                      @@ compile_lambda
-                           { lambda_cxt with continuation = Assign id }
-                           t_branch)
-                      ~else_:
-                        (Js_output.output_as_block
-                        @@ compile_lambda
-                             { lambda_cxt with continuation = Assign id }
-                             f_branch);
-                  ]))
-      | Assign _ ->
-          let then_output =
-            Js_output.output_as_block (compile_lambda lambda_cxt t_branch)
-          in
-          let else_output =
-            Js_output.output_as_block (compile_lambda lambda_cxt f_branch)
-          in
-          Js_output.make (b @ [ S.if_ e then_output ~else_:else_output ])
-      | EffectCall should_return -> (
-          let context1 =
-            { lambda_cxt with continuation = NeedValue should_return }
-          in
-          match
-            ( should_return,
-              compile_lambda context1 t_branch,
-              compile_lambda context1 f_branch )
-          with
-          (* see PR#83 *)
-          | ( Not_tail,
-              { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) -> (
-              match
-                ( Js_exp_make.remove_pure_sub_exp out1,
-                  Js_exp_make.remove_pure_sub_exp out2 )
-              with
-              | None, None -> Js_output.make (b @ [ S.exp e ])
-              (* FIX #1762 *)
-              | Some out1, Some out2 ->
-                  Js_output.make b ~value:(E.econd e out1 out2)
-              | Some out1, None ->
-                  Js_output.make (b @ [ S.if_ e [ S.exp out1 ] ])
-              | None, Some out2 ->
-                  Js_output.make (b @ [ S.if_ (E.not e) [ S.exp out2 ] ]))
-          | Not_tail, { block = []; value = Some out1; _ }, _ ->
-              (* assert branch
-                  TODO: here we re-compile two branches since
-                  its context is different -- could be improved
-              *)
-              if Js_analyzer.no_side_effect_expression out1 then
-                Js_output.make
-                  (List.append b
-                     [
-                       S.if_ (E.not e)
-                         (Js_output.output_as_block
-                         @@ compile_lambda lambda_cxt f_branch);
-                     ])
-              else
-                Js_output.make
-                  (List.append b
-                     [
-                       S.if_ e
-                         (Js_output.output_as_block
-                         @@ compile_lambda lambda_cxt t_branch)
-                         ~else_:
-                           (Js_output.output_as_block
-                           @@ compile_lambda lambda_cxt f_branch);
-                     ])
-          | Not_tail, _, { block = []; value = Some out2; _ } ->
-              let else_ =
-                if Js_analyzer.no_side_effect_expression out2 then None
-                else
-                  Some
-                    (Js_output.output_as_block
-                       (compile_lambda lambda_cxt f_branch))
-              in
-              Js_output.make
-                (b
-                @ [
-                    S.if_ e
-                      (Js_output.output_as_block
-                         (compile_lambda lambda_cxt t_branch))
-                      ?else_;
-                  ])
-          | ( Maybe_tail_is_return _,
-              { block = []; value = Some out1; _ },
-              { block = []; value = Some out2; _ } ) ->
-              Js_output.make
-                (b @ [ S.return_stmt (E.econd e out1 out2) ])
-                ~output_finished:True
-          | _, _, _ ->
-              let then_output =
-                Js_output.output_as_block (compile_lambda lambda_cxt t_branch)
-              in
-              let else_output =
-                Js_output.output_as_block (compile_lambda lambda_cxt f_branch)
-              in
-              Js_output.make (b @ [ S.if_ e then_output ~else_:else_output ])))
+                ((S.declare_variable ~kind:Variable id :: block)
+                @ [ S.if_ e t ~else_:f ])
+                ~value:(E.var id)
+          | Declare (kind, id), _ ->
+              statement (S.if_ ~declaration:(kind, id) e t ~else_:f)
+          | _ -> statement (S.if_ e t ~else_:f)))
 
 and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
   match appinfo with
@@ -1590,14 +1518,8 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
          2. no need create names
       *)
       let ap_func = appinfo.ap_func in
-      let new_cxt = { lambda_cxt with continuation = NeedValue Not_tail } in
       let[@ocaml.warning "-partial-match"] args_code, fn_code :: args =
-        List.fold_right (ap_func :: appinfo.ap_args) ~init:([], [])
-          ~f:(fun x (args_code, fn_code) ->
-            match compile_lambda new_cxt x with
-            | { block; value = Some b; _ } ->
-                (List.append block args_code, b :: fn_code)
-            | { value = None; _ } -> assert false)
+        compile_args ~kind:`Apply lambda_cxt (ap_func :: appinfo.ap_args)
       in
       match (ap_func, lambda_cxt.continuation) with
       | ( Lvar fn_id,
@@ -1647,7 +1569,9 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
                 | Some v, None | None, Some v -> Some v
                 | Some _, Some _ | None, None -> assert false);
           let block =
-            List.map ~f:(fun (param, arg) -> S.assign param arg) assigned_params
+            List.map assigned_params ~f:(fun (param, arg) ->
+                mark_assigned lambda_cxt.meta param;
+                S.assign param arg)
             @ [ S.continue_ ]
           in
           (* Note true and continue needed to be handled together*)
@@ -1688,6 +1612,11 @@ and compile_prim (prim_info : Lam.prim_info)
   | { primitive = Psequand; args = [ l; r ]; _ } ->
       compile_sequand l r lambda_cxt
   | { primitive = Psequor; args = [ l; r ]; _ } -> compile_sequor l r lambda_cxt
+  | { primitive = Praw_js_code { code; code_info = Stmt _ as info }; _ } ->
+      (* Keep raw statements out of comma expressions when sequencing a branch. *)
+      Js_output.output_of_block_and_expression lambda_cxt.continuation
+        [ S.exp (E.raw_js_code info code) ]
+        E.unit
   | { primitive = Pdebugger; _ } ->
       (* [%mel.debugger] guarantees that the expression does not matter
          TODO: make it even safer *)
@@ -1897,25 +1826,6 @@ and compile_prim (prim_info : Lam.prim_info)
       compile_lambda lambda_cxt
         (Lam_eta_conversion.unsafe_adjust_to_arity ~loc ~to_:arity ?from:None fn)
   | { primitive = Pjs_fn_make _; args = [] | _ :: _ :: _; _ } -> assert false
-  | { primitive = Pjs_object_create labels; args; _ } ->
-      let args_block, args_expr =
-        match args with
-        | [] -> ([], [])
-        | _ :: _ ->
-            let new_cxt =
-              { lambda_cxt with continuation = NeedValue Not_tail }
-            in
-            List.split_map args ~f:(fun x ->
-                match compile_lambda new_cxt x with
-                | { block; value = Some b; _ } -> (block, b)
-                | { value = None; _ } -> assert false)
-      in
-      let block, exp =
-        Lam_compile_external_obj.assemble_obj_args labels args_expr
-      in
-      Js_output.output_of_block_and_expression lambda_cxt.continuation
-        (List.concat args_block @ block)
-        exp
   | { primitive = Pimport; args = [] | _ :: _ :: _; _ } -> assert false
   | { primitive = Pimport; args = [ mod_ ]; loc } ->
       let module_id, module_value, args_block =
@@ -1990,24 +1900,21 @@ and compile_prim (prim_info : Lam.prim_info)
       Js_output.output_of_block_and_expression lambda_cxt.continuation
         (List.concat args_block) exp
   | { primitive; args; loc } ->
-      let args_block, args_expr =
-        match args with
-        | [] -> ([], [])
-        | _ :: _ ->
-            let new_cxt =
-              { lambda_cxt with continuation = NeedValue Not_tail }
-            in
-            List.split_map args ~f:(fun x ->
-                match compile_lambda new_cxt x with
-                | { block; value = Some b; _ } -> (block, b)
-                | { value = None; _ } -> assert false)
+      let args_block, args_expr = compile_args lambda_cxt args in
+      let block, exp =
+        match primitive with
+        | Pjs_object_create labels ->
+            Lam_compile_external_obj.assemble_obj_args labels args_expr
+        | Pjs_call { arg_types; ffi; dynamic_import; _ } ->
+            Lam_compile_external_call.translate_ffi lambda_cxt arg_types ffi
+              args_expr ~dynamic_import
+        | _ ->
+            ( [],
+              Lam_compile_primitive.translate loc lambda_cxt primitive args_expr
+            )
       in
-      let exp =
-        (* TODO: all can be done in [compile_primitive] *)
-        Lam_compile_primitive.translate loc lambda_cxt primitive args_expr
-      in
-      Js_output.output_of_block_and_expression lambda_cxt.continuation
-        (List.concat args_block) exp
+      let block = if block = [] then args_block else args_block @ block in
+      Js_output.output_of_block_and_expression lambda_cxt.continuation block exp
 
 and compile_lambda (lambda_cxt : Lam_compile_context.t) (cur_lam : Lam.t) :
     Js_output.t =
@@ -2100,7 +2007,8 @@ and compile_lambda (lambda_cxt : Lam_compile_context.t) (cur_lam : Lam.t) :
           ( Lprim
               {
                 primitive = Psubint;
-                args = [ new_finish; Lconst (Const_int { i = 1l; _ }) ];
+                args =
+                  [ new_finish; Lconst (Const_int { i = 1l; comment = None }) ];
                 _;
               }
           | Lprim { primitive = Poffsetint -1; args = [ new_finish ]; _ } ) ) ->

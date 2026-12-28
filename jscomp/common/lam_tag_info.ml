@@ -92,3 +92,10 @@ let equal (x : t) y =
   | Blk_class -> ( match y with Blk_class -> true | _ -> false)
   | Blk_module_export -> (
       match y with Blk_module_export -> true | _ -> false)
+
+let record_is_array fields =
+  let rec loop i =
+    i = Array.length fields
+    || (String.equal fields.(i) (string_of_int i) && loop (i + 1))
+  in
+  loop 0

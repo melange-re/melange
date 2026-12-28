@@ -2012,31 +2012,28 @@ function get_result_and_clear_state(param) {
   const env = match[0];
   let match$1;
   let exit = 0;
-  if (/* tag */ typeof lex_token !== "object" && typeof lex_token !== "function") {
-    exit = 2;
-  } else {
-    switch (lex_token.TAG) {
-      case /* T_TEMPLATE_PART */ 2 :
-        const match$2 = lex_token._0;
-        match$1 = [
-          match$2[0],
-          match$2[1].literal
-        ];
-        break;
-      case /* T_REGEXP */ 3 :
-        const match$3 = lex_token._0;
-        match$1 = [
-          match$3[0],
-          "/" + (match$3[1] + ("/" + match$3[2]))
-        ];
-        break;
-      case /* T_STRING */ 1 :
-      case /* T_JSX_TEXT */ 4 :
-        exit = 1;
-        break;
-      default:
-        exit = 2;
-    }
+  switch (lex_token.TAG) {
+    case /* T_TEMPLATE_PART */ 2 :
+      const match$2 = lex_token._0;
+      const literal = match$2[1].literal;
+      match$1 = [
+        match$2[0],
+        literal
+      ];
+      break;
+    case /* T_REGEXP */ 3 :
+      const match$3 = lex_token._0;
+      match$1 = [
+        match$3[0],
+        "/" + (match$3[1] + ("/" + match$3[2]))
+      ];
+      break;
+    case /* T_STRING */ 1 :
+    case /* T_JSX_TEXT */ 4 :
+      exit = 1;
+      break;
+    default:
+      exit = 2;
   }
   switch (exit) {
     case 1 :
@@ -2047,8 +2044,9 @@ function get_result_and_clear_state(param) {
       ];
       break;
     case 2 :
+      const lexbuf = env.lex_lb;
       match$1 = [
-        from_lb(env.lex_source, env.lex_lb),
+        from_lb(env.lex_source, lexbuf),
         Stdlib__Lexing.lexeme(env.lex_lb)
       ];
       break;
@@ -2075,12 +2073,16 @@ function lex_error(env, loc, err) {
     hd: lex_errors_acc_0,
     tl: lex_errors_acc_1
   };
+  const tmp = env.lex_source;
+  const tmp$1 = env.lex_lb;
+  const tmp$2 = env.lex_in_comment_syntax;
+  const tmp$3 = env.lex_enable_comment_syntax;
   const init = env.lex_state;
   return {
-    lex_source: env.lex_source,
-    lex_lb: env.lex_lb,
-    lex_in_comment_syntax: env.lex_in_comment_syntax,
-    lex_enable_comment_syntax: env.lex_enable_comment_syntax,
+    lex_source: tmp,
+    lex_lb: tmp$1,
+    lex_in_comment_syntax: tmp$2,
+    lex_enable_comment_syntax: tmp$3,
     lex_state: {
       lex_errors_acc,
       lex_comments_acc: init.lex_comments_acc
@@ -2218,7 +2220,7 @@ function parse_exponent(f) {
           MEL_EXN_ID: No_good
         });
     }
-    throw exn;
+    throw raw_exn;
   }
   return {
     negative: f.negative,
@@ -2329,7 +2331,7 @@ function float_of_string(str) {
         if (exn.MEL_EXN_ID === No_good) {
           throw e;
         }
-        throw exn;
+        throw raw_exn;
       }
     } else {
       throw e;
@@ -2356,12 +2358,16 @@ function save_comment(env, start, _end, buf, multiline) {
     hd: lex_comments_acc_0,
     tl: lex_comments_acc_1
   };
+  const tmp = env.lex_source;
+  const tmp$1 = env.lex_lb;
+  const tmp$2 = env.lex_in_comment_syntax;
+  const tmp$3 = env.lex_enable_comment_syntax;
   const init = env.lex_state;
   return {
-    lex_source: env.lex_source,
-    lex_lb: env.lex_lb,
-    lex_in_comment_syntax: env.lex_in_comment_syntax,
-    lex_enable_comment_syntax: env.lex_enable_comment_syntax,
+    lex_source: tmp,
+    lex_lb: tmp$1,
+    lex_in_comment_syntax: tmp$2,
+    lex_enable_comment_syntax: tmp$3,
     lex_state: {
       lex_errors_acc: init.lex_errors_acc,
       lex_comments_acc
@@ -2889,6 +2895,401 @@ const __ocaml_lex_tables = {
   lex_code: "\xff\x01\xff\xff\x03\xff\x01\xff\xff\x02\xff\xff\0\x02\xff\0\x01\xff\x06\xff\xff\x07\xff\xff\x01\xff\x03\xff\xff\x05\xff\xff\x04\xff\xff\0\x04\xff\0\x05\xff\0\x03\xff\0\x06\xff\0\x07\xff\x11\xff\x10\xff\x0e\xff\r\xff\f\xff\x0b\xff\n\xff\t\xff\b\xff\x07\xff\x06\xff\x05\xff\x04\xff\xff\x13\xff\x12\xff\xff\x12\xff\x13\xff\xff\x03\x11\x02\x12\x01\x0f\0\x10\xff\x16\xff\x13\xff\xff\x14\xff\xff\0\x14\xff\x01\x13\0\x0e\xff\x15\xff\xff\0\r\xff\x01\x15\0\f\xff\x19\xff\xff\0\t\xff\x13\xff\x16\xff\xff\x13\xff\xff\x18\xff\xff\x17\xff\xff\x01\x17\0\x04\xff\x01\x18\0\x06\xff\x01\x16\0\b\xff\0\x0b\xff\x01\x19\0\n\xff"
 };
 
+function comment(env, buf, lexbuf) {
+  return __ocaml_lex_comment_rec(env, buf, lexbuf, 279);
+}
+
+function __ocaml_lex_comment_rec(env, buf, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        const env$1 = lex_error(env, from_lb(env.lex_source, lexbuf), {
+          TAG: /* UnexpectedToken */ 1,
+          _0: "ILLEGAL"
+        });
+        return [
+          env$1,
+          from_lb(env$1.lex_source, lexbuf)
+        ];
+      case 1 :
+        Stdlib__Lexing.new_line(lexbuf);
+        Stdlib__Buffer.add_char(buf, /* '\n' */10);
+        return comment(env, buf, lexbuf);
+      case 2 :
+        const loc = from_lb(env.lex_source, lexbuf);
+        const env$2 = env.lex_in_comment_syntax ? unexpected_error_w_suggest(env, loc, "*/", "*-/") : env;
+        return [
+          env$2,
+          loc
+        ];
+      case 3 :
+        if (env.lex_in_comment_syntax) {
+          return [
+            env,
+            from_lb(env.lex_source, lexbuf)
+          ];
+        } else {
+          Stdlib__Buffer.add_string(buf, "*-/");
+          return comment(env, buf, lexbuf);
+        }
+      case 4 :
+        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(buf, c);
+        return comment(env, buf, lexbuf);
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
+function line_comment(env, buf, lexbuf) {
+  return __ocaml_lex_line_comment_rec(env, buf, lexbuf, 287);
+}
+
+function __ocaml_lex_line_comment_rec(env, buf, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        return [
+          env,
+          from_lb(env.lex_source, lexbuf)
+        ];
+      case 1 :
+        const match = from_lb(env.lex_source, lexbuf);
+        const source = match.source;
+        const start = match.start;
+        const match$1 = match._end;
+        const line = match$1.line;
+        const column = match$1.column;
+        const offset = match$1.offset;
+        Stdlib__Lexing.new_line(lexbuf);
+        const _end_column = column - 1 | 0;
+        const _end_offset = offset - 1 | 0;
+        const _end = {
+          line,
+          column: _end_column,
+          offset: _end_offset
+        };
+        return [
+          env,
+          {
+            source,
+            start,
+            _end
+          }
+        ];
+      case 2 :
+        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(buf, c);
+        return line_comment(env, buf, lexbuf);
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
+function string_escape(env, buf, lexbuf) {
+  let ___ocaml_lex_state = 252;
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        return [
+          env,
+          false
+        ];
+      case 1 :
+        Stdlib__Buffer.add_string(buf, "\\");
+        return [
+          env,
+          false
+        ];
+      case 2 :
+        const a = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
+        const b = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 2 | 0);
+        const code = (hexa_to_int(a) << 4) + hexa_to_int(b) | 0;
+        Stdlib__List.iter((function (param) {
+          return Stdlib__Buffer.add_char(buf, param);
+        }), utf16to8(code));
+        return [
+          env,
+          false
+        ];
+      case 3 :
+        const a$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        const b$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
+        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 2 | 0);
+        const code$1 = ((oct_to_int(a$1) << 6) + (oct_to_int(b$1) << 3) | 0) + oct_to_int(c) | 0;
+        if (code$1 < 256) {
+          Stdlib__List.iter((function (param) {
+            return Stdlib__Buffer.add_char(buf, param);
+          }), utf16to8(code$1));
+        } else {
+          const code$2 = (oct_to_int(a$1) << 3) + oct_to_int(b$1) | 0;
+          Stdlib__List.iter((function (param) {
+            return Stdlib__Buffer.add_char(buf, param);
+          }), utf16to8(code$2));
+          Stdlib__Buffer.add_char(buf, c);
+        }
+        return [
+          env,
+          true
+        ];
+      case 4 :
+        const a$2 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        const b$2 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
+        const code$3 = (oct_to_int(a$2) << 3) + oct_to_int(b$2) | 0;
+        Stdlib__List.iter((function (param) {
+          return Stdlib__Buffer.add_char(buf, param);
+        }), utf16to8(code$3));
+        return [
+          env,
+          true
+        ];
+      case 5 :
+        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(0));
+        return [
+          env,
+          false
+        ];
+      case 6 :
+        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(8));
+        return [
+          env,
+          false
+        ];
+      case 7 :
+        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(12));
+        return [
+          env,
+          false
+        ];
+      case 8 :
+        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(10));
+        return [
+          env,
+          false
+        ];
+      case 9 :
+        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(13));
+        return [
+          env,
+          false
+        ];
+      case 10 :
+        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(9));
+        return [
+          env,
+          false
+        ];
+      case 11 :
+        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(11));
+        return [
+          env,
+          false
+        ];
+      case 12 :
+        const a$3 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        const code$4 = oct_to_int(a$3);
+        Stdlib__List.iter((function (param) {
+          return Stdlib__Buffer.add_char(buf, param);
+        }), utf16to8(code$4));
+        return [
+          env,
+          true
+        ];
+      case 13 :
+        const a$4 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
+        const b$3 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 2 | 0);
+        const c$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 3 | 0);
+        const d = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 4 | 0);
+        const code$5 = (((hexa_to_int(a$4) << 12) + (hexa_to_int(b$3) << 8) | 0) + (hexa_to_int(c$1) << 4) | 0) + hexa_to_int(d) | 0;
+        Stdlib__List.iter((function (param) {
+          return Stdlib__Buffer.add_char(buf, param);
+        }), utf16to8(code$5));
+        return [
+          env,
+          false
+        ];
+      case 14 :
+        const hex_code = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos + 2 | 0, lexbuf.lex_curr_pos - 1 | 0);
+        const code$6 = Caml_format.caml_int_of_string("0x" + hex_code);
+        const env$1 = code$6 > 1114111 ? lex_error(env, from_lb(env.lex_source, lexbuf), {
+            TAG: /* UnexpectedToken */ 1,
+            _0: "ILLEGAL"
+          }) : env;
+        Stdlib__List.iter((function (param) {
+          return Stdlib__Buffer.add_char(buf, param);
+        }), utf16to8(code$6));
+        return [
+          env$1,
+          false
+        ];
+      case 15 :
+        const c$2 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        const env$2 = lex_error(env, from_lb(env.lex_source, lexbuf), {
+          TAG: /* UnexpectedToken */ 1,
+          _0: "ILLEGAL"
+        });
+        Stdlib__Buffer.add_char(buf, c$2);
+        return [
+          env$2,
+          false
+        ];
+      case 16 :
+        Stdlib__Lexing.new_line(lexbuf);
+        return [
+          env,
+          false
+        ];
+      case 17 :
+        const c$3 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(buf, c$3);
+        return [
+          env,
+          false
+        ];
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
+function string_quote(env, q, buf, raw, octal, lexbuf) {
+  return __ocaml_lex_string_quote_rec(env, q, buf, raw, octal, lexbuf, 247);
+}
+
+function __ocaml_lex_string_quote_rec(env, q, buf, raw, octal, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        const q$p = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(raw, q$p);
+        if (q === q$p) {
+          return [
+            env,
+            from_lb(env.lex_source, lexbuf),
+            octal
+          ];
+        } else {
+          Stdlib__Buffer.add_char(buf, q$p);
+          return string_quote(env, q, buf, raw, octal, lexbuf);
+        }
+      case 1 :
+        const e = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(raw, e);
+        const match = string_escape(env, buf, lexbuf);
+        const octal$1 = match[1] || octal;
+        Stdlib__Buffer.add_string(raw, Stdlib__Lexing.lexeme(lexbuf));
+        return string_quote(match[0], q, buf, raw, octal$1, lexbuf);
+      case 2 :
+        const x = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_curr_pos);
+        Stdlib__Buffer.add_string(raw, x);
+        const env$1 = lex_error(env, from_lb(env.lex_source, lexbuf), {
+          TAG: /* UnexpectedToken */ 1,
+          _0: "ILLEGAL"
+        });
+        Stdlib__Buffer.add_string(buf, x);
+        return [
+          env$1,
+          from_lb(env$1.lex_source, lexbuf),
+          octal
+        ];
+      case 3 :
+        const x$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(raw, x$1);
+        Stdlib__Buffer.add_char(buf, x$1);
+        return string_quote(env, q, buf, raw, octal, lexbuf);
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
+function template_part(env, start, cooked, raw, literal, lexbuf) {
+  return __ocaml_lex_template_part_rec(env, start, cooked, raw, literal, lexbuf, 416);
+}
+
+function __ocaml_lex_template_part_rec(env, start, cooked, raw, literal, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        const env$1 = lex_error(env, from_lb(env.lex_source, lexbuf), {
+          TAG: /* UnexpectedToken */ 1,
+          _0: "ILLEGAL"
+        });
+        return [
+          env$1,
+          btwn(start, from_lb(env$1.lex_source, lexbuf)),
+          true
+        ];
+      case 1 :
+        Stdlib__Buffer.add_char(literal, /* '`' */96);
+        return [
+          env,
+          btwn(start, from_lb(env.lex_source, lexbuf)),
+          true
+        ];
+      case 2 :
+        Stdlib__Buffer.add_string(literal, "${");
+        return [
+          env,
+          btwn(start, from_lb(env.lex_source, lexbuf)),
+          false
+        ];
+      case 3 :
+        Stdlib__Buffer.add_char(raw, /* '\\' */92);
+        Stdlib__Buffer.add_char(literal, /* '\\' */92);
+        const match = string_escape(env, cooked, lexbuf);
+        const str = Stdlib__Lexing.lexeme(lexbuf);
+        Stdlib__Buffer.add_string(raw, str);
+        Stdlib__Buffer.add_string(literal, str);
+        return template_part(match[0], start, cooked, raw, literal, lexbuf);
+      case 4 :
+        const lf = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_start_pos + 2 | 0);
+        Stdlib__Buffer.add_string(raw, lf);
+        Stdlib__Buffer.add_string(literal, lf);
+        Stdlib__Buffer.add_string(cooked, "\n");
+        Stdlib__Lexing.new_line(lexbuf);
+        return template_part(env, start, cooked, raw, literal, lexbuf);
+      case 5 :
+        const lf$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(raw, lf$1);
+        Stdlib__Buffer.add_char(literal, lf$1);
+        Stdlib__Buffer.add_char(cooked, /* '\n' */10);
+        Stdlib__Lexing.new_line(lexbuf);
+        return template_part(env, start, cooked, raw, literal, lexbuf);
+      case 6 :
+        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(raw, c);
+        Stdlib__Buffer.add_char(literal, c);
+        Stdlib__Buffer.add_char(cooked, c);
+        return template_part(env, start, cooked, raw, literal, lexbuf);
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
 function token(env, lexbuf) {
   lexbuf.lex_mem = Caml_array.make(8, -1);
   let ___ocaml_lex_state = 0;
@@ -3082,7 +3483,7 @@ function token(env, lexbuf) {
               /* T_IDENTIFIER */ 0
             ];
           }
-          throw exn;
+          throw raw_exn;
         }
       case 23 :
         return [
@@ -3383,83 +3784,455 @@ function token(env, lexbuf) {
   };
 }
 
-function __ocaml_lex_template_tail_rec(_env, lexbuf, ___ocaml_lex_state) {
+function type_token(env, lexbuf) {
+  lexbuf.lex_mem = Caml_array.make(26, -1);
+  Caml_array.set(lexbuf.lex_mem, 17, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 16, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 15, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 14, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 13, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 12, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 11, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 10, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 9, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 8, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 7, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 6, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 5, lexbuf.lex_curr_pos);
+  Caml_array.set(lexbuf.lex_mem, 4, lexbuf.lex_curr_pos);
+  let ___ocaml_lex_state = 133;
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
-    const env = _env;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    const __ocaml_lex_state$1 = Stdlib__Lexing.new_engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
     switch (__ocaml_lex_state$1) {
       case 0 :
         Stdlib__Lexing.new_line(lexbuf);
-        ___ocaml_lex_state = 393;
-        continue;
+        return type_token(env, lexbuf);
       case 1 :
         unicode_fix_cols(lexbuf);
-        ___ocaml_lex_state = 393;
-        continue;
+        return type_token(env, lexbuf);
       case 2 :
         const start = from_lb(env.lex_source, lexbuf);
         const buf = Stdlib__Buffer.create(127);
-        const match = line_comment(env, buf, lexbuf);
+        const match = comment(env, buf, lexbuf);
         const env$1 = save_comment(match[0], start, match[1], buf, true);
-        ___ocaml_lex_state = 393;
-        _env = env$1;
-        continue;
+        return type_token(env$1, lexbuf);
       case 3 :
+        const sp = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos + 2 | 0, Caml_array.get(lexbuf.lex_mem, 0));
+        const escape_type = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
+        const pattern = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_curr_pos);
+        if (env.lex_enable_comment_syntax) {
+          let env$2;
+          if (env.lex_in_comment_syntax) {
+            const loc = from_lb(env.lex_source, lexbuf);
+            env$2 = unexpected_error(env, loc, pattern);
+          } else {
+            env$2 = env;
+          }
+          const env$3 = in_comment_syntax(true, env$2);
+          if (escape_type === ":") {
+            return [
+              env$3,
+              /* T_COLON */ 77
+            ];
+          } else {
+            return type_token(env$3, lexbuf);
+          }
+        }
         const start$1 = from_lb(env.lex_source, lexbuf);
         const buf$1 = Stdlib__Buffer.create(127);
+        Stdlib__Buffer.add_string(buf$1, sp);
+        Stdlib__Buffer.add_string(buf$1, escape_type);
         const match$1 = comment(env, buf$1, lexbuf);
-        const env$2 = save_comment(match$1[0], start$1, match$1[1], buf$1, true);
-        ___ocaml_lex_state = 393;
-        _env = env$2;
-        continue;
+        const env$4 = save_comment(match$1[0], start$1, match$1[1], buf$1, true);
+        return type_token(env$4, lexbuf);
       case 4 :
-        const start$2 = from_lb(env.lex_source, lexbuf);
-        const cooked = Stdlib__Buffer.create(127);
-        const raw = Stdlib__Buffer.create(127);
-        const literal = Stdlib__Buffer.create(127);
-        Stdlib__Buffer.add_string(literal, "}");
-        const match$2 = template_part(env, start$2, cooked, raw, literal, lexbuf);
+        if (env.lex_in_comment_syntax) {
+          const env$5 = in_comment_syntax(false, env);
+          return type_token(env$5, lexbuf);
+        }
+        yyback(1, lexbuf);
         return [
-          match$2[0],
+          env,
+          /* T_MULT */ 97
+        ];
+      case 5 :
+        const start$2 = from_lb(env.lex_source, lexbuf);
+        const buf$2 = Stdlib__Buffer.create(127);
+        const match$2 = line_comment(env, buf$2, lexbuf);
+        const env$6 = save_comment(match$2[0], start$2, match$2[1], buf$2, true);
+        return type_token(env$6, lexbuf);
+      case 6 :
+        const quote = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        const start$3 = from_lb(env.lex_source, lexbuf);
+        const buf$3 = Stdlib__Buffer.create(127);
+        const raw = Stdlib__Buffer.create(127);
+        Stdlib__Buffer.add_char(raw, quote);
+        const match$3 = string_quote(env, quote, buf$3, raw, false, lexbuf);
+        return [
+          match$3[0],
           {
-            TAG: /* T_TEMPLATE_PART */ 2,
+            TAG: /* T_STRING */ 1,
             _0: [
-              match$2[1],
-              {
-                cooked: Stdlib__Buffer.contents(cooked),
-                raw: Stdlib__Buffer.contents(raw),
-                literal: Stdlib__Buffer.contents(literal)
-              },
-              match$2[2]
+              btwn(start$3, match$3[1]),
+              Stdlib__Buffer.contents(buf$3),
+              Stdlib__Buffer.contents(raw),
+              match$3[2]
             ]
           }
         ];
-      case 5 :
-        const env$3 = lex_error(env, from_lb(env.lex_source, lexbuf), {
-          TAG: /* UnexpectedToken */ 1,
-          _0: "ILLEGAL"
-        });
+      case 7 :
+        const neg = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
+        const w = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
+        return illegal_number(env, lexbuf, w, mk_num_singleton(/* BINARY */ 0, num, neg));
+      case 8 :
+        const neg$1 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$1 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
         return [
-          env$3,
-          {
-            TAG: /* T_TEMPLATE_PART */ 2,
-            _0: [
-              from_lb(env$3.lex_source, lexbuf),
+          env,
+          mk_num_singleton(/* BINARY */ 0, num$1, neg$1)
+        ];
+      case 9 :
+        const neg$2 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$2 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
+        const w$1 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
+        return illegal_number(env, lexbuf, w$1, mk_num_singleton(/* OCTAL */ 2, num$2, neg$2));
+      case 10 :
+        const neg$3 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$3 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
+        return [
+          env,
+          mk_num_singleton(/* OCTAL */ 2, num$3, neg$3)
+        ];
+      case 11 :
+        const neg$4 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$4 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
+        const w$2 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
+        return illegal_number(env, lexbuf, w$2, mk_num_singleton(/* LEGACY_OCTAL */ 1, num$4, neg$4));
+      case 12 :
+        const neg$5 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$5 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
+        return [
+          env,
+          mk_num_singleton(/* LEGACY_OCTAL */ 1, num$5, neg$5)
+        ];
+      case 13 :
+        const neg$6 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$6 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
+        const w$3 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
+        let match$4;
+        try {
+          match$4 = [
+            env,
+            mk_num_singleton(/* NORMAL */ 3, num$6, neg$6)
+          ];
+        }
+        catch (exn){
+          if (Stdlib__Sys.win32) {
+            const loc$1 = from_lb(env.lex_source, lexbuf);
+            const env$7 = lex_error(env, loc$1, /* WindowsFloatOfString */ 59);
+            match$4 = [
+              env$7,
               {
-                cooked: "",
-                raw: "",
-                literal: ""
-              },
-              true
-            ]
+                TAG: /* T_NUMBER_SINGLETON_TYPE */ 5,
+                _0: /* NORMAL */ 3,
+                _1: 789.0
+              }
+            ];
+          } else {
+            throw exn;
           }
+        }
+        return illegal_number(match$4[0], lexbuf, w$3, match$4[1]);
+      case 14 :
+        const neg$7 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$7 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
+        try {
+          return [
+            env,
+            mk_num_singleton(/* NORMAL */ 3, num$7, neg$7)
+          ];
+        }
+        catch (exn$1){
+          if (Stdlib__Sys.win32) {
+            const loc$2 = from_lb(env.lex_source, lexbuf);
+            const env$8 = lex_error(env, loc$2, /* WindowsFloatOfString */ 59);
+            return [
+              env$8,
+              {
+                TAG: /* T_NUMBER_SINGLETON_TYPE */ 5,
+                _0: /* NORMAL */ 3,
+                _1: 789.0
+              }
+            ];
+          }
+          throw exn$1;
+        }
+      case 15 :
+        const neg$8 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$8 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
+        const w$4 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
+        return illegal_number(env, lexbuf, w$4, mk_num_singleton(/* NORMAL */ 3, num$8, neg$8));
+      case 16 :
+        const neg$9 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$9 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
+        return [
+          env,
+          mk_num_singleton(/* NORMAL */ 3, num$9, neg$9)
+        ];
+      case 17 :
+        const neg$10 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
+        const num$10 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
+        const w$5 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
+        return illegal_number(env, lexbuf, w$5, mk_num_singleton(/* NORMAL */ 3, num$10, neg$10));
+      case 18 :
+        const neg$11 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), Caml_array.get(lexbuf.lex_mem, 0));
+        const num$11 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 3), Caml_array.get(lexbuf.lex_mem, 2));
+        return [
+          env,
+          mk_num_singleton(/* NORMAL */ 3, num$11, neg$11)
+        ];
+      case 19 :
+        const word = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_curr_pos);
+        unicode_fix_cols(lexbuf);
+        try {
+          return [
+            env,
+            Stdlib__Hashtbl.find(type_keywords, word)
+          ];
+        }
+        catch (raw_exn){
+          const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn);
+          if (exn$2.MEL_EXN_ID === Stdlib.Not_found) {
+            return [
+              env,
+              /* T_IDENTIFIER */ 0
+            ];
+          }
+          throw raw_exn;
+        }
+      case 22 :
+        return [
+          env,
+          /* T_LCURLY */ 1
+        ];
+      case 23 :
+        return [
+          env,
+          /* T_RCURLY */ 2
+        ];
+      case 24 :
+        return [
+          env,
+          /* T_LPAREN */ 3
+        ];
+      case 25 :
+        return [
+          env,
+          /* T_RPAREN */ 4
+        ];
+      case 26 :
+        return [
+          env,
+          /* T_ELLIPSIS */ 11
+        ];
+      case 27 :
+        return [
+          env,
+          /* T_PERIOD */ 9
+        ];
+      case 28 :
+        return [
+          env,
+          /* T_SEMICOLON */ 7
+        ];
+      case 29 :
+        return [
+          env,
+          /* T_COMMA */ 8
+        ];
+      case 20 :
+      case 32 :
+        return [
+          env,
+          /* T_LBRACKET */ 5
+        ];
+      case 21 :
+      case 33 :
+        return [
+          env,
+          /* T_RBRACKET */ 6
+        ];
+      case 34 :
+        return [
+          env,
+          /* T_LESS_THAN */ 89
+        ];
+      case 35 :
+        return [
+          env,
+          /* T_GREATER_THAN */ 90
+        ];
+      case 31 :
+      case 37 :
+        return [
+          env,
+          /* T_PLING */ 76
+        ];
+      case 38 :
+        return [
+          env,
+          /* T_MULT */ 97
+        ];
+      case 30 :
+      case 39 :
+        return [
+          env,
+          /* T_COLON */ 77
+        ];
+      case 40 :
+        return [
+          env,
+          /* T_BIT_OR */ 80
+        ];
+      case 41 :
+        return [
+          env,
+          /* T_BIT_AND */ 82
+        ];
+      case 42 :
+        return [
+          env,
+          /* T_TYPEOF */ 44
+        ];
+      case 43 :
+        return [
+          env,
+          /* T_ARROW */ 10
+        ];
+      case 36 :
+      case 44 :
+        return [
+          env,
+          /* T_ASSIGN */ 75
+        ];
+      case 45 :
+        return [
+          env,
+          /* T_PLUS */ 94
+        ];
+      case 46 :
+        return [
+          env,
+          /* T_MINUS */ 95
+        ];
+      case 47 :
+        let env$9;
+        if (env.lex_in_comment_syntax) {
+          const loc$3 = from_lb(env.lex_source, lexbuf);
+          env$9 = lex_error(env, loc$3, /* UnexpectedEOS */ 4);
+        } else {
+          env$9 = env;
+        }
+        return [
+          env$9,
+          /* T_EOF */ 105
+        ];
+      case 48 :
+        return [
+          env,
+          /* T_ERROR */ 104
         ];
       default:
         Curry._1(lexbuf.refill_buff, lexbuf);
         ___ocaml_lex_state = __ocaml_lex_state$1;
         continue;
     }
+  };
+}
+
+function regexp_class(env, buf, lexbuf) {
+  return __ocaml_lex_regexp_class_rec(env, buf, lexbuf, 326);
+}
+
+function __ocaml_lex_regexp_class_rec(env, buf, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        return env;
+      case 1 :
+      case 2 :
+        break;
+      case 3 :
+        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(buf, c);
+        return env;
+      case 4 :
+        const c$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(buf, c$1);
+        return regexp_class(env, buf, lexbuf);
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+    const s = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_start_pos + 2 | 0);
+    Stdlib__Buffer.add_string(buf, s);
+    return regexp_class(env, buf, lexbuf);
+  };
+}
+
+function regexp_body(env, buf, lexbuf) {
+  return __ocaml_lex_regexp_body_rec(env, buf, lexbuf, 314);
+}
+
+function __ocaml_lex_regexp_body_rec(env, buf, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 2 :
+        const s = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_start_pos + 2 | 0);
+        Stdlib__Buffer.add_string(buf, s);
+        return regexp_body(env, buf, lexbuf);
+      case 3 :
+        const flags = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos + 1 | 0, lexbuf.lex_curr_pos);
+        return [
+          env,
+          flags
+        ];
+      case 4 :
+        return [
+          env,
+          ""
+        ];
+      case 5 :
+        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(buf, c);
+        const env$1 = regexp_class(env, buf, lexbuf);
+        return regexp_body(env$1, buf, lexbuf);
+      case 0 :
+      case 1 :
+      case 6 :
+        break;
+      case 7 :
+        const c$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
+        Stdlib__Buffer.add_char(buf, c$1);
+        return regexp_body(env, buf, lexbuf);
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+    const loc = from_lb(env.lex_source, lexbuf);
+    const env$2 = lex_error(env, loc, /* UnterminatedRegExp */ 13);
+    return [
+      env$2,
+      ""
+    ];
   };
 }
 
@@ -3534,7 +4307,10 @@ function __ocaml_lex_regexp_rec(_env, lexbuf, ___ocaml_lex_state) {
 }
 
 function jsx_text(env, mode, buf, raw, lexbuf) {
-  let ___ocaml_lex_state = 371;
+  return __ocaml_lex_jsx_text_rec(env, mode, buf, raw, lexbuf, 371);
+}
+
+function __ocaml_lex_jsx_text_rec(env, mode, buf, raw, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
     const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
@@ -3560,7 +4336,7 @@ function jsx_text(env, mode, buf, raw, lexbuf) {
             break;
           case /* JSX_CHILD_TEXT */ 2 :
             let exit = 0;
-            if (!(c !== 60 && c !== 123)) {
+            if (c === 60 || c === 123) {
               exit = 2;
             }
             if (exit === 2) {
@@ -4397,831 +5173,6 @@ function jsx_text(env, mode, buf, raw, lexbuf) {
   };
 }
 
-function template_part(env, start, cooked, raw, literal, lexbuf) {
-  let ___ocaml_lex_state = 416;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        const env$1 = lex_error(env, from_lb(env.lex_source, lexbuf), {
-          TAG: /* UnexpectedToken */ 1,
-          _0: "ILLEGAL"
-        });
-        return [
-          env$1,
-          btwn(start, from_lb(env$1.lex_source, lexbuf)),
-          true
-        ];
-      case 1 :
-        Stdlib__Buffer.add_char(literal, /* '`' */96);
-        return [
-          env,
-          btwn(start, from_lb(env.lex_source, lexbuf)),
-          true
-        ];
-      case 2 :
-        Stdlib__Buffer.add_string(literal, "${");
-        return [
-          env,
-          btwn(start, from_lb(env.lex_source, lexbuf)),
-          false
-        ];
-      case 3 :
-        Stdlib__Buffer.add_char(raw, /* '\\' */92);
-        Stdlib__Buffer.add_char(literal, /* '\\' */92);
-        const match = string_escape(env, cooked, lexbuf);
-        const str = Stdlib__Lexing.lexeme(lexbuf);
-        Stdlib__Buffer.add_string(raw, str);
-        Stdlib__Buffer.add_string(literal, str);
-        return template_part(match[0], start, cooked, raw, literal, lexbuf);
-      case 4 :
-        const lf = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_start_pos + 2 | 0);
-        Stdlib__Buffer.add_string(raw, lf);
-        Stdlib__Buffer.add_string(literal, lf);
-        Stdlib__Buffer.add_string(cooked, "\n");
-        Stdlib__Lexing.new_line(lexbuf);
-        return template_part(env, start, cooked, raw, literal, lexbuf);
-      case 5 :
-        const lf$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(raw, lf$1);
-        Stdlib__Buffer.add_char(literal, lf$1);
-        Stdlib__Buffer.add_char(cooked, /* '\n' */10);
-        Stdlib__Lexing.new_line(lexbuf);
-        return template_part(env, start, cooked, raw, literal, lexbuf);
-      case 6 :
-        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(raw, c);
-        Stdlib__Buffer.add_char(literal, c);
-        Stdlib__Buffer.add_char(cooked, c);
-        return template_part(env, start, cooked, raw, literal, lexbuf);
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function string_escape(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 252;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        return [
-          env,
-          false
-        ];
-      case 1 :
-        Stdlib__Buffer.add_string(buf, "\\");
-        return [
-          env,
-          false
-        ];
-      case 2 :
-        const a = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
-        const b = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 2 | 0);
-        const code = (hexa_to_int(a) << 4) + hexa_to_int(b) | 0;
-        Stdlib__List.iter((function (param) {
-          return Stdlib__Buffer.add_char(buf, param);
-        }), utf16to8(code));
-        return [
-          env,
-          false
-        ];
-      case 3 :
-        const a$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        const b$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
-        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 2 | 0);
-        const code$1 = ((oct_to_int(a$1) << 6) + (oct_to_int(b$1) << 3) | 0) + oct_to_int(c) | 0;
-        if (code$1 < 256) {
-          Stdlib__List.iter((function (param) {
-            return Stdlib__Buffer.add_char(buf, param);
-          }), utf16to8(code$1));
-        } else {
-          const code$2 = (oct_to_int(a$1) << 3) + oct_to_int(b$1) | 0;
-          Stdlib__List.iter((function (param) {
-            return Stdlib__Buffer.add_char(buf, param);
-          }), utf16to8(code$2));
-          Stdlib__Buffer.add_char(buf, c);
-        }
-        return [
-          env,
-          true
-        ];
-      case 4 :
-        const a$2 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        const b$2 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
-        const code$3 = (oct_to_int(a$2) << 3) + oct_to_int(b$2) | 0;
-        Stdlib__List.iter((function (param) {
-          return Stdlib__Buffer.add_char(buf, param);
-        }), utf16to8(code$3));
-        return [
-          env,
-          true
-        ];
-      case 5 :
-        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(0));
-        return [
-          env,
-          false
-        ];
-      case 6 :
-        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(8));
-        return [
-          env,
-          false
-        ];
-      case 7 :
-        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(12));
-        return [
-          env,
-          false
-        ];
-      case 8 :
-        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(10));
-        return [
-          env,
-          false
-        ];
-      case 9 :
-        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(13));
-        return [
-          env,
-          false
-        ];
-      case 10 :
-        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(9));
-        return [
-          env,
-          false
-        ];
-      case 11 :
-        Stdlib__Buffer.add_char(buf, Stdlib__Char.chr(11));
-        return [
-          env,
-          false
-        ];
-      case 12 :
-        const a$3 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        const code$4 = oct_to_int(a$3);
-        Stdlib__List.iter((function (param) {
-          return Stdlib__Buffer.add_char(buf, param);
-        }), utf16to8(code$4));
-        return [
-          env,
-          true
-        ];
-      case 13 :
-        const a$4 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 1 | 0);
-        const b$3 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 2 | 0);
-        const c$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 3 | 0);
-        const d = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos + 4 | 0);
-        const code$5 = (((hexa_to_int(a$4) << 12) + (hexa_to_int(b$3) << 8) | 0) + (hexa_to_int(c$1) << 4) | 0) + hexa_to_int(d) | 0;
-        Stdlib__List.iter((function (param) {
-          return Stdlib__Buffer.add_char(buf, param);
-        }), utf16to8(code$5));
-        return [
-          env,
-          false
-        ];
-      case 14 :
-        const hex_code = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos + 2 | 0, lexbuf.lex_curr_pos - 1 | 0);
-        const code$6 = Caml_format.caml_int_of_string("0x" + hex_code);
-        const env$1 = code$6 > 1114111 ? lex_error(env, from_lb(env.lex_source, lexbuf), {
-            TAG: /* UnexpectedToken */ 1,
-            _0: "ILLEGAL"
-          }) : env;
-        Stdlib__List.iter((function (param) {
-          return Stdlib__Buffer.add_char(buf, param);
-        }), utf16to8(code$6));
-        return [
-          env$1,
-          false
-        ];
-      case 15 :
-        const c$2 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        const env$2 = lex_error(env, from_lb(env.lex_source, lexbuf), {
-          TAG: /* UnexpectedToken */ 1,
-          _0: "ILLEGAL"
-        });
-        Stdlib__Buffer.add_char(buf, c$2);
-        return [
-          env$2,
-          false
-        ];
-      case 16 :
-        Stdlib__Lexing.new_line(lexbuf);
-        return [
-          env,
-          false
-        ];
-      case 17 :
-        const c$3 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(buf, c$3);
-        return [
-          env,
-          false
-        ];
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function comment(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 279;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        const env$1 = lex_error(env, from_lb(env.lex_source, lexbuf), {
-          TAG: /* UnexpectedToken */ 1,
-          _0: "ILLEGAL"
-        });
-        return [
-          env$1,
-          from_lb(env$1.lex_source, lexbuf)
-        ];
-      case 1 :
-        Stdlib__Lexing.new_line(lexbuf);
-        Stdlib__Buffer.add_char(buf, /* '\n' */10);
-        return comment(env, buf, lexbuf);
-      case 2 :
-        const loc = from_lb(env.lex_source, lexbuf);
-        const env$2 = env.lex_in_comment_syntax ? unexpected_error_w_suggest(env, loc, "*/", "*-/") : env;
-        return [
-          env$2,
-          loc
-        ];
-      case 3 :
-        if (env.lex_in_comment_syntax) {
-          return [
-            env,
-            from_lb(env.lex_source, lexbuf)
-          ];
-        } else {
-          Stdlib__Buffer.add_string(buf, "*-/");
-          return comment(env, buf, lexbuf);
-        }
-      case 4 :
-        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(buf, c);
-        return comment(env, buf, lexbuf);
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function line_comment(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 287;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        return [
-          env,
-          from_lb(env.lex_source, lexbuf)
-        ];
-      case 1 :
-        const match = from_lb(env.lex_source, lexbuf);
-        const match$1 = match._end;
-        Stdlib__Lexing.new_line(lexbuf);
-        const _end_line = match$1.line;
-        const _end_column = match$1.column - 1 | 0;
-        const _end_offset = match$1.offset - 1 | 0;
-        const _end = {
-          line: _end_line,
-          column: _end_column,
-          offset: _end_offset
-        };
-        return [
-          env,
-          {
-            source: match.source,
-            start: match.start,
-            _end
-          }
-        ];
-      case 2 :
-        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(buf, c);
-        return line_comment(env, buf, lexbuf);
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function type_token(env, lexbuf) {
-  lexbuf.lex_mem = Caml_array.make(26, -1);
-  Caml_array.set(lexbuf.lex_mem, 17, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 16, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 15, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 14, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 13, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 12, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 11, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 10, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 9, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 8, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 7, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 6, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 5, lexbuf.lex_curr_pos);
-  Caml_array.set(lexbuf.lex_mem, 4, lexbuf.lex_curr_pos);
-  let ___ocaml_lex_state = 133;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.new_engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        Stdlib__Lexing.new_line(lexbuf);
-        return type_token(env, lexbuf);
-      case 1 :
-        unicode_fix_cols(lexbuf);
-        return type_token(env, lexbuf);
-      case 2 :
-        const start = from_lb(env.lex_source, lexbuf);
-        const buf = Stdlib__Buffer.create(127);
-        const match = comment(env, buf, lexbuf);
-        const env$1 = save_comment(match[0], start, match[1], buf, true);
-        return type_token(env$1, lexbuf);
-      case 3 :
-        const sp = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos + 2 | 0, Caml_array.get(lexbuf.lex_mem, 0));
-        const escape_type = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
-        const pattern = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_curr_pos);
-        if (env.lex_enable_comment_syntax) {
-          let env$2;
-          if (env.lex_in_comment_syntax) {
-            const loc = from_lb(env.lex_source, lexbuf);
-            env$2 = unexpected_error(env, loc, pattern);
-          } else {
-            env$2 = env;
-          }
-          const env$3 = in_comment_syntax(true, env$2);
-          if (escape_type === ":") {
-            return [
-              env$3,
-              /* T_COLON */ 77
-            ];
-          } else {
-            return type_token(env$3, lexbuf);
-          }
-        }
-        const start$1 = from_lb(env.lex_source, lexbuf);
-        const buf$1 = Stdlib__Buffer.create(127);
-        Stdlib__Buffer.add_string(buf$1, sp);
-        Stdlib__Buffer.add_string(buf$1, escape_type);
-        const match$1 = comment(env, buf$1, lexbuf);
-        const env$4 = save_comment(match$1[0], start$1, match$1[1], buf$1, true);
-        return type_token(env$4, lexbuf);
-      case 4 :
-        if (env.lex_in_comment_syntax) {
-          const env$5 = in_comment_syntax(false, env);
-          return type_token(env$5, lexbuf);
-        }
-        yyback(1, lexbuf);
-        return [
-          env,
-          /* T_MULT */ 97
-        ];
-      case 5 :
-        const start$2 = from_lb(env.lex_source, lexbuf);
-        const buf$2 = Stdlib__Buffer.create(127);
-        const match$2 = line_comment(env, buf$2, lexbuf);
-        const env$6 = save_comment(match$2[0], start$2, match$2[1], buf$2, true);
-        return type_token(env$6, lexbuf);
-      case 6 :
-        const quote = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        const start$3 = from_lb(env.lex_source, lexbuf);
-        const buf$3 = Stdlib__Buffer.create(127);
-        const raw = Stdlib__Buffer.create(127);
-        Stdlib__Buffer.add_char(raw, quote);
-        const match$3 = string_quote(env, quote, buf$3, raw, false, lexbuf);
-        return [
-          match$3[0],
-          {
-            TAG: /* T_STRING */ 1,
-            _0: [
-              btwn(start$3, match$3[1]),
-              Stdlib__Buffer.contents(buf$3),
-              Stdlib__Buffer.contents(raw),
-              match$3[2]
-            ]
-          }
-        ];
-      case 7 :
-        const neg = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
-        const w = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
-        return illegal_number(env, lexbuf, w, mk_num_singleton(/* BINARY */ 0, num, neg));
-      case 8 :
-        const neg$1 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$1 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
-        return [
-          env,
-          mk_num_singleton(/* BINARY */ 0, num$1, neg$1)
-        ];
-      case 9 :
-        const neg$2 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$2 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
-        const w$1 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
-        return illegal_number(env, lexbuf, w$1, mk_num_singleton(/* OCTAL */ 2, num$2, neg$2));
-      case 10 :
-        const neg$3 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$3 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
-        return [
-          env,
-          mk_num_singleton(/* OCTAL */ 2, num$3, neg$3)
-        ];
-      case 11 :
-        const neg$4 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$4 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
-        const w$2 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
-        return illegal_number(env, lexbuf, w$2, mk_num_singleton(/* LEGACY_OCTAL */ 1, num$4, neg$4));
-      case 12 :
-        const neg$5 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$5 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
-        return [
-          env,
-          mk_num_singleton(/* LEGACY_OCTAL */ 1, num$5, neg$5)
-        ];
-      case 13 :
-        const neg$6 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$6 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
-        const w$3 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
-        let match$4;
-        try {
-          match$4 = [
-            env,
-            mk_num_singleton(/* NORMAL */ 3, num$6, neg$6)
-          ];
-        }
-        catch (exn){
-          if (Stdlib__Sys.win32) {
-            const loc$1 = from_lb(env.lex_source, lexbuf);
-            const env$7 = lex_error(env, loc$1, /* WindowsFloatOfString */ 59);
-            match$4 = [
-              env$7,
-              {
-                TAG: /* T_NUMBER_SINGLETON_TYPE */ 5,
-                _0: /* NORMAL */ 3,
-                _1: 789.0
-              }
-            ];
-          } else {
-            throw exn;
-          }
-        }
-        return illegal_number(match$4[0], lexbuf, w$3, match$4[1]);
-      case 14 :
-        const neg$7 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$7 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
-        try {
-          return [
-            env,
-            mk_num_singleton(/* NORMAL */ 3, num$7, neg$7)
-          ];
-        }
-        catch (exn$1){
-          if (Stdlib__Sys.win32) {
-            const loc$2 = from_lb(env.lex_source, lexbuf);
-            const env$8 = lex_error(env, loc$2, /* WindowsFloatOfString */ 59);
-            return [
-              env$8,
-              {
-                TAG: /* T_NUMBER_SINGLETON_TYPE */ 5,
-                _0: /* NORMAL */ 3,
-                _1: 789.0
-              }
-            ];
-          }
-          throw exn$1;
-        }
-      case 15 :
-        const neg$8 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$8 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
-        const w$4 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
-        return illegal_number(env, lexbuf, w$4, mk_num_singleton(/* NORMAL */ 3, num$8, neg$8));
-      case 16 :
-        const neg$9 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$9 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
-        return [
-          env,
-          mk_num_singleton(/* NORMAL */ 3, num$9, neg$9)
-        ];
-      case 17 :
-        const neg$10 = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, Caml_array.get(lexbuf.lex_mem, 0));
-        const num$10 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), Caml_array.get(lexbuf.lex_mem, 1));
-        const w$5 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), lexbuf.lex_curr_pos);
-        return illegal_number(env, lexbuf, w$5, mk_num_singleton(/* NORMAL */ 3, num$10, neg$10));
-      case 18 :
-        const neg$11 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 1), Caml_array.get(lexbuf.lex_mem, 0));
-        const num$11 = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 3), Caml_array.get(lexbuf.lex_mem, 2));
-        return [
-          env,
-          mk_num_singleton(/* NORMAL */ 3, num$11, neg$11)
-        ];
-      case 19 :
-        const word = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_curr_pos);
-        unicode_fix_cols(lexbuf);
-        try {
-          return [
-            env,
-            Stdlib__Hashtbl.find(type_keywords, word)
-          ];
-        }
-        catch (raw_exn){
-          const exn$2 = Caml_js_exceptions.internalToOCamlException(raw_exn);
-          if (exn$2.MEL_EXN_ID === Stdlib.Not_found) {
-            return [
-              env,
-              /* T_IDENTIFIER */ 0
-            ];
-          }
-          throw exn$2;
-        }
-      case 22 :
-        return [
-          env,
-          /* T_LCURLY */ 1
-        ];
-      case 23 :
-        return [
-          env,
-          /* T_RCURLY */ 2
-        ];
-      case 24 :
-        return [
-          env,
-          /* T_LPAREN */ 3
-        ];
-      case 25 :
-        return [
-          env,
-          /* T_RPAREN */ 4
-        ];
-      case 26 :
-        return [
-          env,
-          /* T_ELLIPSIS */ 11
-        ];
-      case 27 :
-        return [
-          env,
-          /* T_PERIOD */ 9
-        ];
-      case 28 :
-        return [
-          env,
-          /* T_SEMICOLON */ 7
-        ];
-      case 29 :
-        return [
-          env,
-          /* T_COMMA */ 8
-        ];
-      case 20 :
-      case 32 :
-        return [
-          env,
-          /* T_LBRACKET */ 5
-        ];
-      case 21 :
-      case 33 :
-        return [
-          env,
-          /* T_RBRACKET */ 6
-        ];
-      case 34 :
-        return [
-          env,
-          /* T_LESS_THAN */ 89
-        ];
-      case 35 :
-        return [
-          env,
-          /* T_GREATER_THAN */ 90
-        ];
-      case 31 :
-      case 37 :
-        return [
-          env,
-          /* T_PLING */ 76
-        ];
-      case 38 :
-        return [
-          env,
-          /* T_MULT */ 97
-        ];
-      case 30 :
-      case 39 :
-        return [
-          env,
-          /* T_COLON */ 77
-        ];
-      case 40 :
-        return [
-          env,
-          /* T_BIT_OR */ 80
-        ];
-      case 41 :
-        return [
-          env,
-          /* T_BIT_AND */ 82
-        ];
-      case 42 :
-        return [
-          env,
-          /* T_TYPEOF */ 44
-        ];
-      case 43 :
-        return [
-          env,
-          /* T_ARROW */ 10
-        ];
-      case 36 :
-      case 44 :
-        return [
-          env,
-          /* T_ASSIGN */ 75
-        ];
-      case 45 :
-        return [
-          env,
-          /* T_PLUS */ 94
-        ];
-      case 46 :
-        return [
-          env,
-          /* T_MINUS */ 95
-        ];
-      case 47 :
-        let env$9;
-        if (env.lex_in_comment_syntax) {
-          const loc$3 = from_lb(env.lex_source, lexbuf);
-          env$9 = lex_error(env, loc$3, /* UnexpectedEOS */ 4);
-        } else {
-          env$9 = env;
-        }
-        return [
-          env$9,
-          /* T_EOF */ 105
-        ];
-      case 48 :
-        return [
-          env,
-          /* T_ERROR */ 104
-        ];
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function string_quote(env, q, buf, raw, octal, lexbuf) {
-  let ___ocaml_lex_state = 247;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        const q$p = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(raw, q$p);
-        if (q === q$p) {
-          return [
-            env,
-            from_lb(env.lex_source, lexbuf),
-            octal
-          ];
-        } else {
-          Stdlib__Buffer.add_char(buf, q$p);
-          return string_quote(env, q, buf, raw, octal, lexbuf);
-        }
-      case 1 :
-        const e = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(raw, e);
-        const match = string_escape(env, buf, lexbuf);
-        const octal$1 = match[1] || octal;
-        Stdlib__Buffer.add_string(raw, Stdlib__Lexing.lexeme(lexbuf));
-        return string_quote(match[0], q, buf, raw, octal$1, lexbuf);
-      case 2 :
-        const x = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_curr_pos);
-        Stdlib__Buffer.add_string(raw, x);
-        const env$1 = lex_error(env, from_lb(env.lex_source, lexbuf), {
-          TAG: /* UnexpectedToken */ 1,
-          _0: "ILLEGAL"
-        });
-        Stdlib__Buffer.add_string(buf, x);
-        return [
-          env$1,
-          from_lb(env$1.lex_source, lexbuf),
-          octal
-        ];
-      case 3 :
-        const x$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(raw, x$1);
-        Stdlib__Buffer.add_char(buf, x$1);
-        return string_quote(env, q, buf, raw, octal, lexbuf);
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function regexp_class(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 326;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        return env;
-      case 1 :
-      case 2 :
-        break;
-      case 3 :
-        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(buf, c);
-        return env;
-      case 4 :
-        const c$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(buf, c$1);
-        return regexp_class(env, buf, lexbuf);
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-    const s = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_start_pos + 2 | 0);
-    Stdlib__Buffer.add_string(buf, s);
-    return regexp_class(env, buf, lexbuf);
-  };
-}
-
-function regexp_body(env, buf, lexbuf) {
-  let ___ocaml_lex_state = 314;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 2 :
-        const s = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos, lexbuf.lex_start_pos + 2 | 0);
-        Stdlib__Buffer.add_string(buf, s);
-        return regexp_body(env, buf, lexbuf);
-      case 3 :
-        const flags = Stdlib__Lexing.sub_lexeme(lexbuf, lexbuf.lex_start_pos + 1 | 0, lexbuf.lex_curr_pos);
-        return [
-          env,
-          flags
-        ];
-      case 4 :
-        return [
-          env,
-          ""
-        ];
-      case 5 :
-        const c = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(buf, c);
-        const env$1 = regexp_class(env, buf, lexbuf);
-        return regexp_body(env$1, buf, lexbuf);
-      case 0 :
-      case 1 :
-      case 6 :
-        break;
-      case 7 :
-        const c$1 = Caml_bytes.get(lexbuf.lex_buffer, lexbuf.lex_start_pos);
-        Stdlib__Buffer.add_char(buf, c$1);
-        return regexp_body(env, buf, lexbuf);
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-    const loc = from_lb(env.lex_source, lexbuf);
-    const env$2 = lex_error(env, loc, /* UnterminatedRegExp */ 13);
-    return [
-      env$2,
-      ""
-    ];
-  };
-}
-
 function __ocaml_lex_jsx_tag_rec(_env, lexbuf, ___ocaml_lex_state) {
   while (true) {
     const __ocaml_lex_state = ___ocaml_lex_state;
@@ -5399,6 +5350,86 @@ function jsx_child(env, start, buf, raw, lexbuf) {
   };
 }
 
+function __ocaml_lex_template_tail_rec(_env, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const env = _env;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        Stdlib__Lexing.new_line(lexbuf);
+        ___ocaml_lex_state = 393;
+        continue;
+      case 1 :
+        unicode_fix_cols(lexbuf);
+        ___ocaml_lex_state = 393;
+        continue;
+      case 2 :
+        const start = from_lb(env.lex_source, lexbuf);
+        const buf = Stdlib__Buffer.create(127);
+        const match = line_comment(env, buf, lexbuf);
+        const env$1 = save_comment(match[0], start, match[1], buf, true);
+        ___ocaml_lex_state = 393;
+        _env = env$1;
+        continue;
+      case 3 :
+        const start$1 = from_lb(env.lex_source, lexbuf);
+        const buf$1 = Stdlib__Buffer.create(127);
+        const match$1 = comment(env, buf$1, lexbuf);
+        const env$2 = save_comment(match$1[0], start$1, match$1[1], buf$1, true);
+        ___ocaml_lex_state = 393;
+        _env = env$2;
+        continue;
+      case 4 :
+        const start$2 = from_lb(env.lex_source, lexbuf);
+        const cooked = Stdlib__Buffer.create(127);
+        const raw = Stdlib__Buffer.create(127);
+        const literal = Stdlib__Buffer.create(127);
+        Stdlib__Buffer.add_string(literal, "}");
+        const match$2 = template_part(env, start$2, cooked, raw, literal, lexbuf);
+        return [
+          match$2[0],
+          {
+            TAG: /* T_TEMPLATE_PART */ 2,
+            _0: [
+              match$2[1],
+              {
+                cooked: Stdlib__Buffer.contents(cooked),
+                raw: Stdlib__Buffer.contents(raw),
+                literal: Stdlib__Buffer.contents(literal)
+              },
+              match$2[2]
+            ]
+          }
+        ];
+      case 5 :
+        const env$3 = lex_error(env, from_lb(env.lex_source, lexbuf), {
+          TAG: /* UnexpectedToken */ 1,
+          _0: "ILLEGAL"
+        });
+        return [
+          env$3,
+          {
+            TAG: /* T_TEMPLATE_PART */ 2,
+            _0: [
+              from_lb(env$3.lex_source, lexbuf),
+              {
+                cooked: "",
+                raw: "",
+                literal: ""
+              },
+              true
+            ]
+          }
+        ];
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
 function regexp(env) {
   return get_result_and_clear_state(__ocaml_lex_regexp_rec(env, env.lex_lb, 291));
 }
@@ -5429,10 +5460,6 @@ function type_token$1(env) {
 function token$1(env) {
   return get_result_and_clear_state(token(env, env.lex_lb));
 }
-
-const funarg = {
-  compare: Stdlib__String.compare
-};
 
 function height(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
@@ -5468,19 +5495,22 @@ function bal(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height(ll) >= height(lr)) {
       return create(ll, lv, create(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create(create(ll, lv, lr.l), lr.v, create(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create(create(ll, lv, lrl), lrv, create(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -5497,19 +5527,22 @@ function bal(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height(rr) >= height(rl)) {
     return create(create(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create(create(l, v, rl.l), rl.v, create(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create(create(l, v, rll), rlv, create(rlr, rv, rr));
 }
 
 function add(x, t) {
@@ -5522,10 +5555,10 @@ function add(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
-  const c = Curry._2(funarg.compare, x, v);
+  const v = t.v;
+  const r = t.r;
+  const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return t;
   }
@@ -5551,11 +5584,14 @@ function mem(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Curry._2(funarg.compare, x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -5682,7 +5718,7 @@ function init_env(token_sinkOpt, parse_optionsOpt, source, content) {
   const token_sink = token_sinkOpt !== undefined ? Caml_option.valFromOption(token_sinkOpt) : undefined;
   const parse_options = parse_optionsOpt !== undefined ? Caml_option.valFromOption(parse_optionsOpt) : undefined;
   const lb = Stdlib__Lexing.from_string(undefined, content);
-  if (source !== undefined && !/* tag */ (typeof source !== "object" && typeof source !== "function")) {
+  if (source !== undefined && /* tag */ (typeof source === "object" || typeof source === "function")) {
     const init = lb.lex_curr_p;
     lb.lex_curr_p = {
       pos_fname: source._0,
@@ -5756,20 +5792,21 @@ function error_at(env, param) {
 }
 
 function comment_list(env) {
+  const partial_arg = function (c) {
+    env.comments.contents = {
+      hd: c,
+      tl: env.comments.contents
+    };
+  };
   return function (param) {
-    return Stdlib__List.iter((function (c) {
-      env.comments.contents = {
-        hd: c,
-        tl: env.comments.contents
-      };
-    }), param);
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
 function record_export(env, param) {
   const export_name = param[1];
   const $$exports = env.exports.contents;
-  if (Curry._2(mem, export_name, $$exports)) {
+  if (mem(export_name, $$exports)) {
     return error_at(env, [
       param[0],
       {
@@ -5778,7 +5815,7 @@ function record_export(env, param) {
       }
     ]);
   } else {
-    env.exports.contents = Curry._2(add, export_name, env.exports.contents);
+    env.exports.contents = add(export_name, env.exports.contents);
     return;
   }
 }
@@ -5868,10 +5905,11 @@ function with_error_callback(error_callback, env) {
 }
 
 function error_list(env) {
+  const partial_arg = function (param) {
+    return error_at(env, param);
+  };
   return function (param) {
-    return Stdlib__List.iter((function (param) {
-      return error_at(env, param);
-    }), param);
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -5883,7 +5921,7 @@ function without_error_callback(env) {
 
 function add_label(env, label) {
   const newrecord = Caml_obj.caml_obj_dup(env);
-  newrecord.labels = Curry._2(add, label, env.labels);
+  newrecord.labels = add(label, env.labels);
   return newrecord;
 }
 
@@ -5899,11 +5937,7 @@ function enter_function(env, async, generator) {
 }
 
 function is_future_reserved(param) {
-  if (param === "enum") {
-    return true;
-  } else {
-    return false;
-  }
+  return param === "enum";
 }
 
 function is_strict_reserved(param) {
@@ -5982,7 +6016,7 @@ function is_line_terminator(env) {
 
 function is_implicit_semicolon(env) {
   const match = token$2(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return is_line_terminator(env);
   }
   switch (match) {
@@ -6011,7 +6045,7 @@ function is_identifier(iOpt, env) {
   if (is_strict_reserved(name) || is_restricted(name) || is_future_reserved(name)) {
     return true;
   }
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return false;
   }
   switch (match) {
@@ -6042,7 +6076,7 @@ function is_function(iOpt, env) {
 function is_class(iOpt, env) {
   const i = iOpt !== undefined ? iOpt : 0;
   const match = token$2(i, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return false;
   }
   switch (match) {
@@ -6094,7 +6128,8 @@ function get_unexpected_error(param) {
 }
 
 function error_unexpected(env) {
-  error_list(env)(errors(undefined, env));
+  const apply_arg = errors(undefined, env);
+  error_list(env)(apply_arg);
   error$1(env, get_unexpected_error([
     token$2(undefined, env),
     value(undefined, env)
@@ -6102,13 +6137,14 @@ function error_unexpected(env) {
 }
 
 function error_on_decorators(env) {
+  const partial_arg = function (decorator) {
+    error_at(env, [
+      decorator[0],
+      /* UnsupportedDecorator */ 57
+    ]);
+  };
   return function (param) {
-    return Stdlib__List.iter((function (decorator) {
-      error_at(env, [
-        decorator[0],
-        /* UnsupportedDecorator */ 57
-      ]);
-    }), param);
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -6143,8 +6179,10 @@ function token$3(env) {
     });
   }
   env.lex_env.contents = lex_env(undefined, env);
-  error_list(env)(errors(undefined, env));
-  comment_list(env)(comments(undefined, env));
+  const apply_arg = errors(undefined, env);
+  error_list(env)(apply_arg);
+  const apply_arg$1 = comments(undefined, env);
+  comment_list(env)(apply_arg$1);
   env.last_loc.contents = loc(undefined, env);
   let t = env.lookahead.contents;
   lex_until(t, 0);
@@ -6300,7 +6338,7 @@ function to_parse(env, parse) {
       env.lookahead.contents = create$1(env.lex_env.contents, Stdlib__List.hd(env.lex_mode_stack.contents));
       return /* FailedToParse */ 0;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -6321,10 +6359,6 @@ const Parser_env_Peek = {
 const Parser_env_Try = {
   Rollback,
   to_parse
-};
-
-const funarg$1 = {
-  compare: Stdlib__String.compare
 };
 
 function height$1(param) {
@@ -6361,19 +6395,22 @@ function bal$1(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$1(ll) >= height$1(lr)) {
       return create$2(ll, lv, create$2(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create$2(create$2(ll, lv, lr.l), lr.v, create$2(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$2(create$2(ll, lv, lrl), lrv, create$2(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -6390,19 +6427,22 @@ function bal$1(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$1(rr) >= height$1(rl)) {
     return create$2(create$2(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create$2(create$2(l, v, rl.l), rl.v, create$2(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$2(create$2(l, v, rll), rlv, create$2(rlr, rv, rr));
 }
 
 function add$1(x, t) {
@@ -6415,10 +6455,10 @@ function add$1(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
-  const c = Curry._2(funarg$1.compare, x, v);
+  const v = t.v;
+  const r = t.r;
+  const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     return t;
   }
@@ -6444,18 +6484,17 @@ function mem$1(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Curry._2(funarg$1.compare, x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
-
-const funarg$2 = {
-  compare: Stdlib__String.compare
-};
 
 function height$2(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
@@ -6490,20 +6529,24 @@ function bal$2(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height$2(ll) >= height$2(lr)) {
       return create$3(ll, lv, ld, create$3(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create$3(create$3(ll, lv, ld, lr.l), lr.v, lr.d, create$3(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create$3(create$3(ll, lv, ld, lrl), lrv, lrd, create$3(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -6521,20 +6564,24 @@ function bal$2(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height$2(rr) >= height$2(rl)) {
     return create$3(create$3(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create$3(create$3(l, x, d, rl.l), rl.v, rl.d, create$3(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create$3(create$3(l, x, d, rll), rlv, rld, create$3(rlr, rv, rd, rr));
 }
 
 function add$2(x, data, m) {
@@ -6548,11 +6595,12 @@ function add$2(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
-  const c = Curry._2(funarg$2.compare, x, v);
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
+  const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     if (d === data) {
       return m;
@@ -6563,7 +6611,7 @@ function add$2(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -6591,11 +6639,15 @@ function find(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = Curry._2(funarg$2.compare, x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -6608,10 +6660,6 @@ function compare$1(param, param$1) {
     return loc;
   }
 }
-
-const funarg$3 = {
-  compare: compare$1
-};
 
 function height$3(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
@@ -6647,19 +6695,22 @@ function bal$3(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$3(ll) >= height$3(lr)) {
       return create$4(ll, lv, create$4(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create$4(create$4(ll, lv, lr.l), lr.v, create$4(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$4(create$4(ll, lv, lrl), lrv, create$4(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -6676,19 +6727,22 @@ function bal$3(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$3(rr) >= height$3(rl)) {
     return create$4(create$4(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create$4(create$4(l, v, rl.l), rl.v, create$4(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$4(create$4(l, v, rll), rlv, create$4(rlr, rv, rr));
 }
 
 function add$3(x, t) {
@@ -6701,10 +6755,10 @@ function add$3(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
-  const c = Curry._2(funarg$3.compare, x, v);
+  const v = t.v;
+  const r = t.r;
+  const c = compare$1(x, v);
   if (c === 0) {
     return t;
   }
@@ -6730,11 +6784,14 @@ function mem$2(x, _param) {
     if (/* tag */ typeof param !== "object" && typeof param !== "function") {
       return false;
     }
-    const c = Curry._2(funarg$3.compare, x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const r = param.r;
+    const c = compare$1(x, v);
     if (c === 0) {
       return true;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -6744,14 +6801,14 @@ function filter_duplicate_errors(errs) {
   const match = Stdlib__List.fold_left((function (param, err) {
     const deduped = param[1];
     const set = param[0];
-    if (Curry._2(mem$2, err, set)) {
+    if (mem$2(err, set)) {
       return [
         set,
         deduped
       ];
     } else {
       return [
-        Curry._2(add$3, err, set),
+        add$3(err, set),
         {
           hd: err,
           tl: deduped
@@ -6881,10 +6938,38 @@ const Parse = Caml_module.init_mod([
   ]
 });
 
-function union(env) {
-  maybe(env, /* T_BIT_OR */ 80);
-  const left = intersection(env);
-  return Curry._2(union_with, env, left);
+function rev_nonempty_acc(acc) {
+  let end_loc;
+  if (acc) {
+    end_loc = acc.hd[0];
+  } else {
+    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+        MEL_EXN_ID: "Assert_failure",
+        _1: [
+          "parser_flow.ml",
+          127,
+          13
+        ]
+      });
+  }
+  const acc$1 = Stdlib__List.rev(acc);
+  let start_loc;
+  if (acc$1) {
+    start_loc = acc$1.hd[0];
+  } else {
+    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+        MEL_EXN_ID: "Assert_failure",
+        _1: [
+          "parser_flow.ml",
+          131,
+          13
+        ]
+      });
+  }
+  return [
+    btwn(start_loc, end_loc),
+    acc$1
+  ];
 }
 
 function postfix_with(env, _t) {
@@ -6909,63 +6994,8 @@ function postfix_with(env, _t) {
   };
 }
 
-function generic_type_with_identifier(env, id) {
-  const match = Curry._2(raw_generic_with_identifier, env, id);
-  return [
-    match[0],
-    {
-      TAG: /* Generic */ 4,
-      _0: match[1]
-    }
-  ];
-}
-
-function function_param_with_id(env, name) {
-  if (!env.parse_options.types) {
-    error$1(env, /* UnexpectedTypeAnnotation */ 6);
-  }
-  const optional = maybe(env, /* T_PLING */ 76);
-  token$4(env, /* T_COLON */ 77);
-  const typeAnnotation = union(env);
-  return [
-    btwn(name[0], typeAnnotation[0]),
-    {
-      name,
-      typeAnnotation,
-      optional
-    }
-  ];
-}
-
-function function_param_list(env) {
-  token$4(env, /* T_LPAREN */ 3);
-  const ret = Curry._2(function_param_list_without_parens, env, /* [] */ 0);
-  token$4(env, /* T_RPAREN */ 4);
-  return ret;
-}
-
-function prefix(env) {
-  const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    return postfix(env);
-  }
-  if (match !== /* T_PLING */ 76) {
-    return postfix(env);
-  }
-  const loc = Parser_env_Peek.loc(undefined, env);
-  token$4(env, /* T_PLING */ 76);
-  const t = prefix(env);
-  return [
-    btwn(loc, t[0]),
-    {
-      TAG: /* Nullable */ 0,
-      _0: t
-    }
-  ];
-}
-
 function primitive(param) {
-  if (!/* tag */ (typeof param !== "object" && typeof param !== "function")) {
+  if (/* tag */ typeof param === "object" || typeof param === "function") {
     return;
   }
   switch (param) {
@@ -6986,43 +7016,41 @@ function primitive(param) {
   }
 }
 
-function function_param_or_generic_type(env) {
-  const id = Curry._2(Parse.identifier, undefined, env);
-  const match = Parser_env_Peek.token(undefined, env);
-  let exit = 0;
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    switch (match) {
-      case /* T_PLING */ 76 :
-      case /* T_COLON */ 77 :
-        exit = 2;
-        break;
-      default:
-        exit = 1;
-    }
-  } else {
-    exit = 1;
-  }
-  switch (exit) {
-    case 1 :
-      return {
-        TAG: /* Type */ 1,
-        _0: Curry._2(union_with, env, Curry._2(intersection_with, env, postfix_with(env, generic_type_with_identifier(env, id))))
-      };
-    case 2 :
-      const param = function_param_with_id(env, id);
-      maybe(env, /* T_COMMA */ 8);
-      return {
-        TAG: /* ParamList */ 0,
-        _0: Curry._2(function_param_list_without_parens, env, {
-          hd: param,
-          tl: /* [] */ 0
-        })
-      };
-  }
+function union(env) {
+  maybe(env, /* T_BIT_OR */ 80);
+  const left = intersection(env);
+  return union_with(env, left);
 }
 
-function generic(env) {
-  return Curry._2(raw_generic_with_identifier, env, Curry._2(Parse.identifier, undefined, env));
+function intersection(env) {
+  maybe(env, /* T_BIT_AND */ 82);
+  const left = prefix(env);
+  return intersection_with(env, left);
+}
+
+function prefix(env) {
+  const match = Parser_env_Peek.token(undefined, env);
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
+    return postfix(env);
+  }
+  if (match !== /* T_PLING */ 76) {
+    return postfix(env);
+  }
+  const loc = Parser_env_Peek.loc(undefined, env);
+  token$4(env, /* T_PLING */ 76);
+  const t = prefix(env);
+  return [
+    btwn(loc, t[0]),
+    {
+      TAG: /* Nullable */ 0,
+      _0: t
+    }
+  ];
+}
+
+function postfix(env) {
+  const t = primary(env);
+  return postfix_with(env, t);
 }
 
 function primary(env) {
@@ -7041,7 +7069,7 @@ function primary(env) {
           }
         ];
       case /* T_LCURLY */ 1 :
-        const match$1 = Curry._2(_object, undefined, env);
+        const match$1 = _object(undefined, env);
         return [
           match$1[0],
           {
@@ -7101,7 +7129,7 @@ function primary(env) {
         ];
       case /* T_LESS_THAN */ 89 :
         const start_loc$3 = Parser_env_Peek.loc(undefined, env);
-        const typeParameters = Curry._2(type_parameter_declaration, false, env);
+        const typeParameters = type_parameter_declaration(false, env);
         const match$3 = function_param_list(env);
         token$4(env, /* T_ARROW */ 10);
         const returnType$1 = union(env);
@@ -7216,49 +7244,32 @@ function primary(env) {
   }
 }
 
-function intersection(env) {
-  maybe(env, /* T_BIT_AND */ 82);
-  const left = prefix(env);
-  return Curry._2(intersection_with, env, left);
+function generic(env) {
+  return raw_generic_with_identifier(env, Curry._2(Parse.identifier, undefined, env));
 }
 
-function rev_nonempty_acc(acc) {
-  let end_loc;
-  if (acc) {
-    end_loc = acc.hd[0];
-  } else {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "parser_flow.ml",
-          127,
-          13
-        ]
-      });
+function function_param_list(env) {
+  token$4(env, /* T_LPAREN */ 3);
+  const ret = function_param_list_without_parens(env)(/* [] */ 0);
+  token$4(env, /* T_RPAREN */ 4);
+  return ret;
+}
+
+function function_param_with_id(env, name) {
+  if (!env.parse_options.types) {
+    error$1(env, /* UnexpectedTypeAnnotation */ 6);
   }
-  const acc$1 = Stdlib__List.rev(acc);
-  let start_loc;
-  if (acc$1) {
-    start_loc = acc$1.hd[0];
-  } else {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "parser_flow.ml",
-          131,
-          13
-        ]
-      });
-  }
+  const optional = maybe(env, /* T_PLING */ 76);
+  token$4(env, /* T_COLON */ 77);
+  const typeAnnotation = union(env);
   return [
-    btwn(start_loc, end_loc),
-    acc$1
+    btwn(name[0], typeAnnotation[0]),
+    {
+      name,
+      typeAnnotation,
+      optional
+    }
   ];
-}
-
-function postfix(env) {
-  const t = primary(env);
-  return postfix_with(env, t);
 }
 
 function param_list_or_type(env) {
@@ -7284,7 +7295,7 @@ function param_list_or_type(env) {
       case /* T_EOF */ 105 :
         ret = {
           TAG: /* ParamList */ 0,
-          _0: Curry._2(function_param_list_without_parens, env, /* [] */ 0)
+          _0: function_param_list_without_parens(env)(/* [] */ 0)
         };
         break;
       default:
@@ -7338,12 +7349,13 @@ function param_list_or_type(env) {
           param_0,
           param_1
         ];
+        const apply_arg = {
+          hd: param,
+          tl: /* [] */ 0
+        };
         ret = {
           TAG: /* ParamList */ 0,
-          _0: Curry._2(function_param_list_without_parens, env, {
-            hd: param,
-            tl: /* [] */ 0
-          })
+          _0: function_param_list_without_parens(env)(apply_arg)
         };
       }
       
@@ -7358,221 +7370,49 @@ function param_list_or_type(env) {
   return ret;
 }
 
-function intersection_with(env, left) {
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_BIT_AND */ 82)) {
-    let _acc = {
-      hd: left,
-      tl: /* [] */ 0
-    };
-    while (true) {
-      const acc = _acc;
-      const match = Parser_env_Peek.token(undefined, env);
-      if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_BIT_AND */ 82) {
-        token$4(env, /* T_BIT_AND */ 82);
-        _acc = {
-          hd: prefix(env),
-          tl: acc
-        };
-        continue;
-      }
-      const match$1 = rev_nonempty_acc(acc);
-      return [
-        match$1[0],
-        {
-          TAG: /* Intersection */ 6,
-          _0: match$1[1]
-        }
-      ];
-    };
-  } else {
-    return left;
-  }
-}
-
-function union_with(env, left) {
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_BIT_OR */ 80)) {
-    let _acc = {
-      hd: left,
-      tl: /* [] */ 0
-    };
-    while (true) {
-      const acc = _acc;
-      const match = Parser_env_Peek.token(undefined, env);
-      if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_BIT_OR */ 80) {
-        token$4(env, /* T_BIT_OR */ 80);
-        _acc = {
-          hd: intersection(env),
-          tl: acc
-        };
-        continue;
-      }
-      const match$1 = rev_nonempty_acc(acc);
-      return [
-        match$1[0],
-        {
-          TAG: /* Union */ 5,
-          _0: match$1[1]
-        }
-      ];
-    };
-  } else {
-    return left;
-  }
-}
-
-function param(env) {
-  const match = Curry._1(Parse.identifier_or_reserved_keyword, env);
-  return function_param_with_id(env, match[0]);
-}
-
-function function_param_list_without_parens(env) {
-  return function (param$1) {
-    let _acc = param$1;
-    while (true) {
-      const acc = _acc;
-      const t = Parser_env_Peek.token(undefined, env);
-      let exit = 0;
-      if (/* tag */ typeof t !== "object" && typeof t !== "function") {
-        switch (t) {
-          case /* T_RPAREN */ 4 :
-          case /* T_ELLIPSIS */ 11 :
-          case /* T_EOF */ 105 :
-            exit = 2;
-            break;
-          default:
-            exit = 1;
-        }
-      } else {
+function function_param_or_generic_type(env) {
+  const id = Curry._2(Parse.identifier, undefined, env);
+  const match = Parser_env_Peek.token(undefined, env);
+  let exit = 0;
+  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+    switch (match) {
+      case /* T_PLING */ 76 :
+      case /* T_COLON */ 77 :
+        exit = 2;
+        break;
+      default:
         exit = 1;
-      }
-      switch (exit) {
-        case 1 :
-          const acc_0 = param(env);
-          const acc$1 = {
-            hd: acc_0,
-            tl: acc
-          };
-          if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RPAREN */ 4)) {
-            token$4(env, /* T_COMMA */ 8);
-          }
-          _acc = acc$1;
-          continue;
-        case 2 :
-          const rest = Caml_obj.caml_equal(t, /* T_ELLIPSIS */ 11) ? (token$4(env, /* T_ELLIPSIS */ 11), param(env)) : undefined;
-          return [
-            rest,
-            Stdlib__List.rev(acc)
-          ];
-      }
-    };
-  };
+    }
+  } else {
+    exit = 1;
+  }
+  switch (exit) {
+    case 1 :
+      return {
+        TAG: /* Type */ 1,
+        _0: union_with(env, intersection_with(env, postfix_with(env, generic_type_with_identifier(env, id))))
+      };
+    case 2 :
+      const param = function_param_with_id(env, id);
+      maybe(env, /* T_COMMA */ 8);
+      const apply_arg = {
+        hd: param,
+        tl: /* [] */ 0
+      };
+      return {
+        TAG: /* ParamList */ 0,
+        _0: function_param_list_without_parens(env)(apply_arg)
+      };
+  }
 }
 
-function params(env, allow_default, _require_default, _acc) {
-  while (true) {
-    const acc = _acc;
-    const require_default = _require_default;
-    const match = Parser_env_Peek.token(undefined, env);
-    let variance;
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      switch (match) {
-        case /* T_PLUS */ 94 :
-          token$3(env);
-          variance = /* Plus */ 0;
-          break;
-        case /* T_MINUS */ 95 :
-          token$3(env);
-          variance = /* Minus */ 1;
-          break;
-        default:
-          variance = undefined;
-      }
-    } else {
-      variance = undefined;
-    }
-    const match$1 = Curry._2(Parse.identifier_with_type, env, /* StrictParamName */ 28);
-    const id = match$1[1];
-    const loc = match$1[0];
-    const match$2 = Parser_env_Peek.token(undefined, env);
-    let match$3;
-    if (allow_default) {
-      let exit = 0;
-      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && match$2 === /* T_ASSIGN */ 75) {
-        token$3(env);
-        match$3 = [
-          union(env),
-          true
-        ];
-      } else {
-        exit = 1;
-      }
-      if (exit === 1) {
-        if (require_default) {
-          error_at(env, [
-            loc,
-            /* MissingTypeParamDefault */ 58
-          ]);
-        }
-        match$3 = [
-          undefined,
-          require_default
-        ];
-      }
-      
-    } else {
-      match$3 = [
-        undefined,
-        false
-      ];
-    }
-    const param_1 = {
-      name: id.name,
-      bound: id.typeAnnotation,
-      variance,
-      default: match$3[0]
-    };
-    const param = [
-      loc,
-      param_1
-    ];
-    const acc$1 = {
-      hd: param,
-      tl: acc
-    };
-    const match$4 = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-      switch (match$4) {
-        case /* T_GREATER_THAN */ 90 :
-        case /* T_EOF */ 105 :
-          return Stdlib__List.rev(acc$1);
-      }
-    }
-    token$4(env, /* T_COMMA */ 8);
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_GREATER_THAN */ 90)) {
-      return Stdlib__List.rev(acc$1);
-    }
-    _acc = acc$1;
-    _require_default = match$3[1];
-    continue;
-  };
-}
-
-function type_parameter_declaration(allow_default, env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
-    return;
-  }
-  if (!env.parse_options.types) {
-    error$1(env, /* UnexpectedTypeAnnotation */ 6);
-  }
-  token$4(env, /* T_LESS_THAN */ 89);
-  const params$1 = params(env, allow_default, false, /* [] */ 0);
-  const loc = btwn(start_loc, Parser_env_Peek.loc(undefined, env));
-  token$4(env, /* T_GREATER_THAN */ 90);
+function generic_type_with_identifier(env, id) {
+  const match = raw_generic_with_identifier(env, id);
   return [
-    loc,
+    match[0],
     {
-      params: params$1
+      TAG: /* Generic */ 4,
+      _0: match[1]
     }
   ];
 }
@@ -7621,7 +7461,7 @@ function raw_generic_with_identifier(env, id) {
   ];
   const match = identifier(env, id$1);
   const id_loc = match[0];
-  const typeParameters = Curry._1(type_parameter_instantiation, env);
+  const typeParameters = type_parameter_instantiation(env);
   const loc = typeParameters !== undefined ? btwn(id_loc, typeParameters[0]) : id_loc;
   return [
     loc,
@@ -7632,8 +7472,49 @@ function raw_generic_with_identifier(env, id) {
   ];
 }
 
+function params(env, _acc) {
+  while (true) {
+    const acc = _acc;
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      switch (match) {
+        case /* T_GREATER_THAN */ 90 :
+        case /* T_EOF */ 105 :
+          return Stdlib__List.rev(acc);
+      }
+    }
+    const acc_0 = union(env);
+    const acc$1 = {
+      hd: acc_0,
+      tl: acc
+    };
+    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_GREATER_THAN */ 90)) {
+      token$4(env, /* T_COMMA */ 8);
+    }
+    _acc = acc$1;
+    continue;
+  };
+}
+
+function type_parameter_instantiation(env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
+    return;
+  }
+  token$4(env, /* T_LESS_THAN */ 89);
+  const params$1 = params(env, /* [] */ 0);
+  const loc = btwn(start_loc, Parser_env_Peek.loc(undefined, env));
+  token$4(env, /* T_GREATER_THAN */ 90);
+  return [
+    loc,
+    {
+      params: params$1
+    }
+  ];
+}
+
 function methodish(env, start_loc) {
-  const typeParameters = Curry._2(type_parameter_declaration, false, env);
+  const typeParameters = type_parameter_declaration(false, env);
   const match = function_param_list(env);
   token$4(env, /* T_COLON */ 77);
   const returnType = union(env);
@@ -7723,7 +7604,7 @@ function indexer_property(env, start_loc, $$static) {
 
 function semicolon$1(env) {
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return error_unexpected(env);
   }
   switch (match) {
@@ -7885,6 +7766,225 @@ function _object(allow_staticOpt, env) {
   ];
 }
 
+function params$1(env, allow_default, _require_default, _acc) {
+  while (true) {
+    const acc = _acc;
+    const require_default = _require_default;
+    const match = Parser_env_Peek.token(undefined, env);
+    let variance;
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      switch (match) {
+        case /* T_PLUS */ 94 :
+          token$3(env);
+          variance = /* Plus */ 0;
+          break;
+        case /* T_MINUS */ 95 :
+          token$3(env);
+          variance = /* Minus */ 1;
+          break;
+        default:
+          variance = undefined;
+      }
+    } else {
+      variance = undefined;
+    }
+    const match$1 = Curry._2(Parse.identifier_with_type, env, /* StrictParamName */ 28);
+    const id = match$1[1];
+    const loc = match$1[0];
+    const match$2 = Parser_env_Peek.token(undefined, env);
+    let match$3;
+    if (allow_default) {
+      let exit = 0;
+      if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && match$2 === /* T_ASSIGN */ 75) {
+        token$3(env);
+        match$3 = [
+          union(env),
+          true
+        ];
+      } else {
+        exit = 1;
+      }
+      if (exit === 1) {
+        if (require_default) {
+          error_at(env, [
+            loc,
+            /* MissingTypeParamDefault */ 58
+          ]);
+        }
+        match$3 = [
+          undefined,
+          require_default
+        ];
+      }
+      
+    } else {
+      match$3 = [
+        undefined,
+        false
+      ];
+    }
+    const param_1 = {
+      name: id.name,
+      bound: id.typeAnnotation,
+      variance,
+      default: match$3[0]
+    };
+    const param = [
+      loc,
+      param_1
+    ];
+    const acc$1 = {
+      hd: param,
+      tl: acc
+    };
+    const match$4 = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
+      switch (match$4) {
+        case /* T_GREATER_THAN */ 90 :
+        case /* T_EOF */ 105 :
+          return Stdlib__List.rev(acc$1);
+      }
+    }
+    token$4(env, /* T_COMMA */ 8);
+    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_GREATER_THAN */ 90)) {
+      return Stdlib__List.rev(acc$1);
+    }
+    _acc = acc$1;
+    _require_default = match$3[1];
+    continue;
+  };
+}
+
+function type_parameter_declaration(allow_default, env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
+    return;
+  }
+  if (!env.parse_options.types) {
+    error$1(env, /* UnexpectedTypeAnnotation */ 6);
+  }
+  token$4(env, /* T_LESS_THAN */ 89);
+  const params$2 = params$1(env, allow_default, false, /* [] */ 0);
+  const loc = btwn(start_loc, Parser_env_Peek.loc(undefined, env));
+  token$4(env, /* T_GREATER_THAN */ 90);
+  return [
+    loc,
+    {
+      params: params$2
+    }
+  ];
+}
+
+function param(env) {
+  const match = Curry._1(Parse.identifier_or_reserved_keyword, env);
+  return function_param_with_id(env, match[0]);
+}
+
+function function_param_list_without_parens(env) {
+  return function (param$1) {
+    let _acc = param$1;
+    while (true) {
+      const acc = _acc;
+      const t = Parser_env_Peek.token(undefined, env);
+      let exit = 0;
+      if (/* tag */ typeof t !== "object" && typeof t !== "function") {
+        switch (t) {
+          case /* T_RPAREN */ 4 :
+          case /* T_ELLIPSIS */ 11 :
+          case /* T_EOF */ 105 :
+            exit = 2;
+            break;
+          default:
+            exit = 1;
+        }
+      } else {
+        exit = 1;
+      }
+      switch (exit) {
+        case 1 :
+          const acc_0 = param(env);
+          const acc$1 = {
+            hd: acc_0,
+            tl: acc
+          };
+          if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RPAREN */ 4)) {
+            token$4(env, /* T_COMMA */ 8);
+          }
+          _acc = acc$1;
+          continue;
+        case 2 :
+          const rest = Caml_obj.caml_equal(t, /* T_ELLIPSIS */ 11) ? (token$4(env, /* T_ELLIPSIS */ 11), param(env)) : undefined;
+          return [
+            rest,
+            Stdlib__List.rev(acc)
+          ];
+      }
+    };
+  };
+}
+
+function union_with(env, left) {
+  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_BIT_OR */ 80)) {
+    let _acc = {
+      hd: left,
+      tl: /* [] */ 0
+    };
+    while (true) {
+      const acc = _acc;
+      const match = Parser_env_Peek.token(undefined, env);
+      if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_BIT_OR */ 80) {
+        token$4(env, /* T_BIT_OR */ 80);
+        _acc = {
+          hd: intersection(env),
+          tl: acc
+        };
+        continue;
+      }
+      const match$1 = rev_nonempty_acc(acc);
+      return [
+        match$1[0],
+        {
+          TAG: /* Union */ 5,
+          _0: match$1[1]
+        }
+      ];
+    };
+  } else {
+    return left;
+  }
+}
+
+function intersection_with(env, left) {
+  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_BIT_AND */ 82)) {
+    let _acc = {
+      hd: left,
+      tl: /* [] */ 0
+    };
+    while (true) {
+      const acc = _acc;
+      const match = Parser_env_Peek.token(undefined, env);
+      if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_BIT_AND */ 82) {
+        token$4(env, /* T_BIT_AND */ 82);
+        _acc = {
+          hd: prefix(env),
+          tl: acc
+        };
+        continue;
+      }
+      const match$1 = rev_nonempty_acc(acc);
+      return [
+        match$1[0],
+        {
+          TAG: /* Intersection */ 6,
+          _0: match$1[1]
+        }
+      ];
+    };
+  } else {
+    return left;
+  }
+}
+
 function types(env, _acc) {
   while (true) {
     const acc = _acc;
@@ -7907,47 +8007,6 @@ function types(env, _acc) {
     _acc = acc$1;
     continue;
   };
-}
-
-function params$1(env, _acc) {
-  while (true) {
-    const acc = _acc;
-    const match = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      switch (match) {
-        case /* T_GREATER_THAN */ 90 :
-        case /* T_EOF */ 105 :
-          return Stdlib__List.rev(acc);
-      }
-    }
-    const acc_0 = union(env);
-    const acc$1 = {
-      hd: acc_0,
-      tl: acc
-    };
-    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_GREATER_THAN */ 90)) {
-      token$4(env, /* T_COMMA */ 8);
-    }
-    _acc = acc$1;
-    continue;
-  };
-}
-
-function type_parameter_instantiation(env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
-    return;
-  }
-  token$4(env, /* T_LESS_THAN */ 89);
-  const params$2 = params$1(env, /* [] */ 0);
-  const loc = btwn(start_loc, Parser_env_Peek.loc(undefined, env));
-  token$4(env, /* T_GREATER_THAN */ 90);
-  return [
-    loc,
-    {
-      params: params$2
-    }
-  ];
 }
 
 const _type = union;
@@ -7990,18 +8049,22 @@ function annotation_opt(env) {
 function wrap(f, env) {
   const env$1 = with_strict(true, env);
   push_lex_mode(env$1, /* TYPE */ 1);
-  const ret = Curry._1(f, env$1);
+  const ret = f(env$1);
   pop_lex_mode(env$1);
   return ret;
 }
 
-const partial_arg = Curry._1(type_parameter_declaration, true);
+function partial_arg(param) {
+  return type_parameter_declaration(true, param);
+}
 
 function type_parameter_declaration_with_defaults(param) {
   return wrap(partial_arg, param);
 }
 
-const partial_arg$1 = Curry._1(type_parameter_declaration, false);
+function partial_arg$1(param) {
+  return type_parameter_declaration(false, param);
+}
 
 function type_parameter_declaration$1(param) {
   return wrap(partial_arg$1, param);
@@ -8009,87 +8072,16 @@ function type_parameter_declaration$1(param) {
 
 function _object$1(allow_staticOpt, env) {
   const allow_static = allow_staticOpt !== undefined ? allow_staticOpt : false;
-  return wrap(Curry._1(_object, allow_static), env);
-}
-
-function pattern(check_env, _param) {
-  while (true) {
-    const param = _param;
-    const p = param[1];
-    switch (p.TAG) {
-      case /* Object */ 0 :
-        let o = p._0;
-        return Stdlib__List.fold_left(object_property, check_env, o.properties);
-      case /* Array */ 1 :
-        let arr = p._0;
-        return Stdlib__List.fold_left(array_element, check_env, arr.elements);
-      case /* Assignment */ 2 :
-        _param = p._0.left;
-        continue;
-      case /* Identifier */ 3 :
-        let id = p._0;
-        const name = id[1].name;
-        const param_names = check_env[1];
-        const env = check_env[0];
-        if (Curry._2(mem$1, name, param_names)) {
-          error_at(env, [
-            id[0],
-            /* StrictParamDupe */ 29
-          ]);
-        }
-        const match = identifier_no_dupe_check([
-          env,
-          param_names
-        ], id);
-        return [
-          match[0],
-          Curry._2(add$1, name, match[1])
-        ];
-      case /* Expression */ 4 :
-        error_at(check_env[0], [
-          param[0],
-          /* ExpectedPatternFoundExpression */ 18
-        ]);
-        return check_env;
-    }
-  };
-}
-
-function object_property(check_env, param) {
-  if (param.TAG !== /* Property */ 0) {
-    return pattern(check_env, param._0[1].argument);
-  }
-  const property = param._0[1];
-  const id = property.key;
-  let check_env$1;
-  switch (id.TAG) {
-    case /* Identifier */ 1 :
-      check_env$1 = identifier_no_dupe_check(check_env, id._0);
-      break;
-    case /* Literal */ 0 :
-    case /* Computed */ 2 :
-      check_env$1 = check_env;
-      break;
-  }
-  return pattern(check_env$1, property.pattern);
-}
-
-function array_element(check_env, param) {
-  if (param !== undefined) {
-    if (param.TAG === /* Element */ 0) {
-      return pattern(check_env, param._0);
-    } else {
-      return pattern(check_env, param._0[1].argument);
-    }
-  } else {
-    return check_env;
-  }
+  const partial_arg = allow_static;
+  return wrap((function (param) {
+    return _object(partial_arg, param);
+  }), env);
 }
 
 function identifier_no_dupe_check(param, param$1) {
-  const name = param$1[1].name;
   const loc = param$1[0];
   const env = param[0];
+  const name = param$1[1].name;
   if (is_restricted(name)) {
     strict_error_at(env, [
       loc,
@@ -8108,14 +8100,89 @@ function identifier_no_dupe_check(param, param$1) {
   ];
 }
 
+function pattern(check_env, _param) {
+  while (true) {
+    const param = _param;
+    const p = param[1];
+    switch (p.TAG) {
+      case /* Object */ 0 :
+        let o = p._0;
+        return Stdlib__List.fold_left(object_property, check_env, o.properties);
+      case /* Array */ 1 :
+        let arr = p._0;
+        return Stdlib__List.fold_left(array_element, check_env, arr.elements);
+      case /* Assignment */ 2 :
+        const left = p._0.left;
+        _param = left;
+        continue;
+      case /* Identifier */ 3 :
+        let id = p._0;
+        const param_names = check_env[1];
+        const env = check_env[0];
+        const name = id[1].name;
+        if (mem$1(name, param_names)) {
+          error_at(env, [
+            id[0],
+            /* StrictParamDupe */ 29
+          ]);
+        }
+        const match = identifier_no_dupe_check([
+          env,
+          param_names
+        ], id);
+        return [
+          match[0],
+          add$1(name, match[1])
+        ];
+      case /* Expression */ 4 :
+        error_at(check_env[0], [
+          param[0],
+          /* ExpectedPatternFoundExpression */ 18
+        ]);
+        return check_env;
+    }
+  };
+}
+
+function object_property(check_env, param) {
+  if (param.TAG === /* Property */ 0) {
+    const property = param._0[1];
+    const id = property.key;
+    let check_env$1;
+    switch (id.TAG) {
+      case /* Identifier */ 1 :
+        check_env$1 = identifier_no_dupe_check(check_env, id._0);
+        break;
+      case /* Literal */ 0 :
+      case /* Computed */ 2 :
+        check_env$1 = check_env;
+        break;
+    }
+    return pattern(check_env$1, property.pattern);
+  }
+  const argument = param._0[1].argument;
+  return pattern(check_env, argument);
+}
+
+function array_element(check_env, param) {
+  if (param === undefined) {
+    return check_env;
+  }
+  if (param.TAG === /* Element */ 0) {
+    return pattern(check_env, param._0);
+  }
+  const argument = param._0[1].argument;
+  return pattern(check_env, argument);
+}
+
 function strict_post_check(env, strict, simple, id, params) {
   if (!(strict || !simple)) {
     return;
   }
   const env$1 = strict ? with_strict(!env.in_strict_mode, env) : env;
   if (id !== undefined) {
-    const name = id[1].name;
     const loc = id[0];
+    const name = id[1].name;
     if (is_restricted(name)) {
       strict_error_at(env$1, [
         loc,
@@ -8250,11 +8317,7 @@ function generator(env, is_async) {
 }
 
 function is_simple_param(param) {
-  if (param[1].TAG === /* Identifier */ 3) {
-    return true;
-  } else {
-    return false;
-  }
+  return param[1].TAG === /* Identifier */ 3;
 }
 
 function is_simple_function_params(params, defaults, rest) {
@@ -8283,7 +8346,7 @@ function _function(env) {
         ];
         break;
       case /* T_LESS_THAN */ 89 :
-        const typeParams = Curry._1(type_parameter_declaration$1, env);
+        const typeParams = type_parameter_declaration$1(env);
         const id = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3) ? undefined : Curry._2(Parse.identifier, /* StrictFunctionName */ 30, env);
         match$2 = [
           typeParams,
@@ -8299,7 +8362,7 @@ function _function(env) {
   if (exit === 1) {
     const id$1 = Curry._2(Parse.identifier, /* StrictFunctionName */ 30, env);
     match$2 = [
-      Curry._1(type_parameter_declaration$1, env),
+      type_parameter_declaration$1(env),
       id$1
     ];
   }
@@ -8345,28 +8408,24 @@ function _function(env) {
 
 function variable_declaration(env) {
   const id = Curry._2(Parse.pattern, env, /* StrictVarName */ 27);
-  let match;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75)) {
-    token$4(env, /* T_ASSIGN */ 75);
-    match = [
+  const match = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) ? (token$4(env, /* T_ASSIGN */ 75), [
       Curry._1(Parse.assignment, env),
       /* [] */ 0
-    ];
-  } else {
-    match = id[1].TAG === /* Identifier */ 3 ? [
-        undefined,
-        /* [] */ 0
-      ] : [
-        undefined,
-        {
-          hd: [
-            id[0],
-            /* NoUninitializedDestructuring */ 43
-          ],
-          tl: /* [] */ 0
-        }
-      ];
-  }
+    ]) : (
+      id[1].TAG === /* Identifier */ 3 ? [
+          undefined,
+          /* [] */ 0
+        ] : [
+          undefined,
+          {
+            hd: [
+              id[0],
+              /* NoUninitializedDestructuring */ 43
+            ],
+            tl: /* [] */ 0
+          }
+        ]
+    );
   const init = match[0];
   const end_loc = init !== undefined ? init[0] : id[0];
   return [
@@ -8431,7 +8490,8 @@ function $$const(env) {
   const match$1 = match[0];
   const variable = match$1[1];
   const errs = Stdlib__List.fold_left((function (errs, decl) {
-    if (decl[1].init !== undefined) {
+    const match = decl[1].init;
+    if (match !== undefined) {
       return errs;
     } else {
       return {
@@ -8499,12 +8559,39 @@ function is_tighter(a, b) {
   return a_prec >= b._0;
 }
 
-function is_lhs(param) {
-  let tmp = param[1];
-  if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-    return false;
+function peek_unary_op(env) {
+  const match = Parser_env_Peek.token(undefined, env);
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
+    return;
   }
-  switch (tmp.TAG) {
+  switch (match) {
+    case /* T_DELETE */ 43 :
+      return /* Delete */ 6;
+    case /* T_TYPEOF */ 44 :
+      return /* Typeof */ 4;
+    case /* T_VOID */ 45 :
+      return /* Void */ 5;
+    case /* T_AWAIT */ 62 :
+      if (env.allow_await) {
+        return /* Await */ 7;
+      } else {
+        return;
+      }
+    case /* T_PLUS */ 94 :
+      return /* Plus */ 1;
+    case /* T_MINUS */ 95 :
+      return /* Minus */ 0;
+    case /* T_NOT */ 100 :
+      return /* Not */ 2;
+    case /* T_BIT_NOT */ 101 :
+      return /* BitNot */ 3;
+    default:
+      return;
+  }
+}
+
+function is_lhs(param) {
+  switch (param[1].TAG) {
     case /* Member */ 13 :
     case /* Identifier */ 18 :
       return true;
@@ -8513,20 +8600,350 @@ function is_lhs(param) {
   }
 }
 
-function is_assignable_lhs(param) {
-  let tmp = param[1];
-  if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-    return false;
+function _function$1(env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  const async = maybe(env, /* T_ASYNC */ 61);
+  token$4(env, /* T_FUNCTION */ 13);
+  const generator$1 = generator(env, async);
+  let match;
+  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3)) {
+    match = [
+      undefined,
+      undefined
+    ];
+  } else {
+    const match$1 = Parser_env_Peek.token(undefined, env);
+    let id;
+    id = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_LESS_THAN */ 89 ? undefined : Curry._2(Parse.identifier, /* StrictFunctionName */ 30, env);
+    match = [
+      id,
+      type_parameter_declaration$1(env)
+    ];
   }
-  switch (tmp.TAG) {
-    case /* Array */ 0 :
-    case /* Object */ 1 :
-    case /* Member */ 13 :
-    case /* Identifier */ 18 :
-      return true;
-    default:
-      return false;
+  const id$1 = match[0];
+  const match$2 = function_params(env);
+  const rest = match$2[2];
+  const defaults = match$2[1];
+  const params = match$2[0];
+  const returnType = wrap(annotation_opt, env);
+  const predicate = Curry._1(Parse.predicate, env);
+  const match$3 = function_body(env, async, generator$1);
+  const body = match$3[1];
+  const simple = is_simple_function_params(params, defaults, rest);
+  strict_post_check(env, match$3[2], simple, id$1, params);
+  let expression;
+  expression = body.TAG !== /* BodyBlock */ 0;
+  return [
+    btwn(start_loc, match$3[0]),
+    {
+      TAG: /* Function */ 2,
+      _0: {
+        id: id$1,
+        params,
+        defaults,
+        rest,
+        body,
+        async,
+        generator: generator$1,
+        predicate,
+        expression,
+        returnType,
+        typeParameters: match[1]
+      }
+    }
+  ];
+}
+
+function number(env, number_type) {
+  const value = Parser_env_Peek.value(undefined, env);
+  let value$1;
+  switch (number_type) {
+    case /* LEGACY_OCTAL */ 1 :
+      strict_error(env, /* StrictOctalLiteral */ 31);
+      value$1 = Caml_format.caml_int_of_string("0o" + value);
+      break;
+    case /* BINARY */ 0 :
+    case /* OCTAL */ 2 :
+      value$1 = Caml_format.caml_int_of_string(value);
+      break;
+    case /* NORMAL */ 3 :
+      try {
+        value$1 = float_of_string(value);
+      }
+      catch (exn){
+        if (Stdlib__Sys.win32) {
+          error$1(env, /* WindowsFloatOfString */ 59);
+          value$1 = 789.0;
+        } else {
+          throw exn;
+        }
+      }
+      break;
   }
+  token$4(env, {
+    TAG: /* T_NUMBER */ 0,
+    _0: number_type
+  });
+  return value$1;
+}
+
+function template_parts(env, _quasis, _expressions) {
+  while (true) {
+    const expressions = _expressions;
+    const quasis = _quasis;
+    const expr = Curry._1(Parse.expression, env);
+    const expressions$1 = {
+      hd: expr,
+      tl: expressions
+    };
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_RCURLY */ 2) {
+      push_lex_mode(env, /* TEMPLATE */ 4);
+      const match$1 = Parser_env_Peek.token(undefined, env);
+      let match$2;
+      if (match$1.TAG === /* T_TEMPLATE_PART */ 2) {
+        const match$3 = match$1._0;
+        const match$4 = match$3[1];
+        const cooked = match$4.cooked;
+        const raw = match$4.raw;
+        const tail = match$3[2];
+        token$3(env);
+        match$2 = [
+          match$3[0],
+          {
+            value: {
+              raw,
+              cooked
+            },
+            tail
+          },
+          tail
+        ];
+      } else {
+        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+            MEL_EXN_ID: "Assert_failure",
+            _1: [
+              "parser_flow.ml",
+              1602,
+              19
+            ]
+          });
+      }
+      const loc = match$2[0];
+      pop_lex_mode(env);
+      const quasis_0 = [
+        loc,
+        match$2[1]
+      ];
+      const quasis$1 = {
+        hd: quasis_0,
+        tl: quasis
+      };
+      if (match$2[2]) {
+        return [
+          loc,
+          Stdlib__List.rev(quasis$1),
+          Stdlib__List.rev(expressions$1)
+        ];
+      }
+      _expressions = expressions$1;
+      _quasis = quasis$1;
+      continue;
+    }
+    error_unexpected(env);
+    const imaginary_quasi_0 = expr[0];
+    const imaginary_quasi_1 = {
+      value: {
+        raw: "",
+        cooked: ""
+      },
+      tail: true
+    };
+    const imaginary_quasi = [
+      imaginary_quasi_0,
+      imaginary_quasi_1
+    ];
+    return [
+      expr[0],
+      Stdlib__List.rev({
+        hd: imaginary_quasi,
+        tl: quasis
+      }),
+      Stdlib__List.rev(expressions$1)
+    ];
+  };
+}
+
+function template_literal(env, part) {
+  const match = part[1];
+  const start_loc = part[0];
+  const cooked = match.cooked;
+  const raw = match.raw;
+  const is_tail = part[2];
+  token$4(env, {
+    TAG: /* T_TEMPLATE_PART */ 2,
+    _0: part
+  });
+  const head_1 = {
+    value: {
+      raw,
+      cooked
+    },
+    tail: is_tail
+  };
+  const head = [
+    start_loc,
+    head_1
+  ];
+  const match$1 = is_tail ? [
+      start_loc,
+      {
+        hd: head,
+        tl: /* [] */ 0
+      },
+      /* [] */ 0
+    ] : template_parts(env, {
+      hd: head,
+      tl: /* [] */ 0
+    }, /* [] */ 0);
+  const loc = btwn(start_loc, match$1[0]);
+  return [
+    loc,
+    {
+      quasis: match$1[1],
+      expressions: match$1[2]
+    }
+  ];
+}
+
+function identifier_or_reserved_keyword(env) {
+  const lex_token = Parser_env_Peek.token(undefined, env);
+  const lex_value = Parser_env_Peek.value(undefined, env);
+  const lex_loc = Parser_env_Peek.loc(undefined, env);
+  let exit = 0;
+  if (/* tag */ typeof lex_token !== "object" && typeof lex_token !== "function") {
+    switch (lex_token) {
+      case /* T_IDENTIFIER */ 0 :
+      case /* T_DECLARE */ 58 :
+      case /* T_TYPE */ 59 :
+      case /* T_OF */ 60 :
+      case /* T_ASYNC */ 61 :
+        exit = 2;
+        break;
+      default:
+        exit = 1;
+    }
+  } else {
+    exit = 1;
+  }
+  switch (exit) {
+    case 1 :
+      let err;
+      let exit$1 = 0;
+      if (/* tag */ typeof lex_token !== "object" && typeof lex_token !== "function") {
+        switch (lex_token) {
+          case /* T_FUNCTION */ 13 :
+          case /* T_IF */ 14 :
+          case /* T_IN */ 15 :
+          case /* T_INSTANCEOF */ 16 :
+          case /* T_RETURN */ 17 :
+          case /* T_SWITCH */ 18 :
+          case /* T_THIS */ 19 :
+          case /* T_THROW */ 20 :
+          case /* T_TRY */ 21 :
+          case /* T_VAR */ 22 :
+          case /* T_WHILE */ 23 :
+          case /* T_WITH */ 24 :
+          case /* T_CONST */ 25 :
+          case /* T_LET */ 26 :
+          case /* T_NULL */ 27 :
+          case /* T_FALSE */ 28 :
+          case /* T_TRUE */ 29 :
+          case /* T_BREAK */ 30 :
+          case /* T_CASE */ 31 :
+          case /* T_CATCH */ 32 :
+          case /* T_CONTINUE */ 33 :
+          case /* T_DEFAULT */ 34 :
+          case /* T_DO */ 35 :
+          case /* T_FINALLY */ 36 :
+          case /* T_FOR */ 37 :
+          case /* T_CLASS */ 38 :
+          case /* T_EXTENDS */ 39 :
+          case /* T_STATIC */ 40 :
+          case /* T_ELSE */ 41 :
+          case /* T_NEW */ 42 :
+          case /* T_DELETE */ 43 :
+          case /* T_TYPEOF */ 44 :
+          case /* T_VOID */ 45 :
+          case /* T_ENUM */ 46 :
+          case /* T_EXPORT */ 47 :
+          case /* T_IMPORT */ 48 :
+          case /* T_SUPER */ 49 :
+          case /* T_IMPLEMENTS */ 50 :
+          case /* T_INTERFACE */ 51 :
+          case /* T_PACKAGE */ 52 :
+          case /* T_PRIVATE */ 53 :
+          case /* T_PROTECTED */ 54 :
+          case /* T_PUBLIC */ 55 :
+          case /* T_YIELD */ 56 :
+          case /* T_DEBUGGER */ 57 :
+          case /* T_AWAIT */ 62 :
+          case /* T_ANY_TYPE */ 107 :
+          case /* T_BOOLEAN_TYPE */ 108 :
+          case /* T_NUMBER_TYPE */ 109 :
+          case /* T_STRING_TYPE */ 110 :
+          case /* T_VOID_TYPE */ 111 :
+            exit$1 = 3;
+            break;
+          default:
+            error_unexpected(env);
+            err = undefined;
+        }
+      } else {
+        error_unexpected(env);
+        err = undefined;
+      }
+      if (exit$1 === 3) {
+        err = [
+          lex_loc,
+          get_unexpected_error([
+            lex_token,
+            lex_value
+          ])
+        ];
+      }
+      token$3(env);
+      return [
+        [
+          lex_loc,
+          {
+            name: lex_value,
+            typeAnnotation: undefined,
+            optional: false
+          }
+        ],
+        err
+      ];
+    case 2 :
+      return [
+        Curry._2(Parse.identifier, undefined, env),
+        undefined
+      ];
+  }
+}
+
+function tagged_template(env, tag, part) {
+  const quasi = template_literal(env, part);
+  return [
+    btwn(tag[0], quasi[0]),
+    {
+      TAG: /* TaggedTemplate */ 21,
+      _0: {
+        tag,
+        quasi
+      }
+    }
+  ];
 }
 
 function assignment_op(env) {
@@ -8585,15 +9002,140 @@ function assignment_op(env) {
   return op;
 }
 
+function is_assignable_lhs(param) {
+  switch (param[1].TAG) {
+    case /* Array */ 0 :
+    case /* Object */ 1 :
+    case /* Member */ 13 :
+    case /* Identifier */ 18 :
+      return true;
+    default:
+      return false;
+  }
+}
+
+function error_callback(param, param$1) {
+  if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
+    switch (param$1) {
+      case /* StrictParamName */ 28 :
+      case /* NewlineBeforeArrow */ 44 :
+      case /* ParameterAfterRestParameter */ 47 :
+        return;
+      default:
+        throw new Caml_js_exceptions.MelangeError(Parser_env_Try.Rollback, {
+            MEL_EXN_ID: Parser_env_Try.Rollback
+          });
+    }
+  } else {
+    throw new Caml_js_exceptions.MelangeError(Parser_env_Try.Rollback, {
+        MEL_EXN_ID: Parser_env_Try.Rollback
+      });
+  }
+}
+
+function try_arrow_function(env) {
+  const env$1 = with_error_callback(error_callback, env);
+  const start_loc = Parser_env_Peek.loc(undefined, env$1);
+  const async = Caml_obj.caml_notequal(Parser_env_Peek.token(1, env$1), /* T_ARROW */ 10) && maybe(env$1, /* T_ASYNC */ 61);
+  const typeParameters = type_parameter_declaration$1(env$1);
+  let match;
+  if (Parser_env_Peek.is_identifier(undefined, env$1) && typeParameters === undefined) {
+    const id = Curry._2(Parse.identifier, /* StrictParamName */ 28, env$1);
+    const param_0 = id[0];
+    const param_1 = {
+      TAG: /* Identifier */ 3,
+      _0: id
+    };
+    const param = [
+      param_0,
+      param_1
+    ];
+    match = [
+      {
+        hd: param,
+        tl: /* [] */ 0
+      },
+      /* [] */ 0,
+      undefined,
+      undefined
+    ];
+  } else {
+    const match$1 = function_params(env$1);
+    match = [
+      match$1[0],
+      match$1[1],
+      match$1[2],
+      wrap(annotation_opt, env$1)
+    ];
+  }
+  const rest = match[2];
+  const defaults = match[1];
+  const params = match[0];
+  const predicate = Curry._1(Parse.predicate, env$1);
+  const env$2 = Caml_obj.caml_equal(params, /* [] */ 0) || rest !== undefined ? without_error_callback(env$1) : env$1;
+  if (Parser_env_Peek.is_line_terminator(env$2) && Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env$2), /* T_ARROW */ 10)) {
+    error$1(env$2, /* NewlineBeforeArrow */ 44);
+  }
+  token$4(env$2, /* T_ARROW */ 10);
+  const env$3 = without_error_callback(env$2);
+  const match$2 = with_loc((function (param) {
+    let generator = false;
+    const env = with_in_function(true, param);
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_LCURLY */ 1) {
+      const match$1 = function_body(env, async, generator);
+      return [
+        match$1[1],
+        match$1[2]
+      ];
+    }
+    const env$1 = enter_function(env, async, generator);
+    const expr = Curry._1(Parse.assignment, env$1);
+    return [
+      {
+        TAG: /* BodyExpression */ 1,
+        _0: expr
+      },
+      env$1.in_strict_mode
+    ];
+  }), env$3);
+  const match$3 = match$2[1];
+  const body = match$3[0];
+  const simple = is_simple_function_params(params, defaults, rest);
+  strict_post_check(env$3, match$3[1], simple, undefined, params);
+  let expression;
+  expression = body.TAG !== /* BodyBlock */ 0;
+  const loc = btwn(start_loc, match$2[0]);
+  return [
+    loc,
+    {
+      TAG: /* ArrowFunction */ 3,
+      _0: {
+        id: undefined,
+        params,
+        defaults,
+        rest,
+        body,
+        async,
+        generator: false,
+        predicate,
+        expression,
+        returnType: match[3],
+        typeParameters
+      }
+    }
+  ];
+}
+
 function conditional(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
-  const expr = Curry._1(logical, env);
+  const expr = logical(env);
   if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_PLING */ 76)) {
     return expr;
   }
   token$4(env, /* T_PLING */ 76);
   const env$p = with_no_in(false, env);
-  const consequent = Curry._1(assignment, env$p);
+  const consequent = assignment(env$p);
   token$4(env, /* T_COLON */ 77);
   const match = with_loc(assignment, env);
   const loc = btwn(start_loc, match[0]);
@@ -8610,37 +9152,6 @@ function conditional(env) {
   ];
 }
 
-function peek_unary_op(env) {
-  const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    return;
-  }
-  switch (match) {
-    case /* T_DELETE */ 43 :
-      return /* Delete */ 6;
-    case /* T_TYPEOF */ 44 :
-      return /* Typeof */ 4;
-    case /* T_VOID */ 45 :
-      return /* Void */ 5;
-    case /* T_AWAIT */ 62 :
-      if (env.allow_await) {
-        return /* Await */ 7;
-      } else {
-        return;
-      }
-    case /* T_PLUS */ 94 :
-      return /* Plus */ 1;
-    case /* T_MINUS */ 95 :
-      return /* Minus */ 0;
-    case /* T_NOT */ 100 :
-      return /* Not */ 2;
-    case /* T_BIT_NOT */ 101 :
-      return /* BitNot */ 3;
-    default:
-      return;
-  }
-}
-
 function unary(env) {
   const begin_loc = Parser_env_Peek.loc(undefined, env);
   const op = peek_unary_op(env);
@@ -8648,15 +9159,11 @@ function unary(env) {
     token$3(env);
     const argument = unary(env);
     const loc = btwn(begin_loc, argument[0]);
-    if (op === /* Delete */ 6) {
-      let tmp = argument[1];
-      if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function") && tmp.TAG === /* Identifier */ 18) {
-        strict_error_at(env, [
-          loc,
-          /* StrictDelete */ 32
-        ]);
-      }
-      
+    if (op === /* Delete */ 6 && argument[1].TAG === /* Identifier */ 18) {
+      strict_error_at(env, [
+        loc,
+        /* StrictDelete */ 32
+      ]);
     }
     return [
       loc,
@@ -8717,8 +9224,9 @@ function unary(env) {
       ]);
     }
     const match$2 = argument$1[1];
-    if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function") && match$2.TAG === /* Identifier */ 18) {
-      if (is_restricted(match$2._0[1].name)) {
+    if (match$2.TAG === /* Identifier */ 18) {
+      const name = match$2._0[1].name;
+      if (is_restricted(name)) {
         strict_error(env, /* StrictLHSPostfix */ 37);
       }
       
@@ -8746,8 +9254,9 @@ function unary(env) {
     ]);
   }
   const match$3 = argument$2[1];
-  if (!/* tag */ (typeof match$3 !== "object" && typeof match$3 !== "function") && match$3.TAG === /* Identifier */ 18) {
-    if (is_restricted(match$3._0[1].name)) {
+  if (match$3.TAG === /* Identifier */ 18) {
+    const name$1 = match$3._0[1].name;
+    if (is_restricted(name$1)) {
       strict_error(env, /* StrictLHSPrefix */ 38);
     }
     
@@ -8794,80 +9303,6 @@ function left_hand_side(env) {
   }
 }
 
-function call(env, _left) {
-  while (true) {
-    const left = _left;
-    const part = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof part !== "object" && typeof part !== "function")) {
-      if (part.TAG === /* T_TEMPLATE_PART */ 2) {
-        return tagged_template(env, left, part._0);
-      } else {
-        return left;
-      }
-    }
-    switch (part) {
-      case /* T_LPAREN */ 3 :
-        if (env.no_call) {
-          return left;
-        }
-        const match = Curry._1($$arguments, env);
-        _left = [
-          btwn(left[0], match[0]),
-          {
-            TAG: /* Call */ 12,
-            _0: {
-              callee: left,
-              arguments: match[1]
-            }
-          }
-        ];
-        continue;
-      case /* T_LBRACKET */ 5 :
-        token$4(env, /* T_LBRACKET */ 5);
-        const expr = Curry._1(Parse.expression, env);
-        const last_loc = Parser_env_Peek.loc(undefined, env);
-        const loc = btwn(left[0], last_loc);
-        token$4(env, /* T_RBRACKET */ 6);
-        _left = [
-          loc,
-          {
-            TAG: /* Member */ 13,
-            _0: {
-              _object: left,
-              property: {
-                TAG: /* PropertyExpression */ 1,
-                _0: expr
-              },
-              computed: true
-            }
-          }
-        ];
-        continue;
-      case /* T_PERIOD */ 9 :
-        token$4(env, /* T_PERIOD */ 9);
-        const match$1 = identifier_or_reserved_keyword(env);
-        const id = match$1[0];
-        _left = [
-          btwn(left[0], id[0]),
-          {
-            TAG: /* Member */ 13,
-            _0: {
-              _object: left,
-              property: {
-                TAG: /* PropertyIdentifier */ 0,
-                _0: id
-              },
-              computed: false
-            }
-          }
-        ];
-        continue;
-      default:
-        return left;
-    }
-  };
-}
-
 function _new(env, _finish_fn) {
   while (true) {
     const finish_fn = _finish_fn;
@@ -8905,147 +9340,12 @@ function _new(env, _finish_fn) {
     const callee = member(with_no_call(true, env), expr);
     const part = Parser_env_Peek.token(undefined, env);
     let callee$1;
-    callee$1 = /* tag */ typeof part !== "object" && typeof part !== "function" || part.TAG !== /* T_TEMPLATE_PART */ 2 ? callee : tagged_template(env, callee, part._0);
+    callee$1 = part.TAG === /* T_TEMPLATE_PART */ 2 ? tagged_template(env, callee, part._0) : callee;
     const match$1 = Parser_env_Peek.token(undefined, env);
     let args;
-    args = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_LPAREN */ 3 ? Curry._1($$arguments, env) : undefined;
+    args = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_LPAREN */ 3 ? $$arguments(env) : undefined;
     return Curry._2(finish_fn, callee$1, args);
   };
-}
-
-function member(env, left) {
-  const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    return left;
-  }
-  switch (match) {
-    case /* T_LBRACKET */ 5 :
-      token$4(env, /* T_LBRACKET */ 5);
-      const expr = Curry._1(Parse.expression, with_no_call(false, env));
-      const last_loc = Parser_env_Peek.loc(undefined, env);
-      token$4(env, /* T_RBRACKET */ 6);
-      return call(env, [
-        btwn(left[0], last_loc),
-        {
-          TAG: /* Member */ 13,
-          _0: {
-            _object: left,
-            property: {
-              TAG: /* PropertyExpression */ 1,
-              _0: expr
-            },
-            computed: true
-          }
-        }
-      ]);
-    case /* T_PERIOD */ 9 :
-      token$4(env, /* T_PERIOD */ 9);
-      const match$1 = identifier_or_reserved_keyword(env);
-      const id = match$1[0];
-      return call(env, [
-        btwn(left[0], id[0]),
-        {
-          TAG: /* Member */ 13,
-          _0: {
-            _object: left,
-            property: {
-              TAG: /* PropertyIdentifier */ 0,
-              _0: id
-            },
-            computed: false
-          }
-        }
-      ]);
-    default:
-      return left;
-  }
-}
-
-function _function$1(env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  const async = maybe(env, /* T_ASYNC */ 61);
-  token$4(env, /* T_FUNCTION */ 13);
-  const generator$1 = generator(env, async);
-  let match;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3)) {
-    match = [
-      undefined,
-      undefined
-    ];
-  } else {
-    const match$1 = Parser_env_Peek.token(undefined, env);
-    let id;
-    id = /* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_LESS_THAN */ 89 ? undefined : Curry._2(Parse.identifier, /* StrictFunctionName */ 30, env);
-    match = [
-      id,
-      Curry._1(type_parameter_declaration$1, env)
-    ];
-  }
-  const id$1 = match[0];
-  const match$2 = function_params(env);
-  const rest = match$2[2];
-  const defaults = match$2[1];
-  const params = match$2[0];
-  const returnType = wrap(annotation_opt, env);
-  const predicate = Curry._1(Parse.predicate, env);
-  const match$3 = function_body(env, async, generator$1);
-  const body = match$3[1];
-  const simple = is_simple_function_params(params, defaults, rest);
-  strict_post_check(env, match$3[2], simple, id$1, params);
-  let expression;
-  expression = body.TAG === /* BodyBlock */ 0 ? false : true;
-  return [
-    btwn(start_loc, match$3[0]),
-    {
-      TAG: /* Function */ 2,
-      _0: {
-        id: id$1,
-        params,
-        defaults,
-        rest,
-        body,
-        async,
-        generator: generator$1,
-        predicate,
-        expression,
-        returnType,
-        typeParameters: match[1]
-      }
-    }
-  ];
-}
-
-function number(env, number_type) {
-  const value = Parser_env_Peek.value(undefined, env);
-  let value$1;
-  switch (number_type) {
-    case /* LEGACY_OCTAL */ 1 :
-      strict_error(env, /* StrictOctalLiteral */ 31);
-      value$1 = Caml_format.caml_int_of_string("0o" + value);
-      break;
-    case /* BINARY */ 0 :
-    case /* OCTAL */ 2 :
-      value$1 = Caml_format.caml_int_of_string(value);
-      break;
-    case /* NORMAL */ 3 :
-      try {
-        value$1 = float_of_string(value);
-      }
-      catch (exn){
-        if (Stdlib__Sys.win32) {
-          error$1(env, /* WindowsFloatOfString */ 59);
-          value$1 = 789.0;
-        } else {
-          throw exn;
-        }
-      }
-      break;
-  }
-  token$4(env, {
-    TAG: /* T_NUMBER */ 0,
-    _0: number_type
-  });
-  return value$1;
 }
 
 function primary$1(env) {
@@ -9065,7 +9365,7 @@ function primary$1(env) {
         ];
       case /* T_LPAREN */ 3 :
         token$4(env, /* T_LPAREN */ 3);
-        const expression = Curry._1(assignment, env);
+        const expression = assignment(env);
         const match$1 = Parser_env_Peek.token(undefined, env);
         let ret;
         if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
@@ -9098,7 +9398,7 @@ function primary$1(env) {
         token$4(env, /* T_RPAREN */ 4);
         return ret;
       case /* T_LBRACKET */ 5 :
-        const match$2 = Curry._1(array_initializer, env);
+        const match$2 = array_initializer(env);
         return [
           match$2[0],
           {
@@ -9165,16 +9465,6 @@ function primary$1(env) {
         const loc$2 = Parser_env_Peek.loc(undefined, env);
         const match$4 = Parser_env_Peek.token(undefined, env);
         let match$5;
-        if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-              MEL_EXN_ID: "Assert_failure",
-              _1: [
-                "parser_flow.ml",
-                1699,
-                15
-              ]
-            });
-        }
         if (match$4.TAG === /* T_REGEXP */ 3) {
           const match$6 = match$4._0;
           const raw$1 = Parser_env_Peek.value(undefined, env);
@@ -9298,7 +9588,7 @@ function primary$1(env) {
           }
         ];
       case /* T_TEMPLATE_PART */ 2 :
-        const match$8 = Curry._2(template_literal, env, number_type._0);
+        const match$8 = template_literal(env, number_type._0);
         return [
           match$8[0],
           {
@@ -9356,27 +9646,13 @@ function primary$1(env) {
   }
 }
 
-function tagged_template(env, tag, part) {
-  const quasi = Curry._2(template_literal, env, part);
-  return [
-    btwn(tag[0], quasi[0]),
-    {
-      TAG: /* TaggedTemplate */ 21,
-      _0: {
-        tag,
-        quasi
-      }
-    }
-  ];
-}
-
 function sequence(env, _acc) {
   while (true) {
     const acc = _acc;
     const match = Parser_env_Peek.token(undefined, env);
     if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_COMMA */ 8) {
       token$4(env, /* T_COMMA */ 8);
-      const expr = Curry._1(assignment, env);
+      const expr = assignment(env);
       _acc = {
         hd: expr,
         tl: acc
@@ -9398,120 +9674,126 @@ function sequence(env, _acc) {
   };
 }
 
-function identifier_or_reserved_keyword(env) {
-  const lex_token = Parser_env_Peek.token(undefined, env);
-  const lex_value = Parser_env_Peek.value(undefined, env);
-  const lex_loc = Parser_env_Peek.loc(undefined, env);
-  let exit = 0;
-  if (/* tag */ typeof lex_token !== "object" && typeof lex_token !== "function") {
-    switch (lex_token) {
-      case /* T_IDENTIFIER */ 0 :
-      case /* T_DECLARE */ 58 :
-      case /* T_TYPE */ 59 :
-      case /* T_OF */ 60 :
-      case /* T_ASYNC */ 61 :
-        exit = 2;
-        break;
-      default:
-        exit = 1;
-    }
-  } else {
-    exit = 1;
+function member(env, left) {
+  const match = Parser_env_Peek.token(undefined, env);
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
+    return left;
   }
-  switch (exit) {
-    case 1 :
-      let err;
-      let exit$1 = 0;
-      if (/* tag */ typeof lex_token !== "object" && typeof lex_token !== "function") {
-        switch (lex_token) {
-          case /* T_FUNCTION */ 13 :
-          case /* T_IF */ 14 :
-          case /* T_IN */ 15 :
-          case /* T_INSTANCEOF */ 16 :
-          case /* T_RETURN */ 17 :
-          case /* T_SWITCH */ 18 :
-          case /* T_THIS */ 19 :
-          case /* T_THROW */ 20 :
-          case /* T_TRY */ 21 :
-          case /* T_VAR */ 22 :
-          case /* T_WHILE */ 23 :
-          case /* T_WITH */ 24 :
-          case /* T_CONST */ 25 :
-          case /* T_LET */ 26 :
-          case /* T_NULL */ 27 :
-          case /* T_FALSE */ 28 :
-          case /* T_TRUE */ 29 :
-          case /* T_BREAK */ 30 :
-          case /* T_CASE */ 31 :
-          case /* T_CATCH */ 32 :
-          case /* T_CONTINUE */ 33 :
-          case /* T_DEFAULT */ 34 :
-          case /* T_DO */ 35 :
-          case /* T_FINALLY */ 36 :
-          case /* T_FOR */ 37 :
-          case /* T_CLASS */ 38 :
-          case /* T_EXTENDS */ 39 :
-          case /* T_STATIC */ 40 :
-          case /* T_ELSE */ 41 :
-          case /* T_NEW */ 42 :
-          case /* T_DELETE */ 43 :
-          case /* T_TYPEOF */ 44 :
-          case /* T_VOID */ 45 :
-          case /* T_ENUM */ 46 :
-          case /* T_EXPORT */ 47 :
-          case /* T_IMPORT */ 48 :
-          case /* T_SUPER */ 49 :
-          case /* T_IMPLEMENTS */ 50 :
-          case /* T_INTERFACE */ 51 :
-          case /* T_PACKAGE */ 52 :
-          case /* T_PRIVATE */ 53 :
-          case /* T_PROTECTED */ 54 :
-          case /* T_PUBLIC */ 55 :
-          case /* T_YIELD */ 56 :
-          case /* T_DEBUGGER */ 57 :
-          case /* T_AWAIT */ 62 :
-          case /* T_ANY_TYPE */ 107 :
-          case /* T_BOOLEAN_TYPE */ 108 :
-          case /* T_NUMBER_TYPE */ 109 :
-          case /* T_STRING_TYPE */ 110 :
-          case /* T_VOID_TYPE */ 111 :
-            exit$1 = 3;
-            break;
-          default:
-            error_unexpected(env);
-            err = undefined;
-        }
-      } else {
-        error_unexpected(env);
-        err = undefined;
-      }
-      if (exit$1 === 3) {
-        err = [
-          lex_loc,
-          get_unexpected_error([
-            lex_token,
-            lex_value
-          ])
-        ];
-      }
-      token$3(env);
-      return [
-        [
-          lex_loc,
-          {
-            name: lex_value,
-            typeAnnotation: undefined,
-            optional: false
+  switch (match) {
+    case /* T_LBRACKET */ 5 :
+      token$4(env, /* T_LBRACKET */ 5);
+      const expr = Curry._1(Parse.expression, with_no_call(false, env));
+      const last_loc = Parser_env_Peek.loc(undefined, env);
+      token$4(env, /* T_RBRACKET */ 6);
+      return call(env, [
+        btwn(left[0], last_loc),
+        {
+          TAG: /* Member */ 13,
+          _0: {
+            _object: left,
+            property: {
+              TAG: /* PropertyExpression */ 1,
+              _0: expr
+            },
+            computed: true
           }
-        ],
-        err
-      ];
-    case 2 :
-      return [
-        Curry._2(Parse.identifier, undefined, env),
-        undefined
-      ];
+        }
+      ]);
+    case /* T_PERIOD */ 9 :
+      token$4(env, /* T_PERIOD */ 9);
+      const match$1 = identifier_or_reserved_keyword(env);
+      const id = match$1[0];
+      return call(env, [
+        btwn(left[0], id[0]),
+        {
+          TAG: /* Member */ 13,
+          _0: {
+            _object: left,
+            property: {
+              TAG: /* PropertyIdentifier */ 0,
+              _0: id
+            },
+            computed: false
+          }
+        }
+      ]);
+    default:
+      return left;
   }
+}
+
+function call(env, _left) {
+  while (true) {
+    const left = _left;
+    const part = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof part === "object" || typeof part === "function") {
+      if (part.TAG === /* T_TEMPLATE_PART */ 2) {
+        return tagged_template(env, left, part._0);
+      } else {
+        return left;
+      }
+    }
+    switch (part) {
+      case /* T_LPAREN */ 3 :
+        if (env.no_call) {
+          return left;
+        }
+        const match = $$arguments(env);
+        _left = [
+          btwn(left[0], match[0]),
+          {
+            TAG: /* Call */ 12,
+            _0: {
+              callee: left,
+              arguments: match[1]
+            }
+          }
+        ];
+        continue;
+      case /* T_LBRACKET */ 5 :
+        token$4(env, /* T_LBRACKET */ 5);
+        const expr = Curry._1(Parse.expression, env);
+        const last_loc = Parser_env_Peek.loc(undefined, env);
+        const loc = btwn(left[0], last_loc);
+        token$4(env, /* T_RBRACKET */ 6);
+        _left = [
+          loc,
+          {
+            TAG: /* Member */ 13,
+            _0: {
+              _object: left,
+              property: {
+                TAG: /* PropertyExpression */ 1,
+                _0: expr
+              },
+              computed: true
+            }
+          }
+        ];
+        continue;
+      case /* T_PERIOD */ 9 :
+        token$4(env, /* T_PERIOD */ 9);
+        const match$1 = identifier_or_reserved_keyword(env);
+        const id = match$1[0];
+        _left = [
+          btwn(left[0], id[0]),
+          {
+            TAG: /* Member */ 13,
+            _0: {
+              _object: left,
+              property: {
+                TAG: /* PropertyIdentifier */ 0,
+                _0: id
+              },
+              computed: false
+            }
+          }
+        ];
+        continue;
+      default:
+        return left;
+    }
+  };
 }
 
 function assignment_but_not_arrow_function(env) {
@@ -9527,8 +9809,9 @@ function assignment_but_not_arrow_function(env) {
     ]);
   }
   const match = expr[1];
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Identifier */ 18) {
-    if (is_restricted(match._0[1].name)) {
+  if (match.TAG === /* Identifier */ 18) {
+    const name = match._0[1].name;
+    if (is_restricted(name)) {
       strict_error_at(env, [
         expr[0],
         /* StrictLHSAssignment */ 36
@@ -9537,7 +9820,7 @@ function assignment_but_not_arrow_function(env) {
     
   }
   const left = Curry._2(Parse.pattern_from_expr, env, expr);
-  const right = Curry._1(assignment, env);
+  const right = assignment(env);
   const loc = btwn(left[0], right[0]);
   return [
     loc,
@@ -9552,14 +9835,14 @@ function assignment_but_not_arrow_function(env) {
   ];
 }
 
-function error_callback(param, param$1) {
+function error_callback$1(param, param$1) {
   throw new Caml_js_exceptions.MelangeError(Parser_env_Try.Rollback, {
       MEL_EXN_ID: Parser_env_Try.Rollback
     });
 }
 
 function try_assignment_but_not_arrow_function(env) {
-  const env$1 = with_error_callback(error_callback, env);
+  const env$1 = with_error_callback(error_callback$1, env);
   const ret = assignment_but_not_arrow_function(env$1);
   const match = Parser_env_Peek.token(undefined, env$1);
   if (/* tag */ typeof match !== "object" && typeof match !== "function") {
@@ -9580,13 +9863,11 @@ function try_assignment_but_not_arrow_function(env) {
       });
   }
   const match$1 = ret[1];
-  if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-    return ret;
-  }
   if (match$1.TAG !== /* Identifier */ 18) {
     return ret;
   }
-  if (match$1._0[1].name !== "async") {
+  const match$2 = match$1._0[1].name;
+  if (match$2 !== "async") {
     return ret;
   }
   if (!Parser_env_Peek.is_line_terminator(env$1)) {
@@ -9612,7 +9893,7 @@ function assignment(env) {
           }
           const delegate = maybe(env, /* T_MULT */ 97);
           const has_argument = !(Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7) || Parser_env_Peek.is_implicit_semicolon(env));
-          const argument = delegate || has_argument ? Curry._1(assignment, env) : undefined;
+          const argument = delegate || has_argument ? assignment(env) : undefined;
           let end_loc;
           if (argument !== undefined) {
             end_loc = argument[0];
@@ -9648,7 +9929,7 @@ function assignment(env) {
     return assignment_but_not_arrow_function(env);
   }
   const expr = Parser_env_Try.to_parse(env, try_assignment_but_not_arrow_function);
-  if (!/* tag */ (typeof expr !== "object" && typeof expr !== "function")) {
+  if (/* tag */ typeof expr === "object" || typeof expr === "function") {
     return expr._0;
   }
   const expr$1 = Parser_env_Try.to_parse(env, try_arrow_function);
@@ -9678,7 +9959,7 @@ function logical_and(env, _left, _lloc) {
     const lloc = _lloc;
     const left = _left;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return [
         lloc,
         left
@@ -9704,7 +9985,7 @@ function logical_or(env, _left, _lloc) {
     const lloc = _lloc;
     const left = _left;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return [
         lloc,
         left
@@ -10010,12 +10291,8 @@ function binary(env) {
     const loc = env.last_loc.contents;
     const end_loc = loc !== undefined ? loc : right[0];
     const right_loc = btwn(start_loc, end_loc);
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
-      let tmp = right[1];
-      if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function") && tmp.TAG === /* JSXElement */ 22) {
-        error$1(env, /* AdjacentJSXElements */ 46);
-      }
-      
+    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89) && right[1].TAG === /* JSXElement */ 22) {
+      error$1(env, /* AdjacentJSXElements */ 46);
     }
     const match = binary_op(env);
     if (match === undefined) {
@@ -10052,23 +10329,89 @@ function binary(env) {
   };
 }
 
+function elements(env, _acc) {
+  while (true) {
+    const acc = _acc;
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      switch (match) {
+        case /* T_COMMA */ 8 :
+          token$4(env, /* T_COMMA */ 8);
+          _acc = {
+            hd: undefined,
+            tl: acc
+          };
+          continue;
+        case /* T_ELLIPSIS */ 11 :
+          const start_loc = Parser_env_Peek.loc(undefined, env);
+          token$4(env, /* T_ELLIPSIS */ 11);
+          const argument = assignment(env);
+          const loc = btwn(start_loc, argument[0]);
+          const elem = {
+            TAG: /* Spread */ 1,
+            _0: [
+              loc,
+              {
+                argument
+              }
+            ]
+          };
+          _acc = {
+            hd: elem,
+            tl: acc
+          };
+          continue;
+        case /* T_RBRACKET */ 6 :
+        case /* T_EOF */ 105 :
+          return Stdlib__List.rev(acc);
+      }
+    }
+    const elem$1 = {
+      TAG: /* Expression */ 0,
+      _0: assignment(env)
+    };
+    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RBRACKET */ 6)) {
+      token$4(env, /* T_COMMA */ 8);
+    }
+    _acc = {
+      hd: elem$1,
+      tl: acc
+    };
+    continue;
+  };
+}
+
+function array_initializer(env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  token$4(env, /* T_LBRACKET */ 5);
+  const elements$1 = elements(env, /* [] */ 0);
+  const end_loc = Parser_env_Peek.loc(undefined, env);
+  token$4(env, /* T_RBRACKET */ 6);
+  return [
+    btwn(start_loc, end_loc),
+    {
+      elements: elements$1
+    }
+  ];
+}
+
 function argument(env) {
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return {
       TAG: /* Expression */ 0,
-      _0: Curry._1(assignment, env)
+      _0: assignment(env)
     };
   }
   if (match !== /* T_ELLIPSIS */ 11) {
     return {
       TAG: /* Expression */ 0,
-      _0: Curry._1(assignment, env)
+      _0: assignment(env)
     };
   }
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_ELLIPSIS */ 11);
-  const argument$1 = Curry._1(assignment, env);
+  const argument$1 = assignment(env);
   const loc = btwn(start_loc, argument$1[0]);
   return {
     TAG: /* Spread */ 1,
@@ -10117,325 +10460,11 @@ function $$arguments(env) {
   ];
 }
 
-function template_parts(env, _quasis, _expressions) {
-  while (true) {
-    const expressions = _expressions;
-    const quasis = _quasis;
-    const expr = Curry._1(Parse.expression, env);
-    const expressions$1 = {
-      hd: expr,
-      tl: expressions
-    };
-    const match = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_RCURLY */ 2) {
-      push_lex_mode(env, /* TEMPLATE */ 4);
-      const match$1 = Parser_env_Peek.token(undefined, env);
-      let match$2;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "parser_flow.ml",
-              1602,
-              19
-            ]
-          });
-      }
-      if (match$1.TAG === /* T_TEMPLATE_PART */ 2) {
-        const match$3 = match$1._0;
-        const tail = match$3[2];
-        const match$4 = match$3[1];
-        token$3(env);
-        match$2 = [
-          match$3[0],
-          {
-            value: {
-              raw: match$4.raw,
-              cooked: match$4.cooked
-            },
-            tail
-          },
-          tail
-        ];
-      } else {
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "parser_flow.ml",
-              1602,
-              19
-            ]
-          });
-      }
-      const loc = match$2[0];
-      pop_lex_mode(env);
-      const quasis_0 = [
-        loc,
-        match$2[1]
-      ];
-      const quasis$1 = {
-        hd: quasis_0,
-        tl: quasis
-      };
-      if (match$2[2]) {
-        return [
-          loc,
-          Stdlib__List.rev(quasis$1),
-          Stdlib__List.rev(expressions$1)
-        ];
-      }
-      _expressions = expressions$1;
-      _quasis = quasis$1;
-      continue;
-    }
-    error_unexpected(env);
-    const imaginary_quasi_0 = expr[0];
-    const imaginary_quasi_1 = {
-      value: {
-        raw: "",
-        cooked: ""
-      },
-      tail: true
-    };
-    const imaginary_quasi = [
-      imaginary_quasi_0,
-      imaginary_quasi_1
-    ];
-    return [
-      expr[0],
-      Stdlib__List.rev({
-        hd: imaginary_quasi,
-        tl: quasis
-      }),
-      Stdlib__List.rev(expressions$1)
-    ];
-  };
-}
-
-function template_literal(env, part) {
-  const is_tail = part[2];
-  const match = part[1];
-  const start_loc = part[0];
-  token$4(env, {
-    TAG: /* T_TEMPLATE_PART */ 2,
-    _0: part
-  });
-  const head_1 = {
-    value: {
-      raw: match.raw,
-      cooked: match.cooked
-    },
-    tail: is_tail
-  };
-  const head = [
-    start_loc,
-    head_1
-  ];
-  const match$1 = is_tail ? [
-      start_loc,
-      {
-        hd: head,
-        tl: /* [] */ 0
-      },
-      /* [] */ 0
-    ] : template_parts(env, {
-      hd: head,
-      tl: /* [] */ 0
-    }, /* [] */ 0);
-  const loc = btwn(start_loc, match$1[0]);
-  return [
-    loc,
-    {
-      quasis: match$1[1],
-      expressions: match$1[2]
-    }
-  ];
-}
-
-function elements(env, _acc) {
-  while (true) {
-    const acc = _acc;
-    const match = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      switch (match) {
-        case /* T_COMMA */ 8 :
-          token$4(env, /* T_COMMA */ 8);
-          _acc = {
-            hd: undefined,
-            tl: acc
-          };
-          continue;
-        case /* T_ELLIPSIS */ 11 :
-          const start_loc = Parser_env_Peek.loc(undefined, env);
-          token$4(env, /* T_ELLIPSIS */ 11);
-          const argument = Curry._1(assignment, env);
-          const loc = btwn(start_loc, argument[0]);
-          const elem = {
-            TAG: /* Spread */ 1,
-            _0: [
-              loc,
-              {
-                argument
-              }
-            ]
-          };
-          _acc = {
-            hd: elem,
-            tl: acc
-          };
-          continue;
-        case /* T_RBRACKET */ 6 :
-        case /* T_EOF */ 105 :
-          return Stdlib__List.rev(acc);
-      }
-    }
-    const elem$1 = {
-      TAG: /* Expression */ 0,
-      _0: Curry._1(assignment, env)
-    };
-    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RBRACKET */ 6)) {
-      token$4(env, /* T_COMMA */ 8);
-    }
-    _acc = {
-      hd: elem$1,
-      tl: acc
-    };
-    continue;
-  };
-}
-
-function array_initializer(env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  token$4(env, /* T_LBRACKET */ 5);
-  const elements$1 = elements(env, /* [] */ 0);
-  const end_loc = Parser_env_Peek.loc(undefined, env);
-  token$4(env, /* T_RBRACKET */ 6);
-  return [
-    btwn(start_loc, end_loc),
-    {
-      elements: elements$1
-    }
-  ];
-}
-
-function error_callback$1(param, param$1) {
-  if (/* tag */ typeof param$1 !== "object" && typeof param$1 !== "function") {
-    switch (param$1) {
-      case /* StrictParamName */ 28 :
-      case /* NewlineBeforeArrow */ 44 :
-      case /* ParameterAfterRestParameter */ 47 :
-        return;
-      default:
-        throw new Caml_js_exceptions.MelangeError(Parser_env_Try.Rollback, {
-            MEL_EXN_ID: Parser_env_Try.Rollback
-          });
-    }
-  } else {
-    throw new Caml_js_exceptions.MelangeError(Parser_env_Try.Rollback, {
-        MEL_EXN_ID: Parser_env_Try.Rollback
-      });
-  }
-}
-
-function try_arrow_function(env) {
-  const env$1 = with_error_callback(error_callback$1, env);
-  const start_loc = Parser_env_Peek.loc(undefined, env$1);
-  const async = Caml_obj.caml_notequal(Parser_env_Peek.token(1, env$1), /* T_ARROW */ 10) && maybe(env$1, /* T_ASYNC */ 61);
-  const typeParameters = Curry._1(type_parameter_declaration$1, env$1);
-  let match;
-  if (Parser_env_Peek.is_identifier(undefined, env$1) && typeParameters === undefined) {
-    const id = Curry._2(Parse.identifier, /* StrictParamName */ 28, env$1);
-    const param_0 = id[0];
-    const param_1 = {
-      TAG: /* Identifier */ 3,
-      _0: id
-    };
-    const param = [
-      param_0,
-      param_1
-    ];
-    match = [
-      {
-        hd: param,
-        tl: /* [] */ 0
-      },
-      /* [] */ 0,
-      undefined,
-      undefined
-    ];
-  } else {
-    const match$1 = function_params(env$1);
-    match = [
-      match$1[0],
-      match$1[1],
-      match$1[2],
-      wrap(annotation_opt, env$1)
-    ];
-  }
-  const rest = match[2];
-  const defaults = match[1];
-  const params = match[0];
-  const predicate = Curry._1(Parse.predicate, env$1);
-  const env$2 = Caml_obj.caml_equal(params, /* [] */ 0) || rest !== undefined ? without_error_callback(env$1) : env$1;
-  if (Parser_env_Peek.is_line_terminator(env$2) && Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env$2), /* T_ARROW */ 10)) {
-    error$1(env$2, /* NewlineBeforeArrow */ 44);
-  }
-  token$4(env$2, /* T_ARROW */ 10);
-  const env$3 = without_error_callback(env$2);
-  const match$2 = with_loc((function (param) {
-    let generator = false;
-    const env = with_in_function(true, param);
-    const match = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_LCURLY */ 1) {
-      const match$1 = function_body(env, async, generator);
-      return [
-        match$1[1],
-        match$1[2]
-      ];
-    }
-    const env$1 = enter_function(env, async, generator);
-    const expr = Curry._1(Parse.assignment, env$1);
-    return [
-      {
-        TAG: /* BodyExpression */ 1,
-        _0: expr
-      },
-      env$1.in_strict_mode
-    ];
-  }), env$3);
-  const match$3 = match$2[1];
-  const body = match$3[0];
-  const simple = is_simple_function_params(params, defaults, rest);
-  strict_post_check(env$3, match$3[1], simple, undefined, params);
-  let expression;
-  expression = body.TAG === /* BodyBlock */ 0 ? false : true;
-  const loc = btwn(start_loc, match$2[0]);
-  return [
-    loc,
-    {
-      TAG: /* ArrowFunction */ 3,
-      _0: {
-        id: undefined,
-        params,
-        defaults,
-        rest,
-        body,
-        async,
-        generator: false,
-        predicate,
-        expression,
-        returnType: match[3],
-        typeParameters
-      }
-    }
-  ];
-}
-
 function decorator_list_helper(env, _decorators) {
   while (true) {
     const decorators = _decorators;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return decorators;
     }
     if (match !== /* T_AT */ 12) {
@@ -10553,7 +10582,7 @@ function _method(env, kind) {
   let typeParameters;
   switch (kind) {
     case /* Init */ 0 :
-      typeParameters = Curry._1(type_parameter_declaration$1, env);
+      typeParameters = type_parameter_declaration$1(env);
       break;
     case /* Get */ 1 :
     case /* Set */ 2 :
@@ -10627,92 +10656,6 @@ function _method(env, kind) {
   ];
 }
 
-function property$1(env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELLIPSIS */ 11)) {
-    token$4(env, /* T_ELLIPSIS */ 11);
-    const argument = Curry._1(Parse.assignment, env);
-    return {
-      TAG: /* SpreadProperty */ 1,
-      _0: [
-        btwn(start_loc, argument[0]),
-        {
-          argument
-        }
-      ]
-    };
-  }
-  const async = Parser_env_Peek.is_identifier(1, env) && maybe(env, /* T_ASYNC */ 61);
-  const match = generator(env, async);
-  const match$1 = key(env);
-  let tmp;
-  let exit = 0;
-  if (async || match) {
-    exit = 1;
-  } else {
-    const key$1 = match$1[1];
-    switch (key$1.TAG) {
-      case /* Identifier */ 1 :
-        switch (key$1._0[1].name) {
-          case "get" :
-            const match$2 = Parser_env_Peek.token(undefined, env);
-            let exit$1 = 0;
-            if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-              switch (match$2) {
-                case /* T_LPAREN */ 3 :
-                case /* T_COLON */ 77 :
-                case /* T_LESS_THAN */ 89 :
-                  exit$1 = 2;
-                  break;
-                default:
-                  tmp = get(env, start_loc);
-              }
-            } else {
-              tmp = get(env, start_loc);
-            }
-            if (exit$1 === 2) {
-              tmp = init(env, start_loc, key$1, false, false);
-            }
-            break;
-          case "set" :
-            const match$3 = Parser_env_Peek.token(undefined, env);
-            let exit$2 = 0;
-            if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
-              switch (match$3) {
-                case /* T_LPAREN */ 3 :
-                case /* T_COLON */ 77 :
-                case /* T_LESS_THAN */ 89 :
-                  exit$2 = 2;
-                  break;
-                default:
-                  tmp = set(env, start_loc);
-              }
-            } else {
-              tmp = set(env, start_loc);
-            }
-            if (exit$2 === 2) {
-              tmp = init(env, start_loc, key$1, false, false);
-            }
-            break;
-          default:
-            exit = 1;
-        }
-        break;
-      case /* Literal */ 0 :
-      case /* Computed */ 2 :
-        exit = 1;
-        break;
-    }
-  }
-  if (exit === 1) {
-    tmp = init(env, start_loc, match$1[1], async, match);
-  }
-  return {
-    TAG: /* Property */ 0,
-    _0: tmp
-  };
-}
-
 function get(env, start_loc) {
   const match = _method(env, /* Get */ 1);
   const match$1 = match[1];
@@ -10731,30 +10674,6 @@ function get(env, start_loc) {
       key: match[0],
       value,
       kind: /* Get */ 1,
-      _method: false,
-      shorthand: false
-    }
-  ];
-}
-
-function set(env, start_loc) {
-  const match = _method(env, /* Set */ 2);
-  const match$1 = match[1];
-  const end_loc = match$1[0];
-  const value_1 = {
-    TAG: /* Function */ 2,
-    _0: match$1[1]
-  };
-  const value = [
-    end_loc,
-    value_1
-  ];
-  return [
-    btwn(start_loc, end_loc),
-    {
-      key: match[0],
-      value,
-      kind: /* Set */ 2,
       _method: false,
       shorthand: false
     }
@@ -10824,7 +10743,7 @@ function init(env, start_loc, key, async, generator) {
       ];
       break;
     case 3 :
-      const typeParameters = Curry._1(type_parameter_declaration$1, env);
+      const typeParameters = type_parameter_declaration$1(env);
       const match$2 = function_params(env);
       const rest = match$2[2];
       const defaults = match$2[1];
@@ -10883,6 +10802,117 @@ function init(env, start_loc, key, async, generator) {
   ];
 }
 
+function set(env, start_loc) {
+  const match = _method(env, /* Set */ 2);
+  const match$1 = match[1];
+  const end_loc = match$1[0];
+  const value_1 = {
+    TAG: /* Function */ 2,
+    _0: match$1[1]
+  };
+  const value = [
+    end_loc,
+    value_1
+  ];
+  return [
+    btwn(start_loc, end_loc),
+    {
+      key: match[0],
+      value,
+      kind: /* Set */ 2,
+      _method: false,
+      shorthand: false
+    }
+  ];
+}
+
+function property$1(env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELLIPSIS */ 11)) {
+    token$4(env, /* T_ELLIPSIS */ 11);
+    const argument = Curry._1(Parse.assignment, env);
+    return {
+      TAG: /* SpreadProperty */ 1,
+      _0: [
+        btwn(start_loc, argument[0]),
+        {
+          argument
+        }
+      ]
+    };
+  }
+  const async = Parser_env_Peek.is_identifier(1, env) && maybe(env, /* T_ASYNC */ 61);
+  const match = generator(env, async);
+  const match$1 = key(env);
+  let tmp;
+  let exit = 0;
+  if (async || match) {
+    exit = 1;
+  } else {
+    const key$1 = match$1[1];
+    switch (key$1.TAG) {
+      case /* Identifier */ 1 :
+        const match$2 = key$1._0[1].name;
+        switch (match$2) {
+          case "get" :
+            const match$3 = Parser_env_Peek.token(undefined, env);
+            let exit$1 = 0;
+            if (/* tag */ typeof match$3 !== "object" && typeof match$3 !== "function") {
+              switch (match$3) {
+                case /* T_LPAREN */ 3 :
+                case /* T_COLON */ 77 :
+                case /* T_LESS_THAN */ 89 :
+                  exit$1 = 2;
+                  break;
+                default:
+                  tmp = get(env, start_loc);
+              }
+            } else {
+              tmp = get(env, start_loc);
+            }
+            if (exit$1 === 2) {
+              tmp = init(env, start_loc, key$1, false, false);
+            }
+            break;
+          case "set" :
+            const match$4 = Parser_env_Peek.token(undefined, env);
+            let exit$2 = 0;
+            if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
+              switch (match$4) {
+                case /* T_LPAREN */ 3 :
+                case /* T_COLON */ 77 :
+                case /* T_LESS_THAN */ 89 :
+                  exit$2 = 2;
+                  break;
+                default:
+                  tmp = set(env, start_loc);
+              }
+            } else {
+              tmp = set(env, start_loc);
+            }
+            if (exit$2 === 2) {
+              tmp = init(env, start_loc, key$1, false, false);
+            }
+            break;
+          default:
+            exit = 1;
+        }
+        break;
+      case /* Literal */ 0 :
+      case /* Computed */ 2 :
+        exit = 1;
+        break;
+    }
+  }
+  if (exit === 1) {
+    tmp = init(env, start_loc, match$1[1], async, match);
+  }
+  return {
+    TAG: /* Property */ 0,
+    _0: tmp
+  };
+}
+
 function check_property(env, prop_map, prop) {
   if (prop.TAG !== /* Property */ 0) {
     return prop_map;
@@ -10890,8 +10920,9 @@ function check_property(env, prop_map, prop) {
   const match = prop._0;
   const prop$1 = match[1];
   const prop_loc = match[0];
+  const match$1 = prop$1.key;
   let exit = 0;
-  switch (prop$1.key.TAG) {
+  switch (match$1.TAG) {
     case /* Literal */ 0 :
     case /* Identifier */ 1 :
       exit = 1;
@@ -10900,11 +10931,11 @@ function check_property(env, prop_map, prop) {
       return prop_map;
   }
   if (exit === 1) {
-    const match$1 = prop$1.key;
+    const match$2 = prop$1.key;
     let key;
-    switch (match$1.TAG) {
+    switch (match$2.TAG) {
       case /* Literal */ 0 :
-        const s = match$1._0[1].value;
+        const s = match$2._0[1].value;
         if (/* tag */ typeof s !== "object" && typeof s !== "function") {
           key = "null";
         } else {
@@ -10913,8 +10944,7 @@ function check_property(env, prop_map, prop) {
               key = s._0;
               break;
             case /* Boolean */ 1 :
-              const b = s._0;
-              key = b ? "true" : "false";
+              key = s._0 ? "true" : "false";
               break;
             case /* Number */ 2 :
               key = Stdlib.string_of_float(s._0);
@@ -10928,7 +10958,7 @@ function check_property(env, prop_map, prop) {
         }
         break;
       case /* Identifier */ 1 :
-        key = match$1._0[1].name;
+        key = match$2._0[1].name;
         break;
       case /* Computed */ 2 :
         throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -10942,19 +10972,19 @@ function check_property(env, prop_map, prop) {
     }
     let prev_kinds;
     try {
-      prev_kinds = Curry._2(find, key, prop_map);
+      prev_kinds = find(key, prop_map);
     }
     catch (raw_exn){
       const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
         prev_kinds = /* Empty */ 0;
       } else {
-        throw exn;
+        throw raw_exn;
       }
     }
-    const match$2 = prop$1.kind;
+    const match$3 = prop$1.kind;
     let kind_string;
-    switch (match$2) {
+    switch (match$3) {
       case /* Init */ 0 :
         kind_string = "Init";
         break;
@@ -10968,12 +10998,12 @@ function check_property(env, prop_map, prop) {
     let exit$1 = 0;
     switch (kind_string) {
       case "Init" :
-        if (Curry._2(mem$1, "Init", prev_kinds)) {
+        if (mem$1("Init", prev_kinds)) {
           strict_error_at(env, [
             prop_loc,
             /* StrictDuplicateProperty */ 33
           ]);
-        } else if (Curry._2(mem$1, "Set", prev_kinds) || Curry._2(mem$1, "Get", prev_kinds)) {
+        } else if (mem$1("Set", prev_kinds) || mem$1("Get", prev_kinds)) {
           error_at(env, [
             prop_loc,
             /* AccessorDataProperty */ 34
@@ -10986,12 +11016,12 @@ function check_property(env, prop_map, prop) {
         break;
     }
     if (exit$1 === 2) {
-      if (Curry._2(mem$1, "Init", prev_kinds)) {
+      if (mem$1("Init", prev_kinds)) {
         error_at(env, [
           prop_loc,
           /* AccessorDataProperty */ 34
         ]);
-      } else if (Curry._2(mem$1, kind_string, prev_kinds)) {
+      } else if (mem$1(kind_string, prev_kinds)) {
         error_at(env, [
           prop_loc,
           /* AccessorGetSet */ 35
@@ -10999,8 +11029,8 @@ function check_property(env, prop_map, prop) {
       }
       
     }
-    const kinds = Curry._2(add$1, kind_string, prev_kinds);
-    return Curry._3(add$2, key, kinds, prop_map);
+    const kinds = add$1(kind_string, prev_kinds);
+    return add$2(key, kinds, prop_map);
   }
   
 }
@@ -11069,7 +11099,7 @@ function class_implements(env, _acc) {
       tl: acc
     };
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return Stdlib__List.rev(acc$1);
     }
     if (match !== /* T_COMMA */ 8) {
@@ -11134,9 +11164,7 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
     const options = env.parse_options;
     const value = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) && ($$static && options.esproposal_class_static_fields || !$$static && options.esproposal_class_instance_fields) ? (token$4(env, /* T_ASSIGN */ 75), Curry._1(Parse.expression, env)) : undefined;
     const end_loc = Parser_env_Peek.loc(undefined, env);
-    if (maybe(env, /* T_SEMICOLON */ 7) || !(Parser_env_Peek.token(undefined, env) === /* T_LBRACKET */ 5 || Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3)) {
-      
-    } else {
+    if (!maybe(env, /* T_SEMICOLON */ 7) && (Parser_env_Peek.token(undefined, env) === /* T_LBRACKET */ 5 || Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3)) {
       error_unexpected(env);
     }
     const loc = btwn(start_loc, end_loc);
@@ -11153,7 +11181,7 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
       ]
     };
   }
-  const typeParameters = Curry._1(type_parameter_declaration$1, env);
+  const typeParameters = type_parameter_declaration$1(env);
   const match$1 = function_params(env);
   const rest = match$1[2];
   const defaults = match$1[1];
@@ -11193,10 +11221,11 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
   switch (key.TAG) {
     case /* Literal */ 0 :
       const match$4 = key._0[1].value;
-      kind = /* tag */ typeof match$4 !== "object" && typeof match$4 !== "function" || !(match$4.TAG === /* String */ 0 && match$4._0 === "constructor") ? /* Method */ 1 : /* Constructor */ 0;
+      kind = match$4.TAG === /* String */ 0 && match$4._0 === "constructor" ? /* Constructor */ 0 : /* Method */ 1;
       break;
     case /* Identifier */ 1 :
-      kind = key._0[1].name === "constructor" ? /* Constructor */ 0 : /* Method */ 1;
+      const match$5 = key._0[1].name;
+      kind = match$5 === "constructor" ? /* Constructor */ 0 : /* Method */ 1;
       break;
     case /* Computed */ 2 :
       kind = /* Method */ 1;
@@ -11228,14 +11257,15 @@ function class_element(env) {
     const key$1 = match[1];
     switch (key$1.TAG) {
       case /* Identifier */ 1 :
-        switch (key$1._0[1].name) {
+        const match$1 = key$1._0[1].name;
+        switch (match$1) {
           case "get" :
-            const match$1 = Parser_env_Peek.token(undefined, env);
+            const match$2 = Parser_env_Peek.token(undefined, env);
             let exit = 0;
-            if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function")) {
+            if (/* tag */ typeof match$2 === "object" || typeof match$2 === "function") {
               return get$1(env, start_loc, decorators, $$static);
             }
-            switch (match$1) {
+            switch (match$2) {
               case /* T_LPAREN */ 3 :
               case /* T_SEMICOLON */ 7 :
               case /* T_ASSIGN */ 75 :
@@ -11251,12 +11281,12 @@ function class_element(env) {
             }
             break;
           case "set" :
-            const match$2 = Parser_env_Peek.token(undefined, env);
+            const match$3 = Parser_env_Peek.token(undefined, env);
             let exit$1 = 0;
-            if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function")) {
+            if (/* tag */ typeof match$3 === "object" || typeof match$3 === "function") {
               return set$1(env, start_loc, decorators, $$static);
             }
-            switch (match$2) {
+            switch (match$3) {
               case /* T_LPAREN */ 3 :
               case /* T_SEMICOLON */ 7 :
               case /* T_ASSIGN */ 75 :
@@ -11295,14 +11325,14 @@ function elements$1(env, _acc) {
           return Stdlib__List.rev(acc);
         default:
           _acc = {
-            hd: Curry._1(class_element, env),
+            hd: class_element(env),
             tl: acc
           };
           continue;
       }
     } else {
       _acc = {
-        hd: Curry._1(class_element, env),
+        hd: class_element(env),
         tl: acc
       };
       continue;
@@ -11340,8 +11370,17 @@ function _class(env) {
       undefined
     ];
   }
-  const $$implements = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_IMPLEMENTS */ 50) ? (!env.parse_options.types ? error$1(env, /* UnexpectedTypeInterface */ 10) : undefined, token$4(env, /* T_IMPLEMENTS */ 50), class_implements(env, /* [] */ 0)) : /* [] */ 0;
-  const body = Curry._1(class_body, env);
+  let $$implements;
+  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_IMPLEMENTS */ 50)) {
+    if (!env.parse_options.types) {
+      error$1(env, /* UnexpectedTypeInterface */ 10);
+    }
+    token$4(env, /* T_IMPLEMENTS */ 50);
+    $$implements = class_implements(env, /* [] */ 0);
+  } else {
+    $$implements = /* [] */ 0;
+  }
+  const body = class_body(env);
   return [
     body,
     match[0],
@@ -11359,7 +11398,7 @@ function class_declaration(env, decorators) {
   const match = env$1.in_export;
   const match$1 = Parser_env_Peek.is_identifier(undefined, tmp_env);
   const id = match && !match$1 ? undefined : Curry._2(Parse.identifier, undefined, tmp_env);
-  const typeParameters = Curry._1(type_parameter_declaration_with_defaults, env$1);
+  const typeParameters = type_parameter_declaration_with_defaults(env$1);
   const match$2 = _class(env$1);
   const body = match$2[0];
   const loc = btwn(start_loc, body[0]);
@@ -11405,7 +11444,7 @@ function class_expression(env) {
   }
   if (exit === 1) {
     const id = Curry._2(Parse.identifier, undefined, env);
-    const typeParameters = Curry._1(type_parameter_declaration_with_defaults, env);
+    const typeParameters = type_parameter_declaration_with_defaults(env);
     match$1 = [
       id,
       typeParameters
@@ -11431,148 +11470,508 @@ function class_expression(env) {
   ];
 }
 
-function declare(in_moduleOpt, env) {
-  const in_module = in_moduleOpt !== undefined ? in_moduleOpt : false;
-  if (!env.parse_options.types) {
-    error$1(env, /* UnexpectedTypeDeclaration */ 7);
+function assert_can_be_forin_or_forof(env, err, param) {
+  if (param === undefined) {
+    return error$1(env, err);
   }
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  const match = Parser_env_Peek.token(1, env);
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    switch (match) {
-      case /* T_IDENTIFIER */ 0 :
-        if (Parser_env_Peek.value(1, env) === "module") {
-          token$4(env, /* T_DECLARE */ 58);
-          contextual(env, "module");
-          if (in_module || Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_PERIOD */ 9)) {
-            token$4(env, /* T_PERIOD */ 9);
-            contextual(env, "exports");
-            const type_annot = wrap(annotation, env);
-            const loc = Parser_env_Peek.semicolon_loc(undefined, env);
-            const end_loc = loc !== undefined ? loc : type_annot[0];
-            semicolon(env);
-            const loc$1 = btwn(start_loc, end_loc);
-            return [
-              loc$1,
-              {
-                TAG: /* DeclareModuleExports */ 26,
-                _0: type_annot
-              }
-            ];
-          } else {
-            const match$1 = Parser_env_Peek.token(undefined, env);
-            let id;
-            if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* T_STRING */ 1) {
-              id = {
-                TAG: /* Identifier */ 0,
-                _0: Curry._2(Parse.identifier, undefined, env)
-              };
-            } else {
-              const match$2 = match$1._0;
-              const octal = match$2[3];
-              const raw = match$2[2];
-              const value = match$2[1];
-              const loc$2 = match$2[0];
-              if (octal) {
-                strict_error(env, /* StrictOctalLiteral */ 31);
-              }
-              token$4(env, {
-                TAG: /* T_STRING */ 1,
-                _0: [
-                  loc$2,
-                  value,
-                  raw,
-                  octal
-                ]
-              });
-              const value$1 = {
-                TAG: /* String */ 0,
-                _0: value
-              };
-              id = {
-                TAG: /* Literal */ 1,
-                _0: [
-                  loc$2,
-                  {
-                    value: value$1,
-                    raw
-                  }
-                ]
-              };
-            }
-            const body_start_loc = Parser_env_Peek.loc(undefined, env);
-            token$4(env, /* T_LCURLY */ 1);
-            const match$3 = module_items(env, undefined, /* [] */ 0);
-            const module_kind = match$3[0];
-            token$4(env, /* T_RCURLY */ 2);
-            const body_end_loc = Parser_env_Peek.loc(undefined, env);
-            const body_loc = btwn(body_start_loc, body_end_loc);
-            const body_1 = {
-              body: match$3[1]
-            };
-            const body = [
-              body_loc,
-              body_1
-            ];
-            const loc$3 = btwn(start_loc, body_loc);
-            const kind = module_kind !== undefined ? module_kind : ({
-                TAG: /* CommonJS */ 0,
-                _0: loc$3
-              });
-            return [
-              loc$3,
-              {
-                TAG: /* DeclareModule */ 25,
-                _0: {
-                  id,
-                  body,
-                  kind
-                }
-              }
-            ];
-          }
-        }
-        break;
-      case /* T_FUNCTION */ 13 :
-        token$4(env, /* T_DECLARE */ 58);
-        return declare_function_statement(env, start_loc);
-      case /* T_VAR */ 22 :
-        token$4(env, /* T_DECLARE */ 58);
-        return declare_var_statement(env, start_loc);
-      case /* T_CLASS */ 38 :
-        token$4(env, /* T_DECLARE */ 58);
-        const match$4 = Curry._2(declare_class, env, start_loc);
-        return [
-          match$4[0],
-          {
-            TAG: /* DeclareClass */ 24,
-            _0: match$4[1]
-          }
-        ];
-      case /* T_EXPORT */ 47 :
-        if (in_module) {
-          return declare_export_declaration(in_module, env);
-        }
-        break;
-      case /* T_INTERFACE */ 51 :
-        token$4(env, /* T_DECLARE */ 58);
-        return $$interface(env);
-      case /* T_TYPE */ 59 :
-        token$4(env, /* T_DECLARE */ 58);
-        return type_alias(env);
-      case /* T_ASYNC */ 61 :
-        token$4(env, /* T_DECLARE */ 58);
-        error$1(env, /* DeclareAsync */ 49);
-        token$4(env, /* T_ASYNC */ 61);
-        return declare_function_statement(env, start_loc);
+  if (param.TAG === /* InitDeclaration */ 0) {
+    const match = param._0;
+    const declarations = match[1].declarations;
+    if (declarations) {
+      const match$1 = declarations.hd[1].init;
+      if (match$1 === undefined && !declarations.tl) {
+        return;
+      }
+      
     }
+    return error_at(env, [
+      match[0],
+      err
+    ]);
   }
-  if (in_module) {
-    token$4(env, /* T_DECLARE */ 58);
-    return declare_var_statement(env, start_loc);
-  } else {
+  const match$2 = param._0;
+  const loc = match$2[0];
+  if (!Curry._1(Parse.is_assignable_lhs, [
+      loc,
+      match$2[1]
+    ])) {
+    return error_at(env, [
+      loc,
+      err
+    ]);
+  }
+  
+}
+
+function _if(env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  token$4(env, /* T_IF */ 14);
+  token$4(env, /* T_LPAREN */ 3);
+  const test = Curry._1(Parse.expression, env);
+  token$4(env, /* T_RPAREN */ 4);
+  Parser_env_Peek.token(undefined, env);
+  const consequent = Parser_env_Peek.is_function(undefined, env) ? (strict_error(env, /* StrictFunctionStatement */ 45), _function(env)) : Curry._1(Parse.statement, env);
+  const alternate = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELSE */ 41) ? (token$4(env, /* T_ELSE */ 41), Curry._1(Parse.statement, env)) : undefined;
+  const end_loc = alternate !== undefined ? alternate[0] : consequent[0];
+  return [
+    btwn(start_loc, end_loc),
+    {
+      TAG: /* If */ 2,
+      _0: {
+        test,
+        consequent,
+        alternate
+      }
+    }
+  ];
+}
+
+function case_list(env, _param) {
+  while (true) {
+    const param = _param;
+    const acc = param[1];
+    const seen_default = param[0];
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      switch (match) {
+        case /* T_RCURLY */ 2 :
+        case /* T_EOF */ 105 :
+          return Stdlib__List.rev(acc);
+      }
+    }
+    const start_loc = Parser_env_Peek.loc(undefined, env);
+    const match$1 = Parser_env_Peek.token(undefined, env);
+    let test;
+    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_DEFAULT */ 34) {
+      if (seen_default) {
+        error$1(env, /* MultipleDefaultsInSwitch */ 19);
+      }
+      token$4(env, /* T_DEFAULT */ 34);
+      test = undefined;
+    } else {
+      token$4(env, /* T_CASE */ 31);
+      test = Curry._1(Parse.expression, env);
+    }
+    const seen_default$1 = seen_default || test === undefined;
+    const end_loc = Parser_env_Peek.loc(undefined, env);
+    token$4(env, /* T_COLON */ 77);
+    const term_fn = function (param) {
+      if (/* tag */ typeof param === "object" || typeof param === "function") {
+        return false;
+      }
+      switch (param) {
+        case /* T_RCURLY */ 2 :
+        case /* T_CASE */ 31 :
+        case /* T_DEFAULT */ 34 :
+          return true;
+        default:
+          return false;
+      }
+    };
+    const consequent = Curry._2(Parse.statement_list, term_fn, with_in_switch(true, env));
+    const match$2 = Stdlib__List.rev(consequent);
+    const end_loc$1 = match$2 ? match$2.hd[0] : end_loc;
+    const acc_0 = [
+      btwn(start_loc, end_loc$1),
+      {
+        test,
+        consequent
+      }
+    ];
+    const acc$1 = {
+      hd: acc_0,
+      tl: acc
+    };
+    _param = [
+      seen_default$1,
+      acc$1
+    ];
+    continue;
+  };
+}
+
+function var_or_const(env) {
+  const match = variable(env);
+  const match$1 = match[0];
+  const start_loc = match$1[0];
+  const end_loc = Parser_env_Peek.semicolon_loc(undefined, env);
+  const end_loc$1 = end_loc !== undefined ? end_loc : start_loc;
+  semicolon(env);
+  Stdlib__List.iter((function (param) {
+    return error_at(env, param);
+  }), match[1]);
+  return [
+    btwn(start_loc, end_loc$1),
+    match$1[1]
+  ];
+}
+
+function expression(env) {
+  const expression$1 = Curry._1(Parse.expression, env);
+  const loc = Parser_env_Peek.semicolon_loc(undefined, env);
+  const end_loc = loc !== undefined ? loc : expression$1[0];
+  semicolon(env);
+  return [
+    btwn(expression$1[0], end_loc),
+    {
+      TAG: /* Expression */ 1,
+      _0: {
+        expression: expression$1
+      }
+    }
+  ];
+}
+
+function type_alias_helper(env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  if (!env.parse_options.types) {
+    error$1(env, /* UnexpectedTypeAlias */ 5);
+  }
+  token$4(env, /* T_TYPE */ 59);
+  push_lex_mode(env, /* TYPE */ 1);
+  const id = Curry._2(Parse.identifier, undefined, env);
+  const typeParameters = type_parameter_declaration_with_defaults(env);
+  token$4(env, /* T_ASSIGN */ 75);
+  const right = wrap(_type, env);
+  const end_loc = Parser_env_Peek.semicolon_loc(undefined, env);
+  const end_loc$1 = end_loc !== undefined ? end_loc : right[0];
+  semicolon(env);
+  pop_lex_mode(env);
+  return [
+    btwn(start_loc, end_loc$1),
+    {
+      id,
+      typeParameters,
+      right
+    }
+  ];
+}
+
+function type_alias(env) {
+  if (!Parser_env_Peek.is_identifier(1, env)) {
     return Curry._1(Parse.statement, env);
   }
+  const match = type_alias_helper(env);
+  return [
+    match[0],
+    {
+      TAG: /* TypeAlias */ 7,
+      _0: match[1]
+    }
+  ];
+}
+
+function supers(env, _acc) {
+  while (true) {
+    const acc = _acc;
+    const $$super = wrap(generic, env);
+    const acc$1 = {
+      hd: $$super,
+      tl: acc
+    };
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
+      return Stdlib__List.rev(acc$1);
+    }
+    if (match !== /* T_COMMA */ 8) {
+      return Stdlib__List.rev(acc$1);
+    }
+    token$4(env, /* T_COMMA */ 8);
+    _acc = acc$1;
+    continue;
+  };
+}
+
+function interface_helper(env) {
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  if (!env.parse_options.types) {
+    error$1(env, /* UnexpectedTypeInterface */ 10);
+  }
+  token$4(env, /* T_INTERFACE */ 51);
+  const id = Curry._2(Parse.identifier, undefined, env);
+  const typeParameters = type_parameter_declaration_with_defaults(env);
+  const $$extends = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_EXTENDS */ 39) ? (token$4(env, /* T_EXTENDS */ 39), supers(env, /* [] */ 0)) : /* [] */ 0;
+  const body = _object$1(true, env);
+  const loc = btwn(start_loc, body[0]);
+  return [
+    loc,
+    {
+      id,
+      typeParameters,
+      body,
+      extends: $$extends,
+      mixins: /* [] */ 0
+    }
+  ];
+}
+
+function $$interface(env) {
+  if (!Parser_env_Peek.is_identifier(1, env)) {
+    return expression(env);
+  }
+  const match = interface_helper(env);
+  return [
+    match[0],
+    {
+      TAG: /* InterfaceDeclaration */ 21,
+      _0: match[1]
+    }
+  ];
+}
+
+function supers$1(env, _acc) {
+  while (true) {
+    const acc = _acc;
+    const $$super = wrap(generic, env);
+    const acc$1 = {
+      hd: $$super,
+      tl: acc
+    };
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
+      return Stdlib__List.rev(acc$1);
+    }
+    if (match !== /* T_COMMA */ 8) {
+      return Stdlib__List.rev(acc$1);
+    }
+    token$4(env, /* T_COMMA */ 8);
+    _acc = acc$1;
+    continue;
+  };
+}
+
+function declare_class(env, start_loc) {
+  const env$1 = with_strict(true, env);
+  token$4(env$1, /* T_CLASS */ 38);
+  const id = Curry._2(Parse.identifier, undefined, env$1);
+  const typeParameters = type_parameter_declaration_with_defaults(env$1);
+  const $$extends = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env$1), /* T_EXTENDS */ 39) ? (token$4(env$1, /* T_EXTENDS */ 39), supers$1(env$1, /* [] */ 0)) : /* [] */ 0;
+  const mixins = Parser_env_Peek.value(undefined, env$1) === "mixins" ? (contextual(env$1, "mixins"), supers$1(env$1, /* [] */ 0)) : /* [] */ 0;
+  const body = _object$1(true, env$1);
+  const loc = btwn(start_loc, body[0]);
+  return [
+    loc,
+    {
+      id,
+      typeParameters,
+      body,
+      extends: $$extends,
+      mixins
+    }
+  ];
+}
+
+function declare_function(env, start_loc) {
+  token$4(env, /* T_FUNCTION */ 13);
+  const id = Curry._2(Parse.identifier, undefined, env);
+  const start_sig_loc = Parser_env_Peek.loc(undefined, env);
+  const typeParameters = type_parameter_declaration$1(env);
+  const match = wrap(function_param_list, env);
+  token$4(env, /* T_COLON */ 77);
+  const returnType = wrap(_type, env);
+  const end_loc = returnType[0];
+  const loc = btwn(start_sig_loc, end_loc);
+  const value_1 = {
+    TAG: /* Function */ 1,
+    _0: {
+      params: match[1],
+      returnType,
+      rest: match[0],
+      typeParameters
+    }
+  };
+  const value = [
+    loc,
+    value_1
+  ];
+  const typeAnnotation = [
+    loc,
+    value
+  ];
+  const tmp = btwn(id[0], end_loc);
+  const init = id[1];
+  const id_1 = {
+    name: init.name,
+    typeAnnotation,
+    optional: init.optional
+  };
+  const id$1 = [
+    tmp,
+    id_1
+  ];
+  const end_loc$1 = Parser_env_Peek.semicolon_loc(undefined, env);
+  const end_loc$2 = end_loc$1 !== undefined ? end_loc$1 : end_loc;
+  const predicate = Curry._1(Parse.predicate, env);
+  semicolon(env);
+  const loc$1 = btwn(start_loc, end_loc$2);
+  return [
+    loc$1,
+    {
+      id: id$1,
+      predicate
+    }
+  ];
+}
+
+function declare_function_statement(env, start_loc) {
+  const match = declare_function(env, start_loc);
+  return [
+    match[0],
+    {
+      TAG: /* DeclareFunction */ 23,
+      _0: match[1]
+    }
+  ];
+}
+
+function declare_var(env, start_loc) {
+  token$4(env, /* T_VAR */ 22);
+  const id = Curry._2(Parse.identifier_with_type, env, /* StrictVarName */ 27);
+  const loc = Parser_env_Peek.semicolon_loc(undefined, env);
+  const end_loc = loc !== undefined ? loc : id[0];
+  const loc$1 = btwn(start_loc, end_loc);
+  semicolon(env);
+  return [
+    loc$1,
+    {
+      id
+    }
+  ];
+}
+
+function declare_var_statement(env, start_loc) {
+  const match = declare_var(env, start_loc);
+  return [
+    match[0],
+    {
+      TAG: /* DeclareVariable */ 22,
+      _0: match[1]
+    }
+  ];
+}
+
+function export_source(env) {
+  contextual(env, "from");
+  const match = Parser_env_Peek.token(undefined, env);
+  if (match.TAG === /* T_STRING */ 1) {
+    const match$1 = match._0;
+    const octal = match$1[3];
+    const raw = match$1[2];
+    const value = match$1[1];
+    const loc = match$1[0];
+    if (octal) {
+      strict_error(env, /* StrictOctalLiteral */ 31);
+    }
+    token$4(env, {
+      TAG: /* T_STRING */ 1,
+      _0: [
+        loc,
+        value,
+        raw,
+        octal
+      ]
+    });
+    const value$1 = {
+      TAG: /* String */ 0,
+      _0: value
+    };
+    return [
+      loc,
+      {
+        value: value$1,
+        raw
+      }
+    ];
+  }
+  const raw$1 = Parser_env_Peek.value(undefined, env);
+  const value$2 = {
+    TAG: /* String */ 0,
+    _0: raw$1
+  };
+  const ret_0 = Parser_env_Peek.loc(undefined, env);
+  const ret_1 = {
+    value: value$2,
+    raw: raw$1
+  };
+  const ret = [
+    ret_0,
+    ret_1
+  ];
+  error_unexpected(env);
+  return ret;
+}
+
+function extract_ident_name(param) {
+  return param[1].name;
+}
+
+function export_specifiers_and_errs(env, _specifiers, _errs) {
+  while (true) {
+    const errs = _errs;
+    const specifiers = _specifiers;
+    const match = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+      switch (match) {
+        case /* T_RCURLY */ 2 :
+        case /* T_EOF */ 105 :
+          return [
+            Stdlib__List.rev(specifiers),
+            Stdlib__List.rev(errs)
+          ];
+      }
+    }
+    const match$1 = Curry._1(Parse.identifier_or_reserved_keyword, env);
+    const id = match$1[0];
+    let match$2;
+    if (Parser_env_Peek.value(undefined, env) === "as") {
+      contextual(env, "as");
+      const match$3 = Curry._1(Parse.identifier_or_reserved_keyword, env);
+      const name = match$3[0];
+      record_export(env, [
+        name[0],
+        extract_ident_name(name)
+      ]);
+      match$2 = [
+        name,
+        undefined,
+        name[0]
+      ];
+    } else {
+      const loc = id[0];
+      record_export(env, [
+        loc,
+        extract_ident_name(id)
+      ]);
+      match$2 = [
+        undefined,
+        match$1[1],
+        loc
+      ];
+    }
+    const err = match$2[1];
+    const loc$1 = btwn(id[0], match$2[2]);
+    const specifier_1 = {
+      id,
+      name: match$2[0]
+    };
+    const specifier = [
+      loc$1,
+      specifier_1
+    ];
+    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COMMA */ 8)) {
+      token$4(env, /* T_COMMA */ 8);
+    }
+    const errs$1 = err !== undefined ? ({
+        hd: err,
+        tl: errs
+      }) : errs;
+    _errs = errs$1;
+    _specifiers = {
+      hd: specifier,
+      tl: specifiers
+    };
+    continue;
+  };
 }
 
 function declare_export_declaration(allow_export_typeOpt, env) {
@@ -11606,7 +12005,7 @@ function declare_export_declaration(allow_export_typeOpt, env) {
               ];
               break;
             case /* T_CLASS */ 38 :
-              const _class = Curry._2(declare_class, env$1, start_loc);
+              const _class = declare_class(env$1, start_loc);
               match$2 = [
                 _class[0],
                 {
@@ -11655,7 +12054,7 @@ function declare_export_declaration(allow_export_typeOpt, env) {
         break;
       case /* T_INTERFACE */ 51 :
         if (allow_export_type) {
-          const match$3 = Curry._1(interface_helper, env$1);
+          const match$3 = interface_helper(env$1);
           const iface_loc = match$3[0];
           const loc$1 = btwn(start_loc, iface_loc);
           return [
@@ -11801,7 +12200,7 @@ function declare_export_declaration(allow_export_typeOpt, env) {
             exit$2 = 3;
             break;
           case /* T_CLASS */ 38 :
-            const _class$1 = Curry._2(declare_class, env$1, start_loc);
+            const _class$1 = declare_class(env$1, start_loc);
             match$7 = [
               _class$1[0],
               {
@@ -11865,286 +12264,148 @@ function declare_export_declaration(allow_export_typeOpt, env) {
   }
 }
 
-function declare_function_statement(env, start_loc) {
-  const match = declare_function(env, start_loc);
-  return [
-    match[0],
-    {
-      TAG: /* DeclareFunction */ 23,
-      _0: match[1]
-    }
-  ];
-}
-
-function declare_var_statement(env, start_loc) {
-  const match = declare_var(env, start_loc);
-  return [
-    match[0],
-    {
-      TAG: /* DeclareVariable */ 22,
-      _0: match[1]
-    }
-  ];
-}
-
-function $$interface(env) {
-  if (!Parser_env_Peek.is_identifier(1, env)) {
-    return expression(env);
+function declare(in_moduleOpt, env) {
+  const in_module = in_moduleOpt !== undefined ? in_moduleOpt : false;
+  if (!env.parse_options.types) {
+    error$1(env, /* UnexpectedTypeDeclaration */ 7);
   }
-  const match = Curry._1(interface_helper, env);
-  return [
-    match[0],
-    {
-      TAG: /* InterfaceDeclaration */ 21,
-      _0: match[1]
+  const start_loc = Parser_env_Peek.loc(undefined, env);
+  const match = Parser_env_Peek.token(1, env);
+  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+    switch (match) {
+      case /* T_IDENTIFIER */ 0 :
+        if (Parser_env_Peek.value(1, env) === "module") {
+          token$4(env, /* T_DECLARE */ 58);
+          contextual(env, "module");
+          if (in_module || Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_PERIOD */ 9)) {
+            token$4(env, /* T_PERIOD */ 9);
+            contextual(env, "exports");
+            const type_annot = wrap(annotation, env);
+            const loc = Parser_env_Peek.semicolon_loc(undefined, env);
+            const end_loc = loc !== undefined ? loc : type_annot[0];
+            semicolon(env);
+            const loc$1 = btwn(start_loc, end_loc);
+            return [
+              loc$1,
+              {
+                TAG: /* DeclareModuleExports */ 26,
+                _0: type_annot
+              }
+            ];
+          } else {
+            const match$1 = Parser_env_Peek.token(undefined, env);
+            let id;
+            if (match$1.TAG === /* T_STRING */ 1) {
+              const match$2 = match$1._0;
+              const octal = match$2[3];
+              const raw = match$2[2];
+              const value = match$2[1];
+              const loc$2 = match$2[0];
+              if (octal) {
+                strict_error(env, /* StrictOctalLiteral */ 31);
+              }
+              token$4(env, {
+                TAG: /* T_STRING */ 1,
+                _0: [
+                  loc$2,
+                  value,
+                  raw,
+                  octal
+                ]
+              });
+              const value$1 = {
+                TAG: /* String */ 0,
+                _0: value
+              };
+              id = {
+                TAG: /* Literal */ 1,
+                _0: [
+                  loc$2,
+                  {
+                    value: value$1,
+                    raw
+                  }
+                ]
+              };
+            } else {
+              id = {
+                TAG: /* Identifier */ 0,
+                _0: Curry._2(Parse.identifier, undefined, env)
+              };
+            }
+            const body_start_loc = Parser_env_Peek.loc(undefined, env);
+            token$4(env, /* T_LCURLY */ 1);
+            const match$3 = module_items(env, undefined, /* [] */ 0);
+            const module_kind = match$3[0];
+            token$4(env, /* T_RCURLY */ 2);
+            const body_end_loc = Parser_env_Peek.loc(undefined, env);
+            const body_loc = btwn(body_start_loc, body_end_loc);
+            const body_1 = {
+              body: match$3[1]
+            };
+            const body = [
+              body_loc,
+              body_1
+            ];
+            const loc$3 = btwn(start_loc, body_loc);
+            const kind = module_kind !== undefined ? module_kind : ({
+                TAG: /* CommonJS */ 0,
+                _0: loc$3
+              });
+            return [
+              loc$3,
+              {
+                TAG: /* DeclareModule */ 25,
+                _0: {
+                  id,
+                  body,
+                  kind
+                }
+              }
+            ];
+          }
+        }
+        break;
+      case /* T_FUNCTION */ 13 :
+        token$4(env, /* T_DECLARE */ 58);
+        return declare_function_statement(env, start_loc);
+      case /* T_VAR */ 22 :
+        token$4(env, /* T_DECLARE */ 58);
+        return declare_var_statement(env, start_loc);
+      case /* T_CLASS */ 38 :
+        token$4(env, /* T_DECLARE */ 58);
+        const match$4 = declare_class(env, start_loc);
+        return [
+          match$4[0],
+          {
+            TAG: /* DeclareClass */ 24,
+            _0: match$4[1]
+          }
+        ];
+      case /* T_EXPORT */ 47 :
+        if (in_module) {
+          return declare_export_declaration(in_module, env);
+        }
+        break;
+      case /* T_INTERFACE */ 51 :
+        token$4(env, /* T_DECLARE */ 58);
+        return $$interface(env);
+      case /* T_TYPE */ 59 :
+        token$4(env, /* T_DECLARE */ 58);
+        return type_alias(env);
+      case /* T_ASYNC */ 61 :
+        token$4(env, /* T_DECLARE */ 58);
+        error$1(env, /* DeclareAsync */ 49);
+        token$4(env, /* T_ASYNC */ 61);
+        return declare_function_statement(env, start_loc);
     }
-  ];
-}
-
-function type_alias(env) {
-  if (!Parser_env_Peek.is_identifier(1, env)) {
+  }
+  if (in_module) {
+    token$4(env, /* T_DECLARE */ 58);
+    return declare_var_statement(env, start_loc);
+  } else {
     return Curry._1(Parse.statement, env);
   }
-  const match = type_alias_helper(env);
-  return [
-    match[0],
-    {
-      TAG: /* TypeAlias */ 7,
-      _0: match[1]
-    }
-  ];
-}
-
-function export_specifiers_and_errs(env, _specifiers, _errs) {
-  while (true) {
-    const errs = _errs;
-    const specifiers = _specifiers;
-    const match = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      switch (match) {
-        case /* T_RCURLY */ 2 :
-        case /* T_EOF */ 105 :
-          return [
-            Stdlib__List.rev(specifiers),
-            Stdlib__List.rev(errs)
-          ];
-      }
-    }
-    const match$1 = Curry._1(Parse.identifier_or_reserved_keyword, env);
-    const id = match$1[0];
-    let match$2;
-    if (Parser_env_Peek.value(undefined, env) === "as") {
-      contextual(env, "as");
-      const match$3 = Curry._1(Parse.identifier_or_reserved_keyword, env);
-      const name = match$3[0];
-      record_export(env, [
-        name[0],
-        extract_ident_name(name)
-      ]);
-      match$2 = [
-        name,
-        undefined,
-        name[0]
-      ];
-    } else {
-      const loc = id[0];
-      record_export(env, [
-        loc,
-        extract_ident_name(id)
-      ]);
-      match$2 = [
-        undefined,
-        match$1[1],
-        loc
-      ];
-    }
-    const err = match$2[1];
-    const loc$1 = btwn(id[0], match$2[2]);
-    const specifier_1 = {
-      id,
-      name: match$2[0]
-    };
-    const specifier = [
-      loc$1,
-      specifier_1
-    ];
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COMMA */ 8)) {
-      token$4(env, /* T_COMMA */ 8);
-    }
-    const errs$1 = err !== undefined ? ({
-        hd: err,
-        tl: errs
-      }) : errs;
-    _errs = errs$1;
-    _specifiers = {
-      hd: specifier,
-      tl: specifiers
-    };
-    continue;
-  };
-}
-
-function extract_ident_name(param) {
-  return param[1].name;
-}
-
-function declare_var(env, start_loc) {
-  token$4(env, /* T_VAR */ 22);
-  const id = Curry._2(Parse.identifier_with_type, env, /* StrictVarName */ 27);
-  const loc = Parser_env_Peek.semicolon_loc(undefined, env);
-  const end_loc = loc !== undefined ? loc : id[0];
-  const loc$1 = btwn(start_loc, end_loc);
-  semicolon(env);
-  return [
-    loc$1,
-    {
-      id
-    }
-  ];
-}
-
-function type_alias_helper(env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (!env.parse_options.types) {
-    error$1(env, /* UnexpectedTypeAlias */ 5);
-  }
-  token$4(env, /* T_TYPE */ 59);
-  push_lex_mode(env, /* TYPE */ 1);
-  const id = Curry._2(Parse.identifier, undefined, env);
-  const typeParameters = Curry._1(type_parameter_declaration_with_defaults, env);
-  token$4(env, /* T_ASSIGN */ 75);
-  const right = wrap(_type, env);
-  const end_loc = Parser_env_Peek.semicolon_loc(undefined, env);
-  const end_loc$1 = end_loc !== undefined ? end_loc : right[0];
-  semicolon(env);
-  pop_lex_mode(env);
-  return [
-    btwn(start_loc, end_loc$1),
-    {
-      id,
-      typeParameters,
-      right
-    }
-  ];
-}
-
-function declare_function(env, start_loc) {
-  token$4(env, /* T_FUNCTION */ 13);
-  const id = Curry._2(Parse.identifier, undefined, env);
-  const start_sig_loc = Parser_env_Peek.loc(undefined, env);
-  const typeParameters = Curry._1(type_parameter_declaration$1, env);
-  const match = wrap(function_param_list, env);
-  token$4(env, /* T_COLON */ 77);
-  const returnType = wrap(_type, env);
-  const end_loc = returnType[0];
-  const loc = btwn(start_sig_loc, end_loc);
-  const value_1 = {
-    TAG: /* Function */ 1,
-    _0: {
-      params: match[1],
-      returnType,
-      rest: match[0],
-      typeParameters
-    }
-  };
-  const value = [
-    loc,
-    value_1
-  ];
-  const typeAnnotation = [
-    loc,
-    value
-  ];
-  const init = id[1];
-  const id_0 = btwn(id[0], end_loc);
-  const id_1 = {
-    name: init.name,
-    typeAnnotation,
-    optional: init.optional
-  };
-  const id$1 = [
-    id_0,
-    id_1
-  ];
-  const end_loc$1 = Parser_env_Peek.semicolon_loc(undefined, env);
-  const end_loc$2 = end_loc$1 !== undefined ? end_loc$1 : end_loc;
-  const predicate = Curry._1(Parse.predicate, env);
-  semicolon(env);
-  const loc$1 = btwn(start_loc, end_loc$2);
-  return [
-    loc$1,
-    {
-      id: id$1,
-      predicate
-    }
-  ];
-}
-
-function export_source(env) {
-  contextual(env, "from");
-  const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* T_STRING */ 1) {
-    const match$1 = match._0;
-    const octal = match$1[3];
-    const raw = match$1[2];
-    const value = match$1[1];
-    const loc = match$1[0];
-    if (octal) {
-      strict_error(env, /* StrictOctalLiteral */ 31);
-    }
-    token$4(env, {
-      TAG: /* T_STRING */ 1,
-      _0: [
-        loc,
-        value,
-        raw,
-        octal
-      ]
-    });
-    const value$1 = {
-      TAG: /* String */ 0,
-      _0: value
-    };
-    return [
-      loc,
-      {
-        value: value$1,
-        raw
-      }
-    ];
-  }
-  const raw$1 = Parser_env_Peek.value(undefined, env);
-  const value$2 = {
-    TAG: /* String */ 0,
-    _0: raw$1
-  };
-  const ret_0 = Parser_env_Peek.loc(undefined, env);
-  const ret_1 = {
-    value: value$2,
-    raw: raw$1
-  };
-  const ret = [
-    ret_0,
-    ret_1
-  ];
-  error_unexpected(env);
-  return ret;
-}
-
-function expression(env) {
-  const expression$1 = Curry._1(Parse.expression, env);
-  const loc = Parser_env_Peek.semicolon_loc(undefined, env);
-  const end_loc = loc !== undefined ? loc : expression$1[0];
-  semicolon(env);
-  return [
-    btwn(expression$1[0], end_loc),
-    {
-      TAG: /* Expression */ 1,
-      _0: {
-        expression: expression$1
-      }
-    }
-  ];
 }
 
 function module_items(env, _module_kind, _acc) {
@@ -12168,41 +12429,35 @@ function module_items(env, _module_kind, _acc) {
     let module_kind$1;
     if (module_kind !== undefined) {
       if (module_kind.TAG === /* CommonJS */ 0) {
-        if (/* tag */ typeof stmt$1 !== "object" && typeof stmt$1 !== "function") {
-          module_kind$1 = module_kind;
-        } else {
-          switch (stmt$1.TAG) {
-            case /* DeclareModuleExports */ 26 :
-              error$1(env, /* DuplicateDeclareModuleExports */ 60);
-              module_kind$1 = module_kind;
-              break;
-            case /* DeclareExportDeclaration */ 27 :
-              const declaration = stmt$1._0.declaration;
-              if (declaration !== undefined) {
-                switch (declaration.TAG) {
-                  case /* NamedType */ 4 :
-                  case /* Interface */ 5 :
-                    break;
-                  default:
-                    error$1(env, /* AmbiguousDeclareModuleKind */ 61);
-                }
-              } else {
-                error$1(env, /* AmbiguousDeclareModuleKind */ 61);
+        switch (stmt$1.TAG) {
+          case /* DeclareModuleExports */ 26 :
+            error$1(env, /* DuplicateDeclareModuleExports */ 60);
+            module_kind$1 = module_kind;
+            break;
+          case /* DeclareExportDeclaration */ 27 :
+            const declaration = stmt$1._0.declaration;
+            if (declaration !== undefined) {
+              switch (declaration.TAG) {
+                case /* NamedType */ 4 :
+                case /* Interface */ 5 :
+                  break;
+                default:
+                  error$1(env, /* AmbiguousDeclareModuleKind */ 61);
               }
-              module_kind$1 = module_kind;
-              break;
-            default:
-              module_kind$1 = module_kind;
-          }
+            } else {
+              error$1(env, /* AmbiguousDeclareModuleKind */ 61);
+            }
+            module_kind$1 = module_kind;
+            break;
+          default:
+            module_kind$1 = module_kind;
         }
-      } else if (/* tag */ typeof stmt$1 !== "object" && typeof stmt$1 !== "function" || stmt$1.TAG !== /* DeclareModuleExports */ 26) {
-        module_kind$1 = module_kind;
-      } else {
+      } else if (stmt$1.TAG === /* DeclareModuleExports */ 26) {
         error$1(env, /* AmbiguousDeclareModuleKind */ 61);
         module_kind$1 = module_kind;
+      } else {
+        module_kind$1 = module_kind;
       }
-    } else if (/* tag */ typeof stmt$1 !== "object" && typeof stmt$1 !== "function") {
-      module_kind$1 = module_kind;
     } else {
       switch (stmt$1.TAG) {
         case /* DeclareModuleExports */ 26 :
@@ -12245,126 +12500,44 @@ function module_items(env, _module_kind, _acc) {
   };
 }
 
-function supers(env, _acc) {
-  while (true) {
-    const acc = _acc;
-    const $$super = wrap(generic, env);
-    const acc$1 = {
-      hd: $$super,
-      tl: acc
-    };
-    const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-      return Stdlib__List.rev(acc$1);
-    }
-    if (match !== /* T_COMMA */ 8) {
-      return Stdlib__List.rev(acc$1);
-    }
-    token$4(env, /* T_COMMA */ 8);
-    _acc = acc$1;
-    continue;
-  };
-}
-
-function declare_class(env, start_loc) {
-  const env$1 = with_strict(true, env);
-  token$4(env$1, /* T_CLASS */ 38);
-  const id = Curry._2(Parse.identifier, undefined, env$1);
-  const typeParameters = Curry._1(type_parameter_declaration_with_defaults, env$1);
-  const $$extends = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env$1), /* T_EXTENDS */ 39) ? (token$4(env$1, /* T_EXTENDS */ 39), supers(env$1, /* [] */ 0)) : /* [] */ 0;
-  const mixins = Parser_env_Peek.value(undefined, env$1) === "mixins" ? (contextual(env$1, "mixins"), supers(env$1, /* [] */ 0)) : /* [] */ 0;
-  const body = _object$1(true, env$1);
-  const loc = btwn(start_loc, body[0]);
-  return [
-    loc,
-    {
-      id,
-      typeParameters,
-      body,
-      extends: $$extends,
-      mixins
-    }
-  ];
-}
-
-function supers$1(env, _acc) {
-  while (true) {
-    const acc = _acc;
-    const $$super = wrap(generic, env);
-    const acc$1 = {
-      hd: $$super,
-      tl: acc
-    };
-    const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-      return Stdlib__List.rev(acc$1);
-    }
-    if (match !== /* T_COMMA */ 8) {
-      return Stdlib__List.rev(acc$1);
-    }
-    token$4(env, /* T_COMMA */ 8);
-    _acc = acc$1;
-    continue;
-  };
-}
-
-function interface_helper(env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (!env.parse_options.types) {
-    error$1(env, /* UnexpectedTypeInterface */ 10);
-  }
-  token$4(env, /* T_INTERFACE */ 51);
-  const id = Curry._2(Parse.identifier, undefined, env);
-  const typeParameters = Curry._1(type_parameter_declaration_with_defaults, env);
-  const $$extends = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_EXTENDS */ 39) ? (token$4(env, /* T_EXTENDS */ 39), supers$1(env, /* [] */ 0)) : /* [] */ 0;
-  const body = _object$1(true, env);
-  const loc = btwn(start_loc, body[0]);
-  return [
-    loc,
-    {
-      id,
-      typeParameters,
-      body,
-      extends: $$extends,
-      mixins: /* [] */ 0
-    }
-  ];
-}
-
 function fold(acc, _param) {
   while (true) {
     const param = _param;
     const match = param[1];
     switch (match.TAG) {
       case /* Object */ 0 :
+        const properties = match._0.properties;
         return Stdlib__List.fold_left((function (acc, prop) {
           if (prop.TAG === /* Property */ 0) {
-            return fold(acc, prop._0[1].pattern);
-          } else {
-            return fold(acc, prop._0[1].argument);
+            const pattern = prop._0[1].pattern;
+            return fold(acc, pattern);
           }
-        }), acc, match._0.properties);
+          const pattern$1 = prop._0[1].argument;
+          return fold(acc, pattern$1);
+        }), acc, properties);
       case /* Array */ 1 :
+        const elements = match._0.elements;
         return Stdlib__List.fold_left((function (acc, elem) {
-          if (elem !== undefined) {
-            if (elem.TAG === /* Element */ 0) {
-              return fold(acc, elem._0);
-            } else {
-              return fold(acc, elem._0[1].argument);
-            }
-          } else {
+          if (elem === undefined) {
             return acc;
           }
-        }), acc, match._0.elements);
+          if (elem.TAG === /* Element */ 0) {
+            return fold(acc, elem._0);
+          }
+          const pattern = elem._0[1].argument;
+          return fold(acc, pattern);
+        }), acc, elements);
       case /* Assignment */ 2 :
-        _param = match._0.left;
+        const left = match._0.left;
+        _param = left;
         continue;
       case /* Identifier */ 3 :
         const match$1 = match._0;
+        const name = match$1[1].name;
         return {
           hd: [
             match$1[0],
-            match$1[1].name
+            name
           ],
           tl: acc
         };
@@ -12377,142 +12550,10 @@ function fold(acc, _param) {
   };
 }
 
-function assert_can_be_forin_or_forof(env, err, param) {
-  if (param === undefined) {
-    return error$1(env, err);
-  }
-  if (param.TAG === /* InitDeclaration */ 0) {
-    const match = param._0;
-    const declarations = match[1].declarations;
-    if (declarations && declarations.hd[1].init === undefined && !declarations.tl) {
-      return;
-    }
-    return error_at(env, [
-      match[0],
-      err
-    ]);
-  }
-  const match$1 = param._0;
-  const loc = match$1[0];
-  if (!Curry._1(Parse.is_assignable_lhs, [
-      loc,
-      match$1[1]
-    ])) {
-    return error_at(env, [
-      loc,
-      err
-    ]);
-  }
-  
-}
-
-function _if(env) {
-  const start_loc = Parser_env_Peek.loc(undefined, env);
-  token$4(env, /* T_IF */ 14);
-  token$4(env, /* T_LPAREN */ 3);
-  const test = Curry._1(Parse.expression, env);
-  token$4(env, /* T_RPAREN */ 4);
-  Parser_env_Peek.token(undefined, env);
-  const consequent = Parser_env_Peek.is_function(undefined, env) ? (strict_error(env, /* StrictFunctionStatement */ 45), _function(env)) : Curry._1(Parse.statement, env);
-  const alternate = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELSE */ 41) ? (token$4(env, /* T_ELSE */ 41), Curry._1(Parse.statement, env)) : undefined;
-  const end_loc = alternate !== undefined ? alternate[0] : consequent[0];
-  return [
-    btwn(start_loc, end_loc),
-    {
-      TAG: /* If */ 2,
-      _0: {
-        test,
-        consequent,
-        alternate
-      }
-    }
-  ];
-}
-
-function case_list(env, _param) {
-  while (true) {
-    const param = _param;
-    const acc = param[1];
-    const seen_default = param[0];
-    const match = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      switch (match) {
-        case /* T_RCURLY */ 2 :
-        case /* T_EOF */ 105 :
-          return Stdlib__List.rev(acc);
-      }
-    }
-    const start_loc = Parser_env_Peek.loc(undefined, env);
-    const match$1 = Parser_env_Peek.token(undefined, env);
-    let test;
-    if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && match$1 === /* T_DEFAULT */ 34) {
-      if (seen_default) {
-        error$1(env, /* MultipleDefaultsInSwitch */ 19);
-      }
-      token$4(env, /* T_DEFAULT */ 34);
-      test = undefined;
-    } else {
-      token$4(env, /* T_CASE */ 31);
-      test = Curry._1(Parse.expression, env);
-    }
-    const seen_default$1 = seen_default || test === undefined;
-    const end_loc = Parser_env_Peek.loc(undefined, env);
-    token$4(env, /* T_COLON */ 77);
-    const term_fn = function (param) {
-      if (!/* tag */ (typeof param !== "object" && typeof param !== "function")) {
-        return false;
-      }
-      switch (param) {
-        case /* T_RCURLY */ 2 :
-        case /* T_CASE */ 31 :
-        case /* T_DEFAULT */ 34 :
-          return true;
-        default:
-          return false;
-      }
-    };
-    const consequent = Curry._2(Parse.statement_list, term_fn, with_in_switch(true, env));
-    const match$2 = Stdlib__List.rev(consequent);
-    const end_loc$1 = match$2 ? match$2.hd[0] : end_loc;
-    const acc_0 = [
-      btwn(start_loc, end_loc$1),
-      {
-        test,
-        consequent
-      }
-    ];
-    const acc$1 = {
-      hd: acc_0,
-      tl: acc
-    };
-    _param = [
-      seen_default$1,
-      acc$1
-    ];
-    continue;
-  };
-}
-
-function var_or_const(env) {
-  const match = variable(env);
-  const match$1 = match[0];
-  const start_loc = match$1[0];
-  const end_loc = Parser_env_Peek.semicolon_loc(undefined, env);
-  const end_loc$1 = end_loc !== undefined ? end_loc : start_loc;
-  semicolon(env);
-  Stdlib__List.iter((function (param) {
-    return error_at(env, param);
-  }), match[1]);
-  return [
-    btwn(start_loc, end_loc$1),
-    match$1[1]
-  ];
-}
-
 function source(env) {
   contextual(env, "from");
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* T_STRING */ 1) {
+  if (match.TAG === /* T_STRING */ 1) {
     const match$1 = match._0;
     const octal = match$1[3];
     const raw = match$1[2];
@@ -12635,139 +12676,143 @@ function named_or_namespace_specifier(env) {
 function from_expr(env, param) {
   const expr = param[1];
   const loc = param[0];
-  if (!/* tag */ (typeof expr !== "object" && typeof expr !== "function")) {
-    switch (expr.TAG) {
-      case /* Array */ 0 :
-        let param$1 = [
-          loc,
-          expr._0
-        ];
-        const elements = Stdlib__List.map((function (param) {
-          if (param === undefined) {
-            return;
-          }
-          if (param.TAG === /* Expression */ 0) {
-            const match = param._0;
-            return {
-              TAG: /* Element */ 0,
-              _0: Curry._2(Parse.pattern_from_expr, env, [
-                match[0],
-                match[1]
-              ])
-            };
-          }
-          const match$1 = param._0;
-          const argument = Curry._2(Parse.pattern_from_expr, env, match$1[1].argument);
-          return {
-            TAG: /* Spread */ 1,
-            _0: [
-              match$1[0],
-              {
-                argument
-              }
-            ]
-          };
-        }), param$1[1].elements);
-        return [
-          param$1[0],
-          {
-            TAG: /* Array */ 1,
-            _0: {
-              elements,
-              typeAnnotation: undefined
-            }
-          }
-        ];
-      case /* Object */ 1 :
-        let param$2 = [
-          loc,
-          expr._0
-        ];
-        const properties = Stdlib__List.map((function (param) {
-          if (param.TAG === /* Property */ 0) {
-            const match = param._0;
-            const match$1 = match[1];
-            const key = match$1.key;
-            let key$1;
-            switch (key.TAG) {
-              case /* Literal */ 0 :
-                key$1 = {
-                  TAG: /* Literal */ 0,
-                  _0: key._0
-                };
-                break;
-              case /* Identifier */ 1 :
-                key$1 = {
-                  TAG: /* Identifier */ 1,
-                  _0: key._0
-                };
-                break;
-              case /* Computed */ 2 :
-                key$1 = {
-                  TAG: /* Computed */ 2,
-                  _0: key._0
-                };
-                break;
-            }
-            const pattern = Curry._2(Parse.pattern_from_expr, env, match$1.value);
-            return {
-              TAG: /* Property */ 0,
-              _0: [
-                match[0],
-                {
-                  key: key$1,
-                  pattern,
-                  shorthand: match$1.shorthand
-                }
-              ]
-            };
-          }
-          const match$2 = param._0;
-          const argument = Curry._2(Parse.pattern_from_expr, env, match$2[1].argument);
-          return {
-            TAG: /* SpreadProperty */ 1,
-            _0: [
-              match$2[0],
-              {
-                argument
-              }
-            ]
-          };
-        }), param$2[1].properties);
-        return [
-          param$2[0],
-          {
-            TAG: /* Object */ 0,
-            _0: {
-              properties,
-              typeAnnotation: undefined
-            }
-          }
-        ];
-      case /* Assignment */ 7 :
-        const match = expr._0;
-        if (match.operator === /* Assign */ 0) {
-          return [
-            loc,
-            {
-              TAG: /* Assignment */ 2,
-              _0: {
-                left: match.left,
-                right: match.right
-              }
-            }
-          ];
+  switch (expr.TAG) {
+    case /* Array */ 0 :
+      let param$1 = [
+        loc,
+        expr._0
+      ];
+      const elements = Stdlib__List.map((function (param) {
+        if (param === undefined) {
+          return;
         }
-        break;
-      case /* Identifier */ 18 :
+        if (param.TAG === /* Expression */ 0) {
+          const match = param._0;
+          return {
+            TAG: /* Element */ 0,
+            _0: Curry._2(Parse.pattern_from_expr, env, [
+              match[0],
+              match[1]
+            ])
+          };
+        }
+        const match$1 = param._0;
+        const argument = Curry._2(Parse.pattern_from_expr, env, match$1[1].argument);
+        return {
+          TAG: /* Spread */ 1,
+          _0: [
+            match$1[0],
+            {
+              argument
+            }
+          ]
+        };
+      }), param$1[1].elements);
+      return [
+        param$1[0],
+        {
+          TAG: /* Array */ 1,
+          _0: {
+            elements,
+            typeAnnotation: undefined
+          }
+        }
+      ];
+    case /* Object */ 1 :
+      let param$2 = [
+        loc,
+        expr._0
+      ];
+      const properties = Stdlib__List.map((function (param) {
+        if (param.TAG === /* Property */ 0) {
+          const match = param._0;
+          const match$1 = match[1];
+          const key = match$1.key;
+          const value = match$1.value;
+          const shorthand = match$1.shorthand;
+          let key$1;
+          switch (key.TAG) {
+            case /* Literal */ 0 :
+              key$1 = {
+                TAG: /* Literal */ 0,
+                _0: key._0
+              };
+              break;
+            case /* Identifier */ 1 :
+              key$1 = {
+                TAG: /* Identifier */ 1,
+                _0: key._0
+              };
+              break;
+            case /* Computed */ 2 :
+              key$1 = {
+                TAG: /* Computed */ 2,
+                _0: key._0
+              };
+              break;
+          }
+          const pattern = Curry._2(Parse.pattern_from_expr, env, value);
+          return {
+            TAG: /* Property */ 0,
+            _0: [
+              match[0],
+              {
+                key: key$1,
+                pattern,
+                shorthand
+              }
+            ]
+          };
+        }
+        const match$2 = param._0;
+        const argument = match$2[1].argument;
+        const argument$1 = Curry._2(Parse.pattern_from_expr, env, argument);
+        return {
+          TAG: /* SpreadProperty */ 1,
+          _0: [
+            match$2[0],
+            {
+              argument: argument$1
+            }
+          ]
+        };
+      }), param$2[1].properties);
+      return [
+        param$2[0],
+        {
+          TAG: /* Object */ 0,
+          _0: {
+            properties,
+            typeAnnotation: undefined
+          }
+        }
+      ];
+    case /* Assignment */ 7 :
+      const match = expr._0;
+      const match$1 = match.operator;
+      if (match$1 === /* Assign */ 0) {
+        const left = match.left;
+        const right = match.right;
         return [
           loc,
           {
-            TAG: /* Identifier */ 3,
-            _0: expr._0
+            TAG: /* Assignment */ 2,
+            _0: {
+              left,
+              right
+            }
           }
         ];
-    }
+      }
+      break;
+    case /* Identifier */ 18 :
+      return [
+        loc,
+        {
+          TAG: /* Identifier */ 3,
+          _0: expr._0
+        }
+      ];
   }
   return [
     loc,
@@ -13079,7 +13124,7 @@ function spread_attribute(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_LCURLY */ 1);
   token$4(env, /* T_ELLIPSIS */ 11);
-  const argument = Curry._1(assignment, env);
+  const argument = assignment(env);
   const end_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_RCURLY */ 2);
   pop_lex_mode(env);
@@ -13135,7 +13180,7 @@ function member_expression(env, _member) {
   while (true) {
     const member = _member;
     const match = Parser_env_Peek.token(undefined, env);
-    if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+    if (/* tag */ typeof match === "object" || typeof match === "function") {
       return member;
     }
     if (match !== /* T_PERIOD */ 9) {
@@ -13164,7 +13209,7 @@ function member_expression(env, _member) {
 function name(env) {
   const name$1 = identifier$1(env);
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return {
       TAG: /* Identifier */ 0,
       _0: name$1
@@ -13434,7 +13479,7 @@ function element(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   push_lex_mode(env, /* JSX_TAG */ 2);
   token$4(env, /* T_LESS_THAN */ 89);
-  return Curry._2(element_without_lt, env, start_loc);
+  return element_without_lt(env, start_loc);
 }
 
 function element_or_closing(env) {
@@ -13442,10 +13487,10 @@ function element_or_closing(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_LESS_THAN */ 89);
   const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
     return {
       TAG: /* ChildElement */ 1,
-      _0: Curry._2(element_without_lt, env, start_loc)
+      _0: element_without_lt(env, start_loc)
     };
   }
   switch (match) {
@@ -13458,7 +13503,7 @@ function element_or_closing(env) {
     default:
       return {
         TAG: /* ChildElement */ 1,
-        _0: Curry._2(element_without_lt, env, start_loc)
+        _0: element_without_lt(env, start_loc)
       };
   }
 }
@@ -13521,16 +13566,19 @@ function normalize(name) {
       return name._0[1].name;
     case /* NamespacedName */ 1 :
       const match = name._0[1];
-      return match.namespace[1].name + (":" + match.name[1].name);
+      const namespace = match.namespace;
+      const name$1 = match.name;
+      return namespace[1].name + (":" + name$1[1].name);
     case /* MemberExpression */ 2 :
       const match$1 = name._0[1];
       const _object = match$1._object;
+      const property = match$1.property;
       let _object$1;
       _object$1 = _object.TAG === /* Identifier */ 0 ? _object._0[1].name : normalize({
           TAG: /* MemberExpression */ 2,
           _0: _object._0
         });
-      return _object$1 + ("." + match$1.property[1].name);
+      return _object$1 + ("." + property[1].name);
   }
 }
 
@@ -13543,8 +13591,9 @@ function element_without_lt(env, start_loc) {
   const closingElement = match[1];
   let end_loc;
   if (closingElement !== undefined) {
+    const name = closingElement[1].name;
     const opening_name = normalize(openingElement[1].name);
-    if (normalize(closingElement[1].name) !== opening_name) {
+    if (normalize(name) !== opening_name) {
       error$1(env, {
         TAG: /* ExpectedJSXClosingTag */ 6,
         _0: opening_name
@@ -13564,618 +13613,107 @@ function element_without_lt(env, start_loc) {
   ];
 }
 
-function statement_list_item(decoratorsOpt, env) {
-  const decorators = decoratorsOpt !== undefined ? decoratorsOpt : /* [] */ 0;
-  if (!Parser_env_Peek.is_class(undefined, env)) {
-    error_on_decorators(env)(decorators);
-  }
-  const match = Parser_env_Peek.token(undefined, env);
-  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-    switch (match) {
-      case /* T_CONST */ 25 :
-        return var_or_const(env);
-      case /* T_LET */ 26 :
-        const start_loc = Parser_env_Peek.loc(undefined, env);
-        token$4(env, /* T_LET */ 26);
-        if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3)) {
-          token$4(env, /* T_LPAREN */ 3);
-          const match$1 = helper(with_no_let(true, env), /* [] */ 0, /* [] */ 0);
-          const head = Stdlib__List.map((function (param) {
-            const match = param[1];
-            return {
-              id: match.id,
-              init: match.init
-            };
-          }), match$1[1]);
-          token$4(env, /* T_RPAREN */ 4);
-          const body = Curry._1(Parse.statement, env);
-          const end_loc = Parser_env_Peek.semicolon_loc(undefined, env);
-          const end_loc$1 = end_loc !== undefined ? end_loc : match$1[0];
-          semicolon(env);
-          Stdlib__List.iter((function (param) {
-            return error_at(env, param);
-          }), match$1[2]);
-          return [
-            btwn(start_loc, end_loc$1),
-            {
-              TAG: /* Let */ 17,
-              _0: {
-                head,
-                body
-              }
-            }
-          ];
-        }
-        const match$2 = helper(with_no_let(true, env), /* [] */ 0, /* [] */ 0);
-        const declaration = {
-          TAG: /* VariableDeclaration */ 19,
-          _0: {
-            declarations: match$2[1],
-            kind: /* Let */ 1
-          }
-        };
-        const end_loc$2 = Parser_env_Peek.semicolon_loc(undefined, env);
-        const end_loc$3 = end_loc$2 !== undefined ? end_loc$2 : match$2[0];
-        semicolon(env);
-        Stdlib__List.iter((function (param) {
-          return error_at(env, param);
-        }), match$2[2]);
-        return [
-          btwn(start_loc, end_loc$3),
-          declaration
-        ];
+function statement_list(_env, term_fn, item_fn, _param) {
+  while (true) {
+    const param = _param;
+    const env = _env;
+    const stmts = param[1];
+    const string_tokens = param[0];
+    const t = Parser_env_Peek.token(undefined, env);
+    if (/* tag */ typeof t !== "object" && typeof t !== "function" && t === /* T_EOF */ 105) {
+      return [
+        env,
+        string_tokens,
+        stmts
+      ];
     }
-  }
-  if (Parser_env_Peek.is_function(undefined, env)) {
-    return _function(env);
-  }
-  if (Parser_env_Peek.is_class(undefined, env)) {
-    return class_declaration$1(env, decorators);
-  }
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    return statement(env);
-  }
-  switch (match) {
-    case /* T_INTERFACE */ 51 :
-      return $$interface(env);
-    case /* T_DECLARE */ 58 :
-      return declare(undefined, env);
-    case /* T_TYPE */ 59 :
-      return type_alias(env);
-    default:
-      return statement(env);
-  }
+    if (Curry._1(term_fn, t)) {
+      return [
+        env,
+        string_tokens,
+        stmts
+      ];
+    }
+    const string_token_0 = Parser_env_Peek.loc(undefined, env);
+    const string_token_1 = Parser_env_Peek.token(undefined, env);
+    const string_token = [
+      string_token_0,
+      string_token_1
+    ];
+    const possible_directive = item_fn(env);
+    const stmts$1 = {
+      hd: possible_directive,
+      tl: stmts
+    };
+    const match = possible_directive[1];
+    if (match.TAG !== /* Expression */ 1) {
+      return [
+        env,
+        string_tokens,
+        stmts$1
+      ];
+    }
+    const match$1 = match._0.expression;
+    const match$2 = match$1[1];
+    if (match$2.TAG !== /* Literal */ 19) {
+      return [
+        env,
+        string_tokens,
+        stmts$1
+      ];
+    }
+    const loc = match$1[0];
+    const str = match$2._0.value;
+    if (str.TAG !== /* String */ 0) {
+      return [
+        env,
+        string_tokens,
+        stmts$1
+      ];
+    }
+    const len = loc._end.column - loc.start.column | 0;
+    const strict = env.in_strict_mode || str._0 === "use strict" && len === 12;
+    const string_tokens$1 = {
+      hd: string_token,
+      tl: string_tokens
+    };
+    _param = [
+      string_tokens$1,
+      stmts$1
+    ];
+    _env = with_strict(strict, env);
+    continue;
+  };
 }
 
-function module_item(env) {
-  const decorators = decorator_list(env);
-  const match = Parser_env_Peek.token(undefined, env);
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
-    return statement_list_item(decorators, env);
-  }
-  switch (match) {
-    case /* T_EXPORT */ 47 :
-      const env$1 = with_in_export(true, with_strict(true, env));
-      const start_loc = Parser_env_Peek.loc(undefined, env$1);
-      token$4(env$1, /* T_EXPORT */ 47);
-      const match$1 = Parser_env_Peek.token(undefined, env$1);
-      let exit = 0;
-      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
-        switch (match$1) {
-          case /* T_DEFAULT */ 34 :
-            token$4(env$1, /* T_DEFAULT */ 34);
-            record_export(env$1, [
-              btwn(start_loc, Parser_env_Peek.loc(undefined, env$1)),
-              "default"
-            ]);
-            const match$2 = Parser_env_Peek.token(undefined, env$1);
-            let match$3;
-            let exit$1 = 0;
-            if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && match$2 === /* T_FUNCTION */ 13) {
-              const fn = _function(env$1);
-              match$3 = [
-                fn[0],
-                {
-                  TAG: /* Declaration */ 0,
-                  _0: fn
-                }
-              ];
-            } else {
-              exit$1 = 3;
-            }
-            if (exit$1 === 3) {
-              if (Parser_env_Peek.is_class(undefined, env$1)) {
-                const _class = class_declaration(env$1, decorators);
-                match$3 = [
-                  _class[0],
-                  {
-                    TAG: /* Declaration */ 0,
-                    _0: _class
-                  }
-                ];
-              } else {
-                const expr = Curry._1(Parse.assignment, env$1);
-                const loc = Parser_env_Peek.semicolon_loc(undefined, env$1);
-                const end_loc = loc !== undefined ? loc : expr[0];
-                semicolon(env$1);
-                match$3 = [
-                  end_loc,
-                  {
-                    TAG: /* Expression */ 1,
-                    _0: expr
-                  }
-                ];
-              }
-            }
-            return [
-              btwn(start_loc, match$3[0]),
-              {
-                TAG: /* ExportDeclaration */ 28,
-                _0: {
-                  default: true,
-                  declaration: match$3[1],
-                  specifiers: undefined,
-                  source: undefined,
-                  exportKind: /* ExportValue */ 1
-                }
-              }
-            ];
-          case /* T_INTERFACE */ 51 :
-            if (!env$1.parse_options.types) {
-              error$1(env$1, /* UnexpectedTypeExport */ 9);
-            }
-            const $$interface$1 = $$interface(env$1);
-            const match$4 = $$interface$1[1];
-            if (/* tag */ typeof match$4 !== "object" && typeof match$4 !== "function") {
-              throw new Caml_js_exceptions.MelangeError("Failure", {
-                  MEL_EXN_ID: "Failure",
-                  _1: "Internal Flow Error! Parsed `export interface` into something other than an interface declaration!"
-                });
-            }
-            if (match$4.TAG === /* InterfaceDeclaration */ 21) {
-              record_export(env$1, [
-                $$interface$1[0],
-                extract_ident_name(match$4._0.id)
-              ]);
-            } else {
-              throw new Caml_js_exceptions.MelangeError("Failure", {
-                  MEL_EXN_ID: "Failure",
-                  _1: "Internal Flow Error! Parsed `export interface` into something other than an interface declaration!"
-                });
-            }
-            const end_loc$1 = $$interface$1[0];
-            return [
-              btwn(start_loc, end_loc$1),
-              {
-                TAG: /* ExportDeclaration */ 28,
-                _0: {
-                  default: false,
-                  declaration: {
-                    TAG: /* Declaration */ 0,
-                    _0: $$interface$1
-                  },
-                  specifiers: undefined,
-                  source: undefined,
-                  exportKind: /* ExportType */ 0
-                }
-              }
-            ];
-          case /* T_TYPE */ 59 :
-            if (Caml_obj.caml_notequal(Parser_env_Peek.token(1, env$1), /* T_LCURLY */ 1)) {
-              if (!env$1.parse_options.types) {
-                error$1(env$1, /* UnexpectedTypeExport */ 9);
-              }
-              const type_alias$1 = type_alias(env$1);
-              const match$5 = type_alias$1[1];
-              if (/* tag */ typeof match$5 !== "object" && typeof match$5 !== "function") {
-                throw new Caml_js_exceptions.MelangeError("Failure", {
-                    MEL_EXN_ID: "Failure",
-                    _1: "Internal Flow Error! Parsed `export type` into something other than a type alias!"
-                  });
-              }
-              if (match$5.TAG === /* TypeAlias */ 7) {
-                record_export(env$1, [
-                  type_alias$1[0],
-                  extract_ident_name(match$5._0.id)
-                ]);
-              } else {
-                throw new Caml_js_exceptions.MelangeError("Failure", {
-                    MEL_EXN_ID: "Failure",
-                    _1: "Internal Flow Error! Parsed `export type` into something other than a type alias!"
-                  });
-              }
-              const end_loc$2 = type_alias$1[0];
-              return [
-                btwn(start_loc, end_loc$2),
-                {
-                  TAG: /* ExportDeclaration */ 28,
-                  _0: {
-                    default: false,
-                    declaration: {
-                      TAG: /* Declaration */ 0,
-                      _0: type_alias$1
-                    },
-                    specifiers: undefined,
-                    source: undefined,
-                    exportKind: /* ExportType */ 0
-                  }
-                }
-              ];
-            }
-            exit = 1;
-            break;
-          case /* T_AT */ 12 :
-          case /* T_FUNCTION */ 13 :
-          case /* T_VAR */ 22 :
-          case /* T_CONST */ 25 :
-          case /* T_LET */ 26 :
-          case /* T_CLASS */ 38 :
-          case /* T_ASYNC */ 61 :
-            exit = 2;
-            break;
-          case /* T_MULT */ 97 :
-            const loc$1 = Parser_env_Peek.loc(undefined, env$1);
-            token$4(env$1, /* T_MULT */ 97);
-            const parse_export_star_as = env$1.parse_options.esproposal_export_star_as;
-            const local_name = Parser_env_Peek.value(undefined, env$1) === "as" ? (contextual(env$1, "as"), parse_export_star_as ? Curry._2(Parse.identifier, undefined, env$1) : (error$1(env$1, /* UnexpectedTypeDeclaration */ 7), undefined)) : undefined;
-            const specifiers = {
-              TAG: /* ExportBatchSpecifier */ 1,
-              _0: loc$1,
-              _1: local_name
-            };
-            const source$1 = export_source(env$1);
-            const loc$2 = Parser_env_Peek.semicolon_loc(undefined, env$1);
-            const end_loc$3 = loc$2 !== undefined ? loc$2 : source$1[0];
-            const source$2 = source$1;
-            semicolon(env$1);
-            return [
-              btwn(start_loc, end_loc$3),
-              {
-                TAG: /* ExportDeclaration */ 28,
-                _0: {
-                  default: false,
-                  declaration: undefined,
-                  specifiers,
-                  source: source$2,
-                  exportKind: /* ExportValue */ 1
-                }
-              }
-            ];
-          default:
-            exit = 1;
-        }
+function directives(env, term_fn, item_fn) {
+  const match = statement_list(env, term_fn, item_fn, [
+    /* [] */ 0,
+    /* [] */ 0
+  ]);
+  const env$1 = match[0];
+  Stdlib__List.iter((function (param) {
+    const token = param[1];
+    if (token.TAG === /* T_STRING */ 1) {
+      if (token._0[3]) {
+        return strict_error_at(env$1, [
+          param[0],
+          /* StrictOctalLiteral */ 31
+        ]);
       } else {
-        exit = 1;
+        return;
       }
-      switch (exit) {
-        case 1 :
-          const match$6 = Parser_env_Peek.token(undefined, env$1);
-          let exportKind;
-          if (/* tag */ typeof match$6 !== "object" && typeof match$6 !== "function" && match$6 === /* T_TYPE */ 59) {
-            token$3(env$1);
-            exportKind = /* ExportType */ 0;
-          } else {
-            exportKind = /* ExportValue */ 1;
-          }
-          token$4(env$1, /* T_LCURLY */ 1);
-          const match$7 = export_specifiers_and_errs(env$1, /* [] */ 0, /* [] */ 0);
-          const specifiers$1 = {
-            TAG: /* ExportSpecifiers */ 0,
-            _0: match$7[0]
-          };
-          const end_loc$4 = Parser_env_Peek.loc(undefined, env$1);
-          token$4(env$1, /* T_RCURLY */ 2);
-          const source$3 = Parser_env_Peek.value(undefined, env$1) === "from" ? export_source(env$1) : (Stdlib__List.iter((function (param) {
-              return error_at(env$1, param);
-            }), match$7[1]), undefined);
-          const loc$3 = Parser_env_Peek.semicolon_loc(undefined, env$1);
-          const end_loc$5 = loc$3 !== undefined ? loc$3 : (
-              source$3 !== undefined ? source$3[0] : end_loc$4
-            );
-          semicolon(env$1);
-          return [
-            btwn(start_loc, end_loc$5),
-            {
-              TAG: /* ExportDeclaration */ 28,
-              _0: {
-                default: false,
-                declaration: undefined,
-                specifiers: specifiers$1,
-                source: source$3,
-                exportKind
-              }
-            }
-          ];
-        case 2 :
-          const stmt = Curry._2(Parse.statement_list_item, decorators, env$1);
-          const match$8 = stmt[1];
-          const loc$4 = stmt[0];
-          let names;
-          if (/* tag */ typeof match$8 !== "object" && typeof match$8 !== "function") {
-            throw new Caml_js_exceptions.MelangeError("Failure", {
-                MEL_EXN_ID: "Failure",
-                _1: "Internal Flow Error! Unexpected export statement declaration!"
-              });
-          }
-          switch (match$8.TAG) {
-            case /* FunctionDeclaration */ 18 :
-              const id = match$8._0.id;
-              if (id !== undefined) {
-                names = {
-                  hd: [
-                    loc$4,
-                    extract_ident_name(id)
-                  ],
-                  tl: /* [] */ 0
-                };
-              } else {
-                error_at(env$1, [
-                  loc$4,
-                  /* ExportNamelessFunction */ 56
-                ]);
-                names = /* [] */ 0;
-              }
-              break;
-            case /* VariableDeclaration */ 19 :
-              names = Stdlib__List.fold_left((function (names, param) {
-                const id = param[1].id;
-                let param$1 = {
-                  hd: id,
-                  tl: /* [] */ 0
-                };
-                return Stdlib__List.fold_left(fold, names, param$1);
-              }), /* [] */ 0, match$8._0.declarations);
-              break;
-            case /* ClassDeclaration */ 20 :
-              const id$1 = match$8._0.id;
-              if (id$1 !== undefined) {
-                names = {
-                  hd: [
-                    loc$4,
-                    extract_ident_name(id$1)
-                  ],
-                  tl: /* [] */ 0
-                };
-              } else {
-                error_at(env$1, [
-                  loc$4,
-                  /* ExportNamelessClass */ 55
-                ]);
-                names = /* [] */ 0;
-              }
-              break;
-            default:
-              throw new Caml_js_exceptions.MelangeError("Failure", {
-                  MEL_EXN_ID: "Failure",
-                  _1: "Internal Flow Error! Unexpected export statement declaration!"
-                });
-          }
-          Stdlib__List.iter((function (param) {
-            return record_export(env$1, param);
-          }), names);
-          const declaration = {
-            TAG: /* Declaration */ 0,
-            _0: stmt
-          };
-          return [
-            btwn(start_loc, stmt[0]),
-            {
-              TAG: /* ExportDeclaration */ 28,
-              _0: {
-                default: false,
-                declaration,
-                specifiers: undefined,
-                source: undefined,
-                exportKind: /* ExportValue */ 1
-              }
-            }
-          ];
-      }
-    case /* T_IMPORT */ 48 :
-      error_on_decorators(env)(decorators);
-      const env$2 = with_strict(true, env);
-      const start_loc$1 = Parser_env_Peek.loc(undefined, env$2);
-      token$4(env$2, /* T_IMPORT */ 48);
-      const match$9 = Parser_env_Peek.token(undefined, env$2);
-      let match$10;
-      if (/* tag */ typeof match$9 !== "object" && typeof match$9 !== "function") {
-        switch (match$9) {
-          case /* T_TYPEOF */ 44 :
-            if (!env$2.parse_options.types) {
-              error$1(env$2, /* UnexpectedTypeImport */ 8);
-            }
-            token$4(env$2, /* T_TYPEOF */ 44);
-            match$10 = [
-              /* ImportTypeof */ 1,
-              undefined
-            ];
-            break;
-          case /* T_TYPE */ 59 :
-            if (!env$2.parse_options.types) {
-              error$1(env$2, /* UnexpectedTypeImport */ 8);
-            }
-            match$10 = [
-              /* ImportType */ 0,
-              Curry._2(Parse.identifier, undefined, env$2)
-            ];
-            break;
-          default:
-            match$10 = [
-              /* ImportValue */ 2,
-              undefined
-            ];
-        }
-      } else {
-        match$10 = [
-          /* ImportValue */ 2,
-          undefined
-        ];
-      }
-      const type_ident = match$10[1];
-      const importKind = match$10[0];
-      const match$11 = Parser_env_Peek.token(undefined, env$2);
-      const match$12 = Parser_env_Peek.is_identifier(undefined, env$2);
-      let exit$2 = 0;
-      let exit$3 = 0;
-      if (/* tag */ typeof match$11 !== "object" && typeof match$11 !== "function") {
-        if (match$11 === /* T_COMMA */ 8) {
-          exit$2 = 1;
-        } else {
-          exit$3 = 2;
-        }
-      } else if (match$11.TAG === /* T_STRING */ 1) {
-        if (importKind === /* ImportValue */ 2) {
-          const match$13 = match$11._0;
-          const octal = match$13[3];
-          const raw = match$13[2];
-          const value = match$13[1];
-          const str_loc = match$13[0];
-          if (octal) {
-            strict_error(env$2, /* StrictOctalLiteral */ 31);
-          }
-          token$4(env$2, {
-            TAG: /* T_STRING */ 1,
-            _0: [
-              str_loc,
-              value,
-              raw,
-              octal
-            ]
-          });
-          const value$1 = {
-            TAG: /* String */ 0,
-            _0: value
-          };
-          const source_1 = {
-            value: value$1,
-            raw
-          };
-          const source$4 = [
-            str_loc,
-            source_1
-          ];
-          const loc$5 = Parser_env_Peek.semicolon_loc(undefined, env$2);
-          const end_loc$6 = loc$5 !== undefined ? loc$5 : str_loc;
-          semicolon(env$2);
-          return [
-            btwn(start_loc$1, end_loc$6),
-            {
-              TAG: /* ImportDeclaration */ 29,
-              _0: {
-                importKind,
-                source: source$4,
-                specifiers: /* [] */ 0
-              }
-            }
-          ];
-        }
-        exit$3 = 2;
-      } else {
-        exit$3 = 2;
-      }
-      if (exit$3 === 2) {
-        if (match$12) {
-          exit$2 = 1;
-        } else {
-          const specifiers$2 = named_or_namespace_specifier(env$2);
-          const source$5 = source(env$2);
-          const loc$6 = Parser_env_Peek.semicolon_loc(undefined, env$2);
-          const end_loc$7 = loc$6 !== undefined ? loc$6 : source$5[0];
-          semicolon(env$2);
-          return [
-            btwn(start_loc$1, end_loc$7),
-            {
-              TAG: /* ImportDeclaration */ 29,
-              _0: {
-                importKind,
-                source: source$5,
-                specifiers: specifiers$2
-              }
-            }
-          ];
-        }
-      }
-      if (exit$2 === 1) {
-        const match$14 = Parser_env_Peek.token(undefined, env$2);
-        const match$15 = Parser_env_Peek.value(undefined, env$2);
-        let match$16;
-        let exit$4 = 0;
-        if (type_ident !== undefined && /* tag */ typeof match$14 !== "object" && typeof match$14 !== "function") {
-          switch (match$14) {
-            case /* T_IDENTIFIER */ 0 :
-              if (match$15 === "from") {
-                match$16 = [
-                  /* ImportValue */ 2,
-                  {
-                    TAG: /* ImportDefaultSpecifier */ 1,
-                    _0: type_ident
-                  }
-                ];
-              } else {
-                exit$4 = 2;
-              }
-              break;
-            case /* T_COMMA */ 8 :
-              match$16 = [
-                /* ImportValue */ 2,
-                {
-                  TAG: /* ImportDefaultSpecifier */ 1,
-                  _0: type_ident
-                }
-              ];
-              break;
-            default:
-              exit$4 = 2;
-          }
-        } else {
-          exit$4 = 2;
-        }
-        if (exit$4 === 2) {
-          match$16 = [
-            importKind,
-            {
-              TAG: /* ImportDefaultSpecifier */ 1,
-              _0: Curry._2(Parse.identifier, undefined, env$2)
-            }
-          ];
-        }
-        const match$17 = Parser_env_Peek.token(undefined, env$2);
-        let additional_specifiers;
-        if (/* tag */ typeof match$17 !== "object" && typeof match$17 !== "function" && match$17 === /* T_COMMA */ 8) {
-          token$4(env$2, /* T_COMMA */ 8);
-          additional_specifiers = named_or_namespace_specifier(env$2);
-        } else {
-          additional_specifiers = /* [] */ 0;
-        }
-        const source$6 = source(env$2);
-        const loc$7 = Parser_env_Peek.semicolon_loc(undefined, env$2);
-        const end_loc$8 = loc$7 !== undefined ? loc$7 : source$6[0];
-        semicolon(env$2);
-        return [
-          btwn(start_loc$1, end_loc$8),
-          {
-            TAG: /* ImportDeclaration */ 29,
-            _0: {
-              importKind: match$16[0],
-              source: source$6,
-              specifiers: {
-                hd: match$16[1],
-                tl: additional_specifiers
-              }
-            }
-          }
-        ];
-      }
-      case /* T_DECLARE */ 58 :
-      if (Caml_obj.caml_equal(Parser_env_Peek.token(1, env), /* T_EXPORT */ 47)) {
-        error_on_decorators(env)(decorators);
-        return declare_export_declaration(undefined, env);
-      } else {
-        return statement_list_item(decorators, env);
-      }
-    default:
-      return statement_list_item(decorators, env);
-  }
+    }
+    const s = "Nooo: " + (token_to_string(token) + "\n");
+    throw new Caml_js_exceptions.MelangeError("Failure", {
+        MEL_EXN_ID: "Failure",
+        _1: s
+      });
+  }), Stdlib__List.rev(match[1]));
+  return [
+    env$1,
+    match[2]
+  ];
 }
 
 function statement(env) {
@@ -14379,7 +13917,7 @@ function statement(env) {
           } else {
             const label$1 = Curry._2(Parse.identifier, undefined, env);
             const name = label$1[1].name;
-            if (!Curry._2(mem$1, name, env.labels)) {
+            if (!mem$1(name, env.labels)) {
               error$1(env, {
                 TAG: /* UnknownLabel */ 4,
                 _0: name
@@ -14417,7 +13955,7 @@ function statement(env) {
           } else {
             const label$3 = Curry._2(Parse.identifier, undefined, env);
             const name$1 = label$3[1].name;
-            if (!Curry._2(mem$1, name$1, env.labels)) {
+            if (!mem$1(name$1, env.labels)) {
               error$1(env, {
                 TAG: /* UnknownLabel */ 4,
                 _0: name$1
@@ -14662,13 +14200,13 @@ function statement(env) {
         const expr$1 = Curry._1(Parse.expression, env);
         const match$12 = Parser_env_Peek.token(undefined, env);
         const label$4 = expr$1[1];
-        if (!/* tag */ (typeof label$4 !== "object" && typeof label$4 !== "function") && label$4.TAG === /* Identifier */ 18 && /* tag */ typeof match$12 !== "object" && typeof match$12 !== "function" && match$12 === /* T_COLON */ 77) {
+        if (label$4.TAG === /* Identifier */ 18 && /* tag */ typeof match$12 !== "object" && typeof match$12 !== "function" && match$12 === /* T_COLON */ 77) {
           const label$5 = label$4._0;
           const loc$11 = expr$1[0];
           const match$13 = label$5[1];
           const name$2 = match$13.name;
           token$4(env, /* T_COLON */ 77);
-          if (Curry._2(mem$1, name$2, env.labels)) {
+          if (mem$1(name$2, env.labels)) {
             error_at(env, [
               loc$11,
               {
@@ -14704,7 +14242,7 @@ function statement(env) {
           }
         ];
       }
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+      if (/* tag */ typeof match === "object" || typeof match === "function") {
         return expression(env);
       }
       switch (match) {
@@ -14739,132 +14277,597 @@ function statement(env) {
   };
 }
 
-function statement_list(_env, term_fn, item_fn, _param) {
-  while (true) {
-    const param = _param;
-    const env = _env;
-    const stmts = param[1];
-    const string_tokens = param[0];
-    const t = Parser_env_Peek.token(undefined, env);
-    if (/* tag */ typeof t !== "object" && typeof t !== "function" && t === /* T_EOF */ 105) {
-      return [
-        env,
-        string_tokens,
-        stmts
-      ];
+function statement_list_item(decoratorsOpt, env) {
+  const decorators = decoratorsOpt !== undefined ? decoratorsOpt : /* [] */ 0;
+  if (!Parser_env_Peek.is_class(undefined, env)) {
+    error_on_decorators(env)(decorators);
+  }
+  const match = Parser_env_Peek.token(undefined, env);
+  if (/* tag */ typeof match !== "object" && typeof match !== "function") {
+    switch (match) {
+      case /* T_CONST */ 25 :
+        return var_or_const(env);
+      case /* T_LET */ 26 :
+        const start_loc = Parser_env_Peek.loc(undefined, env);
+        token$4(env, /* T_LET */ 26);
+        if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3)) {
+          token$4(env, /* T_LPAREN */ 3);
+          const match$1 = helper(with_no_let(true, env), /* [] */ 0, /* [] */ 0);
+          const head = Stdlib__List.map((function (param) {
+            const match = param[1];
+            const id = match.id;
+            const init = match.init;
+            return {
+              id,
+              init
+            };
+          }), match$1[1]);
+          token$4(env, /* T_RPAREN */ 4);
+          const body = Curry._1(Parse.statement, env);
+          const end_loc = Parser_env_Peek.semicolon_loc(undefined, env);
+          const end_loc$1 = end_loc !== undefined ? end_loc : match$1[0];
+          semicolon(env);
+          Stdlib__List.iter((function (param) {
+            return error_at(env, param);
+          }), match$1[2]);
+          return [
+            btwn(start_loc, end_loc$1),
+            {
+              TAG: /* Let */ 17,
+              _0: {
+                head,
+                body
+              }
+            }
+          ];
+        }
+        const match$2 = helper(with_no_let(true, env), /* [] */ 0, /* [] */ 0);
+        const declaration = {
+          TAG: /* VariableDeclaration */ 19,
+          _0: {
+            declarations: match$2[1],
+            kind: /* Let */ 1
+          }
+        };
+        const end_loc$2 = Parser_env_Peek.semicolon_loc(undefined, env);
+        const end_loc$3 = end_loc$2 !== undefined ? end_loc$2 : match$2[0];
+        semicolon(env);
+        Stdlib__List.iter((function (param) {
+          return error_at(env, param);
+        }), match$2[2]);
+        return [
+          btwn(start_loc, end_loc$3),
+          declaration
+        ];
     }
-    if (Curry._1(term_fn, t)) {
-      return [
-        env,
-        string_tokens,
-        stmts
-      ];
-    }
-    const string_token_0 = Parser_env_Peek.loc(undefined, env);
-    const string_token_1 = Parser_env_Peek.token(undefined, env);
-    const string_token = [
-      string_token_0,
-      string_token_1
-    ];
-    const possible_directive = Curry._1(item_fn, env);
-    const stmts$1 = {
-      hd: possible_directive,
-      tl: stmts
-    };
-    const match = possible_directive[1];
-    if (/* tag */ typeof match !== "object" && typeof match !== "function") {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
-    if (match.TAG !== /* Expression */ 1) {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
-    const match$1 = match._0.expression;
-    const match$2 = match$1[1];
-    if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
-    if (match$2.TAG !== /* Literal */ 19) {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
-    const str = match$2._0.value;
-    if (/* tag */ typeof str !== "object" && typeof str !== "function") {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
-    if (str.TAG !== /* String */ 0) {
-      return [
-        env,
-        string_tokens,
-        stmts$1
-      ];
-    }
-    const loc = match$1[0];
-    const len = loc._end.column - loc.start.column | 0;
-    const strict = env.in_strict_mode || str._0 === "use strict" && len === 12;
-    const string_tokens$1 = {
-      hd: string_token,
-      tl: string_tokens
-    };
-    _param = [
-      string_tokens$1,
-      stmts$1
-    ];
-    _env = with_strict(strict, env);
-    continue;
-  };
+  }
+  if (Parser_env_Peek.is_function(undefined, env)) {
+    return _function(env);
+  }
+  if (Parser_env_Peek.is_class(undefined, env)) {
+    return class_declaration(env, decorators);
+  }
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
+    return statement(env);
+  }
+  switch (match) {
+    case /* T_INTERFACE */ 51 :
+      return $$interface(env);
+    case /* T_DECLARE */ 58 :
+      return declare(undefined, env);
+    case /* T_TYPE */ 59 :
+      return type_alias(env);
+    default:
+      return statement(env);
+  }
 }
 
-function directives(env, term_fn, item_fn) {
-  const match = statement_list(env, term_fn, item_fn, [
-    /* [] */ 0,
-    /* [] */ 0
-  ]);
-  const env$1 = match[0];
-  Stdlib__List.iter((function (param) {
-    const token = param[1];
-    if (!/* tag */ (typeof token !== "object" && typeof token !== "function") && token.TAG === /* T_STRING */ 1) {
-      if (token._0[3]) {
-        return strict_error_at(env$1, [
-          param[0],
-          /* StrictOctalLiteral */ 31
-        ]);
+function module_item(env) {
+  const decorators = decorator_list(env);
+  const match = Parser_env_Peek.token(undefined, env);
+  if (/* tag */ typeof match === "object" || typeof match === "function") {
+    return statement_list_item(decorators, env);
+  }
+  switch (match) {
+    case /* T_EXPORT */ 47 :
+      const env$1 = with_in_export(true, with_strict(true, env));
+      const start_loc = Parser_env_Peek.loc(undefined, env$1);
+      token$4(env$1, /* T_EXPORT */ 47);
+      const match$1 = Parser_env_Peek.token(undefined, env$1);
+      let exit = 0;
+      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function") {
+        switch (match$1) {
+          case /* T_DEFAULT */ 34 :
+            token$4(env$1, /* T_DEFAULT */ 34);
+            record_export(env$1, [
+              btwn(start_loc, Parser_env_Peek.loc(undefined, env$1)),
+              "default"
+            ]);
+            const match$2 = Parser_env_Peek.token(undefined, env$1);
+            let match$3;
+            let exit$1 = 0;
+            if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function" && match$2 === /* T_FUNCTION */ 13) {
+              const fn = _function(env$1);
+              match$3 = [
+                fn[0],
+                {
+                  TAG: /* Declaration */ 0,
+                  _0: fn
+                }
+              ];
+            } else {
+              exit$1 = 3;
+            }
+            if (exit$1 === 3) {
+              if (Parser_env_Peek.is_class(undefined, env$1)) {
+                const _class = class_declaration(env$1, decorators);
+                match$3 = [
+                  _class[0],
+                  {
+                    TAG: /* Declaration */ 0,
+                    _0: _class
+                  }
+                ];
+              } else {
+                const expr = Curry._1(Parse.assignment, env$1);
+                const loc = Parser_env_Peek.semicolon_loc(undefined, env$1);
+                const end_loc = loc !== undefined ? loc : expr[0];
+                semicolon(env$1);
+                match$3 = [
+                  end_loc,
+                  {
+                    TAG: /* Expression */ 1,
+                    _0: expr
+                  }
+                ];
+              }
+            }
+            return [
+              btwn(start_loc, match$3[0]),
+              {
+                TAG: /* ExportDeclaration */ 28,
+                _0: {
+                  default: true,
+                  declaration: match$3[1],
+                  specifiers: undefined,
+                  source: undefined,
+                  exportKind: /* ExportValue */ 1
+                }
+              }
+            ];
+          case /* T_INTERFACE */ 51 :
+            if (!env$1.parse_options.types) {
+              error$1(env$1, /* UnexpectedTypeExport */ 9);
+            }
+            const $$interface$1 = $$interface(env$1);
+            const match$4 = $$interface$1[1];
+            if (match$4.TAG === /* InterfaceDeclaration */ 21) {
+              const id = match$4._0.id;
+              record_export(env$1, [
+                $$interface$1[0],
+                extract_ident_name(id)
+              ]);
+            } else {
+              throw new Caml_js_exceptions.MelangeError("Failure", {
+                  MEL_EXN_ID: "Failure",
+                  _1: "Internal Flow Error! Parsed `export interface` into something other than an interface declaration!"
+                });
+            }
+            const end_loc$1 = $$interface$1[0];
+            return [
+              btwn(start_loc, end_loc$1),
+              {
+                TAG: /* ExportDeclaration */ 28,
+                _0: {
+                  default: false,
+                  declaration: {
+                    TAG: /* Declaration */ 0,
+                    _0: $$interface$1
+                  },
+                  specifiers: undefined,
+                  source: undefined,
+                  exportKind: /* ExportType */ 0
+                }
+              }
+            ];
+          case /* T_TYPE */ 59 :
+            if (Caml_obj.caml_notequal(Parser_env_Peek.token(1, env$1), /* T_LCURLY */ 1)) {
+              if (!env$1.parse_options.types) {
+                error$1(env$1, /* UnexpectedTypeExport */ 9);
+              }
+              const type_alias$1 = type_alias(env$1);
+              const match$5 = type_alias$1[1];
+              if (match$5.TAG === /* TypeAlias */ 7) {
+                const id$1 = match$5._0.id;
+                record_export(env$1, [
+                  type_alias$1[0],
+                  extract_ident_name(id$1)
+                ]);
+              } else {
+                throw new Caml_js_exceptions.MelangeError("Failure", {
+                    MEL_EXN_ID: "Failure",
+                    _1: "Internal Flow Error! Parsed `export type` into something other than a type alias!"
+                  });
+              }
+              const end_loc$2 = type_alias$1[0];
+              return [
+                btwn(start_loc, end_loc$2),
+                {
+                  TAG: /* ExportDeclaration */ 28,
+                  _0: {
+                    default: false,
+                    declaration: {
+                      TAG: /* Declaration */ 0,
+                      _0: type_alias$1
+                    },
+                    specifiers: undefined,
+                    source: undefined,
+                    exportKind: /* ExportType */ 0
+                  }
+                }
+              ];
+            }
+            exit = 1;
+            break;
+          case /* T_AT */ 12 :
+          case /* T_FUNCTION */ 13 :
+          case /* T_VAR */ 22 :
+          case /* T_CONST */ 25 :
+          case /* T_LET */ 26 :
+          case /* T_CLASS */ 38 :
+          case /* T_ASYNC */ 61 :
+            exit = 2;
+            break;
+          case /* T_MULT */ 97 :
+            const loc$1 = Parser_env_Peek.loc(undefined, env$1);
+            token$4(env$1, /* T_MULT */ 97);
+            const parse_export_star_as = env$1.parse_options.esproposal_export_star_as;
+            const local_name = Parser_env_Peek.value(undefined, env$1) === "as" ? (contextual(env$1, "as"), parse_export_star_as ? Curry._2(Parse.identifier, undefined, env$1) : (error$1(env$1, /* UnexpectedTypeDeclaration */ 7), undefined)) : undefined;
+            const specifiers = {
+              TAG: /* ExportBatchSpecifier */ 1,
+              _0: loc$1,
+              _1: local_name
+            };
+            const source$1 = export_source(env$1);
+            const loc$2 = Parser_env_Peek.semicolon_loc(undefined, env$1);
+            const end_loc$3 = loc$2 !== undefined ? loc$2 : source$1[0];
+            const source$2 = source$1;
+            semicolon(env$1);
+            return [
+              btwn(start_loc, end_loc$3),
+              {
+                TAG: /* ExportDeclaration */ 28,
+                _0: {
+                  default: false,
+                  declaration: undefined,
+                  specifiers,
+                  source: source$2,
+                  exportKind: /* ExportValue */ 1
+                }
+              }
+            ];
+          default:
+            exit = 1;
+        }
       } else {
-        return;
+        exit = 1;
       }
-    }
-    const s = "Nooo: " + (token_to_string(token) + "\n");
-    throw new Caml_js_exceptions.MelangeError("Failure", {
-        MEL_EXN_ID: "Failure",
-        _1: s
-      });
-  }), Stdlib__List.rev(match[1]));
-  return [
-    env$1,
-    match[2]
-  ];
+      switch (exit) {
+        case 1 :
+          const match$6 = Parser_env_Peek.token(undefined, env$1);
+          let exportKind;
+          if (/* tag */ typeof match$6 !== "object" && typeof match$6 !== "function" && match$6 === /* T_TYPE */ 59) {
+            token$3(env$1);
+            exportKind = /* ExportType */ 0;
+          } else {
+            exportKind = /* ExportValue */ 1;
+          }
+          token$4(env$1, /* T_LCURLY */ 1);
+          const match$7 = export_specifiers_and_errs(env$1, /* [] */ 0, /* [] */ 0);
+          const specifiers$1 = {
+            TAG: /* ExportSpecifiers */ 0,
+            _0: match$7[0]
+          };
+          const end_loc$4 = Parser_env_Peek.loc(undefined, env$1);
+          token$4(env$1, /* T_RCURLY */ 2);
+          const source$3 = Parser_env_Peek.value(undefined, env$1) === "from" ? export_source(env$1) : (Stdlib__List.iter((function (param) {
+              return error_at(env$1, param);
+            }), match$7[1]), undefined);
+          const loc$3 = Parser_env_Peek.semicolon_loc(undefined, env$1);
+          const end_loc$5 = loc$3 !== undefined ? loc$3 : (
+              source$3 !== undefined ? source$3[0] : end_loc$4
+            );
+          semicolon(env$1);
+          return [
+            btwn(start_loc, end_loc$5),
+            {
+              TAG: /* ExportDeclaration */ 28,
+              _0: {
+                default: false,
+                declaration: undefined,
+                specifiers: specifiers$1,
+                source: source$3,
+                exportKind
+              }
+            }
+          ];
+        case 2 :
+          const stmt = Curry._2(Parse.statement_list_item, decorators, env$1);
+          const match$8 = stmt[1];
+          const loc$4 = stmt[0];
+          let names;
+          switch (match$8.TAG) {
+            case /* FunctionDeclaration */ 18 :
+              const id$2 = match$8._0.id;
+              names = id$2 !== undefined ? ({
+                  hd: [
+                    loc$4,
+                    extract_ident_name(id$2)
+                  ],
+                  tl: /* [] */ 0
+                }) : (error_at(env$1, [
+                  loc$4,
+                  /* ExportNamelessFunction */ 56
+                ]), /* [] */ 0);
+              break;
+            case /* VariableDeclaration */ 19 :
+              const declarations = match$8._0.declarations;
+              names = Stdlib__List.fold_left((function (names, param) {
+                const id = param[1].id;
+                return Stdlib__List.fold_left(fold, names, {
+                  hd: id,
+                  tl: /* [] */ 0
+                });
+              }), /* [] */ 0, declarations);
+              break;
+            case /* ClassDeclaration */ 20 :
+              const id$3 = match$8._0.id;
+              names = id$3 !== undefined ? ({
+                  hd: [
+                    loc$4,
+                    extract_ident_name(id$3)
+                  ],
+                  tl: /* [] */ 0
+                }) : (error_at(env$1, [
+                  loc$4,
+                  /* ExportNamelessClass */ 55
+                ]), /* [] */ 0);
+              break;
+            default:
+              throw new Caml_js_exceptions.MelangeError("Failure", {
+                  MEL_EXN_ID: "Failure",
+                  _1: "Internal Flow Error! Unexpected export statement declaration!"
+                });
+          }
+          Stdlib__List.iter((function (param) {
+            return record_export(env$1, param);
+          }), names);
+          const declaration = {
+            TAG: /* Declaration */ 0,
+            _0: stmt
+          };
+          return [
+            btwn(start_loc, stmt[0]),
+            {
+              TAG: /* ExportDeclaration */ 28,
+              _0: {
+                default: false,
+                declaration,
+                specifiers: undefined,
+                source: undefined,
+                exportKind: /* ExportValue */ 1
+              }
+            }
+          ];
+      }
+    case /* T_IMPORT */ 48 :
+      error_on_decorators(env)(decorators);
+      const env$2 = with_strict(true, env);
+      const start_loc$1 = Parser_env_Peek.loc(undefined, env$2);
+      token$4(env$2, /* T_IMPORT */ 48);
+      const match$9 = Parser_env_Peek.token(undefined, env$2);
+      let match$10;
+      if (/* tag */ typeof match$9 !== "object" && typeof match$9 !== "function") {
+        switch (match$9) {
+          case /* T_TYPEOF */ 44 :
+            if (!env$2.parse_options.types) {
+              error$1(env$2, /* UnexpectedTypeImport */ 8);
+            }
+            token$4(env$2, /* T_TYPEOF */ 44);
+            match$10 = [
+              /* ImportTypeof */ 1,
+              undefined
+            ];
+            break;
+          case /* T_TYPE */ 59 :
+            if (!env$2.parse_options.types) {
+              error$1(env$2, /* UnexpectedTypeImport */ 8);
+            }
+            match$10 = [
+              /* ImportType */ 0,
+              Curry._2(Parse.identifier, undefined, env$2)
+            ];
+            break;
+          default:
+            match$10 = [
+              /* ImportValue */ 2,
+              undefined
+            ];
+        }
+      } else {
+        match$10 = [
+          /* ImportValue */ 2,
+          undefined
+        ];
+      }
+      const type_ident = match$10[1];
+      const importKind = match$10[0];
+      const match$11 = Parser_env_Peek.token(undefined, env$2);
+      const match$12 = Parser_env_Peek.is_identifier(undefined, env$2);
+      let exit$2 = 0;
+      let exit$3 = 0;
+      if (/* tag */ typeof match$11 !== "object" && typeof match$11 !== "function") {
+        if (match$11 === /* T_COMMA */ 8) {
+          exit$2 = 1;
+        } else {
+          exit$3 = 2;
+        }
+      } else if (match$11.TAG === /* T_STRING */ 1) {
+        if (importKind === /* ImportValue */ 2) {
+          const match$13 = match$11._0;
+          const octal = match$13[3];
+          const raw = match$13[2];
+          const value = match$13[1];
+          const str_loc = match$13[0];
+          if (octal) {
+            strict_error(env$2, /* StrictOctalLiteral */ 31);
+          }
+          token$4(env$2, {
+            TAG: /* T_STRING */ 1,
+            _0: [
+              str_loc,
+              value,
+              raw,
+              octal
+            ]
+          });
+          const value$1 = {
+            TAG: /* String */ 0,
+            _0: value
+          };
+          const source_1 = {
+            value: value$1,
+            raw
+          };
+          const source$4 = [
+            str_loc,
+            source_1
+          ];
+          const loc$5 = Parser_env_Peek.semicolon_loc(undefined, env$2);
+          const end_loc$6 = loc$5 !== undefined ? loc$5 : str_loc;
+          semicolon(env$2);
+          return [
+            btwn(start_loc$1, end_loc$6),
+            {
+              TAG: /* ImportDeclaration */ 29,
+              _0: {
+                importKind,
+                source: source$4,
+                specifiers: /* [] */ 0
+              }
+            }
+          ];
+        }
+        exit$3 = 2;
+      } else {
+        exit$3 = 2;
+      }
+      if (exit$3 === 2) {
+        if (match$12) {
+          exit$2 = 1;
+        } else {
+          const specifiers$2 = named_or_namespace_specifier(env$2);
+          const source$5 = source(env$2);
+          const loc$6 = Parser_env_Peek.semicolon_loc(undefined, env$2);
+          const end_loc$7 = loc$6 !== undefined ? loc$6 : source$5[0];
+          semicolon(env$2);
+          return [
+            btwn(start_loc$1, end_loc$7),
+            {
+              TAG: /* ImportDeclaration */ 29,
+              _0: {
+                importKind,
+                source: source$5,
+                specifiers: specifiers$2
+              }
+            }
+          ];
+        }
+      }
+      if (exit$2 === 1) {
+        const match$14 = Parser_env_Peek.token(undefined, env$2);
+        const match$15 = Parser_env_Peek.value(undefined, env$2);
+        let match$16;
+        let exit$4 = 0;
+        if (type_ident !== undefined && /* tag */ typeof match$14 !== "object" && typeof match$14 !== "function") {
+          switch (match$14) {
+            case /* T_IDENTIFIER */ 0 :
+              if (match$15 === "from") {
+                match$16 = [
+                  /* ImportValue */ 2,
+                  {
+                    TAG: /* ImportDefaultSpecifier */ 1,
+                    _0: type_ident
+                  }
+                ];
+              } else {
+                exit$4 = 2;
+              }
+              break;
+            case /* T_COMMA */ 8 :
+              match$16 = [
+                /* ImportValue */ 2,
+                {
+                  TAG: /* ImportDefaultSpecifier */ 1,
+                  _0: type_ident
+                }
+              ];
+              break;
+            default:
+              exit$4 = 2;
+          }
+        } else {
+          exit$4 = 2;
+        }
+        if (exit$4 === 2) {
+          match$16 = [
+            importKind,
+            {
+              TAG: /* ImportDefaultSpecifier */ 1,
+              _0: Curry._2(Parse.identifier, undefined, env$2)
+            }
+          ];
+        }
+        const match$17 = Parser_env_Peek.token(undefined, env$2);
+        let additional_specifiers;
+        if (/* tag */ typeof match$17 !== "object" && typeof match$17 !== "function" && match$17 === /* T_COMMA */ 8) {
+          token$4(env$2, /* T_COMMA */ 8);
+          additional_specifiers = named_or_namespace_specifier(env$2);
+        } else {
+          additional_specifiers = /* [] */ 0;
+        }
+        const source$6 = source(env$2);
+        const loc$7 = Parser_env_Peek.semicolon_loc(undefined, env$2);
+        const end_loc$8 = loc$7 !== undefined ? loc$7 : source$6[0];
+        semicolon(env$2);
+        return [
+          btwn(start_loc$1, end_loc$8),
+          {
+            TAG: /* ImportDeclaration */ 29,
+            _0: {
+              importKind: match$16[0],
+              source: source$6,
+              specifiers: {
+                hd: match$16[1],
+                tl: additional_specifiers
+              }
+            }
+          }
+        ];
+      }
+      case /* T_DECLARE */ 58 :
+      if (Caml_obj.caml_equal(Parser_env_Peek.token(1, env), /* T_EXPORT */ 47)) {
+        error_on_decorators(env)(decorators);
+        return declare_export_declaration(undefined, env);
+      } else {
+        return statement_list_item(decorators, env);
+      }
+    default:
+      return statement_list_item(decorators, env);
+  }
 }
 
-function module_body(term_fn, env) {
-  let _acc = /* [] */ 0;
+function module_item_list(env, term_fn, _acc) {
   while (true) {
     const acc = _acc;
     const t = Parser_env_Peek.token(undefined, env);
@@ -14882,8 +14885,37 @@ function module_body(term_fn, env) {
   };
 }
 
-function statement_list$1(term_fn, env) {
-  let _acc = /* [] */ 0;
+function module_body(term_fn, env) {
+  return module_item_list(env, term_fn, /* [] */ 0);
+}
+
+function module_body_with_directives(env, term_fn) {
+  const match = directives(env, term_fn, module_item);
+  const stmts = module_item_list(match[0], term_fn, /* [] */ 0);
+  return Stdlib__List.fold_left((function (acc, stmt) {
+    return {
+      hd: stmt,
+      tl: acc
+    };
+  }), stmts, match[1]);
+}
+
+function program(env) {
+  const stmts = module_body_with_directives(env, (function (param) {
+    return false;
+  }));
+  const end_loc = Parser_env_Peek.loc(undefined, env);
+  token$4(env, /* T_EOF */ 105);
+  const loc = stmts ? btwn(Stdlib__List.hd(stmts)[0], Stdlib__List.hd(Stdlib__List.rev(stmts))[0]) : end_loc;
+  const comments = Stdlib__List.rev(env.comments.contents);
+  return [
+    loc,
+    stmts,
+    comments
+  ];
+}
+
+function statements(env, term_fn, _acc) {
   while (true) {
     const acc = _acc;
     const t = Parser_env_Peek.token(undefined, env);
@@ -14901,14 +14933,16 @@ function statement_list$1(term_fn, env) {
   };
 }
 
-const class_declaration$1 = class_declaration;
+function statement_list$1(term_fn, env) {
+  return statements(env, term_fn, /* [] */ 0);
+}
 
 function statement_list_with_directives(term_fn, env) {
-  const match = Curry._3(directives, env, term_fn, (function (eta) {
+  const match = directives(env, term_fn, (function (eta) {
     return statement_list_item(undefined, eta);
   }));
   const env$1 = match[0];
-  const stmts = Curry._2(statement_list$1, term_fn, env$1);
+  const stmts = statements(env$1, term_fn, /* [] */ 0);
   const stmts$1 = Stdlib__List.fold_left((function (acc, stmt) {
     return {
       hd: stmt,
@@ -14921,15 +14955,17 @@ function statement_list_with_directives(term_fn, env) {
   ];
 }
 
-function module_body_with_directives(env, term_fn) {
-  const match = Curry._3(directives, env, term_fn, module_item);
-  const stmts = Curry._2(module_body, term_fn, match[0]);
-  return Stdlib__List.fold_left((function (acc, stmt) {
-    return {
-      hd: stmt,
-      tl: acc
-    };
-  }), stmts, match[1]);
+function expression$1(env) {
+  const expr = assignment(env);
+  const match = Parser_env_Peek.token(undefined, env);
+  if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_COMMA */ 8) {
+    return sequence(env, {
+      hd: expr,
+      tl: /* [] */ 0
+    });
+  } else {
+    return expr;
+  }
 }
 
 function identifier$2(restricted_error, env) {
@@ -14986,34 +15022,6 @@ function identifier$2(restricted_error, env) {
   ];
 }
 
-function program(env) {
-  const stmts = module_body_with_directives(env, (function (param) {
-    return false;
-  }));
-  const end_loc = Parser_env_Peek.loc(undefined, env);
-  token$4(env, /* T_EOF */ 105);
-  const loc = stmts ? btwn(Stdlib__List.hd(stmts)[0], Stdlib__List.hd(Stdlib__List.rev(stmts))[0]) : end_loc;
-  const comments = Stdlib__List.rev(env.comments.contents);
-  return [
-    loc,
-    stmts,
-    comments
-  ];
-}
-
-function expression$1(env) {
-  const expr = Curry._1(assignment, env);
-  const match = Parser_env_Peek.token(undefined, env);
-  if (/* tag */ typeof match !== "object" && typeof match !== "function" && match === /* T_COMMA */ 8) {
-    return sequence(env, {
-      hd: expr,
-      tl: /* [] */ 0
-    });
-  } else {
-    return expr;
-  }
-}
-
 function identifier_with_type(env, restricted_error) {
   const match = identifier$2(restricted_error, env);
   const id = match[1];
@@ -15066,7 +15074,7 @@ function block_body(env) {
   const term_fn = function (t) {
     return Caml_obj.caml_equal(t, /* T_RCURLY */ 2);
   };
-  const body = Curry._2(statement_list$1, term_fn, env);
+  const body = statements(env, term_fn, /* [] */ 0);
   const end_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_RCURLY */ 2);
   return [
@@ -15236,7 +15244,7 @@ Caml_module.update_mod({
   pattern: pattern$1,
   pattern_from_expr: from_expr,
   object_key: key,
-  class_declaration: class_declaration$1,
+  class_declaration,
   class_expression,
   is_assignable_lhs,
   predicate
@@ -15313,20 +15321,24 @@ function parse(content, options) {
     };
     const option = function (f, v) {
       if (v !== undefined) {
-        return Curry._1(f, Caml_option.valFromOption(v));
+        return f(Caml_option.valFromOption(v));
       } else {
         return $$null;
       }
     };
     const position = function (p) {
+      const x = p.line;
+      const tmp_1 = number$1(x);
+      const tmp = [
+        "line",
+        tmp_1
+      ];
+      const x$1 = p.column;
       return obj([
-        [
-          "line",
-          number$1(p.line)
-        ],
+        tmp,
         [
           "column",
-          number$1(p.column)
+          number$1(x$1)
         ]
       ]);
     };
@@ -15351,9 +15363,12 @@ function parse(content, options) {
       ]);
     };
     const range = function ($$location) {
+      const x = $$location.start.offset;
+      const tmp = number$1(x);
+      const x$1 = $$location._end.offset;
       return array([
-        number$1($$location.start.offset),
-        number$1($$location._end.offset)
+        tmp,
+        number$1(x$1)
       ]);
     };
     const node = function (_type, $$location, props) {
@@ -15386,6 +15401,103 @@ function parse(content, options) {
         ]);
       };
       return array_of_list(error$2, l);
+    };
+    const literal = function (param) {
+      const lit = param[1];
+      const loc = param[0];
+      const value = lit.value;
+      const raw = lit.raw;
+      let value_;
+      if (/* tag */ typeof value !== "object" && typeof value !== "function") {
+        value_ = $$null;
+      } else {
+        switch (value.TAG) {
+          case /* String */ 0 :
+            value_ = string(value._0);
+            break;
+          case /* Boolean */ 1 :
+            value_ = bool(value._0);
+            break;
+          case /* Number */ 2 :
+            value_ = number$1(value._0);
+            break;
+          case /* RegExp */ 3 :
+            const match = value._0;
+            const pattern = match.pattern;
+            const flags = match.flags;
+            value_ = regexp$1(loc, pattern, flags);
+            break;
+        }
+      }
+      let props;
+      let exit = 0;
+      if (value.TAG === /* RegExp */ 3) {
+        const match$1 = value._0;
+        const pattern$1 = match$1.pattern;
+        const flags$1 = match$1.flags;
+        const regex = obj([
+          [
+            "pattern",
+            string(pattern$1)
+          ],
+          [
+            "flags",
+            string(flags$1)
+          ]
+        ]);
+        props = [
+          [
+            "value",
+            value_
+          ],
+          [
+            "raw",
+            string(raw)
+          ],
+          [
+            "regex",
+            regex
+          ]
+        ];
+      } else {
+        exit = 1;
+      }
+      if (exit === 1) {
+        props = [
+          [
+            "value",
+            value_
+          ],
+          [
+            "raw",
+            string(raw)
+          ]
+        ];
+      }
+      return node("Literal", loc, props);
+    };
+    const identifier = function (param) {
+      const id = param[1];
+      return node("Identifier", param[0], [
+        [
+          "name",
+          string(id.name)
+        ],
+        [
+          "typeAnnotation",
+          option(type_annotation, id.typeAnnotation)
+        ],
+        [
+          "optional",
+          bool(id.optional)
+        ]
+      ]);
+    };
+    const type_annotation = function (param) {
+      return node("TypeAnnotation", param[0], [[
+          "typeAnnotation",
+          _type(param[1])
+        ]]);
     };
     const _type = function (param) {
       const t = param[1];
@@ -15537,22 +15649,394 @@ function parse(content, options) {
         }
       }
     };
-    const identifier = function (param) {
-      const id = param[1];
-      return node("Identifier", param[0], [
+    const function_type = function (param) {
+      const fn = param[1];
+      return node("FunctionTypeAnnotation", param[0], [
+        [
+          "params",
+          array_of_list(function_type_param, fn.params)
+        ],
+        [
+          "returnType",
+          _type(fn.returnType)
+        ],
+        [
+          "rest",
+          option(function_type_param, fn.rest)
+        ],
+        [
+          "typeParameters",
+          option(type_parameter_declaration, fn.typeParameters)
+        ]
+      ]);
+    };
+    const function_type_param = function (param) {
+      const param$1 = param[1];
+      return node("FunctionTypeParam", param[0], [
         [
           "name",
-          string(id.name)
+          identifier(param$1.name)
         ],
         [
           "typeAnnotation",
-          option(type_annotation, id.typeAnnotation)
+          _type(param$1.typeAnnotation)
         ],
         [
           "optional",
-          bool(id.optional)
+          bool(param$1.optional)
         ]
       ]);
+    };
+    const type_parameter_declaration = function (param) {
+      return node("TypeParameterDeclaration", param[0], [[
+          "params",
+          array_of_list(type_param, param[1].params)
+        ]]);
+    };
+    const type_param = function (param) {
+      const tp = param[1];
+      const variance = function (param) {
+        if (param === /* Plus */ 0) {
+          return string("plus");
+        } else {
+          return string("minus");
+        }
+      };
+      return node("TypeParameter", param[0], [
+        [
+          "name",
+          string(tp.name)
+        ],
+        [
+          "bound",
+          option(type_annotation, tp.bound)
+        ],
+        [
+          "variance",
+          option(variance, tp.variance)
+        ],
+        [
+          "default",
+          option(_type, tp.default)
+        ]
+      ]);
+    };
+    const object_type = function (param) {
+      const o = param[1];
+      return node("ObjectTypeAnnotation", param[0], [
+        [
+          "properties",
+          array_of_list(object_type_property, o.properties)
+        ],
+        [
+          "indexers",
+          array_of_list(object_type_indexer, o.indexers)
+        ],
+        [
+          "callProperties",
+          array_of_list(object_type_call_property, o.callProperties)
+        ]
+      ]);
+    };
+    const object_type_property = function (param) {
+      const prop = param[1];
+      const lit = prop.key;
+      let key;
+      switch (lit.TAG) {
+        case /* Literal */ 0 :
+          key = literal(lit._0);
+          break;
+        case /* Identifier */ 1 :
+          key = identifier(lit._0);
+          break;
+        case /* Computed */ 2 :
+          throw new Caml_js_exceptions.MelangeError("Failure", {
+              MEL_EXN_ID: "Failure",
+              _1: "There should not be computed object type property keys"
+            });
+      }
+      return node("ObjectTypeProperty", param[0], [
+        [
+          "key",
+          key
+        ],
+        [
+          "value",
+          _type(prop.value)
+        ],
+        [
+          "optional",
+          bool(prop.optional)
+        ],
+        [
+          "static",
+          bool(prop.static)
+        ]
+      ]);
+    };
+    const object_type_indexer = function (param) {
+      const indexer = param[1];
+      return node("ObjectTypeIndexer", param[0], [
+        [
+          "id",
+          identifier(indexer.id)
+        ],
+        [
+          "key",
+          _type(indexer.key)
+        ],
+        [
+          "value",
+          _type(indexer.value)
+        ],
+        [
+          "static",
+          bool(indexer.static)
+        ]
+      ]);
+    };
+    const object_type_call_property = function (param) {
+      const callProperty = param[1];
+      return node("ObjectTypeCallProperty", param[0], [
+        [
+          "value",
+          function_type(callProperty.value)
+        ],
+        [
+          "static",
+          bool(callProperty.static)
+        ]
+      ]);
+    };
+    const generic_type_qualified_identifier = function (param) {
+      const q = param[1];
+      const id = q.qualification;
+      let qualification;
+      qualification = id.TAG === /* Unqualified */ 0 ? identifier(id._0) : generic_type_qualified_identifier(id._0);
+      return node("QualifiedTypeIdentifier", param[0], [
+        [
+          "qualification",
+          qualification
+        ],
+        [
+          "id",
+          identifier(q.id)
+        ]
+      ]);
+    };
+    const type_parameter_instantiation = function (param) {
+      return node("TypeParameterInstantiation", param[0], [[
+          "params",
+          array_of_list(_type, param[1].params)
+        ]]);
+    };
+    const template_element = function (param) {
+      const element = param[1];
+      const value = obj([
+        [
+          "raw",
+          string(element.value.raw)
+        ],
+        [
+          "cooked",
+          string(element.value.cooked)
+        ]
+      ]);
+      return node("TemplateElement", param[0], [
+        [
+          "value",
+          value
+        ],
+        [
+          "tail",
+          bool(element.tail)
+        ]
+      ]);
+    };
+    const jsx_identifier = function (param) {
+      return node("JSXIdentifier", param[0], [[
+          "name",
+          string(param[1].name)
+        ]]);
+    };
+    const jsx_namespaced_name = function (param) {
+      const namespaced_name = param[1];
+      return node("JSXNamespacedName", param[0], [
+        [
+          "namespace",
+          jsx_identifier(namespaced_name.namespace)
+        ],
+        [
+          "name",
+          jsx_identifier(namespaced_name.name)
+        ]
+      ]);
+    };
+    const jsx_member_expression = function (param) {
+      const member_expression = param[1];
+      const id = member_expression._object;
+      let _object;
+      _object = id.TAG === /* Identifier */ 0 ? jsx_identifier(id._0) : jsx_member_expression(id._0);
+      return node("JSXMemberExpression", param[0], [
+        [
+          "object",
+          _object
+        ],
+        [
+          "property",
+          jsx_identifier(member_expression.property)
+        ]
+      ]);
+    };
+    const jsx_name = function (id) {
+      switch (id.TAG) {
+        case /* Identifier */ 0 :
+          return jsx_identifier(id._0);
+        case /* NamespacedName */ 1 :
+          return jsx_namespaced_name(id._0);
+        case /* MemberExpression */ 2 :
+          return jsx_member_expression(id._0);
+      }
+    };
+    const jsx_closing = function (param) {
+      return node("JSXClosingElement", param[0], [[
+          "name",
+          jsx_name(param[1].name)
+        ]]);
+    };
+    const class_implements = function (param) {
+      const $$implements = param[1];
+      return node("ClassImplements", param[0], [
+        [
+          "id",
+          identifier($$implements.id)
+        ],
+        [
+          "typeParameters",
+          option(type_parameter_instantiation, $$implements.typeParameters)
+        ]
+      ]);
+    };
+    const type_alias = function (param) {
+      const alias = param[1];
+      return node("TypeAlias", param[0], [
+        [
+          "id",
+          identifier(alias.id)
+        ],
+        [
+          "typeParameters",
+          option(type_parameter_declaration, alias.typeParameters)
+        ],
+        [
+          "right",
+          _type(alias.right)
+        ]
+      ]);
+    };
+    const interface_extends = function (param) {
+      const g = param[1];
+      const id = g.id;
+      let id$1;
+      id$1 = id.TAG === /* Unqualified */ 0 ? identifier(id._0) : generic_type_qualified_identifier(id._0);
+      return node("InterfaceExtends", param[0], [
+        [
+          "id",
+          id$1
+        ],
+        [
+          "typeParameters",
+          option(type_parameter_instantiation, g.typeParameters)
+        ]
+      ]);
+    };
+    const interface_declaration = function (param) {
+      const i = param[1];
+      return node("InterfaceDeclaration", param[0], [
+        [
+          "id",
+          identifier(i.id)
+        ],
+        [
+          "typeParameters",
+          option(type_parameter_declaration, i.typeParameters)
+        ],
+        [
+          "body",
+          object_type(i.body)
+        ],
+        [
+          "extends",
+          array_of_list(interface_extends, i.extends)
+        ]
+      ]);
+    };
+    const declare_variable = function (param) {
+      return node("DeclareVariable", param[0], [[
+          "id",
+          identifier(param[1].id)
+        ]]);
+    };
+    const declare_function = function (param) {
+      return node("DeclareFunction", param[0], [[
+          "id",
+          identifier(param[1].id)
+        ]]);
+    };
+    const declare_class = function (param) {
+      const d = param[1];
+      return node("DeclareClass", param[0], [
+        [
+          "id",
+          identifier(d.id)
+        ],
+        [
+          "typeParameters",
+          option(type_parameter_declaration, d.typeParameters)
+        ],
+        [
+          "body",
+          object_type(d.body)
+        ],
+        [
+          "extends",
+          array_of_list(interface_extends, d.extends)
+        ]
+      ]);
+    };
+    const export_specifier = function (param) {
+      const specifier = param[1];
+      return node("ExportSpecifier", param[0], [
+        [
+          "id",
+          identifier(specifier.id)
+        ],
+        [
+          "name",
+          option(identifier, specifier.name)
+        ]
+      ]);
+    };
+    const export_specifiers = function (param) {
+      if (param !== undefined) {
+        if (param.TAG === /* ExportSpecifiers */ 0) {
+          return array_of_list(export_specifier, param._0);
+        } else {
+          return array([node("ExportBatchSpecifier", param._0, [[
+                "name",
+                option(identifier, param._1)
+              ]])]);
+        }
+      } else {
+        return array([]);
+      }
+    };
+    const export_kind = function (param) {
+      if (param === /* ExportType */ 0) {
+        return "type";
+      } else {
+        return "value";
+      }
     };
     const statement = function (param) {
       const b = param[1];
@@ -15912,21 +16396,23 @@ function parse(content, options) {
           const lit = m.id;
           let id$2;
           id$2 = lit.TAG === /* Identifier */ 0 ? identifier(lit._0) : literal(lit._0);
+          const tmp_1 = block(m.body);
+          const tmp = [
+            "body",
+            tmp_1
+          ];
           const match$2 = m.kind;
-          let tmp;
-          tmp = match$2.TAG === /* CommonJS */ 0 ? string("CommonJS") : string("ES");
+          let tmp$1;
+          tmp$1 = match$2.TAG === /* CommonJS */ 0 ? string("CommonJS") : string("ES");
           return node("DeclareModule", loc, [
             [
               "id",
               id$2
             ],
-            [
-              "body",
-              block(m.body)
-            ],
+            tmp,
             [
               "kind",
-              tmp
+              tmp$1
             ]
           ]);
         case /* DeclareModuleExports */ 26 :
@@ -16014,17 +16500,17 @@ function parse(content, options) {
             switch (id.TAG) {
               case /* ImportNamedSpecifier */ 0 :
                 const match = id._0;
-                let local_id = match.local;
-                let remote_id = match.remote;
-                const span_loc = local_id !== undefined ? btwn(remote_id[0], local_id[0]) : remote_id[0];
+                const local = match.local;
+                const remote = match.remote;
+                const span_loc = local !== undefined ? btwn(remote[0], local[0]) : remote[0];
                 return node("ImportSpecifier", span_loc, [
                   [
                     "id",
-                    identifier(remote_id)
+                    identifier(remote)
                   ],
                   [
                     "name",
-                    option(identifier, local_id)
+                    option(identifier, local)
                   ]
                 ]);
               case /* ImportDefaultSpecifier */ 1 :
@@ -16069,6 +16555,12 @@ function parse(content, options) {
             ]
           ]);
       }
+    };
+    const block = function (param) {
+      return node("BlockStatement", param[0], [[
+          "body",
+          array_of_list(statement, param[1].body)
+        ]]);
     };
     const expression = function (param) {
       const arr = param[1];
@@ -16574,514 +17066,15 @@ function parse(content, options) {
           ]);
       }
     };
-    const pattern = function (param) {
-      const obj = param[1];
-      const loc = param[0];
-      switch (obj.TAG) {
-        case /* Object */ 0 :
-          const obj$1 = obj._0;
-          return node("ObjectPattern", loc, [
-            [
-              "properties",
-              array_of_list(object_pattern_property, obj$1.properties)
-            ],
-            [
-              "typeAnnotation",
-              option(type_annotation, obj$1.typeAnnotation)
-            ]
-          ]);
-        case /* Array */ 1 :
-          const arr = obj._0;
-          return node("ArrayPattern", loc, [
-            [
-              "elements",
-              array_of_list((function (param) {
-                return option(array_pattern_element, param);
-              }), arr.elements)
-            ],
-            [
-              "typeAnnotation",
-              option(type_annotation, arr.typeAnnotation)
-            ]
-          ]);
-        case /* Assignment */ 2 :
-          const match = obj._0;
-          return node("AssignmentPattern", loc, [
-            [
-              "left",
-              pattern(match.left)
-            ],
-            [
-              "right",
-              expression(match.right)
-            ]
-          ]);
-        case /* Identifier */ 3 :
-          return identifier(obj._0);
-        case /* Expression */ 4 :
-          return expression(obj._0);
-      }
-    };
-    const object_pattern_property = function (param) {
-      if (param.TAG === /* Property */ 0) {
-        const match = param._0;
-        const prop = match[1];
-        const lit = prop.key;
-        let match$1;
-        switch (lit.TAG) {
-          case /* Literal */ 0 :
-            match$1 = [
-              literal(lit._0),
-              false
-            ];
-            break;
-          case /* Identifier */ 1 :
-            match$1 = [
-              identifier(lit._0),
-              false
-            ];
-            break;
-          case /* Computed */ 2 :
-            match$1 = [
-              expression(lit._0),
-              true
-            ];
-            break;
-        }
-        return node("PropertyPattern", match[0], [
-          [
-            "key",
-            match$1[0]
-          ],
-          [
-            "pattern",
-            pattern(prop.pattern)
-          ],
-          [
-            "computed",
-            bool(match$1[1])
-          ],
-          [
-            "shorthand",
-            bool(prop.shorthand)
-          ]
-        ]);
-      }
-      const match$2 = param._0;
-      return node("SpreadPropertyPattern", match$2[0], [[
-          "argument",
-          pattern(match$2[1].argument)
-        ]]);
-    };
-    const array_pattern_element = function (p) {
-      if (p.TAG === /* Element */ 0) {
-        return pattern(p._0);
-      }
-      const match = p._0;
-      return node("SpreadElementPattern", match[0], [[
-          "argument",
-          pattern(match[1].argument)
-        ]]);
-    };
-    const type_annotation = function (param) {
-      return node("TypeAnnotation", param[0], [[
-          "typeAnnotation",
-          _type(param[1])
-        ]]);
-    };
-    const type_parameter_instantiation = function (param) {
-      return node("TypeParameterInstantiation", param[0], [[
-          "params",
-          array_of_list(_type, param[1].params)
-        ]]);
-    };
-    const class_body = function (param) {
-      return node("ClassBody", param[0], [[
-          "body",
-          array_of_list(class_element, param[1].body)
-        ]]);
-    };
-    const class_implements = function (param) {
-      const $$implements = param[1];
-      return node("ClassImplements", param[0], [
-        [
-          "id",
-          identifier($$implements.id)
-        ],
-        [
-          "typeParameters",
-          option(type_parameter_instantiation, $$implements.typeParameters)
-        ]
-      ]);
-    };
-    const type_parameter_declaration = function (param) {
-      return node("TypeParameterDeclaration", param[0], [[
-          "params",
-          array_of_list(type_param, param[1].params)
-        ]]);
-    };
-    const class_element = function (m) {
-      if (m.TAG === /* Method */ 0) {
-        let param = m._0;
-        const method_ = param[1];
-        const key = method_.key;
-        let match;
-        switch (key.TAG) {
-          case /* Literal */ 0 :
-            match = [
-              literal(key._0),
-              false
-            ];
-            break;
-          case /* Identifier */ 1 :
-            match = [
-              identifier(key._0),
-              false
-            ];
-            break;
-          case /* Computed */ 2 :
-            match = [
-              expression(key._0),
-              true
-            ];
-            break;
-        }
-        let kind;
-        switch (method_.kind) {
-          case /* Constructor */ 0 :
-            kind = "constructor";
-            break;
-          case /* Method */ 1 :
-            kind = "method";
-            break;
-          case /* Get */ 2 :
-            kind = "get";
-            break;
-          case /* Set */ 3 :
-            kind = "set";
-            break;
-        }
-        return node("MethodDefinition", param[0], [
-          [
-            "key",
-            match[0]
-          ],
-          [
-            "value",
-            function_expression(method_.value)
-          ],
-          [
-            "kind",
-            string(kind)
-          ],
-          [
-            "static",
-            bool(method_.static)
-          ],
-          [
-            "computed",
-            bool(match[1])
-          ],
-          [
-            "decorators",
-            array_of_list(expression, method_.decorators)
-          ]
-        ]);
-      } else {
-        let param$1 = m._0;
-        const prop = param$1[1];
-        const lit = prop.key;
-        let match$1;
-        switch (lit.TAG) {
-          case /* Literal */ 0 :
-            match$1 = [
-              literal(lit._0),
-              false
-            ];
-            break;
-          case /* Identifier */ 1 :
-            match$1 = [
-              identifier(lit._0),
-              false
-            ];
-            break;
-          case /* Computed */ 2 :
-            match$1 = [
-              expression(lit._0),
-              true
-            ];
-            break;
-        }
-        return node("ClassProperty", param$1[0], [
-          [
-            "key",
-            match$1[0]
-          ],
-          [
-            "value",
-            option(expression, prop.value)
-          ],
-          [
-            "typeAnnotation",
-            option(type_annotation, prop.typeAnnotation)
-          ],
-          [
-            "computed",
-            bool(match$1[1])
-          ],
-          [
-            "static",
-            bool(prop.static)
-          ]
-        ]);
-      }
-    };
-    const literal = function (param) {
-      const lit = param[1];
-      const raw = lit.raw;
-      const value = lit.value;
-      const loc = param[0];
-      let value_;
-      if (/* tag */ typeof value !== "object" && typeof value !== "function") {
-        value_ = $$null;
-      } else {
-        switch (value.TAG) {
-          case /* String */ 0 :
-            value_ = string(value._0);
-            break;
-          case /* Boolean */ 1 :
-            value_ = bool(value._0);
-            break;
-          case /* Number */ 2 :
-            value_ = number$1(value._0);
-            break;
-          case /* RegExp */ 3 :
-            const match = value._0;
-            value_ = regexp$1(loc, match.pattern, match.flags);
-            break;
-        }
-      }
-      let props;
-      let exit = 0;
-      if (/* tag */ typeof value !== "object" && typeof value !== "function" || value.TAG !== /* RegExp */ 3) {
-        exit = 1;
-      } else {
-        const match$1 = value._0;
-        const regex = obj([
-          [
-            "pattern",
-            string(match$1.pattern)
-          ],
-          [
-            "flags",
-            string(match$1.flags)
-          ]
-        ]);
-        props = [
-          [
-            "value",
-            value_
-          ],
-          [
-            "raw",
-            string(raw)
-          ],
-          [
-            "regex",
-            regex
-          ]
-        ];
-      }
-      if (exit === 1) {
-        props = [
-          [
-            "value",
-            value_
-          ],
-          [
-            "raw",
-            string(raw)
-          ]
-        ];
-      }
-      return node("Literal", loc, props);
-    };
-    const block = function (param) {
-      return node("BlockStatement", param[0], [[
-          "body",
-          array_of_list(statement, param[1].body)
-        ]]);
-    };
-    const jsx_name = function (id) {
-      switch (id.TAG) {
-        case /* Identifier */ 0 :
-          return jsx_identifier(id._0);
-        case /* NamespacedName */ 1 :
-          return jsx_namespaced_name(id._0);
-        case /* MemberExpression */ 2 :
-          return jsx_member_expression(id._0);
-      }
-    };
-    const type_param = function (param) {
-      const tp = param[1];
-      const variance = function (param) {
-        if (param === /* Plus */ 0) {
-          return string("plus");
-        } else {
-          return string("minus");
-        }
-      };
-      return node("TypeParameter", param[0], [
-        [
-          "name",
-          string(tp.name)
-        ],
-        [
-          "bound",
-          option(type_annotation, tp.bound)
-        ],
-        [
-          "variance",
-          option(variance, tp.variance)
-        ],
-        [
-          "default",
-          option(_type, tp.default)
-        ]
-      ]);
-    };
-    const object_type_call_property = function (param) {
-      const callProperty = param[1];
-      return node("ObjectTypeCallProperty", param[0], [
-        [
-          "value",
-          function_type(callProperty.value)
-        ],
-        [
-          "static",
-          bool(callProperty.static)
-        ]
-      ]);
-    };
-    const object_type_indexer = function (param) {
-      const indexer = param[1];
-      return node("ObjectTypeIndexer", param[0], [
-        [
-          "id",
-          identifier(indexer.id)
-        ],
-        [
-          "key",
-          _type(indexer.key)
-        ],
-        [
-          "value",
-          _type(indexer.value)
-        ],
-        [
-          "static",
-          bool(indexer.static)
-        ]
-      ]);
-    };
-    const object_type_property = function (param) {
-      const prop = param[1];
-      const lit = prop.key;
-      let key;
-      switch (lit.TAG) {
-        case /* Literal */ 0 :
-          key = literal(lit._0);
-          break;
-        case /* Identifier */ 1 :
-          key = identifier(lit._0);
-          break;
-        case /* Computed */ 2 :
-          throw new Caml_js_exceptions.MelangeError("Failure", {
-              MEL_EXN_ID: "Failure",
-              _1: "There should not be computed object type property keys"
-            });
-      }
-      return node("ObjectTypeProperty", param[0], [
-        [
-          "key",
-          key
-        ],
-        [
-          "value",
-          _type(prop.value)
-        ],
-        [
-          "optional",
-          bool(prop.optional)
-        ],
-        [
-          "static",
-          bool(prop.static)
-        ]
-      ]);
-    };
-    const generic_type_qualified_identifier = function (param) {
-      const q = param[1];
-      const id = q.qualification;
-      let qualification;
-      qualification = id.TAG === /* Unqualified */ 0 ? identifier(id._0) : generic_type_qualified_identifier(id._0);
-      return node("QualifiedTypeIdentifier", param[0], [
-        [
-          "qualification",
-          qualification
-        ],
-        [
-          "id",
-          identifier(q.id)
-        ]
-      ]);
-    };
-    const jsx_expression_container = function (param) {
-      const expr = param[1].expression;
-      let expression$1;
-      expression$1 = expr.TAG === /* Expression */ 0 ? expression(expr._0) : node("JSXEmptyExpression", expr._0, []);
-      return node("JSXExpressionContainer", param[0], [[
-          "expression",
-          expression$1
-        ]]);
-    };
-    const jsx_element = function (param) {
-      const element = param[1];
-      return node("JSXElement", param[0], [
-        [
-          "openingElement",
-          jsx_opening(element.openingElement)
-        ],
-        [
-          "closingElement",
-          option(jsx_closing, element.closingElement)
-        ],
-        [
-          "children",
-          array_of_list(jsx_child, element.children)
-        ]
-      ]);
-    };
-    const let_assignment = function (assignment) {
-      return obj([
-        [
-          "id",
-          pattern(assignment.id)
-        ],
-        [
-          "init",
-          option(expression, assignment.init)
-        ]
-      ]);
-    };
     const expression_or_spread = function (expr) {
       if (expr.TAG === /* Expression */ 0) {
         return expression(expr._0);
       }
       const match = expr._0;
+      const argument = match[1].argument;
       return node("SpreadElement", match[0], [[
           "argument",
-          expression(match[1].argument)
+          expression(argument)
         ]]);
     };
     const object_property = function (param) {
@@ -17156,23 +17149,6 @@ function parse(content, options) {
           expression(match$3[1].argument)
         ]]);
     };
-    const comprehension_block = function (param) {
-      const b = param[1];
-      return node("ComprehensionBlock", param[0], [
-        [
-          "left",
-          pattern(b.left)
-        ],
-        [
-          "right",
-          expression(b.right)
-        ],
-        [
-          "each",
-          bool(b.each)
-        ]
-      ]);
-    };
     const function_expression = function (param) {
       const _function = param[1];
       const b = _function.body;
@@ -17223,6 +17199,147 @@ function parse(content, options) {
         ]
       ]);
     };
+    const pattern = function (param) {
+      const obj = param[1];
+      const loc = param[0];
+      switch (obj.TAG) {
+        case /* Object */ 0 :
+          const obj$1 = obj._0;
+          return node("ObjectPattern", loc, [
+            [
+              "properties",
+              array_of_list(object_pattern_property, obj$1.properties)
+            ],
+            [
+              "typeAnnotation",
+              option(type_annotation, obj$1.typeAnnotation)
+            ]
+          ]);
+        case /* Array */ 1 :
+          const arr = obj._0;
+          return node("ArrayPattern", loc, [
+            [
+              "elements",
+              array_of_list((function (param) {
+                return option(array_pattern_element, param);
+              }), arr.elements)
+            ],
+            [
+              "typeAnnotation",
+              option(type_annotation, arr.typeAnnotation)
+            ]
+          ]);
+        case /* Assignment */ 2 :
+          const match = obj._0;
+          const left = match.left;
+          const right = match.right;
+          return node("AssignmentPattern", loc, [
+            [
+              "left",
+              pattern(left)
+            ],
+            [
+              "right",
+              expression(right)
+            ]
+          ]);
+        case /* Identifier */ 3 :
+          return identifier(obj._0);
+        case /* Expression */ 4 :
+          return expression(obj._0);
+      }
+    };
+    const object_pattern_property = function (param) {
+      if (param.TAG === /* Property */ 0) {
+        const match = param._0;
+        const prop = match[1];
+        const lit = prop.key;
+        let match$1;
+        switch (lit.TAG) {
+          case /* Literal */ 0 :
+            match$1 = [
+              literal(lit._0),
+              false
+            ];
+            break;
+          case /* Identifier */ 1 :
+            match$1 = [
+              identifier(lit._0),
+              false
+            ];
+            break;
+          case /* Computed */ 2 :
+            match$1 = [
+              expression(lit._0),
+              true
+            ];
+            break;
+        }
+        return node("PropertyPattern", match[0], [
+          [
+            "key",
+            match$1[0]
+          ],
+          [
+            "pattern",
+            pattern(prop.pattern)
+          ],
+          [
+            "computed",
+            bool(match$1[1])
+          ],
+          [
+            "shorthand",
+            bool(prop.shorthand)
+          ]
+        ]);
+      }
+      const match$2 = param._0;
+      return node("SpreadPropertyPattern", match$2[0], [[
+          "argument",
+          pattern(match$2[1].argument)
+        ]]);
+    };
+    const array_pattern_element = function (p) {
+      if (p.TAG === /* Element */ 0) {
+        return pattern(p._0);
+      }
+      const match = p._0;
+      const argument = match[1].argument;
+      return node("SpreadElementPattern", match[0], [[
+          "argument",
+          pattern(argument)
+        ]]);
+    };
+    const comprehension_block = function (param) {
+      const b = param[1];
+      return node("ComprehensionBlock", param[0], [
+        [
+          "left",
+          pattern(b.left)
+        ],
+        [
+          "right",
+          expression(b.right)
+        ],
+        [
+          "each",
+          bool(b.each)
+        ]
+      ]);
+    };
+    const let_assignment = function (assignment) {
+      return obj([
+        [
+          "id",
+          pattern(assignment.id)
+        ],
+        [
+          "init",
+          option(expression, assignment.init)
+        ]
+      ]);
+    };
     const template_literal = function (param) {
       const value = param[1];
       return node("TemplateLiteral", param[0], [
@@ -17236,135 +17353,245 @@ function parse(content, options) {
         ]
       ]);
     };
-    const jsx_member_expression = function (param) {
-      const member_expression = param[1];
-      const id = member_expression._object;
-      let _object;
-      _object = id.TAG === /* Identifier */ 0 ? jsx_identifier(id._0) : jsx_member_expression(id._0);
-      return node("JSXMemberExpression", param[0], [
+    const jsx_element = function (param) {
+      const element = param[1];
+      return node("JSXElement", param[0], [
         [
-          "object",
-          _object
+          "openingElement",
+          jsx_opening(element.openingElement)
         ],
         [
-          "property",
-          jsx_identifier(member_expression.property)
+          "closingElement",
+          option(jsx_closing, element.closingElement)
+        ],
+        [
+          "children",
+          array_of_list(jsx_child, element.children)
         ]
       ]);
     };
-    const jsx_identifier = function (param) {
-      return node("JSXIdentifier", param[0], [[
-          "name",
-          string(param[1].name)
-        ]]);
-    };
-    const jsx_namespaced_name = function (param) {
-      const namespaced_name = param[1];
-      return node("JSXNamespacedName", param[0], [
-        [
-          "namespace",
-          jsx_identifier(namespaced_name.namespace)
-        ],
+    const jsx_opening = function (param) {
+      const opening = param[1];
+      return node("JSXOpeningElement", param[0], [
         [
           "name",
-          jsx_identifier(namespaced_name.name)
+          jsx_name(opening.name)
+        ],
+        [
+          "attributes",
+          array_of_list(jsx_opening_attribute, opening.attributes)
+        ],
+        [
+          "selfClosing",
+          bool(opening.selfClosing)
         ]
       ]);
     };
-    const function_type = function (param) {
-      const fn = param[1];
-      return node("FunctionTypeAnnotation", param[0], [
-        [
-          "params",
-          array_of_list(function_type_param, fn.params)
-        ],
-        [
-          "returnType",
-          _type(fn.returnType)
-        ],
-        [
-          "rest",
-          option(function_type_param, fn.rest)
-        ],
-        [
-          "typeParameters",
-          option(type_parameter_declaration, fn.typeParameters)
-        ]
-      ]);
-    };
-    const declare_class = function (param) {
-      const d = param[1];
-      return node("DeclareClass", param[0], [
-        [
-          "id",
-          identifier(d.id)
-        ],
-        [
-          "typeParameters",
-          option(type_parameter_declaration, d.typeParameters)
-        ],
-        [
-          "body",
-          object_type(d.body)
-        ],
-        [
-          "extends",
-          array_of_list(interface_extends, d.extends)
-        ]
-      ]);
-    };
-    const interface_declaration = function (param) {
-      const i = param[1];
-      return node("InterfaceDeclaration", param[0], [
-        [
-          "id",
-          identifier(i.id)
-        ],
-        [
-          "typeParameters",
-          option(type_parameter_declaration, i.typeParameters)
-        ],
-        [
-          "body",
-          object_type(i.body)
-        ],
-        [
-          "extends",
-          array_of_list(interface_extends, i.extends)
-        ]
-      ]);
-    };
-    const export_kind = function (param) {
-      if (param === /* ExportType */ 0) {
-        return "type";
+    const jsx_opening_attribute = function (attribute) {
+      if (attribute.TAG === /* Attribute */ 0) {
+        let param = attribute._0;
+        const attribute$1 = param[1];
+        const id = attribute$1.name;
+        let name;
+        name = id.TAG === /* Identifier */ 0 ? jsx_identifier(id._0) : jsx_namespaced_name(id._0);
+        return node("JSXAttribute", param[0], [
+          [
+            "name",
+            name
+          ],
+          [
+            "value",
+            option(jsx_attribute_value, attribute$1.value)
+          ]
+        ]);
       } else {
-        return "value";
+        let param$1 = attribute._0;
+        return node("JSXSpreadAttribute", param$1[0], [[
+            "argument",
+            expression(param$1[1].argument)
+          ]]);
       }
     };
-    const declare_function = function (param) {
-      return node("DeclareFunction", param[0], [[
-          "id",
-          identifier(param[1].id)
-        ]]);
-    };
-    const declare_variable = function (param) {
-      return node("DeclareVariable", param[0], [[
-          "id",
-          identifier(param[1].id)
-        ]]);
-    };
-    const export_specifiers = function (param) {
-      if (param !== undefined) {
-        if (param.TAG === /* ExportSpecifiers */ 0) {
-          return array_of_list(export_specifier, param._0);
-        } else {
-          return array([node("ExportBatchSpecifier", param._0, [[
-                "name",
-                option(identifier, param._1)
-              ]])]);
-        }
+    const jsx_attribute_value = function (param) {
+      if (param.TAG === /* Literal */ 0) {
+        return literal([
+          param._0,
+          param._1
+        ]);
       } else {
-        return array([]);
+        return jsx_expression_container([
+          param._0,
+          param._1
+        ]);
+      }
+    };
+    const jsx_expression_container = function (param) {
+      const expr = param[1].expression;
+      let expression$1;
+      expression$1 = expr.TAG === /* Expression */ 0 ? expression(expr._0) : node("JSXEmptyExpression", expr._0, []);
+      return node("JSXExpressionContainer", param[0], [[
+          "expression",
+          expression$1
+        ]]);
+    };
+    const jsx_child = function (param) {
+      const element = param[1];
+      const loc = param[0];
+      switch (element.TAG) {
+        case /* Element */ 0 :
+          return jsx_element([
+            loc,
+            element._0
+          ]);
+        case /* ExpressionContainer */ 1 :
+          return jsx_expression_container([
+            loc,
+            element._0
+          ]);
+        case /* Text */ 2 :
+          let param$1 = [
+            loc,
+            element._0
+          ];
+          const text = param$1[1];
+          const value = text.value;
+          const raw = text.raw;
+          return node("JSXText", param$1[0], [
+            [
+              "value",
+              string(value)
+            ],
+            [
+              "raw",
+              string(raw)
+            ]
+          ]);
+      }
+    };
+    const class_body = function (param) {
+      return node("ClassBody", param[0], [[
+          "body",
+          array_of_list(class_element, param[1].body)
+        ]]);
+    };
+    const class_element = function (m) {
+      if (m.TAG === /* Method */ 0) {
+        let param = m._0;
+        const method_ = param[1];
+        const kind = method_.kind;
+        const key = method_.key;
+        const value = method_.value;
+        const $$static = method_.static;
+        const decorators = method_.decorators;
+        let match;
+        switch (key.TAG) {
+          case /* Literal */ 0 :
+            match = [
+              literal(key._0),
+              false
+            ];
+            break;
+          case /* Identifier */ 1 :
+            match = [
+              identifier(key._0),
+              false
+            ];
+            break;
+          case /* Computed */ 2 :
+            match = [
+              expression(key._0),
+              true
+            ];
+            break;
+        }
+        let kind$1;
+        switch (kind) {
+          case /* Constructor */ 0 :
+            kind$1 = "constructor";
+            break;
+          case /* Method */ 1 :
+            kind$1 = "method";
+            break;
+          case /* Get */ 2 :
+            kind$1 = "get";
+            break;
+          case /* Set */ 3 :
+            kind$1 = "set";
+            break;
+        }
+        return node("MethodDefinition", param[0], [
+          [
+            "key",
+            match[0]
+          ],
+          [
+            "value",
+            function_expression(value)
+          ],
+          [
+            "kind",
+            string(kind$1)
+          ],
+          [
+            "static",
+            bool($$static)
+          ],
+          [
+            "computed",
+            bool(match[1])
+          ],
+          [
+            "decorators",
+            array_of_list(expression, decorators)
+          ]
+        ]);
+      } else {
+        let param$1 = m._0;
+        const prop = param$1[1];
+        const lit = prop.key;
+        let match$1;
+        switch (lit.TAG) {
+          case /* Literal */ 0 :
+            match$1 = [
+              literal(lit._0),
+              false
+            ];
+            break;
+          case /* Identifier */ 1 :
+            match$1 = [
+              identifier(lit._0),
+              false
+            ];
+            break;
+          case /* Computed */ 2 :
+            match$1 = [
+              expression(lit._0),
+              true
+            ];
+            break;
+        }
+        return node("ClassProperty", param$1[0], [
+          [
+            "key",
+            match$1[0]
+          ],
+          [
+            "value",
+            option(expression, prop.value)
+          ],
+          [
+            "typeAnnotation",
+            option(type_annotation, prop.typeAnnotation)
+          ],
+          [
+            "computed",
+            bool(match$1[1])
+          ],
+          [
+            "static",
+            bool(prop.static)
+          ]
+        ]);
       }
     };
     const $$case = function (param) {
@@ -17423,115 +17650,16 @@ function parse(content, options) {
         ]
       ]);
     };
-    const type_alias = function (param) {
-      const alias = param[1];
-      return node("TypeAlias", param[0], [
+    const variable_declarator = function (param) {
+      const declarator = param[1];
+      return node("VariableDeclarator", param[0], [
         [
           "id",
-          identifier(alias.id)
+          pattern(declarator.id)
         ],
         [
-          "typeParameters",
-          option(type_parameter_declaration, alias.typeParameters)
-        ],
-        [
-          "right",
-          _type(alias.right)
-        ]
-      ]);
-    };
-    const jsx_closing = function (param) {
-      return node("JSXClosingElement", param[0], [[
-          "name",
-          jsx_name(param[1].name)
-        ]]);
-    };
-    const jsx_opening = function (param) {
-      const opening = param[1];
-      return node("JSXOpeningElement", param[0], [
-        [
-          "name",
-          jsx_name(opening.name)
-        ],
-        [
-          "attributes",
-          array_of_list(jsx_opening_attribute, opening.attributes)
-        ],
-        [
-          "selfClosing",
-          bool(opening.selfClosing)
-        ]
-      ]);
-    };
-    const jsx_child = function (param) {
-      const element = param[1];
-      const loc = param[0];
-      switch (element.TAG) {
-        case /* Element */ 0 :
-          return jsx_element([
-            loc,
-            element._0
-          ]);
-        case /* ExpressionContainer */ 1 :
-          return jsx_expression_container([
-            loc,
-            element._0
-          ]);
-        case /* Text */ 2 :
-          let param$1 = [
-            loc,
-            element._0
-          ];
-          const text = param$1[1];
-          return node("JSXText", param$1[0], [
-            [
-              "value",
-              string(text.value)
-            ],
-            [
-              "raw",
-              string(text.raw)
-            ]
-          ]);
-      }
-    };
-    const template_element = function (param) {
-      const element = param[1];
-      const value = obj([
-        [
-          "raw",
-          string(element.value.raw)
-        ],
-        [
-          "cooked",
-          string(element.value.cooked)
-        ]
-      ]);
-      return node("TemplateElement", param[0], [
-        [
-          "value",
-          value
-        ],
-        [
-          "tail",
-          bool(element.tail)
-        ]
-      ]);
-    };
-    const function_type_param = function (param) {
-      const param$1 = param[1];
-      return node("FunctionTypeParam", param[0], [
-        [
-          "name",
-          identifier(param$1.name)
-        ],
-        [
-          "typeAnnotation",
-          _type(param$1.typeAnnotation)
-        ],
-        [
-          "optional",
-          bool(param$1.optional)
+          "init",
+          option(expression, declarator.init)
         ]
       ]);
     };
@@ -17549,103 +17677,6 @@ function parse(content, options) {
           "value",
           string(match[1])
         ]]);
-    };
-    const jsx_opening_attribute = function (attribute) {
-      if (attribute.TAG === /* Attribute */ 0) {
-        let param = attribute._0;
-        const attribute$1 = param[1];
-        const id = attribute$1.name;
-        let name;
-        name = id.TAG === /* Identifier */ 0 ? jsx_identifier(id._0) : jsx_namespaced_name(id._0);
-        return node("JSXAttribute", param[0], [
-          [
-            "name",
-            name
-          ],
-          [
-            "value",
-            option(jsx_attribute_value, attribute$1.value)
-          ]
-        ]);
-      } else {
-        let param$1 = attribute._0;
-        return node("JSXSpreadAttribute", param$1[0], [[
-            "argument",
-            expression(param$1[1].argument)
-          ]]);
-      }
-    };
-    const interface_extends = function (param) {
-      const g = param[1];
-      const id = g.id;
-      let id$1;
-      id$1 = id.TAG === /* Unqualified */ 0 ? identifier(id._0) : generic_type_qualified_identifier(id._0);
-      return node("InterfaceExtends", param[0], [
-        [
-          "id",
-          id$1
-        ],
-        [
-          "typeParameters",
-          option(type_parameter_instantiation, g.typeParameters)
-        ]
-      ]);
-    };
-    const object_type = function (param) {
-      const o = param[1];
-      return node("ObjectTypeAnnotation", param[0], [
-        [
-          "properties",
-          array_of_list(object_type_property, o.properties)
-        ],
-        [
-          "indexers",
-          array_of_list(object_type_indexer, o.indexers)
-        ],
-        [
-          "callProperties",
-          array_of_list(object_type_call_property, o.callProperties)
-        ]
-      ]);
-    };
-    const export_specifier = function (param) {
-      const specifier = param[1];
-      return node("ExportSpecifier", param[0], [
-        [
-          "id",
-          identifier(specifier.id)
-        ],
-        [
-          "name",
-          option(identifier, specifier.name)
-        ]
-      ]);
-    };
-    const jsx_attribute_value = function (param) {
-      if (param.TAG === /* Literal */ 0) {
-        return literal([
-          param._0,
-          param._1
-        ]);
-      } else {
-        return jsx_expression_container([
-          param._0,
-          param._1
-        ]);
-      }
-    };
-    const variable_declarator = function (param) {
-      const declarator = param[1];
-      return node("VariableDeclarator", param[0], [
-        [
-          "id",
-          pattern(declarator.id)
-        ],
-        [
-          "init",
-          option(expression, declarator.init)
-        ]
-      ]);
     };
     const program$2 = function (param) {
       return node("Program", param[0], [
@@ -17669,10 +17700,9 @@ function parse(content, options) {
     if (l.MEL_EXN_ID === $$Error) {
       const e = new Error(String(Stdlib__List.length(l._1)) + " errors");
       e["name"] = "Parse Error";
-      throw(e);
-      return {};
+      throw e;
     }
-    throw l;
+    throw raw_l;
   }
 }
 

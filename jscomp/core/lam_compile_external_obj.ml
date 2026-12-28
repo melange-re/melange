@@ -117,13 +117,11 @@ let assemble_obj_args
                   Obj_optional { name = label; for_sure_no_nested_option };
                 _;
                } -> (
-                   (* Need make sure whether assignment is effectful or not
-                      to avoid code duplication
-                   *)
                    let st, arg =
-                     match S.named_expression arg with
-                     | None -> ([], arg)
-                     | Some (st, id) -> ([ st ], E.var id)
+                     if Js_analyzer.is_local_variable arg then ([], arg)
+                     else
+                       let id = Ident.create_tmp () in
+                       ([ S.define_variable ~kind:Strict id arg ], E.var id)
                    in
                    (* FIXME: see #2503 *)
                    let acc, new_eff =

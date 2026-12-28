@@ -26,7 +26,9 @@ let rec eliminate_ref id (lam : Lam.t) =
       if Ident.same v id then raise_notrace Real_reference else lam
   | Lprim { primitive = Pfield (0, _); args = [ Lvar v ]; _ }
     when Ident.same v id ->
-      Lam.var id
+      (* Inlined bodies may go through alias removal again. A read of the
+         eliminated ref must still be a snapshot of a mutable binding. *)
+      Lam.mutvar id
   | Lfunction _ ->
       if Lam_hit.hit_variable id lam then raise_notrace Real_reference else lam
   (* In Javascript backend, its okay, we can reify it later
@@ -58,7 +60,7 @@ let rec eliminate_ref id (lam : Lam.t) =
   | Lprim { primitive = Poffsetref delta; args = [ Lvar v ]; loc }
     when Ident.same v id ->
       Lam.assign id
-        (Lam.prim ~primitive:(Poffsetint delta) ~args:[ Lam.var id ] ~loc)
+        (Lam.prim ~primitive:(Poffsetint delta) ~args:[ Lam.mutvar id ] ~loc)
   | Lconst _ -> lam
   | Lapply { ap_func = e1; ap_args = el; ap_info } ->
       Lam.apply (eliminate_ref id e1)

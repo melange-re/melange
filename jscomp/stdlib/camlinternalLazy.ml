@@ -41,6 +41,26 @@ external valToFn :  'a -> (unit -> 'a [@u])  = "%identity"
 external castToConcrete : 'a lazy_t -> 'a concrete   = "%identity"
 external of_concrete : 'a concrete -> 'a lazy_t   = "%identity"
 
+external get_forward :
+  'a concrete -> (unit -> 'a t [@u]) option = "LAZY_FORWARD"
+  [@@mel.get] [@@mel.return undefined_to_opt]
+external set_forward :
+  'a concrete -> (unit -> 'a t [@u]) option -> unit = "LAZY_FORWARD"
+  [@@mel.set]
+
+let take_closure blk force =
+  let closure = valToFn blk.value in
+  match get_forward blk with
+  | None -> closure
+  | Some forward ->
+      (* A saved recursive placeholder forwards only on its first force.
+         Later forces must retain its cached value or exception. *)
+      set_forward blk None;
+      (fun [@u] () ->
+        let current = forward () [@u] in
+        if castToConcrete current == blk then closure () [@u]
+        else force current)
+
 let is_val (type a ) (l : a lazy_t) : bool =
   (castToConcrete l ).tag
 
@@ -56,9 +76,9 @@ let forward_with_closure (type a ) (blk : a concrete) (closure : unit -> a [@u])
 let raise_undefined =  (fun [@u] () -> raise Undefined)
 
 (* Assume [blk] is a block with tag lazy *)
-let force_lazy_block (type a ) (blk : a t) : a  =
+let rec force_lazy_block : type a. a t -> a = fun blk ->
   let blk = castToConcrete blk in
-  let closure = valToFn blk.value in
+  let closure = take_closure blk force in
   blk.value <- fnToVal raise_undefined;
   try
     forward_with_closure blk closure
@@ -67,18 +87,11 @@ let force_lazy_block (type a ) (blk : a t) : a  =
     raise e
 
 
-(* Assume [blk] is a block with tag lazy *)
-let force_val_lazy_block (type a ) (blk : a t) : a  =
-  let blk = castToConcrete blk in
-  let closure  = valToFn blk.value  in
-  blk.value <-  fnToVal raise_undefined;
-  forward_with_closure blk closure
-
 (* [force] is not used, since [Lazy.force] is declared as a primitive
    whose code inlines the tag tests of its argument, except when afl
    instrumentation is turned on. *)
 
-let force (type a ) (lzv : a lazy_t) : a =
+and force : type a. a lazy_t -> a = fun lzv ->
   (* Using [Sys.opaque_identity] prevents two potential problems:
      - If the value is known to have Forward_tag, then its tag could have
        changed during GC, so that information must be forgotten (see GPR#713
@@ -89,6 +102,13 @@ let force (type a ) (lzv : a lazy_t) : a =
   let lzv = Sys.opaque_identity (castToConcrete lzv : _ concrete) in
   if lzv.tag  then lzv.value else
     force_lazy_block (of_concrete lzv)
+
+(* Assume [blk] is a block with tag lazy *)
+let force_val_lazy_block (type a ) (blk : a t) : a  =
+  let blk = castToConcrete blk in
+  let closure = take_closure blk force in
+  blk.value <- fnToVal raise_undefined;
+  forward_with_closure blk closure
 
 let force_val (type a) (lzv : a lazy_t) : a =
   let lzv : _ concrete = castToConcrete lzv in

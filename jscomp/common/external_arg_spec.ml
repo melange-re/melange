@@ -27,13 +27,17 @@ open Import
 (** type definitions for external argument *)
 
 module Arg_cst = struct
-  type t = Int of int | Str of string | Js_literal of string
+  type t =
+    | Int of int
+    | Str of string
+    | Js_literal of { code : string; has_comments : bool }
 
   let equal t1 t2 =
     match (t1, t2) with
     | Int i1, Int i2 -> Int.equal i1 i2
     | Str s1, Str s2 -> String.equal s1 s2
-    | Js_literal s1, Js_literal s2 -> String.equal s1 s2
+    | Js_literal { code = s1; _ }, Js_literal { code = s2; _ } ->
+        String.equal s1 s2
     | _, _ -> false
 end
 

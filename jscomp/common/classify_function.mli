@@ -29,6 +29,7 @@ val classify :
   Js_raw_info.exp
 
 val classify_exp :
+  has_comments:bool ->
   (Js_parser.Loc.t, Js_parser.Loc.t) Js_parser.Flow_ast.Expression.t' ->
   Js_raw_info.exp
 

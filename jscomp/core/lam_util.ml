@@ -30,6 +30,12 @@ let add_required_modules ( x : Ident.t list) (meta : Lam_stats.t) =
   List.iter (fun x -> add meta_require_modules (Lam_module_ident.of_ml x)) x
 *)
 
+let can_fold_argument primitive arg =
+  match (primitive : Lam_primitive.t) with
+  | Pmakeblock _ -> false
+  | Pjs_call _ -> Lam.can_inline_primitive primitive [ arg ]
+  | _ -> true
+
 (*
     It's impossible to have a case like below:
    {[
@@ -47,10 +53,7 @@ let refine_let ~kind param (arg : Lam.t) (l : Lam.t) : Lam.t =
     ->
       arg (* TODO: optimize here -- it's safe to do substitution here *)
   | _, _, Lprim { primitive; args = [ Lvar w ]; loc; _ }
-    when Ident.same w param
-         && (function Lam_primitive.Pmakeblock _ -> false | _ -> true)
-              primitive
-         (* don't inline inside a block *) ->
+    when Ident.same w param && can_fold_argument primitive arg ->
       Lam.prim ~primitive ~args:[ arg ] ~loc
   (* we can not do this substitution when capttured *)
   (* | _, Lvar _, _ -> (\* let u = h in xxx*\) *)
@@ -59,17 +62,24 @@ let refine_let ~kind param (arg : Lam.t) (l : Lam.t) : Lam.t =
   (*     let v= subst_lambda (Map_ident.singleton param arg ) l in *)
   (*     Ext_log.err "@[substitution << @]@."; *)
   (* v *)
-  | _, _, Lapply { ap_func = fn; ap_args = [ Lvar w ]; ap_info }
+  | ( _,
+      _,
+      Lapply
+        {
+          ap_func =
+            ( Lvar _
+            | Lprim
+                {
+                  primitive = Pfield (_, Fld_module _);
+                  args = [ Lglobal_module _ ];
+                  _;
+                } ) as fn;
+          ap_args = [ Lvar w ];
+          ap_info;
+        } )
     when Ident.same w param && not (Lam_hit.hit_variable param fn) ->
-      (* does not work for multiple args since
-          evaluation order unspecified, does not apply
-          for [js] in general, since the scope of js ir is loosen
-
-          here we remove the definition of [param]
-          {[ let k = v in (body) k
-          ]}
-          #1667 make sure body does not hit k
-      *)
+      (* Only a stable callee can be evaluated before the argument without
+         observing or reordering its effects. #1667: it must not refer to [param]. *)
       Lam.apply fn [ arg ] ap_info
   | ( (Strict | StrictOpt),
       ( Lvar _ | Lconst _
@@ -120,8 +130,9 @@ let alias_ident_or_global (meta : Lam_stats.t) (k : Ident.t) (v : Ident.t)
   | NA -> (
       match Ident.Hashtbl.find meta.ident_tbl v with
       | exception Not_found -> ()
-      | ident_info -> Ident.Hashtbl.add meta.ident_tbl ~key:k ~data:ident_info)
-  | ident_info -> Ident.Hashtbl.add meta.ident_tbl ~key:k ~data:ident_info
+      | ident_info ->
+          Ident.Hashtbl.replace meta.ident_tbl ~key:k ~data:ident_info)
+  | ident_info -> Ident.Hashtbl.replace meta.ident_tbl ~key:k ~data:ident_info
 
 (* share -- it is safe to share most properties,
     for arity, we might be careful, only [Alias] can share,

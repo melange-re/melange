@@ -5,10 +5,10 @@ const Curry = require("melange.js/curry.js");
 const Stdlib__List = require("melange/list.js");
 
 function fib(n) {
-  if (n === 2 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 2 && n !== 1) {
     return fib(n - 1 | 0) + fib(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 
@@ -34,7 +34,7 @@ function map(f, param) {
 
 function sum(n) {
   let v = 0;
-  for (let i = 0; i <= n; ++i) {
+  for (let i = 0, i_finish = n; i <= i_finish; ++i) {
     v = v + i | 0;
   }
   return v;
@@ -65,7 +65,8 @@ const x = u + 6 | 0;
 const u$1 = 7;
 
 function v(param) {
-  return (6 + param | 0) + u$1 | 0;
+  let xx = 6;
+  return (xx + param | 0) + u$1 | 0;
 }
 
 const nil = /* Nil */ 0;

@@ -2,13 +2,13 @@
 'use strict';
 
 const Array_data_util = require("./array_data_util.js");
-const Belt__Belt_Array = require("melange.belt/belt_Array.js");
-const Belt__Belt_Id = require("melange.belt/belt_Id.js");
-const Belt__Belt_List = require("melange.belt/belt_List.js");
-const Belt__Belt_Map = require("melange.belt/belt_Map.js");
+const Belt__Array = require("melange.belt/array.js");
 const Belt__Belt_MapDict = require("melange.belt/belt_MapDict.js");
 const Belt__Belt_SetDict = require("melange.belt/belt_SetDict.js");
 const Belt__Belt_internalAVLtree = require("melange.belt/belt_internalAVLtree.js");
+const Belt__Id = require("melange.belt/id.js");
+const Belt__List = require("melange.belt/list.js");
+const Belt__Map = require("melange.belt/map.js");
 const Caml = require("melange.js/caml.js");
 const Mt = require("./mt.js");
 
@@ -28,11 +28,11 @@ function b(loc, v) {
   Mt.bool_suites(test_id, suites, loc, v);
 }
 
-const Icmp = Belt__Belt_Id.comparable(Caml.caml_int_compare);
+const Icmp = Belt__Id.comparable(Caml.caml_int_compare);
 
-const Icmp2 = Belt__Belt_Id.comparable(Caml.caml_int_compare);
+const Icmp2 = Belt__Id.comparable(Caml.caml_int_compare);
 
-const Ic3 = Belt__Belt_Id.comparable(Caml.caml_int_compare);
+const Ic3 = Belt__Id.comparable(Caml.caml_int_compare);
 
 const m0_cmp = Icmp.cmp;
 
@@ -48,7 +48,7 @@ const m00 = {
   data: undefined
 };
 
-const I2 = Belt__Belt_Id.comparable(function (x, y) {
+const I2 = Belt__Id.comparable(function (x, y) {
   return Caml.caml_int_compare(y, x);
 });
 
@@ -68,9 +68,9 @@ const m2 = {
 
 let data;
 
-Belt__Belt_Map.getId(m2);
+Belt__Map.getId(m2);
 
-const m_dict = Belt__Belt_Map.getId(m);
+const m_dict = Belt__Map.getId(m);
 
 for (let i = 0; i <= 100000; ++i) {
   data = Belt__Belt_MapDict.set(data, i, i, m_dict.cmp);
@@ -91,7 +91,7 @@ const m11 = Belt__Belt_MapDict.set(undefined, 1, 1, Icmp.cmp);
 
 console.log(m11);
 
-const m_dict$1 = Belt__Belt_Map.getId(m);
+const m_dict$1 = Belt__Map.getId(m);
 
 const cmp = m_dict$1.cmp;
 
@@ -104,25 +104,25 @@ for (let i$1 = 0; i$1 <= 100000; ++i$1) {
 console.log(data$2);
 
 function f(param) {
-  return Belt__Belt_Map.fromArray(param, Icmp);
+  return Belt__Map.fromArray(param, Icmp);
 }
 
 function $eq$tilde(a, b) {
   return function (param) {
-    return Belt__Belt_Map.eq(a, b, param);
+    return Belt__Map.eq(a, b, param);
   };
 }
 
-const u0 = Belt__Belt_Map.fromArray(Belt__Belt_Array.map(Array_data_util.randomRange(0, 39), (function (x) {
+const u0 = Belt__Map.fromArray(Belt__Array.map(Array_data_util.randomRange(0, 39), (function (x) {
   return [
     x,
     x
   ];
 })), Icmp);
 
-const u1 = Belt__Belt_Map.set(u0, 39, 120);
+const u1 = Belt__Map.set(u0, 39, 120);
 
-b("File \"jscomp/test/bs_map_set_dict_test.ml\", line 80, characters 4-11", Belt__Belt_Array.every2(Belt__Belt_internalAVLtree.toArray(u0.data), Belt__Belt_Array.map(Array_data_util.range(0, 39), (function (x) {
+b("File \"jscomp/test/bs_map_set_dict_test.ml\", line 80, characters 4-11", Belt__Array.every2(Belt__Belt_internalAVLtree.toArray(u0.data), Belt__Array.map(Array_data_util.range(0, 39), (function (x) {
   return [
     x,
     x
@@ -135,7 +135,7 @@ b("File \"jscomp/test/bs_map_set_dict_test.ml\", line 80, characters 4-11", Belt
   }
 })));
 
-b("File \"jscomp/test/bs_map_set_dict_test.ml\", line 85, characters 4-11", Belt__Belt_List.every2(Belt__Belt_internalAVLtree.toList(u0.data), Belt__Belt_List.fromArray(Belt__Belt_Array.map(Array_data_util.range(0, 39), (function (x) {
+b("File \"jscomp/test/bs_map_set_dict_test.ml\", line 85, characters 4-11", Belt__List.every2(Belt__Belt_internalAVLtree.toList(u0.data), Belt__List.fromArray(Belt__Array.map(Array_data_util.range(0, 39), (function (x) {
   return [
     x,
     x
@@ -148,18 +148,18 @@ b("File \"jscomp/test/bs_map_set_dict_test.ml\", line 85, characters 4-11", Belt
   }
 })));
 
-eq("File \"jscomp/test/bs_map_set_dict_test.ml\", line 90, characters 5-12", Belt__Belt_Map.get(u0, 39), 39);
+eq("File \"jscomp/test/bs_map_set_dict_test.ml\", line 90, characters 5-12", Belt__Map.get(u0, 39), 39);
 
-eq("File \"jscomp/test/bs_map_set_dict_test.ml\", line 91, characters 5-12", Belt__Belt_Map.get(u1, 39), 120);
+eq("File \"jscomp/test/bs_map_set_dict_test.ml\", line 91, characters 5-12", Belt__Map.get(u1, 39), 120);
 
-const u = Belt__Belt_Map.fromArray(Belt__Belt_Array.makeByAndShuffle(10000, (function (x) {
+const u = Belt__Map.fromArray(Belt__Array.makeByAndShuffle(10000, (function (x) {
   return [
     x,
     x
   ];
 })), Icmp);
 
-eq("File \"jscomp/test/bs_map_set_dict_test.ml\", line 97, characters 4-11", Belt__Belt_Array.makeBy(10000, (function (x) {
+eq("File \"jscomp/test/bs_map_set_dict_test.ml\", line 97, characters 4-11", Belt__Array.makeBy(10000, (function (x) {
   return [
     x,
     x

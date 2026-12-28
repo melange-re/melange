@@ -113,8 +113,27 @@ let fld_record (lbl : Types.label_description) =
   Lambda.Fld_record
     { name = label_name lbl; mutable_flag = lbl.lbl_mut }
 
+(* All fields share [lbl_all]. Check each layout once without retaining
+   the type graph after compilation. *)
+let record_is_array =
+  let module Layout = Ephemeron.K1.Make (struct
+    type t = Types.label_description array
+    let equal = ( == )
+    let hash (labels : t) = Hashtbl.hash labels.(0).lbl_uid
+  end) in
+  let cache = Layout.create 7 in
+  fun labels ->
+    match Layout.find_opt cache labels with
+    | Some result -> result
+    | None ->
+        let names = Array.map labels ~f:label_name in
+        let result = Melange_ffi.Lam_tag_info.record_is_array names in
+        Layout.replace cache labels result;
+        result
+
 let fld_record_set (lbl : Types.label_description) =
-  Lambda.Fld_record_set (label_name lbl)
+  if lbl.lbl_attributes <> [] && record_is_array lbl.lbl_all then Lambda.Fld_set_na
+  else Lambda.Fld_record_set (label_name lbl)
 
 let fld_record_inline (lbl : Types.label_description) =
   Lambda.Fld_record_inline { name = label_name lbl }

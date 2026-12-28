@@ -77,15 +77,21 @@ let transform_under_supply n ap_info fn args =
     List.fold_right (fn :: args) ~init:([], [])
       ~f:(fun (lam : Lam.t) (acc, bind) ->
         match lam with
-        | Lvar _ | Lmutvar _
+        | Lvar _
         | Lconst
             ( Const_int _ | Const_char _ | Const_string _ | Const_float _
-            | Const_int64 _ | Const_pointer _ | Const_js_true | Const_js_false
+            | Const_pointer _ | Const_js_true | Const_js_false
             | Const_js_undefined _ )
-        | Lprim { primitive = Pfield (_, Fld_module _); _ }
-        | Lfunction _ ->
+        | Lprim
+            {
+              primitive = Pfield (_, Fld_module _);
+              args = [ Lglobal_module _ ];
+              _;
+            } ->
             (lam :: acc, bind)
         | _ ->
+            (* Capture local module fields before recursive initialization
+               replaces them. Even pure allocations must retain their identity. *)
             let v = Ident.create_local L.partial_arg in
             (Lam.var v :: acc, (v, lam) :: bind))
   in
@@ -150,11 +156,11 @@ let unsafe_adjust_to_arity =
   let empty_wrapper fn ~ap_info =
     let wrapper, new_fn =
       match fn with
-      | Lam.Lvar _ | Lmutvar _
+      | Lam.Lvar _
       | Lprim
           {
             primitive = Pfield (_, Fld_module _);
-            args = [ (Lglobal_module _ | Lvar _ | Lmutvar _) ];
+            args = [ (Lglobal_module _ | Lvar _) ];
             _;
           } ->
           (None, fn)
@@ -175,6 +181,12 @@ let unsafe_adjust_to_arity =
       { Lam.ap_loc = loc; ap_inlined = Default_inline; ap_status = App_na }
     in
     match (from, fn) with
+    | Some 0, _ | None, Lfunction { arity = 0; _ } ->
+        (* Curry consumes one OCaml argument even at runtime arity zero. A
+           zero-argument callback must supply unit rather than forward any
+           extra JavaScript arguments to default or rest parameters. *)
+        if to_ = 0 then empty_wrapper fn ~ap_info
+        else transform_under_supply to_ ap_info fn []
     | Some from, _ | None, Lfunction { arity = from; _ } -> (
         if from = to_ then fn
         else if to_ = 0 then
@@ -208,11 +220,11 @@ let unsafe_adjust_to_arity =
               in
               let wrapper, new_fn =
                 match fn with
-                | Lvar _ | Lmutvar _
+                | Lvar _
                 | Lprim
                     {
                       primitive = Pfield (_, Fld_module _);
-                      args = [ (Lglobal_module _ | Lvar _ | Lmutvar _) ];
+                      args = [ (Lglobal_module _ | Lvar _) ];
                       _;
                     } ->
                     (None, fn)
@@ -262,11 +274,11 @@ let unsafe_adjust_to_arity =
               in
               let wrapper, new_fn =
                 match fn with
-                | Lvar _ | Lmutvar _
+                | Lvar _
                 | Lprim
                     {
                       primitive = Pfield (_, Fld_module _);
-                      args = [ (Lglobal_module _ | Lvar _ | Lmutvar _) ];
+                      args = [ (Lglobal_module _ | Lvar _) ];
                       _;
                     } ->
                     (None, fn)

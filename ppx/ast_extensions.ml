@@ -111,15 +111,17 @@ let raw_as_string_exp_exn ~(kind : Melange_ffi.Js_raw_info.raw_kind)
   match Ast_payload.as_expression x with
   | Some
       ({
-         pexp_desc = Pexp_constant (Pconst_string (str, _, delimiter));
+         pexp_desc = Pexp_constant (Pconst_string (str, content_loc, delimiter));
          pexp_loc = loc;
          _;
        } as e) ->
       let () =
-        let check_errors = Melange_ffi.Flow_ast_utils.Check { delimiter } in
+        let check_errors =
+          Melange_ffi.Flow_ast_utils.Check { delimiter; content_loc }
+        in
         match kind with
         | Raw_re | Raw_exp ->
-            let { Melange_ffi.Flow_ast_utils.prog; error = _ } =
+            let { Melange_ffi.Flow_ast_utils.prog; has_comments; _ } =
               Melange_ffi.Flow_ast_utils.parse_expression ~loc ~check_errors str
             in
             (match (kind, prog) with
@@ -131,12 +133,14 @@ let raw_as_string_exp_exn ~(kind : Melange_ffi.Js_raw_info.raw_kind)
             | _, _ -> ());
             Option.iter
               ~f:(fun is_function ->
-                match Melange_ffi.Classify_function.classify_exp prog with
+                match
+                  Melange_ffi.Classify_function.classify_exp ~has_comments prog
+                with
                 | Js_function { arity = _; _ } -> is_function := true
                 | _ -> ())
               is_function
         | Raw_program ->
-            let { Melange_ffi.Flow_ast_utils.prog = _; error = _ } =
+            let _ =
               Melange_ffi.Flow_ast_utils.parse_program ~loc ~check_errors str
             in
             ()

@@ -265,6 +265,19 @@ let inner_map (l : t) (f : t -> X.t) : X.t =
       Lsend (k, met, obj, args, loc)
   | Lifused (v, e) -> Lifused (v, f e)
 
+let rec result_expression (lam : t) =
+  match lam with
+  | Llet (_, _, _, body)
+  | Lmutlet (_, _, body)
+  | Lletrec (_, body)
+  | Lsequence (_, body) ->
+      result_expression body
+  | Lvar _ | Lmutvar _ | Lglobal_module _ | Lconst _ | Lapply _ | Lfunction _
+  | Lprim _ | Lswitch _ | Lstringswitch _ | Lstaticraise _ | Lstaticcatch _
+  | Ltrywith _ | Lifthenelse _ | Lwhile _ | Lfor _ | Lassign _ | Lsend _
+  | Lifused _ ->
+      lam
+
 exception Not_simple_form
 
 (*
@@ -296,6 +309,50 @@ let rec is_eta_conversion_exn params inner_args outer_args : t list =
   | [], [], [] -> []
   | _, _, _ -> raise_notrace Not_simple_form
 
+let rec can_delay (arg : t) =
+  match arg with
+  | Lvar _ | Lconst _ | Lfunction _ | Lglobal_module _ -> true
+  | Lprim
+      {
+        primitive =
+          Pmakeblock _ | Pmakearray | Psome | Psome_not_nest | Pjs_fn_make _;
+        args;
+        _;
+      } ->
+      List.for_all args ~f:can_delay
+  | _ -> false
+
+let can_inline_primitive primitive args =
+  match (primitive : Lam_primitive.t) with
+  (* Calls to wrappers are eager, even when the primitive skips an operand. *)
+  | Psequand | Psequor -> List.for_all args ~f:can_delay
+  | Pjs_call
+      {
+        ffi =
+          ( Js_get _
+          | Js_set { scopes = []; _ }
+          | Js_get_index { scopes = [] }
+          | Js_set_index { scopes = [] } );
+        _;
+      } ->
+      true
+  (* A send evaluates the receiver before looking up its method. Constant
+     FFI arguments occupy a slot in [arg_types] but have no Lambda operand. *)
+  | Pjs_call { ffi = Js_send { self_idx; _ }; arg_types; _ } ->
+      let rec check i (specs : _ Melange_ffi.External_arg_spec.Param.t list)
+          args =
+        match (specs, args) with
+        | _, [] -> true
+        | { arg_type = Arg_cst _; _ } :: specs, _ -> check (i + 1) specs args
+        | _ :: specs, arg :: args ->
+            (i = self_idx || can_delay arg) && check (i + 1) specs args
+        | [], _ -> false
+      in
+      check 0 arg_types args
+  (* The callee or scope lookup can observe argument effects. *)
+  | Pjs_call _ -> List.for_all args ~f:can_delay
+  | _ -> true
+
 (* FIXME: more robust inlining check later, we should inline it before we add stub code*)
 let rec apply fn args (ap_info : ap_info) : t =
   match fn with
@@ -310,13 +367,13 @@ let rec apply fn args (ap_info : ap_info) : t =
                 | Pis_null | Pis_null_undefined | Pjs_typeof ) as wrap;
               args =
                 [
-                  Lprim
-                    ({ primitive = _; args = inner_args; _ } as primitive_call);
+                  Lprim ({ primitive; args = inner_args; _ } as primitive_call);
                 ];
               _;
             };
         _;
-      } -> (
+      }
+    when can_inline_primitive primitive args -> (
       match is_eta_conversion_exn params inner_args args with
       | args ->
           let loc = ap_info.ap_loc in
@@ -331,9 +388,10 @@ let rec apply fn args (ap_info : ap_info) : t =
   | Lfunction
       {
         params;
-        body = Lprim ({ primitive = _; args = inner_args; _ } as primitive_call);
+        body = Lprim ({ primitive; args = inner_args; _ } as primitive_call);
         _;
-      } -> (
+      }
+    when can_inline_primitive primitive args -> (
       match is_eta_conversion_exn params inner_args args with
       | args -> Lprim { primitive_call with args; loc = ap_info.ap_loc }
       | exception _ -> Lapply { ap_func = fn; ap_args = args; ap_info })
@@ -342,10 +400,11 @@ let rec apply fn args (ap_info : ap_info) : t =
         params;
         body =
           Lsequence
-            ( Lprim ({ primitive = _; args = inner_args; _ } as primitive_call),
+            ( Lprim ({ primitive; args = inner_args; _ } as primitive_call),
               (Lconst _ as const) );
         _;
-      } -> (
+      }
+    when can_inline_primitive primitive args -> (
       match is_eta_conversion_exn params inner_args args with
       | args ->
           Lsequence
@@ -434,8 +493,18 @@ and eq_option l1 l2 =
 
 and eq_approx_list ls ls1 = List.for_all2_no_exn ls ls1 ~f:eq_approx
 
+let has_remapped_representation = function
+  | Constant.Const_int { comment; _ } ->
+      Option.is_some (Constant.modifier_of_pointer_info comment)
+  | _ -> false
+
 let switch lam (lam_switch : lambda_switch) : t =
   match lam with
+  | Lconst constant
+    when lam_switch.sw_names = None && has_remapped_representation constant ->
+      (* Integer switches compare emitted values, which may differ from the
+         constructor indices under [mel.as]. Variant switches still use indices. *)
+      Lswitch (lam, lam_switch)
   | Lconst (Const_int { i; _ }) -> (
       match List.assoc (Int32.to_int i) lam_switch.sw_consts with
       | v -> v
@@ -526,6 +595,11 @@ end
 let prim ~primitive:(prim : Lam_primitive.t) ~args ~loc : t =
   let default () : t = Lprim { primitive = prim; args; loc } in
   match args with
+  | [ Lconst a ] when has_remapped_representation a -> default ()
+  | [ Lconst a; Lconst b ]
+    when has_remapped_representation a || has_remapped_representation b ->
+      (* The JavaScript simplifier can fold these after [mel.as] is applied. *)
+      default ()
   | [ Lconst a ] -> (
       match (prim, a) with
       | Pnegint, Const_int { i; _ } -> Lift.int (Int32.neg i)
@@ -555,6 +629,10 @@ let prim ~primitive:(prim : Lam_primitive.t) ~args ~loc : t =
           Lift.bool (Lam_compat.Integer_comparison.cmp_int64 cmp a b)
       | Pintcomp cmp, Const_int a, Const_int b ->
           Lift.bool (Lam_compat.Integer_comparison.cmp_int32 cmp a.i b.i)
+      | Pintcomp Ceq, Const_float a, Const_float b ->
+          Lift.bool Float.(of_string a = of_string b)
+      | Pintcomp Cne, Const_float a, Const_float b ->
+          Lift.bool Float.(of_string a <> of_string b)
       | Pfloatcomp cmp, Const_float a, Const_float b ->
           (* FIXME: could raise? *)
           Lift.bool
@@ -632,7 +710,7 @@ let prim ~primitive:(prim : Lam_primitive.t) ~args ~loc : t =
                 Lprim
                   {
                     primitive = Pfield (pos, Fld_module { name = f1 });
-                    args = [ (Lglobal_module { id = v1; _ } | Lvar v1) ];
+                    args = [ Lglobal_module { id = v1; _ } ];
                     _;
                   }
                 :: args ) ->
@@ -645,14 +723,17 @@ let prim ~primitive:(prim : Lam_primitive.t) ~args ~loc : t =
               Lprim
                 {
                   primitive = Pfield (pos, Fld_module { name = f1 });
-                  args = [ ((Lglobal_module { id = v1; _ } | Lvar v1) as lam) ];
+                  args = [ (Lglobal_module { id = v1; _ } as lam) ];
                   _;
                 }
               :: args1 ) ->
               if pos = 0 && field1 = f1 && aux rest args1 v1 1 then lam
               else default ()
           | _ -> default ()
-          (* In this level, include is already expanded, so that
+          (* Only global modules have stable fields here. A local module can
+             be a recursive placeholder whose fields are replaced during
+             initialization; rebuilding it must preserve the copied values.
+             In this level, include is already expanded, so that
              {[
                { x0 : y0 ; x1 : y1 }
              ]}
@@ -706,6 +787,8 @@ let rec eval_const_as_bool (v : Constant.t) : bool =
 
 let if_ (a : t) (b : t) (c : t) : t =
   match a with
+  | Lconst constant when has_remapped_representation constant ->
+      Lifthenelse (a, b, c)
   | Lconst v -> if eval_const_as_bool v then b else c
   | _ -> (
       match (b, c) with

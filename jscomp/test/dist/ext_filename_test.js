@@ -97,7 +97,7 @@ function chop_extension(locOpt, name) {
         _1: "Filename.chop_extension ( %s : %s )"
       }), loc, name);
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -110,7 +110,7 @@ function chop_extension_if_any(fname) {
     if (exn.MEL_EXN_ID === Stdlib.Invalid_argument) {
       return fname;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -184,7 +184,7 @@ function node_relative_path(node_modules_shorten, file1, dep_file) {
         }), file2);
       }
       const curr_char = file2.charCodeAt(i);
-      if (!(curr_char === os_path_separator_char || curr_char === /* '.' */46)) {
+      if (curr_char !== os_path_separator_char && curr_char !== /* '.' */46) {
         return i;
       }
       _i = i + 1 | 0;

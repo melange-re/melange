@@ -107,7 +107,8 @@ let _d s lam =
 
 (* Actually simplify_lets is kind of global optimization since it requires you
    to know whether it's used or not *)
-let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
+let compile ?(inline_constants = Ident.Set.empty) ~package_info
+    (output_prefix: string) (lam: Lambda.lambda) =
   let _j =
     Js_pass_debug.dump
       ~output_dir:(Filename.dirname output_prefix)
@@ -161,6 +162,7 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
     let lam = Lam_pass_remove_alias.simplify_alias meta lam  in
     let lam = Lam_pass_deep_flatten.deep_flatten lam in
     let ()  = Lam_pass_collect.collect_info meta lam in
+    let () = Lam_param_arity.infer meta lam in
     let lam =
       lam
       |> _d "alpha_before"
@@ -169,6 +171,7 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
       |> Lam_pass_exits.simplify_exits
     in
     let () = Lam_pass_collect.collect_info meta lam in
+    let () = Lam_param_arity.infer meta lam in
 
 
     lam
@@ -201,7 +204,12 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
   let (coerced_input, meta) =
     Lam_coercion.coerce_and_group_big_lambda  meta lam
   in
-  let groups = Lam_coercion.groups coerced_input in
+  (* Save unnormalized Lambda in CMJ metadata. An importing module may learn
+     the callback's arity and eliminate dispatch after inlining. *)
+  let groups =
+    Lam_coercion.groups coerced_input
+    |> Lam_pass_hoist_curry.hoist_curry ~export_idents:export_ident_sets lam
+  in
 
 #ifndef MELANGE_RELEASE_BUILD
   let () =
@@ -248,13 +256,13 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
     ; block = body
     }
   in
+  let js = js |> _j "initial" |> Js_pass_flatten.program |> _j "flatten" in
+  let stats, is_used = Js_pass_get_used.get_stats js in
+  let is_stable id = not (Ident.is_js id || Ident.Hashtbl.mem meta.assigned id) in
   js
-  |> _j "initial"
-  |> Js_pass_flatten.program
-  |> _j "flatten"
-  |> Js_pass_tailcall_inline.tailcall_inline
+  |> Js_pass_tailcall_inline.tailcall_inline ~is_stable ~stats
   |> _j "inline_and_shake"
-  |> Js_pass_flatten_and_mark_dead.program
+  |> Js_pass_flatten_and_mark_dead.program ~is_stable ~is_used
   |> _j "flatten_and_mark_dead"
   |> Js_pass_scope.program
   |> Js_shake.shake_program
@@ -266,7 +274,7 @@ let compile ~package_info (output_prefix: string) (lam: Lambda.lambda) =
           let hard_dependencies =
             Js_fold_basic.calculate_hard_dependencies program.block
           in
-          Lam_compile_env.populate_required_modules
+          Lam_compile_env.populate_required_modules ~inline_constants
             may_required_modules hard_dependencies;
           let module_ids =
             let arr =

@@ -29,7 +29,7 @@ function reverse(a) {
     return [];
   }
   const b = Stdlib__Array.copy(a);
-  for (let i = 0; i < b_len; ++i) {
+  for (let i = 0, i_finish = b_len; i < i_finish; ++i) {
     b[i] = a[(b_len - 1 | 0) - i | 0];
   }
   return b;
@@ -138,12 +138,13 @@ function tolist_aux(a, f, _i, _res) {
       return res;
     }
     const v = a[i];
+    const tmp = i - 1 | 0;
     const v$1 = Curry._1(f, v);
     _res = v$1 !== undefined ? ({
         hd: Caml_option.valFromOption(v$1),
         tl: res
       }) : res;
-    _i = i - 1 | 0;
+    _i = tmp;
     continue;
   };
 }

@@ -40,7 +40,20 @@ let params_matching_arity =
   in
   fun (params : Ident.t list) (args : Lam.t list) -> loop 0 params args
 
-let rec of_lambda ~find_ident ~find_external lam =
+let summary_at_arity ~arity_of fn expected = function
+  | Direct_primitive _
+    when Lam_arity.get_first_arity (arity_of fn) <> Some expected ->
+      (* A partial or overapplied wrapper would pass the wrong number of
+         arguments to the primitive. *)
+      Unknown
+  | Direct_external { arity; _ }
+    when Lam_arity.get_first_arity arity <> Some expected ->
+      (* Bypassing a wrapper with a different arity can run the callee's
+         effects while the wrapper is still only partially applied. *)
+      Unknown
+  | summary -> summary
+
+let rec of_lambda ~arity_of ~find_ident ~find_external lam =
   match lam with
   | Lam.Lvar ident | Lam.Lmutvar ident -> find_ident ident
   | Lam.Lprim
@@ -51,10 +64,10 @@ let rec of_lambda ~find_ident ~find_external lam =
       } ->
       find_external ~dynamic_import id name ~arity:None
   | Lam.Lfunction { params; body; _ } ->
-      of_eta_wrapper ~find_ident ~find_external params body
+      of_eta_wrapper ~arity_of ~find_ident ~find_external params body
   | _ -> Unknown
 
-and of_eta_wrapper ~find_ident ~find_external params body =
+and of_eta_wrapper ~arity_of ~find_ident ~find_external params body =
   let matching_arity =
     match body with
     | Lam.Lprim { args; _ } -> params_matching_arity params args
@@ -66,21 +79,18 @@ and of_eta_wrapper ~find_ident ~find_external params body =
   | Some matching_arity -> (
       match body with
       | Lam.Lprim { primitive; _ } -> Direct_primitive primitive
-      | Lam.Lapply
-          {
-            ap_func =
-              Lprim
+      | Lam.Lapply { ap_func; _ } ->
+          let summary =
+            match ap_func with
+            | Lprim
                 {
                   primitive = Pfield (_, Fld_module { name });
                   args = [ Lglobal_module { id; dynamic_import } ];
                   _;
-                };
-            _;
-          } ->
-          let arity = Lam_arity.info [ matching_arity ] false in
-          find_external ~dynamic_import id name ~arity:(Some arity)
-      | Lam.Lapply { ap_func; _ } -> (
-          match of_lambda ~find_ident ~find_external ap_func with
-          | (Direct_primitive _ | Direct_external _) as summary -> summary
-          | Unknown -> Unknown)
+                } ->
+                let arity = Lam_arity.info [ matching_arity ] false in
+                find_external ~dynamic_import id name ~arity:(Some arity)
+            | _ -> of_lambda ~arity_of ~find_ident ~find_external ap_func
+          in
+          summary_at_arity ~arity_of ap_func matching_arity summary
       | _ -> Unknown)

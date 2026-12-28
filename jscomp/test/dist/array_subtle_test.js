@@ -2,6 +2,7 @@
 'use strict';
 
 const Caml_array = require("melange.js/caml_array.js");
+const Js__Array = require("melange.js/array.js");
 const Mt = require("./mt.js");
 
 const suites = {
@@ -71,7 +72,7 @@ eq("File \"jscomp/test/array_subtle_test.ml\", line 23, characters 5-12", [
 ]);
 
 while (v.length > 0) {
-  v.pop();
+  Js__Array.pop(v);
 };
 
 eq("File \"jscomp/test/array_subtle_test.ml\", line 29, characters 5-12", [
@@ -80,13 +81,13 @@ eq("File \"jscomp/test/array_subtle_test.ml\", line 29, characters 5-12", [
 ]);
 
 function f(v) {
-  const x = v.pop();
+  const x = Js__Array.pop(v);
   if (x !== undefined) {
     console.log("hi");
   } else {
     console.log("hi2");
   }
-  console.log((v.pop(), undefined));
+  console.log((Js__Array.pop(v), undefined));
 }
 
 function fff(x) {

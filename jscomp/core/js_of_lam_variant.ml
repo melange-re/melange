@@ -26,7 +26,10 @@ open Import
 module E = Js_exp_make
 module S = Js_stmt_make
 
-type arg_expression = Splice0 | Splice1 of E.t | Splice2 of E.t * E.t
+type arg_expression =
+  | Splice0
+  | Splice1 of E.t
+  | Splice2 of E.t * E.t * J.block
 
 let dispatch_with_default dispatches s =
   match List.assoc_opt s dispatches with
@@ -80,29 +83,28 @@ let eval (arg : J.expression)
 
 let eval_descr (arg : J.expression)
     (dispatches : (string * Melange_ffi.External_arg_spec.Arg_cst.t) list) =
+  let split first second decls =
+    let tag = E.poly_var_tag_access first in
+    let tag =
+      match dispatches with [] -> tag | _ -> dispatch_switch tag dispatches
+    in
+    Splice2 (tag, E.poly_var_value_access second, decls)
+  in
   match arg.expression_desc with
   | Caml_block
       {
-        fields = [ { expression_desc = Str s; _ }; cb ];
+        fields = [ { expression_desc = Str s; _ }; payload ];
         tag_info = Blk_poly_var;
         _;
-      }
-    when Js_analyzer.no_side_effect_expression cb ->
-      Splice2 (dispatch_with_default dispatches s, cb)
-  | _ -> (
-      match dispatches with
-      | [] -> Splice2 (E.poly_var_tag_access arg, E.poly_var_value_access arg)
-      | dispatches ->
-          let k = dispatch_switch (E.poly_var_tag_access arg) dispatches in
-          Splice2 (k, E.poly_var_value_access arg))
-
-(* FIXME:
-   1. duplicated evaluation of expressions arg
-      Solution: calcuate the arg once in the beginning
-   2. avoid block for branches <  3
-     or always?
-     a === 444? "a" : a==222? "b"
-*)
+      } ->
+      Splice2 (dispatch_with_default dispatches s, payload, [])
+  | _ when Js_analyzer.is_local_variable arg -> split arg arg []
+  | _ ->
+      (* Assign at the first access so the receiver and earlier arguments
+         are evaluated before this argument. *)
+      let id = Ident.create_tmp () in
+      let var = E.var id in
+      split (E.assign var arg) var [ S.declare_variable ~kind:Strict id ]
 
 let eval_as_unwrap (arg : J.expression) : E.t =
   match arg.expression_desc with

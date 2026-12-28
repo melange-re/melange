@@ -294,10 +294,6 @@ function compare(param, param$1) {
   }
 }
 
-const funarg = {
-  compare
-};
-
 function height(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return 0;
@@ -331,20 +327,24 @@ function bal(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height(ll) >= height(lr)) {
       return create(ll, lv, ld, create(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create(create(ll, lv, ld, lr.l), lr.v, lr.d, create(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create(create(ll, lv, ld, lrl), lrv, lrd, create(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -362,20 +362,24 @@ function bal(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height(rr) >= height(rl)) {
     return create(create(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create(create(l, x, d, rl.l), rl.v, rl.d, create(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create(create(l, x, d, rll), rlv, rld, create(rlr, rv, rd, rr));
 }
 
 function add(x, data, m) {
@@ -389,11 +393,12 @@ function add(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
-  const c = Curry._2(funarg.compare, x, v);
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
+  const c = compare(x, v);
   if (c === 0) {
     if (d === data) {
       return m;
@@ -404,7 +409,7 @@ function add(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -422,23 +427,6 @@ function add(x, data, m) {
   } else {
     return bal(l, v, d, rr);
   }
-}
-
-function find(x, _param) {
-  while (true) {
-    const param = _param;
-    if (/* tag */ typeof param !== "object" && typeof param !== "function") {
-      throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
-          MEL_EXN_ID: Stdlib.Not_found
-        });
-    }
-    const c = Curry._2(funarg.compare, x, param.v);
-    if (c === 0) {
-      return param.d;
-    }
-    _param = c < 0 ? param.l : param.r;
-    continue;
-  };
 }
 
 const cany = {
@@ -501,12 +489,6 @@ function from_char(param) {
   }
 }
 
-const compare$1 = Caml.caml_int_compare;
-
-const funarg$1 = {
-  compare: compare$1
-};
-
 function height$1(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return 0;
@@ -541,19 +523,22 @@ function bal$1(l, v, r) {
           _1: "Set.bal"
         });
     }
-    const lr = l.r;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const lr = l.r;
     if (height$1(ll) >= height$1(lr)) {
       return create$1(ll, lv, create$1(lr, v, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create$1(create$1(ll, lv, lr.l), lr.v, create$1(lr.r, v, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Set.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Set.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrr = lr.r;
+    return create$1(create$1(ll, lv, lrl), lrv, create$1(lrr, v, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -570,19 +555,22 @@ function bal$1(l, v, r) {
         _1: "Set.bal"
       });
   }
-  const rr = r.r;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rr = r.r;
   if (height$1(rr) >= height$1(rl)) {
     return create$1(create$1(l, v, rl), rv, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create$1(create$1(l, v, rl.l), rl.v, create$1(rl.r, rv, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Set.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Set.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rlr = rl.r;
+  return create$1(create$1(l, v, rll), rlv, create$1(rlr, rv, rr));
 }
 
 function add$1(x, t) {
@@ -595,10 +583,10 @@ function add$1(x, t) {
       h: 1
     };
   }
-  const r = t.r;
-  const v = t.v;
   const l = t.l;
-  const c = Curry._2(funarg$1.compare, x, v);
+  const v = t.v;
+  const r = t.r;
+  const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     return t;
   }
@@ -622,11 +610,9 @@ function hash_combine(h, accu) {
   return Math.imul(accu, 65599) + h | 0;
 }
 
-const empty_pmarks = /* Empty */ 0;
-
 const empty = {
   marks: /* [] */ 0,
-  pmarks: empty_pmarks
+  pmarks: /* Empty */ 0
 };
 
 function hash(m, accu) {
@@ -676,7 +662,7 @@ function first(f, _param) {
     if (!param) {
       return;
     }
-    const res = Curry._1(f, param.hd);
+    const res = f(param.hd);
     if (res !== undefined) {
       return res;
     }
@@ -792,9 +778,6 @@ function erase(ids, m, m$p) {
 
 function rename(ids, x) {
   const l = x.def;
-  if (/* tag */ typeof l !== "object" && typeof l !== "function") {
-    return mk_expr(ids, x.def);
-  }
   switch (l.TAG) {
     case /* Alt */ 1 :
       return mk_expr(ids, {
@@ -928,8 +911,8 @@ function tseq(kind, x, y, rem) {
   const match = x.hd;
   switch (match.TAG) {
     case /* TExp */ 1 :
-      let tmp = match._1.def;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" && !x.tl) {
+      const match$1 = match._1.def;
+      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && !x.tl) {
         return {
           hd: {
             TAG: /* TExp */ 1,
@@ -1010,23 +993,24 @@ function reset_table(a) {
 }
 
 function mark_used_indices(tbl) {
-  return function (param) {
-    return Stdlib__List.iter((function (param) {
-      switch (param.TAG) {
-        case /* TSeq */ 0 :
-          return mark_used_indices(tbl)(param._0);
-        case /* TExp */ 1 :
-        case /* TMatch */ 2 :
-          break;
+  const partial_arg = function (param) {
+    switch (param.TAG) {
+      case /* TSeq */ 0 :
+        return mark_used_indices(tbl)(param._0);
+      case /* TExp */ 1 :
+      case /* TMatch */ 2 :
+        break;
+    }
+    Stdlib__List.iter((function (param) {
+      const i = param[1];
+      if (i >= 0) {
+        return Caml_array.set(tbl, i, true);
       }
-      Stdlib__List.iter((function (param) {
-        const i = param[1];
-        if (i >= 0) {
-          return Caml_array.set(tbl, i, true);
-        }
-        
-      }), param._0.marks);
-    }), param);
+      
+    }), param._0.marks);
+  };
+  return function (param) {
+    return Stdlib__List.iter(partial_arg, param);
   };
 }
 
@@ -1053,16 +1037,18 @@ function free_index(tbl_ref, l) {
   return idx;
 }
 
+function partial_arg(param) {
+  switch (param.TAG) {
+    case /* TSeq */ 0 :
+    case /* TExp */ 1 :
+      return true;
+    case /* TMatch */ 2 :
+      return false;
+  }
+}
+
 function remove_matches(param) {
-  return Stdlib__List.filter((function (param) {
-    switch (param.TAG) {
-      case /* TSeq */ 0 :
-      case /* TExp */ 1 :
-        return true;
-      case /* TMatch */ 2 :
-        return false;
-    }
-  }), param);
+  return Stdlib__List.filter(partial_arg, param);
 }
 
 function split_at_match_rec(_l$p, _param) {
@@ -1119,23 +1105,23 @@ function remove_duplicates(prev, _l, y) {
           match$1[1]
         ];
       case /* TExp */ 1 :
-        let tmp = x._1.def;
-        if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+        const match$2 = x._1.def;
+        if (/* tag */ typeof match$2 !== "object" && typeof match$2 !== "function") {
           const r = l.tl;
           if (Stdlib__List.memq(y.id, prev)) {
             _l = r;
             continue;
           }
-          const match$2 = remove_duplicates({
+          const match$3 = remove_duplicates({
             hd: y.id,
             tl: prev
           }, r, y);
           return [
             {
               hd: x,
-              tl: match$2[0]
+              tl: match$3[0]
             },
-            match$2[1]
+            match$3[1]
           ];
         }
         const r$1 = l.tl;
@@ -1144,16 +1130,16 @@ function remove_duplicates(prev, _l, y) {
           _l = r$1;
           continue;
         }
-        const match$3 = remove_duplicates({
+        const match$4 = remove_duplicates({
           hd: x$2.id,
           tl: prev
         }, r$1, y);
         return [
           {
             hd: x,
-            tl: match$3[0]
+            tl: match$4[0]
           },
-          match$3[1]
+          match$4[1]
         ];
       case /* TMatch */ 2 :
         return [
@@ -1339,7 +1325,7 @@ function delta_1(marks, c, next_cat, prev_cat, x, rem) {
       }
     case /* Pmark */ 8 :
       const marks_marks$1 = marks.marks;
-      const marks_pmarks$1 = Curry._2(add$1, s._0, marks.pmarks);
+      const marks_pmarks$1 = add$1(s._0, marks.pmarks);
       const marks$2 = {
         marks: marks_marks$1,
         pmarks: marks_pmarks$1
@@ -1480,7 +1466,7 @@ function iter(_n, f, _v) {
     if (n === 0) {
       return v;
     }
-    _v = Curry._1(f, v);
+    _v = f(v);
     _n = n - 1 | 0;
     continue;
   };
@@ -1509,7 +1495,7 @@ const unknown_state = {
 function mk_state(ncol, desc) {
   const match = status(desc);
   let break_state;
-  break_state = /* tag */ typeof match !== "object" && typeof match !== "function" && match !== /* Failed */ 0 ? false : true;
+  break_state = /* tag */ typeof match !== "object" && typeof match !== "function" ? match === /* Failed */ 0 : true;
   return {
     idx: break_state ? -3 : desc.idx,
     real_idx: desc.idx,
@@ -1530,7 +1516,7 @@ function find_state(re, desc) {
       Curry._3(Re_automata_State.Table.add, re.states, desc, st);
       return st;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -1611,7 +1597,7 @@ function $$final(info, st, cat) {
       };
       return res;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -1632,7 +1618,7 @@ function find_initial_state(re, cat) {
       };
       return st;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -1731,27 +1717,44 @@ function trans_set(cache, cm, s) {
     s
   ];
   try {
-    return Curry._2(find, v, cache.contents);
+    let _param = cache.contents;
+    while (true) {
+      const param = _param;
+      if (/* tag */ typeof param !== "object" && typeof param !== "function") {
+        throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
+            MEL_EXN_ID: Stdlib.Not_found
+          });
+      }
+      const l = param.l;
+      const v$1 = param.v;
+      const d = param.d;
+      const r = param.r;
+      const c = compare(v, v$1);
+      if (c === 0) {
+        return d;
+      }
+      _param = c < 0 ? l : r;
+      continue;
+    };
   }
   catch (raw_exn){
     const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-      const l = Stdlib__List.fold_right((function (param, l) {
-        return union(seq(Caml_bytes.get(cm, param[0]), Caml_bytes.get(cm, param[1])), l);
+      const l$1 = Stdlib__List.fold_right((function (param, l) {
+        const c$p = Caml_bytes.get(cm, param[1]);
+        const c = Caml_bytes.get(cm, param[0]);
+        return union(seq(c, c$p), l);
       }), s, /* [] */ 0);
-      cache.contents = Curry._3(add, v, l, cache.contents);
-      return l;
+      cache.contents = add(v, l$1, cache.contents);
+      return l$1;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
 function is_charset(_param) {
   while (true) {
     const param = _param;
-    if (/* tag */ typeof param !== "object" && typeof param !== "function") {
-      return false;
-    }
     switch (param.TAG) {
       case /* Set */ 0 :
         return true;
@@ -1924,62 +1927,62 @@ function equal$2(_x1, _x2) {
     if (/* tag */ typeof x1 !== "object" && typeof x1 !== "function") {
       switch (x1) {
         case /* Beg_of_line */ 0 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Beg_of_line */ 0) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Beg_of_line */ 0;
           } else {
             return false;
           }
         case /* End_of_line */ 1 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* End_of_line */ 1) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* End_of_line */ 1;
           } else {
             return false;
           }
         case /* Beg_of_word */ 2 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Beg_of_word */ 2) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Beg_of_word */ 2;
           } else {
             return false;
           }
         case /* End_of_word */ 3 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* End_of_word */ 3) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* End_of_word */ 3;
           } else {
             return false;
           }
         case /* Not_bound */ 4 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Not_bound */ 4) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Not_bound */ 4;
           } else {
             return false;
           }
         case /* Beg_of_str */ 5 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Beg_of_str */ 5) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Beg_of_str */ 5;
           } else {
             return false;
           }
         case /* End_of_str */ 6 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* End_of_str */ 6) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* End_of_str */ 6;
           } else {
             return false;
           }
         case /* Last_end_of_line */ 7 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Last_end_of_line */ 7) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Last_end_of_line */ 7;
           } else {
             return false;
           }
         case /* Start */ 8 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Start */ 8) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Start */ 8;
           } else {
             return false;
           }
         case /* Stop */ 9 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" && x2 === /* Stop */ 9) {
-            return true;
+          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
+            return x2 === /* Stop */ 9;
           } else {
             return false;
           }
@@ -1987,27 +1990,24 @@ function equal$2(_x1, _x2) {
     } else {
       switch (x1.TAG) {
         case /* Set */ 0 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Set */ 0) {
-            return false;
-          } else {
+          if (x2.TAG === /* Set */ 0) {
             return Caml_obj.caml_equal(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Sequence */ 1 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Sequence */ 1) {
-            return false;
-          } else {
+          if (x2.TAG === /* Sequence */ 1) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Alternative */ 2 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Alternative */ 2) {
-            return false;
-          } else {
+          if (x2.TAG === /* Alternative */ 2) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Repeat */ 3 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Repeat */ 3) {
             return false;
           }
@@ -2021,9 +2021,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Sem */ 4 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Sem */ 4) {
             return false;
           }
@@ -2034,9 +2031,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._1;
           continue;
         case /* Sem_greedy */ 5 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Sem_greedy */ 5) {
             return false;
           }
@@ -2049,9 +2043,6 @@ function equal$2(_x1, _x2) {
         case /* Group */ 6 :
           return false;
         case /* No_group */ 7 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* No_group */ 7) {
             return false;
           }
@@ -2059,9 +2050,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Nest */ 8 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Nest */ 8) {
             return false;
           }
@@ -2069,9 +2057,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Case */ 9 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Case */ 9) {
             return false;
           }
@@ -2079,9 +2064,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* No_case */ 10 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* No_case */ 10) {
             return false;
           }
@@ -2089,21 +2071,18 @@ function equal$2(_x1, _x2) {
           _x1 = x1._0;
           continue;
         case /* Intersection */ 11 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Intersection */ 11) {
-            return false;
-          } else {
+          if (x2.TAG === /* Intersection */ 11) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Complement */ 12 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function" || x2.TAG !== /* Complement */ 12) {
-            return false;
-          } else {
+          if (x2.TAG === /* Complement */ 12) {
             return eq_list(x1._0, x2._0);
+          } else {
+            return false;
           }
         case /* Difference */ 13 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Difference */ 13) {
             return false;
           }
@@ -2114,9 +2093,6 @@ function equal$2(_x1, _x2) {
           _x1 = x1._1;
           continue;
         case /* Pmark */ 14 :
-          if (/* tag */ typeof x2 !== "object" && typeof x2 !== "function") {
-            return false;
-          }
           if (x2.TAG !== /* Pmark */ 14) {
             return false;
           }
@@ -2172,73 +2148,71 @@ function merge_sequences(_param) {
       return /* [] */ 0;
     }
     const l$p = param.hd;
-    if (!/* tag */ (typeof l$p !== "object" && typeof l$p !== "function")) {
-      switch (l$p.TAG) {
-        case /* Sequence */ 1 :
-          const match = l$p._0;
-          if (match) {
-            const y = match.tl;
-            const x = match.hd;
-            const r$p = merge_sequences(param.tl);
-            let exit = 0;
-            if (r$p) {
-              const match$1 = r$p.hd;
-              if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" || match$1.TAG !== /* Sequence */ 1) {
+    switch (l$p.TAG) {
+      case /* Sequence */ 1 :
+        const match = l$p._0;
+        if (match) {
+          const y = match.tl;
+          const x = match.hd;
+          const r$p = merge_sequences(param.tl);
+          let exit = 0;
+          if (r$p) {
+            const match$1 = r$p.hd;
+            if (match$1.TAG === /* Sequence */ 1) {
+              const match$2 = match$1._0;
+              if (match$2) {
+                if (equal$2(x, match$2.hd)) {
+                  return {
+                    hd: {
+                      TAG: /* Sequence */ 1,
+                      _0: {
+                        hd: x,
+                        tl: {
+                          hd: {
+                            TAG: /* Alternative */ 2,
+                            _0: {
+                              hd: sequence(y),
+                              tl: {
+                                hd: sequence(match$2.tl),
+                                tl: /* [] */ 0
+                              }
+                            }
+                          },
+                          tl: /* [] */ 0
+                        }
+                      }
+                    },
+                    tl: r$p.tl
+                  };
+                }
                 exit = 2;
               } else {
-                const match$2 = match$1._0;
-                if (match$2) {
-                  if (equal$2(x, match$2.hd)) {
-                    return {
-                      hd: {
-                        TAG: /* Sequence */ 1,
-                        _0: {
-                          hd: x,
-                          tl: {
-                            hd: {
-                              TAG: /* Alternative */ 2,
-                              _0: {
-                                hd: sequence(y),
-                                tl: {
-                                  hd: sequence(match$2.tl),
-                                  tl: /* [] */ 0
-                                }
-                              }
-                            },
-                            tl: /* [] */ 0
-                          }
-                        }
-                      },
-                      tl: r$p.tl
-                    };
-                  }
-                  exit = 2;
-                } else {
-                  exit = 2;
-                }
+                exit = 2;
               }
             } else {
               exit = 2;
             }
-            if (exit === 2) {
-              return {
-                hd: {
-                  TAG: /* Sequence */ 1,
-                  _0: {
-                    hd: x,
-                    tl: y
-                  }
-                },
-                tl: r$p
-              };
-            }
-            
+          } else {
+            exit = 2;
           }
-          break;
-        case /* Alternative */ 2 :
-          _param = Stdlib.$at(l$p._0, param.tl);
-          continue;
-      }
+          if (exit === 2) {
+            return {
+              hd: {
+                TAG: /* Sequence */ 1,
+                _0: {
+                  hd: x,
+                  tl: y
+                }
+              },
+              tl: r$p
+            };
+          }
+          
+        }
+        break;
+      case /* Alternative */ 2 :
+        _param = Stdlib.$at(l$p._0, param.tl);
+        continue;
     }
     return {
       hd: l$p,
@@ -2282,12 +2256,13 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
           ];
         case /* Beg_of_word */ 2 :
           const c$3 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.not_letter);
+          const tmp = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$3
+          });
           const c$4 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.letter);
           return [
-            seq$1(ids, "First", mk_expr(ids, {
-              TAG: /* After */ 7,
-              _0: c$3
-            }), mk_expr(ids, {
+            seq$1(ids, "First", tmp, mk_expr(ids, {
               TAG: /* Before */ 6,
               _0: c$4
             })),
@@ -2295,34 +2270,42 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
           ];
         case /* End_of_word */ 3 :
           const c$5 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.letter);
+          const tmp$1 = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$5
+          });
           const c$6 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.not_letter);
           return [
-            seq$1(ids, "First", mk_expr(ids, {
-              TAG: /* After */ 7,
-              _0: c$5
-            }), mk_expr(ids, {
+            seq$1(ids, "First", tmp$1, mk_expr(ids, {
               TAG: /* Before */ 6,
               _0: c$6
             })),
             kind
           ];
         case /* Not_bound */ 4 :
+          const c$7 = Re_automata_Category.letter;
+          const tmp$2 = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$7
+          });
+          const c$8 = Re_automata_Category.letter;
+          const tmp$3 = seq$1(ids, "First", tmp$2, mk_expr(ids, {
+            TAG: /* Before */ 6,
+            _0: c$8
+          }));
+          const c$9 = Re_automata_Category.letter;
+          const tmp$4 = mk_expr(ids, {
+            TAG: /* After */ 7,
+            _0: c$9
+          });
+          const c$10 = Re_automata_Category.letter;
           return [
             alt(ids, {
-              hd: seq$1(ids, "First", mk_expr(ids, {
-                TAG: /* After */ 7,
-                _0: Re_automata_Category.letter
-              }), mk_expr(ids, {
-                TAG: /* Before */ 6,
-                _0: Re_automata_Category.letter
-              })),
+              hd: tmp$3,
               tl: {
-                hd: seq$1(ids, "First", mk_expr(ids, {
-                  TAG: /* After */ 7,
-                  _0: Re_automata_Category.letter
-                }), mk_expr(ids, {
+                hd: seq$1(ids, "First", tmp$4, mk_expr(ids, {
                   TAG: /* Before */ 6,
-                  _0: Re_automata_Category.letter
+                  _0: c$10
                 })),
                 tl: /* [] */ 0
               }
@@ -2330,43 +2313,47 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
             kind
           ];
         case /* Beg_of_str */ 5 :
+          const c$11 = Re_automata_Category.inexistant;
           return [
             mk_expr(ids, {
               TAG: /* After */ 7,
-              _0: Re_automata_Category.inexistant
+              _0: c$11
             }),
             kind
           ];
         case /* End_of_str */ 6 :
+          const c$12 = Re_automata_Category.inexistant;
           return [
             mk_expr(ids, {
               TAG: /* Before */ 6,
-              _0: Re_automata_Category.inexistant
+              _0: c$12
             }),
             kind
           ];
         case /* Last_end_of_line */ 7 :
-          const c$7 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.lastnewline);
+          const c$13 = Re_automata_Category.$plus$plus(Re_automata_Category.inexistant, Re_automata_Category.lastnewline);
           return [
             mk_expr(ids, {
               TAG: /* Before */ 6,
-              _0: c$7
+              _0: c$13
             }),
             kind
           ];
         case /* Start */ 8 :
+          const c$14 = Re_automata_Category.search_boundary;
           return [
             mk_expr(ids, {
               TAG: /* After */ 7,
-              _0: Re_automata_Category.search_boundary
+              _0: c$14
             }),
             kind
           ];
         case /* Stop */ 9 :
+          const c$15 = Re_automata_Category.search_boundary;
           return [
             mk_expr(ids, {
               TAG: /* Before */ 6,
-              _0: Re_automata_Category.search_boundary
+              _0: c$15
             }),
             kind
           ];
@@ -2454,13 +2441,16 @@ function translate(ids, kind, _ign_group, ign_case, _greedy, pos, cache, c, _s) 
           const p = pos.contents;
           pos.contents = pos.contents + 2 | 0;
           const match$3 = translate(ids, kind, ign_group, ign_case, greedy, pos, cache, c, r$p);
+          const tmp$5 = mk_expr(ids, {
+            TAG: /* Mark */ 4,
+            _0: p
+          });
+          const tmp$6 = match$3[0];
+          const m = p + 1 | 0;
           return [
-            seq$1(ids, "First", mk_expr(ids, {
+            seq$1(ids, "First", tmp$5, seq$1(ids, "First", tmp$6, mk_expr(ids, {
               TAG: /* Mark */ 4,
-              _0: p
-            }), seq$1(ids, "First", match$3[0], mk_expr(ids, {
-              TAG: /* Mark */ 4,
-              _0: p + 1 | 0
+              _0: m
             }))),
             match$3[1]
           ];
@@ -2534,16 +2524,6 @@ function case_insens(s) {
 }
 
 function as_set(s) {
-  if (/* tag */ typeof s !== "object" && typeof s !== "function") {
-    throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-        MEL_EXN_ID: "Assert_failure",
-        _1: [
-          "re.ml",
-          747,
-          13
-        ]
-      });
-  }
   if (s.TAG === /* Set */ 0) {
     return s._0;
   }
@@ -3165,10 +3145,11 @@ function exec_internal(name, posOpt, lenOpt, groups, re, s) {
   let partial = false;
   const slen = s.length;
   const last = len === -1 ? slen : pos + len | 0;
-  let tmp;
+  const tmp = re.cols;
+  let tmp$1;
   if (groups) {
     const n = re.tbl.contents.length + 1 | 0;
-    tmp = n <= 10 ? [
+    tmp$1 = n <= 10 ? [
         0,
         0,
         0,
@@ -3181,12 +3162,12 @@ function exec_internal(name, posOpt, lenOpt, groups, re, s) {
         0
       ] : Caml_array.make(n, 0);
   } else {
-    tmp = [];
+    tmp$1 = [];
   }
   const info = {
     re,
-    i_cols: re.cols,
-    positions: tmp,
+    i_cols: tmp,
+    positions: tmp$1,
     pos,
     last
   };
@@ -3313,7 +3294,7 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
   const accept_s = function (s$p) {
     const len = s$p.length;
     try {
-      for (let j = 0; j < len; ++j) {
+      for (let j = 0, j_finish = len; j < j_finish; ++j) {
         try {
           if (Caml_string.get(s$p, j) !== Caml_string.get(s, i.contents + j | 0)) {
             throw new Caml_js_exceptions.MelangeError(Stdlib.Exit, {
@@ -3336,7 +3317,7 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
       if (exn$1.MEL_EXN_ID === Stdlib.Exit) {
         return false;
       }
-      throw exn$1;
+      throw raw_exn;
     }
   };
   const get = function (param) {
@@ -3361,32 +3342,369 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
       };
     }
   };
-  const branch$p = function (_left) {
-    while (true) {
-      const left = _left;
-      if (i.contents === l || test(/* '|' */124) || test(/* ')' */41)) {
-        return seq$2(Stdlib__List.rev(left));
+  const $$char = function (param) {
+    if (i.contents === l) {
+      throw new Caml_js_exceptions.MelangeError(Parse_error, {
+          MEL_EXN_ID: Parse_error
+        });
+    }
+    const c = get();
+    if (c === /* '[' */91) {
+      if (accept(/* '=' */61)) {
+        throw new Caml_js_exceptions.MelangeError(Not_supported, {
+            MEL_EXN_ID: Not_supported
+          });
       }
-      _left = {
-        hd: piece(),
-        tl: left
-      };
-      continue;
-    };
-  };
-  const regexp$p = function (_left) {
-    while (true) {
-      const left = _left;
-      if (!accept(/* '|' */124)) {
-        return left;
-      }
-      _left = alt$1({
-        hd: left,
-        tl: {
-          hd: branch$p(/* [] */ 0),
-          tl: /* [] */ 0
+      if (accept(/* ':' */58)) {
+        const compl$1 = accept(/* '^' */94);
+        let cls;
+        try {
+          cls = Stdlib__List.find(accept_s, {
+            hd: "alnum",
+            tl: {
+              hd: "ascii",
+              tl: {
+                hd: "blank",
+                tl: {
+                  hd: "cntrl",
+                  tl: {
+                    hd: "digit",
+                    tl: {
+                      hd: "lower",
+                      tl: {
+                        hd: "print",
+                        tl: {
+                          hd: "space",
+                          tl: {
+                            hd: "upper",
+                            tl: {
+                              hd: "word",
+                              tl: {
+                                hd: "punct",
+                                tl: {
+                                  hd: "graph",
+                                  tl: {
+                                    hd: "xdigit",
+                                    tl: /* [] */ 0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          });
         }
-      });
+        catch (raw_exn){
+          const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+          if (exn.MEL_EXN_ID === Stdlib.Not_found) {
+            throw new Caml_js_exceptions.MelangeError(Parse_error, {
+                MEL_EXN_ID: Parse_error
+              });
+          }
+          throw raw_exn;
+        }
+        if (!accept_s(":]")) {
+          throw new Caml_js_exceptions.MelangeError(Parse_error, {
+              MEL_EXN_ID: Parse_error
+            });
+        }
+        const posix_class = posix_class_of_string(cls);
+        const re = compl$1 ? compl({
+            hd: posix_class,
+            tl: /* [] */ 0
+          }) : posix_class;
+        return {
+          NAME: "Set",
+          VAL: re
+        };
+      }
+      if (!accept(/* '.' */46)) {
+        return {
+          NAME: "Char",
+          VAL: c
+        };
+      }
+      if (i.contents === l) {
+        throw new Caml_js_exceptions.MelangeError(Parse_error, {
+            MEL_EXN_ID: Parse_error
+          });
+      }
+      const c$1 = get();
+      if (!accept(/* '.' */46)) {
+        throw new Caml_js_exceptions.MelangeError(Not_supported, {
+            MEL_EXN_ID: Not_supported
+          });
+      }
+      if (!accept(/* ']' */93)) {
+        throw new Caml_js_exceptions.MelangeError(Parse_error, {
+            MEL_EXN_ID: Parse_error
+          });
+      }
+      return {
+        NAME: "Char",
+        VAL: c$1
+      };
+    }
+    if (c !== /* '\\' */92) {
+      return {
+        NAME: "Char",
+        VAL: c
+      };
+    }
+    const c$2 = get();
+    if (c$2 >= 58) {
+      if (c$2 >= 123) {
+        return {
+          NAME: "Char",
+          VAL: c$2
+        };
+      }
+      switch (c$2) {
+        case 68 :
+          return {
+            NAME: "Set",
+            VAL: compl({
+              hd: digit,
+              tl: /* [] */ 0
+            })
+          };
+        case 83 :
+          return {
+            NAME: "Set",
+            VAL: compl({
+              hd: space,
+              tl: /* [] */ 0
+            })
+          };
+        case 87 :
+          return {
+            NAME: "Set",
+            VAL: compl({
+              hd: alnum,
+              tl: {
+                hd: {
+                  TAG: /* Set */ 0,
+                  _0: {
+                    hd: [
+                      /* '_' */95,
+                      /* '_' */95
+                    ],
+                    tl: /* [] */ 0
+                  }
+                },
+                tl: /* [] */ 0
+              }
+            })
+          };
+        case 58 :
+        case 59 :
+        case 60 :
+        case 61 :
+        case 62 :
+        case 63 :
+        case 64 :
+        case 91 :
+        case 92 :
+        case 93 :
+        case 94 :
+        case 95 :
+        case 96 :
+          return {
+            NAME: "Char",
+            VAL: c$2
+          };
+        case 98 :
+          return {
+            NAME: "Char",
+            VAL: /* '\b' */8
+          };
+        case 100 :
+          return {
+            NAME: "Set",
+            VAL: digit
+          };
+        case 110 :
+          return {
+            NAME: "Char",
+            VAL: /* '\n' */10
+          };
+        case 114 :
+          return {
+            NAME: "Char",
+            VAL: /* '\r' */13
+          };
+        case 115 :
+          return {
+            NAME: "Set",
+            VAL: space
+          };
+        case 116 :
+          return {
+            NAME: "Char",
+            VAL: /* '\t' */9
+          };
+        case 119 :
+          return {
+            NAME: "Set",
+            VAL: alt$1({
+              hd: alnum,
+              tl: {
+                hd: {
+                  TAG: /* Set */ 0,
+                  _0: {
+                    hd: [
+                      /* '_' */95,
+                      /* '_' */95
+                    ],
+                    tl: /* [] */ 0
+                  }
+                },
+                tl: /* [] */ 0
+              }
+            })
+          };
+        case 65 :
+        case 66 :
+        case 67 :
+        case 69 :
+        case 70 :
+        case 71 :
+        case 72 :
+        case 73 :
+        case 74 :
+        case 75 :
+        case 76 :
+        case 77 :
+        case 78 :
+        case 79 :
+        case 80 :
+        case 81 :
+        case 82 :
+        case 84 :
+        case 85 :
+        case 86 :
+        case 88 :
+        case 89 :
+        case 90 :
+        case 97 :
+        case 99 :
+        case 101 :
+        case 102 :
+        case 103 :
+        case 104 :
+        case 105 :
+        case 106 :
+        case 107 :
+        case 108 :
+        case 109 :
+        case 111 :
+        case 112 :
+        case 113 :
+        case 117 :
+        case 118 :
+        case 120 :
+        case 121 :
+        case 122 :
+          throw new Caml_js_exceptions.MelangeError(Parse_error, {
+              MEL_EXN_ID: Parse_error
+            });
+      }
+    } else {
+      if (c$2 >= 48) {
+        throw new Caml_js_exceptions.MelangeError(Not_supported, {
+            MEL_EXN_ID: Not_supported
+          });
+      }
+      return {
+        NAME: "Char",
+        VAL: c$2
+      };
+    }
+  };
+  const bracket = function (_s) {
+    while (true) {
+      const s = _s;
+      if (Caml_obj.caml_notequal(s, /* [] */ 0) && accept(/* ']' */93)) {
+        return s;
+      }
+      const match = $$char();
+      if (match.NAME === "Char") {
+        const c = match.VAL;
+        if (accept(/* '-' */45)) {
+          if (accept(/* ']' */93)) {
+            return {
+              hd: {
+                TAG: /* Set */ 0,
+                _0: single(c)
+              },
+              tl: {
+                hd: {
+                  TAG: /* Set */ 0,
+                  _0: {
+                    hd: [
+                      /* '-' */45,
+                      /* '-' */45
+                    ],
+                    tl: /* [] */ 0
+                  }
+                },
+                tl: s
+              }
+            };
+          }
+          const match$1 = $$char();
+          if (match$1.NAME !== "Char") {
+            return {
+              hd: {
+                TAG: /* Set */ 0,
+                _0: single(c)
+              },
+              tl: {
+                hd: {
+                  TAG: /* Set */ 0,
+                  _0: {
+                    hd: [
+                      /* '-' */45,
+                      /* '-' */45
+                    ],
+                    tl: /* [] */ 0
+                  }
+                },
+                tl: {
+                  hd: match$1.VAL,
+                  tl: s
+                }
+              }
+            };
+          }
+          _s = {
+            hd: {
+              TAG: /* Set */ 0,
+              _0: seq(c, match$1.VAL)
+            },
+            tl: s
+          };
+          continue;
+        }
+        _s = {
+          hd: {
+            TAG: /* Set */ 0,
+            _0: single(c)
+          },
+          tl: s
+        };
+        continue;
+      }
+      _s = {
+        hd: match.VAL,
+        tl: s
+      };
       continue;
     };
   };
@@ -3420,6 +3738,67 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
         continue;
       };
     }
+  };
+  const regexp$p = function (_left) {
+    while (true) {
+      const left = _left;
+      if (!accept(/* '|' */124)) {
+        return left;
+      }
+      _left = alt$1({
+        hd: left,
+        tl: {
+          hd: branch$p(/* [] */ 0),
+          tl: /* [] */ 0
+        }
+      });
+      continue;
+    };
+  };
+  const branch$p = function (_left) {
+    while (true) {
+      const left = _left;
+      if (i.contents === l || test(/* '|' */124) || test(/* ')' */41)) {
+        return seq$2(Stdlib__List.rev(left));
+      }
+      _left = {
+        hd: piece(),
+        tl: left
+      };
+      continue;
+    };
+  };
+  const piece = function (param) {
+    const r = atom();
+    if (accept(/* '*' */42)) {
+      return greedy_mod(repn(r, 0, undefined));
+    }
+    if (accept(/* '+' */43)) {
+      return greedy_mod(repn(r, 1, undefined));
+    }
+    if (accept(/* '?' */63)) {
+      return greedy_mod(repn(r, 0, 1));
+    }
+    if (!accept(/* '{' */123)) {
+      return r;
+    }
+    const i$1 = integer();
+    if (i$1 !== undefined) {
+      const j = accept(/* ',' */44) ? integer() : i$1;
+      if (!accept(/* '}' */125)) {
+        throw new Caml_js_exceptions.MelangeError(Parse_error, {
+            MEL_EXN_ID: Parse_error
+          });
+      }
+      if (j !== undefined && j < i$1) {
+        throw new Caml_js_exceptions.MelangeError(Parse_error, {
+            MEL_EXN_ID: Parse_error
+          });
+      }
+      return greedy_mod(repn(r, i$1, j));
+    }
+    i.contents = i.contents - 1 | 0;
+    return r;
   };
   const atom = function (param) {
     if (accept(/* '.' */46)) {
@@ -3670,404 +4049,6 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
       };
     }
   };
-  const bracket = function (_s) {
-    while (true) {
-      const s = _s;
-      if (Caml_obj.caml_notequal(s, /* [] */ 0) && accept(/* ']' */93)) {
-        return s;
-      }
-      const match = $$char();
-      if (match.NAME === "Char") {
-        const c = match.VAL;
-        if (accept(/* '-' */45)) {
-          if (accept(/* ']' */93)) {
-            return {
-              hd: {
-                TAG: /* Set */ 0,
-                _0: single(c)
-              },
-              tl: {
-                hd: {
-                  TAG: /* Set */ 0,
-                  _0: {
-                    hd: [
-                      /* '-' */45,
-                      /* '-' */45
-                    ],
-                    tl: /* [] */ 0
-                  }
-                },
-                tl: s
-              }
-            };
-          }
-          const match$1 = $$char();
-          if (match$1.NAME !== "Char") {
-            return {
-              hd: {
-                TAG: /* Set */ 0,
-                _0: single(c)
-              },
-              tl: {
-                hd: {
-                  TAG: /* Set */ 0,
-                  _0: {
-                    hd: [
-                      /* '-' */45,
-                      /* '-' */45
-                    ],
-                    tl: /* [] */ 0
-                  }
-                },
-                tl: {
-                  hd: match$1.VAL,
-                  tl: s
-                }
-              }
-            };
-          }
-          _s = {
-            hd: {
-              TAG: /* Set */ 0,
-              _0: seq(c, match$1.VAL)
-            },
-            tl: s
-          };
-          continue;
-        }
-        _s = {
-          hd: {
-            TAG: /* Set */ 0,
-            _0: single(c)
-          },
-          tl: s
-        };
-        continue;
-      }
-      _s = {
-        hd: match.VAL,
-        tl: s
-      };
-      continue;
-    };
-  };
-  const $$char = function (param) {
-    if (i.contents === l) {
-      throw new Caml_js_exceptions.MelangeError(Parse_error, {
-          MEL_EXN_ID: Parse_error
-        });
-    }
-    const c = get();
-    if (c === /* '[' */91) {
-      if (accept(/* '=' */61)) {
-        throw new Caml_js_exceptions.MelangeError(Not_supported, {
-            MEL_EXN_ID: Not_supported
-          });
-      }
-      if (accept(/* ':' */58)) {
-        const compl$1 = accept(/* '^' */94);
-        let cls;
-        try {
-          cls = Stdlib__List.find(accept_s, {
-            hd: "alnum",
-            tl: {
-              hd: "ascii",
-              tl: {
-                hd: "blank",
-                tl: {
-                  hd: "cntrl",
-                  tl: {
-                    hd: "digit",
-                    tl: {
-                      hd: "lower",
-                      tl: {
-                        hd: "print",
-                        tl: {
-                          hd: "space",
-                          tl: {
-                            hd: "upper",
-                            tl: {
-                              hd: "word",
-                              tl: {
-                                hd: "punct",
-                                tl: {
-                                  hd: "graph",
-                                  tl: {
-                                    hd: "xdigit",
-                                    tl: /* [] */ 0
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          });
-        }
-        catch (raw_exn){
-          const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-          if (exn.MEL_EXN_ID === Stdlib.Not_found) {
-            throw new Caml_js_exceptions.MelangeError(Parse_error, {
-                MEL_EXN_ID: Parse_error
-              });
-          }
-          throw exn;
-        }
-        if (!accept_s(":]")) {
-          throw new Caml_js_exceptions.MelangeError(Parse_error, {
-              MEL_EXN_ID: Parse_error
-            });
-        }
-        const posix_class = posix_class_of_string(cls);
-        const re = compl$1 ? compl({
-            hd: posix_class,
-            tl: /* [] */ 0
-          }) : posix_class;
-        return {
-          NAME: "Set",
-          VAL: re
-        };
-      }
-      if (!accept(/* '.' */46)) {
-        return {
-          NAME: "Char",
-          VAL: c
-        };
-      }
-      if (i.contents === l) {
-        throw new Caml_js_exceptions.MelangeError(Parse_error, {
-            MEL_EXN_ID: Parse_error
-          });
-      }
-      const c$1 = get();
-      if (!accept(/* '.' */46)) {
-        throw new Caml_js_exceptions.MelangeError(Not_supported, {
-            MEL_EXN_ID: Not_supported
-          });
-      }
-      if (!accept(/* ']' */93)) {
-        throw new Caml_js_exceptions.MelangeError(Parse_error, {
-            MEL_EXN_ID: Parse_error
-          });
-      }
-      return {
-        NAME: "Char",
-        VAL: c$1
-      };
-    }
-    if (c !== /* '\\' */92) {
-      return {
-        NAME: "Char",
-        VAL: c
-      };
-    }
-    const c$2 = get();
-    if (c$2 >= 58) {
-      if (c$2 >= 123) {
-        return {
-          NAME: "Char",
-          VAL: c$2
-        };
-      }
-      switch (c$2) {
-        case 68 :
-          return {
-            NAME: "Set",
-            VAL: compl({
-              hd: digit,
-              tl: /* [] */ 0
-            })
-          };
-        case 83 :
-          return {
-            NAME: "Set",
-            VAL: compl({
-              hd: space,
-              tl: /* [] */ 0
-            })
-          };
-        case 87 :
-          return {
-            NAME: "Set",
-            VAL: compl({
-              hd: alnum,
-              tl: {
-                hd: {
-                  TAG: /* Set */ 0,
-                  _0: {
-                    hd: [
-                      /* '_' */95,
-                      /* '_' */95
-                    ],
-                    tl: /* [] */ 0
-                  }
-                },
-                tl: /* [] */ 0
-              }
-            })
-          };
-        case 58 :
-        case 59 :
-        case 60 :
-        case 61 :
-        case 62 :
-        case 63 :
-        case 64 :
-        case 91 :
-        case 92 :
-        case 93 :
-        case 94 :
-        case 95 :
-        case 96 :
-          return {
-            NAME: "Char",
-            VAL: c$2
-          };
-        case 98 :
-          return {
-            NAME: "Char",
-            VAL: /* '\b' */8
-          };
-        case 100 :
-          return {
-            NAME: "Set",
-            VAL: digit
-          };
-        case 110 :
-          return {
-            NAME: "Char",
-            VAL: /* '\n' */10
-          };
-        case 114 :
-          return {
-            NAME: "Char",
-            VAL: /* '\r' */13
-          };
-        case 115 :
-          return {
-            NAME: "Set",
-            VAL: space
-          };
-        case 116 :
-          return {
-            NAME: "Char",
-            VAL: /* '\t' */9
-          };
-        case 119 :
-          return {
-            NAME: "Set",
-            VAL: alt$1({
-              hd: alnum,
-              tl: {
-                hd: {
-                  TAG: /* Set */ 0,
-                  _0: {
-                    hd: [
-                      /* '_' */95,
-                      /* '_' */95
-                    ],
-                    tl: /* [] */ 0
-                  }
-                },
-                tl: /* [] */ 0
-              }
-            })
-          };
-        case 65 :
-        case 66 :
-        case 67 :
-        case 69 :
-        case 70 :
-        case 71 :
-        case 72 :
-        case 73 :
-        case 74 :
-        case 75 :
-        case 76 :
-        case 77 :
-        case 78 :
-        case 79 :
-        case 80 :
-        case 81 :
-        case 82 :
-        case 84 :
-        case 85 :
-        case 86 :
-        case 88 :
-        case 89 :
-        case 90 :
-        case 97 :
-        case 99 :
-        case 101 :
-        case 102 :
-        case 103 :
-        case 104 :
-        case 105 :
-        case 106 :
-        case 107 :
-        case 108 :
-        case 109 :
-        case 111 :
-        case 112 :
-        case 113 :
-        case 117 :
-        case 118 :
-        case 120 :
-        case 121 :
-        case 122 :
-          throw new Caml_js_exceptions.MelangeError(Parse_error, {
-              MEL_EXN_ID: Parse_error
-            });
-      }
-    } else {
-      if (c$2 >= 48) {
-        throw new Caml_js_exceptions.MelangeError(Not_supported, {
-            MEL_EXN_ID: Not_supported
-          });
-      }
-      return {
-        NAME: "Char",
-        VAL: c$2
-      };
-    }
-  };
-  const piece = function (param) {
-    const r = atom();
-    if (accept(/* '*' */42)) {
-      return greedy_mod(repn(r, 0, undefined));
-    }
-    if (accept(/* '+' */43)) {
-      return greedy_mod(repn(r, 1, undefined));
-    }
-    if (accept(/* '?' */63)) {
-      return greedy_mod(repn(r, 0, 1));
-    }
-    if (!accept(/* '{' */123)) {
-      return r;
-    }
-    const i$1 = integer();
-    if (i$1 !== undefined) {
-      const j = accept(/* ',' */44) ? integer() : i$1;
-      if (!accept(/* '}' */125)) {
-        throw new Caml_js_exceptions.MelangeError(Parse_error, {
-            MEL_EXN_ID: Parse_error
-          });
-      }
-      if (j !== undefined && j < i$1) {
-        throw new Caml_js_exceptions.MelangeError(Parse_error, {
-            MEL_EXN_ID: Parse_error
-          });
-      }
-      return greedy_mod(repn(r, i$1, j));
-    }
-    i.contents = i.contents - 1 | 0;
-    return r;
-  };
   const res = regexp$p(branch$p(/* [] */ 0));
   if (i.contents !== l) {
     throw new Caml_js_exceptions.MelangeError(Parse_error, {
@@ -4111,7 +4092,7 @@ function re(flagsOpt, pat) {
 function exec(rex, pos, s) {
   let len;
   const substr = exec_internal("Re.exec", pos, len, true, rex, s);
-  if (!/* tag */ (typeof substr !== "object" && typeof substr !== "function")) {
+  if (/* tag */ typeof substr === "object" || typeof substr === "function") {
     return substr._0;
   }
   if (substr === /* Failed */ 0) {
@@ -4129,4 +4110,4 @@ const s = Caml_bytes.bytes_to_string(Stdlib__Bytes.make(1048575, /* 'a' */97)) +
 eq("File \"xx.ml\", line 7, characters 3-10", get(exec(compile(re(undefined, "aa?b")), undefined, s), 0), "aab");
 
 Mt.from_pair_suites("Ocaml_re_test", suites.contents);
-/* CSetMap Not a pure module */
+/* Table Not a pure module */

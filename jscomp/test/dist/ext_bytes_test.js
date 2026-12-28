@@ -25,8 +25,9 @@ function eq(loc, x, y) {
 function escaped(s) {
   let n = 0;
   for (let i = 0, i_finish = s.length; i < i_finish; ++i) {
+    const tmp = n;
     const match = s[i];
-    n = n + (
+    n = tmp + (
       match >= 32 ? (
           match > 92 || match < 34 ? (
               match >= 127 ? 4 : 1
@@ -110,9 +111,9 @@ function escaped(s) {
         n = n + 1 | 0;
         s$p[n] = 48 + (c / 100 | 0) | 0;
         n = n + 1 | 0;
-        s$p[n] = 48 + (c / 10 | 0) % 10 | 0;
+        s$p[n] = 48 + ((c / 10 | 0) % 10 | 0) | 0;
         n = n + 1 | 0;
-        s$p[n] = 48 + c % 10 | 0;
+        s$p[n] = 48 + (c % 10 | 0) | 0;
         break;
       case 2 :
         s$p[n] = /* '\\' */92;
@@ -133,7 +134,7 @@ function starts_with(xs, prefix, p) {
     return false;
   }
   try {
-    for (let i = 0; i < len2; ++i) {
+    for (let i = 0, i_finish = len2; i < i_finish; ++i) {
       if (!Curry._2(p, Caml_bytes.get(xs, i), Caml_bytes.get(prefix, i))) {
         throw new Caml_js_exceptions.MelangeError(H, {
             MEL_EXN_ID: H
@@ -148,7 +149,7 @@ function starts_with(xs, prefix, p) {
     if (exn.MEL_EXN_ID === H) {
       return false;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -177,7 +178,7 @@ Stdlib__Bytes.blit_string(a$2, 10, b, 5, 10);
 eq("File \"jscomp/test/ext_bytes_test.ml\", line 109, characters 7-14", b, Stdlib__Bytes.of_string("\0\0\0\0\0\n\x0b\f\r\x0e\x0f\x10\x11\x12\x13\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"));
 
 const s = Stdlib__Bytes.init(50000, (function (i) {
-  return Stdlib__Char.chr(i % 137);
+  return Stdlib__Char.chr(i % 137 | 0);
 }));
 
 const s1 = Stdlib__Bytes.to_string(s);

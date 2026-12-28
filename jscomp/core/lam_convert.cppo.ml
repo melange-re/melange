@@ -123,17 +123,16 @@ let abs_int x = if x < 0 then -x else x
 let no_over_flow x = abs_int x < 0x1fff_ffff
 let no_over_flow_int32 x = Int32.abs x < 0x1fff_ffffl
 
-let lam_is_var (x : Lam.t) (y : Ident.t) =
-  match x with Lvar y2 | Lmutvar y2 -> Ident.same y2 y | _ -> false
-
 (* Make sure no int range overflow happens
     also we only check [int] *)
 let happens_to_be_diff (sw_consts : (int * Lam.t) list) sw_names : int32 option =
   match sw_consts with
-  | (a, Lconst (Const_int { i = a0; comment = _ }))
-    :: (b, Lconst (Const_int { i = b0; comment = _ }))
+  | (a, Lconst (Const_int { i = a0; comment = ac }))
+    :: (b, Lconst (Const_int { i = b0; comment = bc }))
     :: rest
     when sw_names = None
+         && Lam.Constant.modifier_of_pointer_info ac = None
+         && Lam.Constant.modifier_of_pointer_info bc = None
          && no_over_flow a && no_over_flow_int32 a0 && no_over_flow b
          && no_over_flow_int32 b0 ->
       let a = Int32.of_int a in
@@ -144,8 +143,9 @@ let happens_to_be_diff (sw_consts : (int * Lam.t) list) sw_names : int32 option 
           List.for_all
             ~f:(fun (x, lam) ->
               match lam with
-              | Lam.Lconst (Const_int { i = x0; comment = _ })
-                when no_over_flow_int32 x0 && no_over_flow x ->
+              | Lam.Lconst (Const_int { i = x0; comment })
+                when Lam.Constant.modifier_of_pointer_info comment = None
+                     && no_over_flow_int32 x0 && no_over_flow x ->
                   let x = Int32.of_int x in
                   Int32.sub x0 x = diff
               | _ -> false)
@@ -672,54 +672,10 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
   let alias_tbl = Ident.Hashtbl.create 64 in
   let exit_map = Int.Hashtbl.create 0 in
   let may_depends = Lam_module_ident.Hash_set.create 0 in
-  let partition_by_mel_ffi_attribute attrs =
-    let st = ref None in
-    let _ffi, rest =
-      List.partition attrs ~f:(function
-        | {
-            Parsetree.attr_name = { txt = "mel.internal.ffi"; loc };
-            attr_payload;
-            _;
-          } -> (
-            match !st with
-            | Some _ ->
-                Location.raise_errorf ~loc
-                  "Duplicate `[@mel.internal.ffi \"..\"]' annotation"
-            | None -> (
-                match attr_payload with
-                | PStr
-                    [
-                      {
-                        pstr_desc =
-                          Pstr_eval ({ pexp_desc = Pexp_constant const; _ }, _);
-                        _;
-                      };
-                    ] -> (
-                    match
-  #if OCAML_VERSION >= (5, 3, 0)
-              const.pconst_desc
-  #else
-              const
-  #endif
-                    with
-                    | Pconst_string (s, _, _) ->
-                        st := Some s;
-                        true
-                    | _ -> false)
-                | _ ->
-                    Location.raise_errorf ~loc
-                      "`[@mel.internal.ffi \"..\"]' annotation must be a string"))
-        | _ -> false)
-    in
-    !st, rest
-  in
   let rec convert_ccall (a_prim : Primitive.description)
       (args : Lambda.lambda list) loc ~dynamic_import : Lam.t =
     let prim_name = a_prim.prim_name in
-    let ffi, _ =
-      partition_by_mel_ffi_attribute a_prim.prim_attrs
-    in
-    match Melange_ffi.External_ffi_types.from_string (Option.value ~default:"" ffi) with
+    match Mel_ast_invariant.external_ffi a_prim.prim_attrs with
     | Ffi_normal ->
         if String.length prim_name > 0 && String.unsafe_get prim_name 0 = '#' then
           convert_js_primitive a_prim args loc
@@ -913,7 +869,7 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
         | body ->
           Lam.function_ ~attr:attr1 ~arity:params_length ~params ~body)
     | Llet (kind, _value_kind, id, e, body) (*FIXME*) ->
-        convert_let kind id e body
+        convert_let ~dynamic_import kind id e body
     | Lmutlet (_value_kind, id, e, body) (*FIXME*) -> convert_mutlet id e body
     | Lletrec (bindings, body) ->
 #if OCAML_VERSION >= (5,2,0)
@@ -964,7 +920,7 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
           | exception Not_found -> j
         in
         (* peep-hole [i] aliased to [j] *)
-        Int.Hashtbl.add exit_map ~key:i ~data:id;
+        Int.Hashtbl.replace exit_map ~key:i ~data:id;
         convert_aux b
     | Lstaticcatch (b, (i, ids), handler) ->
         Lam.staticcatch (convert_aux b)
@@ -1032,21 +988,22 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
         | b ->
             Lam.send kind a b ls
               ~loc:(Debuginfo.Scoped_location.to_location outer_loc))
-    | Levent (e, _ev) -> convert_aux e
-    | Lifused (v, e) -> Lam.ifused v (convert_aux e)
-  and convert_let (kind : Lam_compat.let_kind) id (e : Lambda.lambda) body :
-      Lam.t =
-    let e = convert_aux e in
+    | Levent (e, _ev) -> convert_aux ~dynamic_import e
+    | Lifused (v, e) -> Lam.ifused v (convert_aux ~dynamic_import e)
+  and convert_let ~dynamic_import (kind : Lam_compat.let_kind) id
+      (e : Lambda.lambda) body : Lam.t =
+    (* First-class module packing can introduce a let inside [Js.import]. *)
+    let e = convert_aux ~dynamic_import e in
     match kind, e with
     | Alias, Lvar u ->
         let new_u =
           Ident.Hashtbl.find_default alias_tbl u ~default:u in
-        Ident.Hashtbl.add alias_tbl ~key:id ~data:new_u;
+        Ident.Hashtbl.replace alias_tbl ~key:id ~data:new_u;
         if Ident.Set.mem id exports then
-          Lam.let_ kind id (Lam.var new_u) (convert_aux body)
-        else convert_aux body
+          Lam.let_ kind id (Lam.var new_u) (convert_aux ~dynamic_import body)
+        else convert_aux ~dynamic_import body
     | _, _ -> (
-        let new_body = convert_aux body in
+        let new_body = convert_aux ~dynamic_import body in
         (*
             reverse engineering cases as {[
            (let (switcher/1013 =a (-1+ match/1012))
@@ -1098,27 +1055,6 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
     Lam.mutlet id new_e new_body
   and convert_possible_pipe_application (f : Lam.t) (x : Lam.t) outer_loc =
     match f with
-    | Lfunction
-        {
-          params = [ param ];
-          body = Lprim { primitive; args = [ Lvar inner_arg ]; _ };
-          _;
-        }
-      when Ident.same param inner_arg ->
-        Lam.prim ~primitive ~args:[ x ]
-          ~loc:(Debuginfo.Scoped_location.to_location outer_loc)
-    | Lapply
-        {
-          ap_func =
-            Lfunction
-              { params; body = Lprim { primitive; args = inner_args; _ }; _ };
-          ap_args = args;
-          _;
-        }
-      when List.for_all2_no_exn inner_args params ~f:lam_is_var
-           && List.length_larger_than_n inner_args args 1 ->
-        Lam.prim ~primitive ~args:(args @ [ x ])
-          ~loc:(Debuginfo.Scoped_location.to_location outer_loc)
     | Lapply { ap_func; ap_args; ap_info } ->
         Lam.apply ap_func (ap_args @ [ x ])
           {

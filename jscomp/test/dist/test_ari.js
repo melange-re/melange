@@ -24,7 +24,11 @@ function f2(param) {
   return 3 + param | 0;
 }
 
-const g = 7;
+function partial_arg(prim0, prim1) {
+  return prim0 + prim1 | 0;
+}
+
+const g = partial_arg(3, 4);
 
 function ff(param) {
   return U.test_primit(3, param);
@@ -277,4 +281,4 @@ module.exports = {
   to_seq,
   of_seq,
 }
-/* fff Not a pure module */
+/* g Not a pure module */

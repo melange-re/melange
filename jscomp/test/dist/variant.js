@@ -35,10 +35,10 @@ function fooA1(param) {
 }
 
 function fooC(param) {
-  if (/* tag */ typeof param !== "object" && typeof param !== "function" || param.TAG !== /* C */ 1) {
-    return 42;
-  } else {
+  if (param.TAG === /* C */ 1) {
     return param._0 + param._1 | 0;
+  } else {
+    return 42;
   }
 }
 
@@ -96,7 +96,7 @@ function rollback_path(subst, p) {
           return "Pident | Papply";
       }
     } else {
-      throw exn;
+      throw raw_exn;
     }
   }
 }
@@ -133,7 +133,7 @@ function fooExn(f) {
       const match = n._1;
       return match[0] + match[1] | 0;
     }
-    throw n;
+    throw raw_n;
   }
 }
 

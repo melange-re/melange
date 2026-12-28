@@ -2,11 +2,11 @@
 'use strict';
 
 const Array_data_util = require("./array_data_util.js");
-const Belt__Belt_Array = require("melange.belt/belt_Array.js");
-const Belt__Belt_Id = require("melange.belt/belt_Id.js");
-const Belt__Belt_Map = require("melange.belt/belt_Map.js");
-const Belt__Belt_Set = require("melange.belt/belt_Set.js");
+const Belt__Array = require("melange.belt/array.js");
 const Belt__Belt_internalAVLtree = require("melange.belt/belt_internalAVLtree.js");
+const Belt__Id = require("melange.belt/id.js");
+const Belt__Map = require("melange.belt/map.js");
+const Belt__Set = require("melange.belt/set.js");
 const Caml = require("melange.js/caml.js");
 const Caml_option = require("melange.js/caml_option.js");
 const Mt = require("./mt.js");
@@ -27,14 +27,14 @@ function b(loc, v) {
   Mt.bool_suites(test_id, suites, loc, v);
 }
 
-const Icmp = Belt__Belt_Id.comparable(Caml.caml_int_compare);
+const Icmp = Belt__Id.comparable(Caml.caml_int_compare);
 
 function mapOfArray(x) {
-  return Belt__Belt_Map.fromArray(x, Icmp);
+  return Belt__Map.fromArray(x, Icmp);
 }
 
 function setOfArray(x) {
-  return Belt__Belt_Set.fromArray(x, Icmp);
+  return Belt__Set.fromArray(x, Icmp);
 }
 
 function emptyMap(param) {
@@ -45,37 +45,37 @@ function emptyMap(param) {
 }
 
 function mergeInter(s1, s2) {
-  const m = Belt__Belt_Map.merge(s1, s2, (function (k, v1, v2) {
+  const m = Belt__Map.merge(s1, s2, (function (k, v1, v2) {
     if (v1 !== undefined && v2 !== undefined) {
       return Caml_option.some();
     }
     
   }));
-  return Belt__Belt_Set.fromArray(Belt__Belt_internalAVLtree.keysToArray(m.data), Icmp);
+  return Belt__Set.fromArray(Belt__Belt_internalAVLtree.keysToArray(m.data), Icmp);
 }
 
 function mergeUnion(s1, s2) {
-  const m = Belt__Belt_Map.merge(s1, s2, (function (k, v1, v2) {
+  const m = Belt__Map.merge(s1, s2, (function (k, v1, v2) {
     if (v1 !== undefined || v2 !== undefined) {
       return Caml_option.some();
     }
     
   }));
-  return Belt__Belt_Set.fromArray(Belt__Belt_internalAVLtree.keysToArray(m.data), Icmp);
+  return Belt__Set.fromArray(Belt__Belt_internalAVLtree.keysToArray(m.data), Icmp);
 }
 
 function mergeDiff(s1, s2) {
-  const m = Belt__Belt_Map.merge(s1, s2, (function (k, v1, v2) {
+  const m = Belt__Map.merge(s1, s2, (function (k, v1, v2) {
     if (v1 !== undefined && v2 === undefined) {
       return Caml_option.some();
     }
     
   }));
-  return Belt__Belt_Set.fromArray(Belt__Belt_internalAVLtree.keysToArray(m.data), Icmp);
+  return Belt__Set.fromArray(Belt__Belt_internalAVLtree.keysToArray(m.data), Icmp);
 }
 
 function randomRange(i, j) {
-  return Belt__Belt_Array.map(Array_data_util.randomRange(i, j), (function (x) {
+  return Belt__Array.map(Array_data_util.randomRange(i, j), (function (x) {
     return [
       x,
       x
@@ -83,25 +83,25 @@ function randomRange(i, j) {
   }));
 }
 
-const u0 = Belt__Belt_Map.fromArray(randomRange(0, 100), Icmp);
+const u0 = Belt__Map.fromArray(randomRange(0, 100), Icmp);
 
-const u1 = Belt__Belt_Map.fromArray(randomRange(30, 120), Icmp);
+const u1 = Belt__Map.fromArray(randomRange(30, 120), Icmp);
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 48, characters 4-11", Belt__Belt_Set.eq(mergeInter(u0, u1), Belt__Belt_Set.fromArray(Array_data_util.range(30, 100), Icmp)));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 48, characters 4-11", Belt__Set.eq(mergeInter(u0, u1), Belt__Set.fromArray(Array_data_util.range(30, 100), Icmp)));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 49, characters 4-11", Belt__Belt_Set.eq(mergeUnion(u0, u1), Belt__Belt_Set.fromArray(Array_data_util.range(0, 120), Icmp)));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 49, characters 4-11", Belt__Set.eq(mergeUnion(u0, u1), Belt__Set.fromArray(Array_data_util.range(0, 120), Icmp)));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 50, characters 4-11", Belt__Belt_Set.eq(mergeDiff(u0, u1), Belt__Belt_Set.fromArray(Array_data_util.range(0, 29), Icmp)));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 50, characters 4-11", Belt__Set.eq(mergeDiff(u0, u1), Belt__Set.fromArray(Array_data_util.range(0, 29), Icmp)));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 51, characters 4-11", Belt__Belt_Set.eq(mergeDiff(u1, u0), Belt__Belt_Set.fromArray(Array_data_util.range(101, 120), Icmp)));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 51, characters 4-11", Belt__Set.eq(mergeDiff(u1, u0), Belt__Set.fromArray(Array_data_util.range(101, 120), Icmp)));
 
-const a0 = Belt__Belt_Map.fromArray(randomRange(0, 10), Icmp);
+const a0 = Belt__Map.fromArray(randomRange(0, 10), Icmp);
 
-const a1 = Belt__Belt_Map.set(a0, 3, 33);
+const a1 = Belt__Map.set(a0, 3, 33);
 
-const a2 = Belt__Belt_Map.remove(a1, 3);
+const a2 = Belt__Map.remove(a1, 3);
 
-const a3 = Belt__Belt_Map.update(a2, 3, (function (k) {
+const a3 = Belt__Map.update(a2, 3, (function (k) {
   if (k !== undefined) {
     return k + 1 | 0;
   } else {
@@ -109,34 +109,34 @@ const a3 = Belt__Belt_Map.update(a2, 3, (function (k) {
   }
 }));
 
-const a4 = Belt__Belt_Map.update(a2, 3, (function (k) {
+const a4 = Belt__Map.update(a2, 3, (function (k) {
   if (k !== undefined) {
     return k + 1 | 0;
   }
   
 }));
 
-const a5 = Belt__Belt_Map.remove(a0, 3);
+const a5 = Belt__Map.remove(a0, 3);
 
-const a6 = Belt__Belt_Map.remove(a5, 3);
+const a6 = Belt__Map.remove(a5, 3);
 
 b("File \"jscomp/test/bs_poly_map_test.ml\", line 70, characters 4-11", a5 === a6);
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 71, characters 4-11", Belt__Belt_Map.has(a0, 3));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 71, characters 4-11", Belt__Map.has(a0, 3));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 72, characters 4-11", !Belt__Belt_Map.has(a5, 3));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 72, characters 4-11", !Belt__Map.has(a5, 3));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 73, characters 4-11", 3 === Belt__Belt_Map.getUndefined(a0, 3));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 73, characters 4-11", 3 === Belt__Map.getUndefined(a0, 3));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 74, characters 4-11", 33 === Belt__Belt_Map.getUndefined(a1, 3));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 74, characters 4-11", 33 === Belt__Map.getUndefined(a1, 3));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 75, characters 4-11", Belt__Belt_Map.getUndefined(a2, 3) === undefined);
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 75, characters 4-11", Belt__Map.getUndefined(a2, 3) === undefined);
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 77, characters 4-11", 11 === Belt__Belt_Map.getUndefined(a3, 3));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 77, characters 4-11", 11 === Belt__Map.getUndefined(a3, 3));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 78, characters 4-11", Belt__Belt_Map.getUndefined(a4, 3) === undefined);
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 78, characters 4-11", Belt__Map.getUndefined(a4, 3) === undefined);
 
-const a7 = Belt__Belt_Map.removeMany(a0, [
+const a7 = Belt__Map.removeMany(a0, [
   7,
   8,
   0,
@@ -155,21 +155,21 @@ eq("File \"jscomp/test/bs_poly_map_test.ml\", line 81, characters 5-12", Belt__B
   10
 ]);
 
-const a8 = Belt__Belt_Map.removeMany(a7, Array_data_util.randomRange(0, 100));
+const a8 = Belt__Map.removeMany(a7, Array_data_util.randomRange(0, 100));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 83, characters 4-11", Belt__Belt_Map.isEmpty(a8));
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 83, characters 4-11", Belt__Map.isEmpty(a8));
 
-const u0$1 = Belt__Belt_Map.fromArray(randomRange(0, 100), Icmp);
+const u0$1 = Belt__Map.fromArray(randomRange(0, 100), Icmp);
 
-const u1$1 = Belt__Belt_Map.set(u0$1, 3, 32);
+const u1$1 = Belt__Map.set(u0$1, 3, 32);
 
-eq("File \"jscomp/test/bs_poly_map_test.ml\", line 90, characters 5-12", Belt__Belt_Map.get(u1$1, 3), 32);
+eq("File \"jscomp/test/bs_poly_map_test.ml\", line 90, characters 5-12", Belt__Map.get(u1$1, 3), 32);
 
-eq("File \"jscomp/test/bs_poly_map_test.ml\", line 91, characters 5-12", Belt__Belt_Map.get(u0$1, 3), 3);
+eq("File \"jscomp/test/bs_poly_map_test.ml\", line 91, characters 5-12", Belt__Map.get(u0$1, 3), 3);
 
 function acc(m, is) {
-  return Belt__Belt_Array.reduce(is, m, (function (a, i) {
-    return Belt__Belt_Map.update(a, i, (function (n) {
+  return Belt__Array.reduce(is, m, (function (a, i) {
+    return Belt__Map.update(a, i, (function (n) {
       if (n !== undefined) {
         return n + 1 | 0;
       } else {
@@ -186,9 +186,9 @@ const m = {
   data: undefined
 };
 
-const m1 = acc(m, Belt__Belt_Array.concat(Array_data_util.randomRange(0, 20), Array_data_util.randomRange(10, 30)));
+const m1 = acc(m, Belt__Array.concat(Array_data_util.randomRange(0, 20), Array_data_util.randomRange(10, 30)));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 103, characters 4-11", Belt__Belt_Map.eq(m1, Belt__Belt_Map.fromArray(Belt__Belt_Array.makeBy(31, (function (i) {
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 103, characters 4-11", Belt__Map.eq(m1, Belt__Map.fromArray(Belt__Array.makeBy(31, (function (i) {
   return [
     i,
     i >= 10 && i <= 20 ? 2 : 1
@@ -204,21 +204,21 @@ const v0 = {
   data: undefined
 };
 
-const v1 = Belt__Belt_Map.mergeMany(v0, Belt__Belt_Array.map(Array_data_util.randomRange(0, 10000), (function (x) {
+const v1 = Belt__Map.mergeMany(v0, Belt__Array.map(Array_data_util.randomRange(0, 10000), (function (x) {
   return [
     x,
     x
   ];
 })));
 
-const v2 = Belt__Belt_Map.fromArray(Belt__Belt_Array.map(Array_data_util.randomRange(0, 10000), (function (x) {
+const v2 = Belt__Map.fromArray(Belt__Array.map(Array_data_util.randomRange(0, 10000), (function (x) {
   return [
     x,
     x
   ];
 })), Icmp);
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 117, characters 4-11", Belt__Belt_Map.eq(v1, v2, (function (x, y) {
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 117, characters 4-11", Belt__Map.eq(v1, v2, (function (x, y) {
   return x === y;
 })));
 
@@ -230,67 +230,67 @@ function inc(x) {
   }
 }
 
-const v3 = Belt__Belt_Map.update(v1, 10, inc);
+const v3 = Belt__Map.update(v1, 10, inc);
 
-const v4 = Belt__Belt_Map.update(v3, -10, inc);
+const v4 = Belt__Map.update(v3, -10, inc);
 
-const match = Belt__Belt_Map.split(v3, 5000);
+const match = Belt__Map.split(v3, 5000);
 
 const pres = match[1];
 
 const match$1 = match[0];
 
-const match$2 = Belt__Belt_Map.get(v3, 10);
+const match$2 = Belt__Map.get(v3, 10);
 
 b("File \"jscomp/test/bs_poly_map_test.ml\", line 126, characters 4-11", match$2 !== undefined ? match$2 === 11 : false);
 
-const match$3 = Belt__Belt_Map.get(v3, -10);
+const match$3 = Belt__Map.get(v3, -10);
 
 b("File \"jscomp/test/bs_poly_map_test.ml\", line 127, characters 4-11", match$3 === undefined);
 
-const match$4 = Belt__Belt_Map.get(v4, -10);
+const match$4 = Belt__Map.get(v4, -10);
 
 b("File \"jscomp/test/bs_poly_map_test.ml\", line 128, characters 4-11", match$4 !== undefined ? match$4 === 0 : false);
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 129, characters 4-11", Belt__Belt_Map.isEmpty(Belt__Belt_Map.remove({
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 129, characters 4-11", Belt__Map.isEmpty(Belt__Map.remove({
   cmp: Icmp.cmp,
   data: undefined
 }, 0)));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 130, characters 4-11", Belt__Belt_Map.isEmpty(Belt__Belt_Map.removeMany({
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 130, characters 4-11", Belt__Map.isEmpty(Belt__Map.removeMany({
   cmp: Icmp.cmp,
   data: undefined
 }, [0])));
 
 b("File \"jscomp/test/bs_poly_map_test.ml\", line 131, characters 4-11", pres !== undefined ? pres === 5000 : false);
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 132, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$1[0].data), Belt__Belt_Array.makeBy(5000, (function (i) {
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 132, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$1[0].data), Belt__Array.makeBy(5000, (function (i) {
   return i;
 })), (function (prim0, prim1) {
   return prim0 === prim1;
 })));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 133, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$1[1].data), Belt__Belt_Array.makeBy(5000, (function (i) {
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 133, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$1[1].data), Belt__Array.makeBy(5000, (function (i) {
   return 5001 + i | 0;
 })), (function (prim0, prim1) {
   return prim0 === prim1;
 })));
 
-const v7 = Belt__Belt_Map.remove(v3, 5000);
+const v7 = Belt__Map.remove(v3, 5000);
 
-const match$5 = Belt__Belt_Map.split(v7, 5000);
+const match$5 = Belt__Map.split(v7, 5000);
 
 const match$6 = match$5[0];
 
 b("File \"jscomp/test/bs_poly_map_test.ml\", line 137, characters 4-11", match$5[1] === undefined);
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 138, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$6[0].data), Belt__Belt_Array.makeBy(5000, (function (i) {
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 138, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$6[0].data), Belt__Array.makeBy(5000, (function (i) {
   return i;
 })), (function (prim0, prim1) {
   return prim0 === prim1;
 })));
 
-b("File \"jscomp/test/bs_poly_map_test.ml\", line 139, characters 4-11", Belt__Belt_Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$6[1].data), Belt__Belt_Array.makeBy(5000, (function (i) {
+b("File \"jscomp/test/bs_poly_map_test.ml\", line 139, characters 4-11", Belt__Array.eq(Belt__Belt_internalAVLtree.keysToArray(match$6[1].data), Belt__Array.makeBy(5000, (function (i) {
   return 5001 + i | 0;
 })), (function (prim0, prim1) {
   return prim0 === prim1;

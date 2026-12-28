@@ -172,7 +172,9 @@ const env_init = d_init(table);
 
 CamlinternalOO.init_class(table);
 
-const d_0 = Curry._1(env_init, undefined);
+function d_0(param) {
+  return env_init(undefined, param);
+}
 
 const d = [
   d_0,
@@ -221,15 +223,17 @@ const functional_point = CamlinternalOO.make_class(shared$1, functional_point_in
 
 const p$1 = Curry._2(functional_point[0], undefined, 7);
 
-const tmp = Caml_oo_curry.js2(-933174511, 2, p$1, 3);
+const tmp = Caml_oo_curry.js1(291546447, 1, p$1);
+
+const tmp$1 = Caml_oo_curry.js2(-933174511, 2, p$1, 3);
 
 eq("File \"jscomp/test/class6_test.ml\", line 60, characters 5-12", [
   7,
   10,
   7
 ], [
-  Caml_oo_curry.js1(291546447, 1, p$1),
-  Caml_oo_curry.js1(291546447, 3, tmp),
+  tmp,
+  Caml_oo_curry.js1(291546447, 3, tmp$1),
   Caml_oo_curry.js1(291546447, 4, p$1)
 ]);
 
@@ -261,7 +265,9 @@ const env_init$1 = bad_functional_point_init(table$1);
 
 CamlinternalOO.init_class(table$1);
 
-const bad_functional_point_0 = Curry._1(env_init$1, undefined);
+function bad_functional_point_0(param, param$1) {
+  return env_init$1(undefined, param, param$1);
+}
 
 const bad_functional_point = [
   bad_functional_point_0,
@@ -271,15 +277,17 @@ const bad_functional_point = [
 
 const p$2 = Curry._2(bad_functional_point_0, undefined, 7);
 
-const tmp$1 = Caml_oo_curry.js2(-933174511, 6, p$2, 3);
+const tmp$2 = Caml_oo_curry.js1(291546447, 5, p$2);
+
+const tmp$3 = Caml_oo_curry.js2(-933174511, 6, p$2, 3);
 
 eq("File \"jscomp/test/class6_test.ml\", line 74, characters 5-12", [
   7,
   10,
   7
 ], [
-  Caml_oo_curry.js1(291546447, 5, p$2),
-  Caml_oo_curry.js1(291546447, 7, tmp$1),
+  tmp$2,
+  Caml_oo_curry.js1(291546447, 7, tmp$3),
   Caml_oo_curry.js1(291546447, 8, p$2)
 ]);
 

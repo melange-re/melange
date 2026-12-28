@@ -550,7 +550,7 @@ function make_type(typ, dir) {
       }
     case /* SBlock */ 3 :
       let param$1 = typ._0;
-      if (!/* tag */ (typeof param$1 !== "object" && typeof param$1 !== "function")) {
+      if (/* tag */ typeof param$1 === "object" || typeof param$1 === "function") {
         return setup_sprite(undefined, undefined, undefined, "blocks.png", 4, 15, [
           16,
           16
@@ -915,19 +915,11 @@ function get_obj(param) {
 }
 
 function is_player(param) {
-  if (param.TAG === /* Player */ 0) {
-    return true;
-  } else {
-    return false;
-  }
+  return param.TAG === /* Player */ 0;
 }
 
 function is_enemy(param) {
-  if (param.TAG === /* Enemy */ 1) {
-    return true;
-  } else {
-    return false;
-  }
+  return param.TAG === /* Enemy */ 1;
 }
 
 function equals(col1, col2) {
@@ -951,25 +943,23 @@ function update_player(player, keys, context) {
     const lr_acc = player.vel.x * 0.2;
     switch (param) {
       case /* CLeft */ 0 :
-        if (!player.crouch) {
-          if (player.vel.x > - player.params.speed) {
-            player.vel.x = player.vel.x - (0.4 - lr_acc);
-          }
-          player.dir = /* Left */ 0;
-          return;
-        } else {
+        if (player.crouch) {
           return;
         }
+        if (player.vel.x > - player.params.speed) {
+          player.vel.x = player.vel.x - (0.4 - lr_acc);
+        }
+        player.dir = /* Left */ 0;
+        return;
       case /* CRight */ 1 :
-        if (!player.crouch) {
-          if (player.vel.x < player.params.speed) {
-            player.vel.x = player.vel.x + (0.4 + lr_acc);
-          }
-          player.dir = /* Right */ 1;
-          return;
-        } else {
+        if (player.crouch) {
           return;
         }
+        if (player.vel.x < player.params.speed) {
+          player.vel.x = player.vel.x + (0.4 + lr_acc);
+        }
+        player.dir = /* Right */ 1;
+        return;
       case /* CUp */ 2 :
         if (!player.jumping && player.grounded) {
           player.jumping = true;
@@ -1249,7 +1239,7 @@ function col_bypass(c1, c2) {
       ctypes = c2.TAG === /* Enemy */ 1 ? c1._2.invuln > 0 : false;
       break;
     case /* Enemy */ 1 :
-      ctypes = c2.TAG === /* Item */ 2 ? true : false;
+      ctypes = c2.TAG === /* Item */ 2;
       break;
     case /* Item */ 2 :
       switch (c2.TAG) {
@@ -1345,7 +1335,7 @@ function kill(collid, ctx) {
     case /* Block */ 3 :
       const o$2 = collid._2;
       let tmp = collid._0;
-      if (!/* tag */ (typeof tmp !== "object" && typeof tmp !== "function")) {
+      if (/* tag */ typeof tmp === "object" || typeof tmp === "function") {
         return /* [] */ 0;
       }
       if (tmp !== /* Brick */ 1) {
@@ -2036,9 +2026,7 @@ function process_collision(dir, c1, c2, state) {
       switch (t2$1) {
         case /* Mushroom */ 0 :
           dec_health(o2$2);
-          if (o1$2.health === 2) {
-            
-          } else {
+          if (o1$2.health !== 2) {
             o1$2.health = o1$2.health + 1 | 0;
           }
           o1$2.vel.x = 0;
@@ -2327,7 +2315,7 @@ function keydown(evt) {
         pressed_keys.left = true;
         break;
       case 66 :
-        pressed_keys.bbox = (pressed_keys.bbox + 1 | 0) % 2;
+        pressed_keys.bbox = (pressed_keys.bbox + 1 | 0) % 2 | 0;
         break;
       case 68 :
         pressed_keys.right = true;
@@ -2369,11 +2357,10 @@ function keyup(evt) {
   if (match >= 68) {
     if (match !== 83) {
       if (match !== 87) {
-        if (match >= 69) {
-          
-        } else {
+        if (match < 69) {
           pressed_keys.right = false;
         }
+        
       } else {
         pressed_keys.up = false;
       }
@@ -2381,11 +2368,10 @@ function keyup(evt) {
       pressed_keys.down = false;
     }
   } else if (match >= 41) {
-    if (match !== 65) {
-      
-    } else {
+    if (match === 65) {
       pressed_keys.left = false;
     }
+    
   } else if (match >= 32) {
     switch (match) {
       case 33 :

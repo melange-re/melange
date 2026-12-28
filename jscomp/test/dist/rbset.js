@@ -211,10 +211,10 @@ function singleton(x) {
 }
 
 function unbalanced_left(param) {
-  if (!/* tag */ (typeof param !== "object" && typeof param !== "function")) {
+  if (/* tag */ typeof param === "object" || typeof param === "function") {
     if (param._0 === /* Black */ 0) {
       const match = param._1;
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+      if (/* tag */ typeof match === "object" || typeof match === "function") {
         if (match._0 === /* Black */ 0) {
           return [
             balance_left({
@@ -228,7 +228,7 @@ function unbalanced_left(param) {
           ];
         }
         const match$1 = match._3;
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1._0 === /* Black */ 0) {
+        if (/* tag */ (typeof match$1 === "object" || typeof match$1 === "function") && match$1._0 === /* Black */ 0) {
           return [
             {
               TAG: /* Node */ 0,
@@ -251,7 +251,7 @@ function unbalanced_left(param) {
       
     } else {
       const match$2 = param._1;
-      if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function") && match$2._0 === /* Black */ 0) {
+      if (/* tag */ (typeof match$2 === "object" || typeof match$2 === "function") && match$2._0 === /* Black */ 0) {
         return [
           balance_left({
             TAG: /* Node */ 0,
@@ -277,12 +277,12 @@ function unbalanced_left(param) {
 }
 
 function unbalanced_right(param) {
-  if (!/* tag */ (typeof param !== "object" && typeof param !== "function")) {
+  if (/* tag */ typeof param === "object" || typeof param === "function") {
     if (param._0 === /* Black */ 0) {
       const match = param._3;
       const x = param._2;
       const a = param._1;
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+      if (/* tag */ typeof match === "object" || typeof match === "function") {
         if (match._0 === /* Black */ 0) {
           return [
             balance_right(a, x, {
@@ -296,7 +296,7 @@ function unbalanced_right(param) {
           ];
         }
         const match$1 = match._1;
-        if (!/* tag */ (typeof match$1 !== "object" && typeof match$1 !== "function") && match$1._0 === /* Black */ 0) {
+        if (/* tag */ (typeof match$1 === "object" || typeof match$1 === "function") && match$1._0 === /* Black */ 0) {
           return [
             {
               TAG: /* Node */ 0,
@@ -319,7 +319,7 @@ function unbalanced_right(param) {
       
     } else {
       const match$2 = param._3;
-      if (!/* tag */ (typeof match$2 !== "object" && typeof match$2 !== "function") && match$2._0 === /* Black */ 0) {
+      if (/* tag */ (typeof match$2 === "object" || typeof match$2 === "function") && match$2._0 === /* Black */ 0) {
         return [
           balance_right(param._1, param._2, {
             TAG: /* Node */ 0,
@@ -365,7 +365,7 @@ function lbalance(x1, x2, x3) {
   }
   const r = x1._3;
   const l = x1._1;
-  if (!/* tag */ (typeof l !== "object" && typeof l !== "function") && l._0 !== /* Black */ 0) {
+  if (/* tag */ (typeof l === "object" || typeof l === "function") && l._0 !== /* Black */ 0) {
     return {
       TAG: /* Node */ 0,
       _0: /* Red */ 1,
@@ -427,7 +427,7 @@ function lbalance(x1, x2, x3) {
 }
 
 function rbalance(x1, x2, x3) {
-  if (!/* tag */ (typeof x3 !== "object" && typeof x3 !== "function") && x3._0 !== /* Black */ 0) {
+  if (/* tag */ (typeof x3 === "object" || typeof x3 === "function") && x3._0 !== /* Black */ 0) {
     const b = x3._1;
     let exit = 0;
     if (/* tag */ typeof b !== "object" && typeof b !== "function") {
@@ -458,7 +458,7 @@ function rbalance(x1, x2, x3) {
     }
     if (exit === 2) {
       const match = x3._3;
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match._0 !== /* Black */ 0) {
+      if (/* tag */ (typeof match === "object" || typeof match === "function") && match._0 !== /* Black */ 0) {
         return {
           TAG: /* Node */ 0,
           _0: /* Red */ 1,

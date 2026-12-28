@@ -18,6 +18,10 @@ function eq(f, param) {
   Mt_global.collect_eq(test_id, suites, f, param[0], param[1]);
 }
 
+function apply_arg(x, y) {
+  return x + y | 0;
+}
+
 eq("File \"jscomp/test/scanf_test.ml\", line 6, characters 5-12", [
   Curry._1(Stdlib__Scanf.sscanf("32 31", {
     TAG: /* Format */ 0,
@@ -39,11 +43,13 @@ eq("File \"jscomp/test/scanf_test.ml\", line 6, characters 5-12", [
       }
     },
     _1: "%d %d"
-  }), (function (x, y) {
-    return x + y | 0;
-  })),
+  }), apply_arg),
   63
 ]);
+
+function apply_arg$1(i) {
+  return i;
+}
 
 eq("File \"jscomp/test/scanf_test.ml\", line 7, characters 5-12", [
   Curry._1(Stdlib__Scanf.sscanf("12306459064359371967", {
@@ -56,9 +62,7 @@ eq("File \"jscomp/test/scanf_test.ml\", line 7, characters 5-12", [
       _3: /* End_of_format */ 0
     },
     _1: "%Lu"
-  }), (function (i) {
-    return i;
-  })),
+  }), apply_arg$1),
   [
     -1429646511,
     235324607

@@ -32,11 +32,7 @@ function make(s, b, i) {
   };
 }
 
-const hh = {
-  s: "",
-  b: false,
-  i: 0
-};
+const hh = make("", false, 0)();
 
 eq("File \"jscomp/test/optional_regression_test.ml\", line 21, characters 6-13", Caml_option.undefined_to_opt(hh.s), "");
 
@@ -55,4 +51,4 @@ module.exports = {
   make,
   hh,
 }
-/*  Not a pure module */
+/* hh Not a pure module */

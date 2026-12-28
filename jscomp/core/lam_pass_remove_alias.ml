@@ -64,6 +64,12 @@ let field_flatten_get (tbl : Lam_id_kind.t Ident.Hashtbl.t) ~f v i
   | ImmutableBlock arr -> (
       match arr.(i) with
       | NA | Function _ | ImmutableBlock _ -> f ()
+      | SimpleForm
+          (Lprim { primitive = Pfield (_, Fld_module _); args = [ Lvar _ ]; _ })
+        ->
+          (* A local recursive module may replace a field after it was copied
+             into this block. Read the saved value instead. *)
+          f ()
       | SimpleForm l -> l
       | exception _ -> f ())
   | Constant (Const_block (_, _, ls)) -> (
@@ -80,11 +86,6 @@ let simplify_alias =
     match ap_info.ap_status with
     | Lam.App_na -> { ap_info with ap_status = Lam.App_infer_full }
     | Lam.App_infer_full | Lam.App_uncurry -> ap_info
-  in
-  let fully_applied_external arity args =
-    match arity with
-    | Js_cmj_format.Single arity -> fully_applied arity args
-    | Js_cmj_format.Submodule _ -> false
   in
   let direct_external_field ~dynamic_import ident name ~loc =
     Lam.prim
@@ -119,7 +120,8 @@ let simplify_alias =
     match value with
     | Lam_id_kind.FunctionId
         { arity; call_summary = Lam_call_summary.Direct_primitive primitive; _ }
-      when fully_applied arity args ->
+      when fully_applied arity args && Lam.can_inline_primitive primitive args
+      ->
         Some primitive
     | _ -> None
   in
@@ -140,26 +142,37 @@ let simplify_alias =
       id =
     match Ident.Hashtbl.find tbl id with
     | Normal_optional
-        ( Lprim
-            {
-              loc = _;
-              primitive = Psome_not_nest;
-              args = [ (Lvar id' | Lmutvar id') ];
-            }
-        | Lvar id'
-        | Lmutvar id' ) ->
+        {
+          payload =
+            ( Lprim
+                {
+                  loc = _;
+                  primitive = Psome_not_nest;
+                  args = [ (Lvar id' | Lmutvar id') ];
+                }
+            | Lvar id'
+            | Lmutvar id' );
+          _;
+        } ->
         id_is_for_sure_true_in_boolean tbl id'
     | Normal_optional
-        (Lconst (Const_js_false | Const_js_null | Const_js_undefined _)) ->
+        {
+          payload =
+            Lconst (Const_js_false | Const_js_null | Const_js_undefined _);
+          _;
+        } ->
         Outcome.Eval_false
     | Normal_optional _ | ImmutableBlock _ | MutableBlock _
     | Constant (Const_block _ | Const_js_true) ->
         Eval_true
+    | Constant (Const_int { comment; _ })
+      when Option.is_some (Lam.Constant.modifier_of_pointer_info comment) ->
+        Eval_unknown
     | Constant (Const_int { i = 0l; _ }) -> Eval_false
     | Constant (Const_int { i = _; _ }) -> Eval_true
     | Constant (Const_js_false | Const_js_null | Const_js_undefined _) ->
         Eval_false
-    | Constant _ | Module _ | FunctionId _ | Exception | Parameter | NA
+    | Constant _ | Module _ | FunctionId _ | Exception | Parameter _ | NA
     | OptionalBlock (_, (Undefined | Null | Null_undefined))
     | (exception Not_found) ->
         Eval_unknown
@@ -167,7 +180,7 @@ let simplify_alias =
   let parameter_arg_id (tbl : Lam_id_kind.t Ident.Hashtbl.t) = function
     | Lam.Lvar p | Lam.Lmutvar p -> (
         match Ident.Hashtbl.find tbl p with
-        | Parameter -> Some p
+        | Parameter _ -> Some p
         | _ | (exception Not_found) -> None)
     | _ -> None
   in
@@ -294,7 +307,23 @@ let simplify_alias =
           _;
         } as x -> (
         match Ident.Hashtbl.find meta.ident_tbl v with
-        | OptionalBlock (l, _) | Normal_optional (Lvar _ as l) -> l
+        | OptionalBlock (l, _) | Normal_optional { payload = Lvar _ as l; _ } ->
+            l
+        (* Copy only primitive JS values: int64s, blocks and nested Some
+           markers can allocate in Melange. *)
+        | Normal_optional
+            {
+              payload =
+                Lconst
+                  ( Const_int _ | Const_char _ | Const_string _ | Const_float _
+                  | Const_js_true | Const_js_false | Const_js_null
+                  | Const_js_undefined _ ) as l;
+              _;
+            } ->
+            l
+        (* Reuse the captured payload, without duplicating an allocation or
+           moving an effectful expression or mutable read. *)
+        | Normal_optional { not_nested = true; _ } -> lvar
         | _ | (exception Not_found) ->
             if p = Pval_from_option_not_nest then lvar else x)
     | Lglobal_module _ -> lam
@@ -342,11 +371,49 @@ let simplify_alias =
                 Lam.if_ (simpl meta l1) (simpl meta l2) (simpl meta l3))
         | _ -> Lam.if_ (simpl meta l1) (simpl meta l2) (simpl meta l3))
     | Lconst _ -> lam
+    | Llet
+        ( str,
+          v,
+          Lprim
+            {
+              primitive = (Psome | Psome_not_nest) as primitive;
+              args = [ payload ];
+              loc;
+            },
+          body ) ->
+        let payload = simpl meta payload in
+        (* Collecting facts preceded simplification. Refresh them before the
+           body, including bindings introduced by an inlined application. *)
+        Ident.Hashtbl.replace meta.ident_tbl ~key:v
+          ~data:
+            (Normal_optional
+               { payload; not_nested = primitive = Psome_not_nest });
+        Lam.let_ str v
+          (Lam.prim ~primitive ~args:[ payload ] ~loc)
+          (simpl meta body)
     | Llet (str, v, l1, l2) -> Lam.let_ str v (simpl meta l1) (simpl meta l2)
     | Lmutlet (v, l1, l2) -> Lam.mutlet v (simpl meta l1) (simpl meta l2)
     | Lletrec (bindings, body) ->
         let bindings = List.map_snd bindings ~f:(simpl meta) in
         Lam.letrec bindings (simpl meta body)
+    | Lapply
+        {
+          ap_func =
+            Llet
+              ( _,
+                _,
+                arg,
+                (Lprim
+                   {
+                     primitive = Pfield (_, Fld_module _);
+                     args = [ Lglobal_module _ ];
+                     _;
+                   } as fn) );
+          ap_args;
+          ap_info;
+        }
+      when Lam_analysis.no_side_effects arg ->
+        simpl meta (Lam.apply fn ap_args ap_info)
     (* complicated
            1. inline this function
            2. ...
@@ -377,7 +444,8 @@ let simplify_alias =
               _;
             }
           when Lam_primitive.is_relocatable primitive
-               && fully_applied_external arity args ->
+               && fully_applied (Js_cmj_format.call_arity arity) args
+               && Lam.can_inline_primitive primitive args ->
             Lam.prim ~primitive
               ~args:(List.map ~f:(simpl meta) args)
               ~loc:ap_info.ap_loc
@@ -453,7 +521,8 @@ let simplify_alias =
             with
             | Direct_primitive primitive
               when fully_applied (Lam_arity_analysis.get_arity meta l1) ap_args
-                   && primitive_summary_is_safe_to_inline primitive ->
+                   && primitive_summary_is_safe_to_inline primitive
+                   && Lam.can_inline_primitive primitive ap_args ->
                 Lam.prim ~primitive ~args:ap_args ~loc:ap_info.ap_loc
             | Unknown | Direct_primitive _ | Direct_external _ -> normal ())
         | Some (_, _, _, []) | None -> normal ())

@@ -4,18 +4,18 @@
 const Curry = require("melange.js/curry.js");
 
 function fib(n) {
-  if (n === 0 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 0 && n !== 1) {
     return fib(n - 1 | 0) + fib(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 
 function fib2(n) {
-  if (n === 2 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 2 && n !== 1) {
     return fib2(n - 1 | 0) + fib2(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 

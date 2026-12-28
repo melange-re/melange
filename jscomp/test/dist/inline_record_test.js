@@ -37,14 +37,16 @@ const v1 = {
 
 function f(x) {
   if (x.TAG === /* A0 */ 0) {
+    const lbl = x.lbl;
+    const more = x.more;
     return Stdlib__List.fold_left((function (prim0, prim1) {
       return prim0 + prim1 | 0;
-    }), x.lbl, x.more);
-  } else {
-    return Stdlib__List.fold_left((function (prim0, prim1) {
-      return prim0 + prim1 | 0;
-    }), 0, x.more);
+    }), lbl, more);
   }
+  const more$1 = x.more;
+  return Stdlib__List.fold_left((function (prim0, prim1) {
+    return prim0 + prim1 | 0;
+  }), 0, more$1);
 }
 
 eq("File \"jscomp/test/inline_record_test.ml\", line 20, characters 6-13", f(v), 3);

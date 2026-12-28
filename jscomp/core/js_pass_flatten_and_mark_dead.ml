@@ -40,7 +40,7 @@ let mark_dead_code (js : J.program) : J.program =
           match Ident.Hashtbl.find_opt ident_use_stats ident with
           | None ->
               (* First time *)
-              Ident.Hashtbl.add ident_use_stats ~key:ident ~data:Recursive
+              Ident.Hashtbl.replace ident_use_stats ~key:ident ~data:Recursive
           (* recursive identifiers *)
           | Some Recursive -> ()
           | Some (Info x) -> Js_op.update_used_stats x Used);
@@ -80,7 +80,7 @@ let mark_dead_code (js : J.program) : J.program =
               (* assert false *)
               | None ->
                   (* First time *)
-                  Ident.Hashtbl.add ident_use_stats ~key:ident
+                  Ident.Hashtbl.replace ident_use_stats ~key:ident
                     ~data:(Info ident_info);
                   Js_op.update_used_stats ident_info
                     (if pure then Scanning_pure else Scanning_non_pure)));
@@ -185,7 +185,7 @@ let find_substitute_field substitution id i =
               if i < Array.length fields then Some fields.(i) else None)
             else List.nth_opt block_fields.fields i)
 
-let subst_map substitution =
+let subst_map ~is_stable ~is_used substitution =
   {
     super with
     statement =
@@ -250,13 +250,17 @@ let subst_map substitution =
                   else string_of_int i
               | _ -> string_of_int i
             in
+            (* Export-only blocks have no field reads to substitute. *)
+            let used = is_used ident in
             let _, e, bindings =
               List.fold_left
                 ~f:(fun (i, e, acc) (x : J.expression) ->
                   match x.expression_desc with
-                  | Var _ | Number _ | Str _ | Unicode _ | J.Bool _
-                  | Undefined _ ->
-                      (* TODO: check the optimization *)
+                  | Var (Id id) when (not used) || is_stable id ->
+                      (i + 1, x :: e, acc)
+                  | Var (Qualified ({ kind = Ml | Runtime; _ }, _))
+                  | Var (Qualified (_, None))
+                  | Number _ | Str _ | Unicode _ | J.Bool _ | Undefined _ ->
                       (i + 1, x :: e, acc)
                   | _ ->
                       (* tradeoff,
@@ -332,8 +336,8 @@ let subst_map substitution =
     there is no need to add another pass
 *)
 
-let program (js : J.program) =
-  let obj = subst_map (Ident.Hashtbl.create 32) in
+let program ~is_stable ~is_used (js : J.program) =
+  let obj = subst_map ~is_stable ~is_used (Ident.Hashtbl.create 32) in
   let js = obj.program obj js in
   mark_dead_code js
 (* |> mark_dead_code *)

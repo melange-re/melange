@@ -24,4 +24,6 @@
 
 open Import
 
-val get_stats : J.program -> J.variable_declaration Ident.Hashtbl.t
+val get_stats :
+  J.program -> J.variable_declaration Ident.Hashtbl.t * (Ident.t -> bool)
+(** Return declarations and a predicate for uses inside this module. *)

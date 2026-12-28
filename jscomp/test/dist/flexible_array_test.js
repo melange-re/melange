@@ -21,7 +21,7 @@ function sub(_tr, _k) {
     if (k === 1) {
       return tr._0;
     }
-    if (k % 2 === 0) {
+    if ((k % 2 | 0) === 0) {
       _k = k / 2 | 0;
       _tr = tr._1;
       continue;
@@ -57,7 +57,7 @@ function update(tr, k, w) {
     };
   }
   const v = tr._0;
-  if (k % 2 === 0) {
+  if ((k % 2 | 0) === 0) {
     return {
       TAG: /* Br */ 0,
       _0: v,
@@ -86,7 +86,7 @@ function $$delete(tr, n) {
   const r = tr._2;
   const l = tr._1;
   const v = tr._0;
-  if (n % 2 === 0) {
+  if ((n % 2 | 0) === 0) {
     return {
       TAG: /* Br */ 0,
       _0: v,
@@ -128,7 +128,7 @@ function lorem(tr) {
       });
   }
   const l = tr._1;
-  if (!/* tag */ (typeof l !== "object" && typeof l !== "function")) {
+  if (/* tag */ typeof l === "object" || typeof l === "function") {
     return {
       TAG: /* Br */ 0,
       _0: l._0,
@@ -232,6 +232,7 @@ function pp(fmt, s) {
     v = v + (", " + String(get(s, i)));
   }
   v = v + "]";
+  const apply_arg = v;
   Curry._1(Stdlib__Format.fprintf(fmt)({
     TAG: /* Format */ 0,
     _0: {
@@ -240,14 +241,14 @@ function pp(fmt, s) {
       _1: /* End_of_format */ 0
     },
     _1: "%s"
-  }), v);
+  }), apply_arg);
 }
 
 function filter_from(i, p, s) {
   let u = empty;
   for (let i$1 = i, i_finish = length(s); i$1 < i_finish; ++i$1) {
     const ele = get(s, i$1);
-    if (Curry._1(p, ele)) {
+    if (p(ele)) {
       u = push_back(u, ele);
     }
     

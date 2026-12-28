@@ -17,16 +17,20 @@ Test `@@mel.tag` attribute for discriminated unions
   
   
   function s(param) {
-    if (param.lol !== /* Foo */ 0) {
+    if (param.lol === /* Foo */ 0) {
+      const match = param._0;
+      const a = match.a;
+      const b = match.b;
       return [
-        param.c,
-        param.d
+        a,
+        b
       ];
     }
-    const match = param._0;
+    const c = param.c;
+    const d = param.d;
     return [
-      match.a,
-      match.b
+      c,
+      d
     ];
   }
   
@@ -71,16 +75,20 @@ Test `@@mel.tag` attribute for discriminated unions
   
   
   function s(param) {
-    if (param.lol !== /* Foo */ 0) {
+    if (param.lol === /* Foo */ 0) {
+      const match = param._0;
+      const a = match.a;
+      const b = match.b;
       return [
-        param.c,
-        param.d
+        a,
+        b
       ];
     }
-    const match = param._0;
+    const c = param.c;
+    const d = param.d;
     return [
-      match.a,
-      match.b
+      c,
+      d
     ];
   }
   

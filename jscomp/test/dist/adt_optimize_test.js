@@ -74,7 +74,7 @@ function f5(param) {
 }
 
 function f6(param) {
-  if (!/* tag */ (typeof param !== "object" && typeof param !== "function")) {
+  if (/* tag */ typeof param === "object" || typeof param === "function") {
     return 1;
   }
   switch (param) {

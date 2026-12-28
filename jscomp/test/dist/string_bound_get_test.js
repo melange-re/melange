@@ -36,4 +36,4 @@ module.exports = {
   u_f,
   u_g,
 }
-/* No side effect */
+/* u_f Not a pure module */

@@ -62,15 +62,7 @@ Curry._2(Stdlib__Printf.printf({
   _1: "%*d\n\n"
 }), 32, 3);
 
-Curry._1(Stdlib__Printf.printf({
-  TAG: /* Format */ 0,
-  _0: {
-    TAG: /* String */ 2,
-    _0: /* No_padding */ 0,
-    _1: /* End_of_format */ 0
-  },
-  _1: "%s"
-}), Curry._2(Stdlib__Printf.sprintf({
+const apply_arg = Curry._2(Stdlib__Printf.sprintf({
   TAG: /* Format */ 0,
   _0: {
     TAG: /* Int */ 4,
@@ -87,5 +79,15 @@ Curry._1(Stdlib__Printf.printf({
     }
   },
   _1: "%*d\n"
-}), 32, 3));
+}), 32, 3);
+
+Curry._1(Stdlib__Printf.printf({
+  TAG: /* Format */ 0,
+  _0: {
+    TAG: /* String */ 2,
+    _0: /* No_padding */ 0,
+    _1: /* End_of_format */ 0
+  },
+  _1: "%s"
+}), apply_arg);
 /*  Not a pure module */

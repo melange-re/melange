@@ -19,7 +19,7 @@ function starts_with(xs, prefix, p) {
     return false;
   }
   try {
-    for (let i = 0; i < len2; ++i) {
+    for (let i = 0, i_finish = len2; i < i_finish; ++i) {
       if (!Curry._2(p, Caml_array.get(xs, i), Caml_array.get(prefix, i))) {
         throw new Caml_js_exceptions.MelangeError(H, {
             MEL_EXN_ID: H
@@ -34,7 +34,7 @@ function starts_with(xs, prefix, p) {
     if (exn.MEL_EXN_ID === H) {
       return false;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -340,7 +340,7 @@ const array_suites_1 = {
                       "sort_large",
                       (function (param) {
                         const v = Stdlib__Array.init(4, (function (i) {
-                          return i % 17;
+                          return i % 17 | 0;
                         }));
                         Stdlib__Array.sort(Caml.caml_int_compare, v);
                         return {

@@ -28,6 +28,7 @@ module type S = sig
   val create_js : string -> Ident.t
   (** create identifiers for predefined [js] global variables *)
 
+  val is_generated : Ident.t -> bool
   val create : string -> Ident.t
   val make_js_object : Ident.t -> Ident.t
   val create_tmp : ?name:string -> unit -> Ident.t

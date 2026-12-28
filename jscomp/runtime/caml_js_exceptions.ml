@@ -35,6 +35,13 @@ function MelangeError(message, payload) {
     value : 'MelangeError'
   })
   Object.assign(_this, cause);
+  // Error metadata is non-enumerable, but an OCaml payload with the same
+  // name must participate in structural equality and hashing.
+  for (var key of ['name', 'message', 'stack', 'cause']) {
+    if (Object.prototype.propertyIsEnumerable.call(cause, key)) {
+      Object.defineProperty(_this, key, { enumerable: true });
+    }
+  }
 
   return _this;
 }
@@ -51,7 +58,7 @@ let internalAnyToExn : 'a -> exn =
  fun any ->
   if Caml_exceptions.caml_is_extension any then Obj.magic any
   else
-    let exn = internalMakeExn "Js__Js_exn.Error/1" in
+    let exn = internalMakeExn "Js.Exn.Error/1" in
     set exn "_1" any;
     exn
 

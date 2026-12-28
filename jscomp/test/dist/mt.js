@@ -35,8 +35,9 @@ function from_suites(name, suite) {
   if (match && is_mocha()) {
     describe(name, (function () {
       return Stdlib__List.iter((function (param) {
+        const tmp = param[0];
         const partial_arg = param[1];
-        it(param[0], (function () {
+        it(tmp, (function () {
           return Curry._1(partial_arg, undefined);
         }));
       }), suite);
@@ -66,22 +67,23 @@ function handleCode(spec) {
       Assert.notStrictEqual(spec._0, spec._1);
       return;
     case /* Ok */ 4 :
-      Assert.ok(spec._0);
+      const a = spec._0;
+      Assert.ok(a);
       return;
     case /* Approx */ 5 :
       const b = spec._1;
-      const a = spec._0;
-      if (!close_enough(undefined, a, b)) {
-        Assert.deepEqual(a, b);
+      const a$1 = spec._0;
+      if (!close_enough(undefined, a$1, b)) {
+        Assert.deepEqual(a$1, b);
         return;
       } else {
         return;
       }
     case /* ApproxThreshold */ 6 :
       const b$1 = spec._2;
-      const a$1 = spec._1;
-      if (!close_enough(spec._0, a$1, b$1)) {
-        Assert.deepEqual(a$1, b$1);
+      const a$2 = spec._1;
+      if (!close_enough(spec._0, a$2, b$1)) {
+        Assert.deepEqual(a$2, b$1);
         return;
       } else {
         return;

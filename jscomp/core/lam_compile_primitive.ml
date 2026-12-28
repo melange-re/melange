@@ -79,6 +79,12 @@ let translate loc (cxt : Lam_compile_context.t) (prim : Lam_primitive.t)
                 ~fn_name:"nullable_to_opt" args)
       | _ -> assert false)
   | Pjs_function_length -> E.function_length (List.hd args)
+  | Pjs_curry kind ->
+      E.runtime_var_dot Js_runtime_modules.curry
+        (match kind with
+        | `Direct arity -> "direct" ^ Int.to_string arity
+        | `Stage (first, supplied) -> Printf.sprintf "stage%d_%d" first supplied
+        | `Apply arity -> "_" ^ Int.to_string arity)
   | Pcaml_obj_length -> E.obj_length (List.hd args)
   | Pis_null -> E.is_null (List.hd args)
   | Pis_undefined -> E.is_undefined (List.hd args)
@@ -123,7 +129,7 @@ let translate loc (cxt : Lam_compile_context.t) (prim : Lam_primitive.t)
       (* #977 *)
       E.int32_minus E.zero_int_literal (List.hd args)
   | Pnegint64 -> Js_long.neg args
-  | Pnegfloat -> E.float_minus E.zero_float_lit (List.hd args)
+  | Pnegfloat -> E.float_neg (List.hd args)
   (* Negate boxed int end*)
   (* Int addition and subtraction *)
   | Paddint -> (
@@ -251,13 +257,13 @@ let translate loc (cxt : Lam_compile_context.t) (prim : Lam_primitive.t)
       E.runtime_call ~module_name:Js_runtime_modules.bytes ~fn_name:"get" args
   | Pstring_load_16 unsafe ->
       let fn = if unsafe then "get16u" else "get16" in
-      E.runtime_call ~module_name:Js_runtime_modules.bytes ~fn_name:fn args
+      E.runtime_call ~module_name:Js_runtime_modules.string ~fn_name:fn args
   | Pstring_load_32 unsafe ->
       let fn = if unsafe then "get32u" else "get32" in
-      E.runtime_call ~module_name:Js_runtime_modules.bytes ~fn_name:fn args
+      E.runtime_call ~module_name:Js_runtime_modules.string ~fn_name:fn args
   | Pstring_load_64 unsafe ->
       let fn = if unsafe then "get64u" else "get64" in
-      E.runtime_call ~module_name:Js_runtime_modules.bytes ~fn_name:fn args
+      E.runtime_call ~module_name:Js_runtime_modules.string ~fn_name:fn args
   | Pbytes_load_16 unsafe ->
       let fn = if unsafe then "get16u" else "get16" in
       E.runtime_call ~module_name:Js_runtime_modules.bytes ~fn_name:fn args
@@ -321,12 +327,7 @@ let translate loc (cxt : Lam_compile_context.t) (prim : Lam_primitive.t)
           ensure_value_unit cxt.continuation (Js_of_lam_array.set_array e e0 e1)
       | _ -> assert false)
   | Pccall prim -> Lam_dispatch_primitive.translate loc prim.prim_name args
-  (* Lam_compile_external_call.translate loc cxt prim args *)
-  (* Test if the argument is a block or an immediate integer *)
-  | Pjs_object_create _ -> assert false
-  | Pjs_call { arg_types; ffi; dynamic_import; _ } ->
-      Lam_compile_external_call.translate_ffi cxt arg_types ffi args
-        ~dynamic_import
+  | Pjs_object_create _ | Pjs_call _ -> assert false
   (* FIXME, this can be removed later *)
   | Pisint -> E.is_type_number (List.hd args)
   | Pis_poly_var_const -> E.is_type_string (List.hd args)

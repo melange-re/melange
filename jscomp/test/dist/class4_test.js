@@ -210,7 +210,8 @@ function set_x(p) {
 }
 
 function incr(p) {
-  return Curry._1(set_x(p), get_succ_x(p));
+  const apply_arg = get_succ_x(p);
+  return Curry._1(set_x(p), apply_arg);
 }
 
 Mt.from_pair_suites("Class4_test", suites.contents);

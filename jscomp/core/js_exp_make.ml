@@ -87,6 +87,8 @@ let nil : t = make_expression Null
 let call ?loc ?comment ~info e0 args : t =
   make_expression ?loc ?comment (Call { expr = e0; args; info })
 
+let spread e : t = make_expression (Spread e)
+
 (* TODO: optimization when es is known at compile time
     to be an array *)
 let flat_call ?loc ?comment e0 es : t =
@@ -198,9 +200,9 @@ let make_block ?loc ?comment (tag : t) (tag_info : J.tag_info) (fields : t list)
 (* ATTENTION: this is relevant to how we encode string, boolean *)
 let typeof ?loc ?comment (e : t) : t =
   match e.expression_desc with
-  | Number _ | Length _ -> str ?comment L.js_type_number
+  | (Number _ | Length _) when no_side_effect e -> str ?comment L.js_type_number
   | Str _ | Unicode _ -> str ?comment L.js_type_string
-  | Array _ -> str ?comment L.js_type_object
+  | Array _ when no_side_effect e -> str ?comment L.js_type_object
   | Bool _ -> str ?comment L.js_type_boolean
   | _ -> make_expression ?loc ?comment (Typeof e)
 
@@ -241,19 +243,20 @@ let ocaml_fun ?loc ?comment ?immutable_mask ~return_unit params block : t =
 let method_ ?loc ?comment ?immutable_mask ~return_unit params block : t =
   fun_ ?loc ?comment ?immutable_mask ~return_unit params block ~method_:true
 
-(** ATTENTION: This is coupuled with {!Caml_obj.caml_update_dummy} *)
+(* The placeholder updated by Caml_obj.update_dummy must have the same
+   representation as the final block. *)
 let dummy_obj ?loc ?comment (info : Lam.Tag_info.t) : t =
-  (* TODO:
-     for record it is [{}]
-     for other it is [[]]
-  *)
-  match info with
-  | Blk_record _ | Blk_module _ | Blk_constructor _ | Blk_record_inlined _
-  | Blk_poly_var | Blk_extension _ | Blk_record_ext _ ->
-      make_expression ?loc ?comment (Object [])
-  | Blk_tuple | Blk_array | Blk_na _ | Blk_class | Blk_module_export ->
-      make_expression ?loc ?comment
-        (Array { items = []; mutable_flag = Mutable })
+  let is_array =
+    match info with
+    | Blk_record fields -> Lam.Tag_info.record_is_array fields
+    | Blk_module _ | Blk_constructor _ | Blk_record_inlined _ | Blk_poly_var
+    | Blk_extension _ | Blk_record_ext _ ->
+        false
+    | Blk_tuple | Blk_array | Blk_na _ | Blk_class | Blk_module_export -> true
+  in
+  make_expression ?loc ?comment
+    (if is_array then Array { items = []; mutable_flag = Mutable }
+     else Object [])
 
 (* TODO: complete
     pure ...
@@ -604,7 +607,7 @@ let obj ?loc ?comment properties : t =
 let float ?loc ?comment f : t =
   make_expression ?loc ?comment (Number (Float { f }))
 
-let zero_float_lit : t = make_expression (Number (Float { f = "0." }))
+let negative_zero_float_lit : t = make_expression (Number (Float { f = "-0." }))
 let float_mod ?loc ?comment e1 e2 : J.expression = bin ?loc ?comment Mod e1 e2
 
 let str_equal (str0 : J.expression_desc) (str1 : J.expression_desc) =
@@ -642,6 +645,37 @@ let str_equal (str0 : J.expression_desc) (str1 : J.expression_desc) =
      be careful for side effect
 *)
 
+(* When x === literal, typeof x is known. Only combine reads of the same
+   local variable, since other reads can have effects. *)
+let simplify_typeof_guard (op : J.binop) (guard : t) (test : t) ~default =
+  match (guard.expression_desc, test.expression_desc) with
+  | ( Bin
+        {
+          op = (EqEqEq | NotEqEq) as cmp;
+          expr1 =
+            { expression_desc = Typeof { expression_desc = Var (Id x); _ }; _ };
+          expr2 = { expression_desc = Str typ; _ };
+        },
+      Bin { op = test_op; expr1 = { expression_desc = Var (Id y); _ }; expr2 } )
+    when Ident.same x y && not (Ident.is_js_or_global x) -> (
+      let simplify kind =
+        let holds = Bool.equal (cmp = EqEqEq) (String.equal typ kind) in
+        match (op, test_op) with
+        | And, EqEqEq -> if holds then test else false_
+        | Or, NotEqEq -> if holds then true_ else test
+        | And, NotEqEq when not holds -> guard
+        | Or, EqEqEq when holds -> guard
+        | _ -> default
+      in
+      match expr2.expression_desc with
+      | Bool _ -> simplify L.js_type_boolean
+      | Str _ | Unicode _ -> simplify L.js_type_string
+      | Number _ -> simplify L.js_type_number
+      | Null -> simplify L.js_type_object
+      | Undefined _ -> simplify "undefined"
+      | _ -> default)
+  | _ -> default
+
 let and_ ?loc ?comment (e1 : t) (e2 : t) : t =
   match (e1.expression_desc, e2.expression_desc) with
   | Var i, Var j when Js_analyzer.same_vident i j -> e1
@@ -666,7 +700,8 @@ let and_ ?loc ?comment (e1 : t) (e2 : t) : t =
         } )
     when Js_analyzer.same_vident i j ->
       e2
-  | _, _ -> bin ?loc ?comment And e1 e2
+  | _, _ ->
+      simplify_typeof_guard And e1 e2 ~default:(bin ?loc ?comment And e1 e2)
 
 let or_ ?loc ?comment (e1 : t) (e2 : t) =
   match (e1.expression_desc, e2.expression_desc) with
@@ -678,7 +713,26 @@ let or_ ?loc ?comment (e1 : t) (e2 : t) =
       Bin { op = Or; expr1 = l; expr2 = { expression_desc = Var j; _ } as r } )
     when Js_analyzer.same_vident i j ->
       { e2 with expression_desc = Bin { op = Or; expr1 = r; expr2 = l } }
-  | _, _ -> bin ?loc ?comment Or e1 e2
+  | _, _ -> simplify_typeof_guard Or e1 e2 ~default:(bin ?loc ?comment Or e1 e2)
+
+(* Apply De Morgan's laws only when all leaves can be negated safely.
+   Complementing a relational comparison would change the result for NaN. *)
+let rec push_negation (e : t) : t option =
+  match e.expression_desc with
+  | Bool b -> Some (bool (Stdlib.not b))
+  | Bin { op = (EqEqEq | NotEqEq) as op; expr1; expr2 } ->
+      let op : J.binop = if op = EqEqEq then NotEqEq else EqEqEq in
+      Some { e with expression_desc = Bin { op; expr1; expr2 } }
+  | Bin { op = (And | Or) as op; expr1; expr2 } -> (
+      match push_negation expr1 with
+      | None -> None
+      | Some expr1 -> (
+          match push_negation expr2 with
+          | None -> None
+          | Some expr2 ->
+              let op : J.binop = if op = And then Or else And in
+              Some { e with expression_desc = Bin { op; expr1; expr2 } }))
+  | _ -> None
 
 (* return a value of type boolean *)
 (* TODO:
@@ -686,6 +740,10 @@ let or_ ?loc ?comment (e1 : t) (e2 : t) =
      it is right that !(x > 3 ) -> x <= 3 *)
 let not (e : t) : t =
   match e.expression_desc with
+  | Bin { op = And | Or; _ } -> (
+      match push_negation e with
+      | Some e -> e
+      | None -> make_expression (Js_not e))
   | Number (Int { i; _ }) -> bool (i = 0l)
   | Js_not e -> e
   | Bool b -> if b then false_ else true_
@@ -715,6 +773,8 @@ let rec econd ?loc ?comment (pred : t) (ifso : t) (ifnot : t) : t =
   | (Number _ | Array _ | Caml_block _), _, _ when no_side_effect pred ->
       ifso (* a block can not be false in OCAML, CF - relies on flow inference*)
   | Bool true, _, _ -> ifso
+  | Bin { op = EqEqEq | NotEqEq; _ }, Bool true, Bool false -> pred
+  | Bin { op = EqEqEq | NotEqEq; _ }, Bool false, Bool true -> not pred
   | _, Cond { pred = pred1; then_ = ifso1; else_ = ifnot1 }, _
     when Js_analyzer.eq_expression ifnot1 ifnot ->
       (* {[
@@ -741,12 +801,39 @@ let rec econd ?loc ?comment (pred : t) (ifso : t) (ifnot : t) : t =
       Seq (a, { expression_desc = Undefined _; _ }),
       Seq (b, { expression_desc = Undefined _; _ }) ) ->
       seq (econd ?comment pred a b) undefined
-  | _ ->
-      if Js_analyzer.eq_expression ifso ifnot then
-        if no_side_effect pred then ifso else seq ?comment pred ifso
-      else
+  | ( Is_null_or_undefined { expression_desc = Var (Id id); _ },
+      Bin
+        {
+          op = EqEqEq;
+          expr1 = { expression_desc = Var (Id other); _ };
+          expr2 = { expression_desc = Null | Undefined _; _ };
+        },
+      Bool false )
+    when Ident.same id other && Bool.not (Ident.is_js_or_global id) ->
+      ifso
+  | ( Is_null_or_undefined { expression_desc = Var (Id id); _ },
+      Bool false,
+      Bin
+        {
+          op = EqEqEq;
+          expr1 = { expression_desc = Var (Id other); _ };
+          expr2 = { expression_desc = Str _ | Unicode _ | Number _ | Bool _; _ };
+        } )
+    when Ident.same id other && Bool.not (Ident.is_js_or_global id) ->
+      (* A strict literal comparison already rejects nullish values. Only
+         combine reads of a local variable, never getters or effectful calls. *)
+      ifnot
+  | _ when Js_analyzer.eq_expression ifso ifnot ->
+      if no_side_effect pred then ifso else seq ?comment pred ifso
+  | _, then_, else_ -> (
+      let default =
         make_expression ?loc ?comment
           (Cond { pred; then_ = ifso; else_ = ifnot })
+      in
+      match (then_, else_) with
+      | Bin _, Bool false -> simplify_typeof_guard And pred ifso ~default
+      | Bool true, Bin _ -> simplify_typeof_guard Or pred ifnot ~default
+      | _ -> default)
 
 let rec float_equal ?loc ?comment (e0 : t) (e1 : t) : t =
   match (e0.expression_desc, e1.expression_desc) with
@@ -957,7 +1044,7 @@ let int32_unsigned_to_int n =
   let i = Int32.to_int n in
   if i < 0 then i + 0x1_0000_0000 else i
 
-let js_comp cmp ?loc ?comment e0 e1 =
+let ordered_comp cmp ?loc ?comment e0 e1 =
   let jsop =
     match cmp with
     | Lam_compat.Integer_comparison.Ceq -> Js_op.Binop.EqEqEq (* comparison *)
@@ -968,6 +1055,20 @@ let js_comp cmp ?loc ?comment e0 e1 =
     | Cge -> Ge
   in
   bin ?loc ?comment jsop e0 e1
+
+(* JavaScript comparisons can receive NaN. Keep them distinct from ordered
+   integer comparisons so logical negation cannot reverse the relation. *)
+let js_comp cmp ?loc ?comment e0 e1 =
+  let op =
+    match cmp with
+    | Lam_compat.Integer_comparison.Ceq -> Js_op.Binop.EqEqEq
+    | Cne -> NotEqEq
+    | Clt -> Float_lt
+    | Cgt -> Float_gt
+    | Cle -> Float_le
+    | Cge -> Float_ge
+  in
+  bin ?loc ?comment op e0 e1
 
 let rec int_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
     (e1 : t) =
@@ -1000,36 +1101,6 @@ let rec int_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
         },
       Number (Int { i = 0l; _ }) ) ->
       int_comp cmp l r (* = 0 > 0 < 0 *)
-  | ( Ceq,
-      Call
-        {
-          expr =
-            {
-              expression_desc =
-                Var
-                  (Qualified
-                     ( ({ id = _; kind = Runtime; _ } as iid),
-                       Some "caml_compare" ));
-              _;
-            } as fn;
-          args = [ _; _ ] as args;
-          info = call_info;
-        },
-      Number (Int { i = 0l; _ }) ) ->
-      {
-        e0 with
-        expression_desc =
-          Call
-            {
-              expr =
-                {
-                  fn with
-                  expression_desc = Var (Qualified (iid, Some "caml_equal"));
-                };
-              args;
-              info = call_info;
-            };
-      }
   | (Ceq, Optional_block _, Undefined _ | Ceq, Undefined _, Optional_block _)
     when no_side_effect e0 && no_side_effect e1 ->
       false_
@@ -1040,7 +1111,7 @@ let rec int_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
   | Cne, Number _, Caml_block _
     when no_side_effect e0 && no_side_effect e1 ->
       true_
-  | _ -> js_comp ?loc ?comment cmp e0 e1
+  | _ -> ordered_comp ?loc ?comment cmp e0 e1
 
 let bool_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
     (e1 : t) =
@@ -1059,30 +1130,31 @@ let bool_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
       match cmp with
       | Clt -> seq rest false_
       | Cge -> seq rest true_
-      | Cle | Cgt | Ceq | Cne -> js_comp ?loc ?comment cmp e0 e1)
+      | Cle | Cgt | Ceq | Cne -> ordered_comp ?loc ?comment cmp e0 e1)
   | rest, { expression_desc = Bool true; _ }
   | { expression_desc = Bool false; _ }, rest -> (
       match cmp with
       | Cle -> seq rest true_
       | Cgt -> seq rest false_
-      | Clt | Cge | Ceq | Cne -> js_comp ?loc ?comment cmp e0 e1)
-  | _, _ -> js_comp ?loc ?comment cmp e0 e1
+      | Clt | Cge | Ceq | Cne -> ordered_comp ?loc ?comment cmp e0 e1)
+  | _, _ -> ordered_comp ?loc ?comment cmp e0 e1
 
 let float_comp cmp ?loc ?comment e0 e1 =
-  let jsop =
+  let op, negated =
     match cmp with
-    | Lam_compat.Float_comparison.CFeq -> Js_op.Binop.EqEqEq
-    | CFneq -> NotEqEq
-    | CFlt -> Lt
-    | CFnlt -> Ge
-    | CFgt -> Gt
-    | CFngt -> Le
-    | CFle -> Le
-    | CFnle -> Gt
-    | CFge -> Ge
-    | CFnge -> Lt
+    | Lam_compat.Float_comparison.CFeq -> (Js_op.Binop.EqEqEq, false)
+    | CFneq -> (NotEqEq, false)
+    | CFlt -> (Float_lt, false)
+    | CFnlt -> (Float_lt, true)
+    | CFgt -> (Float_gt, false)
+    | CFngt -> (Float_gt, true)
+    | CFle -> (Float_le, false)
+    | CFnle -> (Float_le, true)
+    | CFge -> (Float_ge, false)
+    | CFnge -> (Float_ge, true)
   in
-  bin ?loc ?comment jsop e0 e1
+  let comparison = bin ?loc ?comment op e0 e1 in
+  if negated then not comparison else comparison
 
 let rec int32_lsr ?loc ?comment (e1 : J.expression) (e2 : J.expression) :
     J.expression =
@@ -1185,6 +1257,7 @@ let rec is_out ?comment (e : t) (range : t) : t =
    erased. Do not wrap these constants or reassociate IEEE arithmetic. *)
 let float_add ?loc ?comment e1 e2 = bin ?loc ?comment Plus e1 e2
 let float_minus ?loc ?comment e1 e2 = bin ?loc ?comment Minus e1 e2
+let float_neg e = float_minus negative_zero_float_lit e
 
 let rec unchecked_int32_add ?loc ?comment (e1 : t) (e2 : t) =
   match (e1.expression_desc, e2.expression_desc) with
@@ -1259,12 +1332,12 @@ let int32_div ~checked ?loc ?comment (e1 : t) (e2 : t) : t =
 
 let int32_mod ~checked ?loc ?comment e1 (e2 : t) : J.expression =
   match e2.expression_desc with
-  | Number (Int { i; _ }) when i <> 0l -> bin ?loc ?comment Mod e1 e2
+  | Number (Int { i; _ }) when i <> 0l -> to_int32 ?loc (bin ?comment Mod e1 e2)
   | _ ->
       if checked then
         runtime_call ~module_name:Js_runtime_modules.int32 ~fn_name:"mod_"
           [ e1; e2 ]
-      else bin ?loc ?comment Mod e1 e2
+      else to_int32 ?loc (bin ?comment Mod e1 e2)
 
 let float_mul ?loc ?comment e1 e2 = bin ?loc ?comment Mul e1 e2
 

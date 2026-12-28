@@ -12,8 +12,8 @@ const id = {
 };
 
 function showToJs(x) {
-  if (/* tag */ typeof x !== "object" && typeof x !== "function" && x === /* No */ 0) {
-    return false;
+  if (/* tag */ typeof x !== "object" && typeof x !== "function") {
+    return x !== /* No */ 0;
   } else {
     return true;
   }

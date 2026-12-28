@@ -24,6 +24,8 @@
 
 let js_flag = 100000008
 let js_object_flag = 100000032
+let generated_flag = 100000064
+let is_generated (i : Ident.t) = Ident.scope i = generated_flag
 let is_js (i : Ident.t) = Ident.scope i = js_flag
 let is_js_or_global (i : Ident.t) = Ident.global i || is_js i
 
@@ -68,7 +70,7 @@ let make_js_object (i : Ident.t) =
 let create_js (name : string) : Ident.t =
   create_unsafe_dont_use_or_bad_things_will_happen ~stamp:0 ~scope:js_flag name
 
-let create = Ident.create_local
+let create name = Ident.create_scoped ~scope:generated_flag name
 
 (* FIXME: no need for `$' operator *)
 let create_tmp =

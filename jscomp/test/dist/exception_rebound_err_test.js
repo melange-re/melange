@@ -59,7 +59,7 @@ function test_js_error4(param) {
       }
     } else if (e.MEL_EXN_ID === B) {
       return 5;
-    } else if (e.MEL_EXN_ID === C && !(e._1 !== 1 || e._2 !== 2)) {
+    } else if (e.MEL_EXN_ID === C && e._1 === 1 && e._2 === 2) {
       return 6;
     } else {
       return 7;
@@ -76,7 +76,7 @@ function f(g) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return 1;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 

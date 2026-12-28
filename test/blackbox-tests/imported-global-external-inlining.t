@@ -38,10 +38,9 @@ used by a relocated call from another OCaml module.
   > console.log(require("./_build/default/dist/caller.js").run(41));
   > EOF
 
-Both calls should return 42. Currently, the generated Local import in the caller
-captures the provider's global reference, returning 999 instead.
+Both calls should use the global Local.run and return 42.
 
   $ dune build @melange
   $ node check.cjs
   42
-  999
+  42

@@ -35,4 +35,8 @@
     ]}
 *)
 
-val tailcall_inline : J.program -> J.program
+val tailcall_inline :
+  is_stable:(Ident.t -> bool) ->
+  stats:J.variable_declaration Import.Ident.Hashtbl.t ->
+  J.program ->
+  J.program

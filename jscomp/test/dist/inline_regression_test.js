@@ -38,10 +38,12 @@ function generic_basename(is_dir_sep, current_dir_name, name) {
   }
 }
 
+function partial_arg(s, i) {
+  return Caml_string.get(s, i) === /* '/' */47;
+}
+
 function basename(param) {
-  return generic_basename((function (s, i) {
-    return Caml_string.get(s, i) === /* '/' */47;
-  }), Stdlib__Filename.current_dir_name, param);
+  return generic_basename(partial_arg, Stdlib__Filename.current_dir_name, param);
 }
 
 const suites_0 = [

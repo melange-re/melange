@@ -114,6 +114,7 @@ CSSViewTransitionRule
 CanvasCaptureMediaStreamTrack
 CanvasFilter
 CanvasGradient
+CanvasPaintEvent
 CanvasPattern
 CanvasRenderingContext2D
 CaretPosition
@@ -172,6 +173,8 @@ DragEvent
 DynamicsCompressorNode
 EditContext
 Element
+ElementGeometryUpdateEvent
+ElementImage
 ElementInternals
 EncodedAudioChunk
 EncodedVideoChunk
@@ -246,6 +249,7 @@ HTMLHtmlElement
 HTMLIFrameElement
 HTMLImageElement
 HTMLInputElement
+HTMLInstallElement
 HTMLLIElement
 HTMLLabelElement
 HTMLLegendElement
@@ -323,6 +327,7 @@ Ink
 InputDeviceCapabilities
 InputDeviceInfo
 InputEvent
+InstallResultEvent
 Int16Array
 Int32Array
 Int8Array
@@ -677,6 +682,7 @@ TransformStreamDefaultController
 TransitionEvent
 TreeWalker
 TrustedHTML
+TrustedHTMLParserOptions
 TrustedScript
 TrustedScriptURL
 TrustedTypePolicy

@@ -45,7 +45,7 @@ function Make(Ord) {
       if (height(ll) >= height(lr)) {
         return create(ll, lv, create(lr, v, r));
       }
-      if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
+      if (/* tag */ typeof lr === "object" || typeof lr === "function") {
         return create(create(ll, lv, lr._0), lr._1, create(lr._2, v, r));
       }
       throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
@@ -74,7 +74,7 @@ function Make(Ord) {
     if (height(rr) >= height(rl)) {
       return create(create(l, v, rl), rv, rr);
     }
-    if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
+    if (/* tag */ typeof rl === "object" || typeof rl === "function") {
       return create(create(l, v, rl._0), rl._1, create(rl._2, rv, rr));
     }
     throw new Caml_js_exceptions.MelangeError("Invalid_argument", {

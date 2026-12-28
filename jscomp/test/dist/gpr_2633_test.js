@@ -8,7 +8,8 @@ function on1(foo, $$event) {
 }
 
 function on2(foo, h, $$event) {
-  foo.on(Curry._1(h, $$event).NAME, Curry._1(h, $$event).VAL);
+  let tmp;
+  foo.on((tmp = Curry._1(h, $$event)).NAME, tmp.VAL);
 }
 
 module.exports = {

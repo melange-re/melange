@@ -5,7 +5,7 @@ const Curry = require("melange.js/curry.js");
 const Mt = require("./mt.js");
 
 function f(v) {
-  if (v % 2 === 0) {
+  if ((v % 2 | 0) === 0) {
     return function (v) {
       return Math.imul(v, v);
     };

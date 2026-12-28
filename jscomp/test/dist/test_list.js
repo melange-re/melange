@@ -410,7 +410,7 @@ function mem(x, _param) {
     if (!param) {
       return false;
     }
-    if (Caml_obj.caml_equal(param.hd, x)) {
+    if (Caml_obj.caml_compare(param.hd, x) === 0) {
       return true;
     }
     _param = param.tl;
@@ -437,7 +437,7 @@ function assoc(x, _param) {
     const param = _param;
     if (param) {
       const match = param.hd;
-      if (Caml_obj.caml_equal(match[0], x)) {
+      if (Caml_obj.caml_compare(match[0], x) === 0) {
         return match[1];
       }
       _param = param.tl;
@@ -472,7 +472,7 @@ function mem_assoc(x, _param) {
     if (!param) {
       return false;
     }
-    if (Caml_obj.caml_equal(param.hd[0], x)) {
+    if (Caml_obj.caml_compare(param.hd[0], x) === 0) {
       return true;
     }
     _param = param.tl;
@@ -500,7 +500,7 @@ function remove_assoc(x, param) {
   }
   const l = param.tl;
   const pair = param.hd;
-  if (Caml_obj.caml_equal(pair[0], x)) {
+  if (Caml_obj.caml_compare(pair[0], x) === 0) {
     return l;
   } else {
     return {

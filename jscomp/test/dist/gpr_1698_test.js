@@ -8,11 +8,7 @@ function is_number(_expr) {
     const expr = _expr;
     switch (expr.TAG) {
       case /* Val */ 0 :
-        if (expr._0.TAG === /* Natural */ 0) {
-          return true;
-        } else {
-          return false;
-        }
+        return expr._0.TAG === /* Natural */ 0;
       case /* Neg */ 1 :
         _expr = expr._0;
         continue;

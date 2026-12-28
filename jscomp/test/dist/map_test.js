@@ -7,13 +7,6 @@ const Curry = require("melange.js/curry.js");
 const Mt = require("./mt.js");
 const Stdlib = require("melange/stdlib.js");
 const Stdlib__List = require("melange/list.js");
-const Stdlib__String = require("melange/string.js");
-
-const compare = Caml.caml_int_compare;
-
-const Int = {
-  compare
-};
 
 function height(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
@@ -48,20 +41,24 @@ function bal(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height(ll) >= height(lr)) {
       return create(ll, lv, ld, create(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create(create(ll, lv, ld, lr.l), lr.v, lr.d, create(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create(create(ll, lv, ld, lrl), lrv, lrd, create(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -79,20 +76,24 @@ function bal(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height(rr) >= height(rl)) {
     return create(create(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create(create(l, x, d, rl.l), rl.v, rl.d, create(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create(create(l, x, d, rll), rlv, rld, create(rlr, rv, rd, rr));
 }
 
 function add(x, data, m) {
@@ -106,11 +107,12 @@ function add(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
-  const c = Curry._2(Int.compare, x, v);
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
+  const c = Caml.caml_int_compare(x, v);
   if (c === 0) {
     if (d === data) {
       return m;
@@ -121,7 +123,7 @@ function add(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -148,19 +150,23 @@ function cons_enum(_m, _e) {
     if (/* tag */ typeof m !== "object" && typeof m !== "function") {
       return e;
     }
+    const l = m.l;
+    const v = m.v;
+    const d = m.d;
+    const r = m.r;
     _e = {
       TAG: /* More */ 0,
-      _0: m.v,
-      _1: m.d,
-      _2: m.r,
+      _0: v,
+      _1: d,
+      _2: r,
       _3: e
     };
-    _m = m.l;
+    _m = l;
     continue;
   };
 }
 
-function compare$1(cmp, m1, m2) {
+function compare(cmp, m1, m2) {
   let _e1 = cons_enum(m1, /* End */ 0);
   let _e2 = cons_enum(m2, /* End */ 0);
   while (true) {
@@ -176,7 +182,7 @@ function compare$1(cmp, m1, m2) {
     if (/* tag */ typeof e2 !== "object" && typeof e2 !== "function") {
       return 1;
     }
-    const c = Curry._2(Int.compare, e1._0, e2._0);
+    const c = Caml.caml_int_compare(e1._0, e2._0);
     if (c !== 0) {
       return c;
     }
@@ -206,7 +212,7 @@ function equal(cmp, m1, m2) {
     if (/* tag */ typeof e2 !== "object" && typeof e2 !== "function") {
       return false;
     }
-    if (Curry._2(Int.compare, e1._0, e2._0) !== 0) {
+    if (e1._0 !== e2._0) {
       return false;
     }
     if (!Curry._2(cmp, e1._1, e2._1)) {
@@ -221,9 +227,10 @@ function equal(cmp, m1, m2) {
 function cardinal(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
     return 0;
-  } else {
-    return (cardinal(param.l) + 1 | 0) + cardinal(param.r) | 0;
   }
+  const l = param.l;
+  const r = param.r;
+  return (cardinal(l) + 1 | 0) + cardinal(r) | 0;
 }
 
 function of_list(bs) {
@@ -231,10 +238,6 @@ function of_list(bs) {
     return add(param[0], param[1], m);
   }), /* Empty */ 0, bs);
 }
-
-const funarg = {
-  compare: Stdlib__String.compare
-};
 
 function height$1(param) {
   if (/* tag */ typeof param !== "object" && typeof param !== "function") {
@@ -269,20 +272,24 @@ function bal$1(l, x, d, r) {
           _1: "Map.bal"
         });
     }
-    const lr = l.r;
-    const ld = l.d;
-    const lv = l.v;
     const ll = l.l;
+    const lv = l.v;
+    const ld = l.d;
+    const lr = l.r;
     if (height$1(ll) >= height$1(lr)) {
       return create$1(ll, lv, ld, create$1(lr, x, d, r));
     }
-    if (!/* tag */ (typeof lr !== "object" && typeof lr !== "function")) {
-      return create$1(create$1(ll, lv, ld, lr.l), lr.v, lr.d, create$1(lr.r, x, d, r));
+    if (/* tag */ typeof lr !== "object" && typeof lr !== "function") {
+      throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+          MEL_EXN_ID: "Invalid_argument",
+          _1: "Map.bal"
+        });
     }
-    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-        MEL_EXN_ID: "Invalid_argument",
-        _1: "Map.bal"
-      });
+    const lrl = lr.l;
+    const lrv = lr.v;
+    const lrd = lr.d;
+    const lrr = lr.r;
+    return create$1(create$1(ll, lv, ld, lrl), lrv, lrd, create$1(lrr, x, d, r));
   }
   if (hr <= (hl + 2 | 0)) {
     return {
@@ -300,20 +307,24 @@ function bal$1(l, x, d, r) {
         _1: "Map.bal"
       });
   }
-  const rr = r.r;
-  const rd = r.d;
-  const rv = r.v;
   const rl = r.l;
+  const rv = r.v;
+  const rd = r.d;
+  const rr = r.r;
   if (height$1(rr) >= height$1(rl)) {
     return create$1(create$1(l, x, d, rl), rv, rd, rr);
   }
-  if (!/* tag */ (typeof rl !== "object" && typeof rl !== "function")) {
-    return create$1(create$1(l, x, d, rl.l), rl.v, rl.d, create$1(rl.r, rv, rd, rr));
+  if (/* tag */ typeof rl !== "object" && typeof rl !== "function") {
+    throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
+        MEL_EXN_ID: "Invalid_argument",
+        _1: "Map.bal"
+      });
   }
-  throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
-      MEL_EXN_ID: "Invalid_argument",
-      _1: "Map.bal"
-    });
+  const rll = rl.l;
+  const rlv = rl.v;
+  const rld = rl.d;
+  const rlr = rl.r;
+  return create$1(create$1(l, x, d, rll), rlv, rld, create$1(rlr, rv, rd, rr));
 }
 
 function add$1(x, data, m) {
@@ -327,11 +338,12 @@ function add$1(x, data, m) {
       h: 1
     };
   }
-  const r = m.r;
-  const d = m.d;
-  const v = m.v;
   const l = m.l;
-  const c = Curry._2(funarg.compare, x, v);
+  const v = m.v;
+  const d = m.d;
+  const r = m.r;
+  const h = m.h;
+  const c = Caml.caml_string_compare(x, v);
   if (c === 0) {
     if (d === data) {
       return m;
@@ -342,7 +354,7 @@ function add$1(x, data, m) {
         v: x,
         d: data,
         r,
-        h: m.h
+        h
       };
     }
   }
@@ -370,11 +382,15 @@ function find(x, _param) {
           MEL_EXN_ID: Stdlib.Not_found
         });
     }
-    const c = Curry._2(funarg.compare, x, param.v);
+    const l = param.l;
+    const v = param.v;
+    const d = param.d;
+    const r = param.r;
+    const c = Caml.caml_string_compare(x, v);
     if (c === 0) {
-      return param.d;
+      return d;
     }
-    _param = c < 0 ? param.l : param.r;
+    _param = c < 0 ? l : r;
     continue;
   };
 }
@@ -382,7 +398,7 @@ function find(x, _param) {
 const int_map_suites_0 = [
   "add",
   (function (param) {
-    const v = Curry._1(of_list, {
+    const v = of_list({
       hd: [
         1,
         /* '1' */49
@@ -403,7 +419,7 @@ const int_map_suites_0 = [
     });
     return {
       TAG: /* Eq */ 0,
-      _0: Curry._1(cardinal, v),
+      _0: cardinal(v),
       _1: 3
     };
   })
@@ -413,7 +429,7 @@ const int_map_suites_1 = {
   hd: [
     "equal",
     (function (param) {
-      const v = Curry._1(of_list, {
+      const v = of_list({
         hd: [
           1,
           /* '1' */49
@@ -432,7 +448,7 @@ const int_map_suites_1 = {
           }
         }
       });
-      const u = Curry._1(of_list, {
+      const u = of_list({
         hd: [
           2,
           /* '3' */51
@@ -453,7 +469,7 @@ const int_map_suites_1 = {
       });
       return {
         TAG: /* Eq */ 0,
-        _0: Curry._3(compare$1, Caml.caml_int_compare, u, v),
+        _0: compare(Caml.caml_int_compare, u, v),
         _1: 0
       };
     })
@@ -462,7 +478,7 @@ const int_map_suites_1 = {
     hd: [
       "equal2",
       (function (param) {
-        const v = Curry._1(of_list, {
+        const v = of_list({
           hd: [
             1,
             /* '1' */49
@@ -481,7 +497,7 @@ const int_map_suites_1 = {
             }
           }
         });
-        const u = Curry._1(of_list, {
+        const u = of_list({
           hd: [
             2,
             /* '3' */51
@@ -503,7 +519,7 @@ const int_map_suites_1 = {
         return {
           TAG: /* Eq */ 0,
           _0: true,
-          _1: Curry._3(equal, (function (x, y) {
+          _1: equal((function (x, y) {
             return x === y;
           }), u, v)
         };
@@ -515,11 +531,11 @@ const int_map_suites_1 = {
         (function (param) {
           let m = /* Empty */ 0;
           for (let i = 0; i <= 10000; ++i) {
-            m = Curry._3(add$1, String(i), String(i), m);
+            m = add$1(String(i), String(i), m);
           }
           let v = -1;
           for (let i$1 = 0; i$1 <= 10000; ++i$1) {
-            if (Curry._2(find, String(i$1), m) !== String(i$1)) {
+            if (find(String(i$1), m) !== String(i$1)) {
               v = i$1;
             }
             
@@ -542,4 +558,4 @@ const int_map_suites = {
 };
 
 Mt.from_pair_suites("Map_test", int_map_suites);
-/* Int_map Not a pure module */
+/*  Not a pure module */

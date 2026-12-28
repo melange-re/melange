@@ -1,11 +1,363 @@
 Unreleased
 ----------
 
-- stdlib: build the messages of `Printexc.to_string`, the `Fun.Todo` printer
-  and the `Dynarray` errors without `Printf`, so that programs which use
-  `Fun`, `Domain`, `Hashtbl`, `Printexc.to_string` or `Dynarray` no longer
-  bundle `CamlinternalFormat`
+- Allow ESM bundlers to remove `CamlinternalFormat` from programs using
+  `Fun`, `Domain`, `Hashtbl`, `Printexc.to_string` or `Dynarray` by building
+  their exception messages without `Printf`.
   ([#2195](https://github.com/melange-re/melange/pull/2195))
+
+- BREAKING(Belt): rename the `Belt` compilation units so that `Belt.X` is an
+  alias of `Belt__X` (e.g. `Belt__Belt_Array` is now `Belt__Array`). Type errors
+  now print `Belt.MutableStack.t` instead of `Belt__Belt_MutableStack.t`.
+  Compiled artifacts (`.cmi`, `.cmj`) and generated JavaScript file names for
+  `melange.belt` change, for example `melange.belt/belt_Array.js` is now
+  `melange.belt/array.js`; rebuild dependent code. Source code is unaffected
+  ([#1154](https://github.com/melange-re/melange/issues/1154))
+
+- BREAKING(runtime): rename the `Js` compilation units so that `Js.X` is an
+  alias of `Js__X` (e.g. `Js__Js_date` is now `Js__Date`). Type errors now print
+  `Js.Date.t` instead of `Js.Date.t = Js__Js_date.t`. Compiled artifacts
+  (`.cmi`, `.cmj`) and generated JavaScript file names for the `melange.js`
+  runtime change, for example `melange.js/js_exn.js` is now
+  `melange.js/exn.js`, and `Js.Exn.Error` is now named `Js.Exn.Error` instead
+  of `Js__Js_exn.Error`; rebuild dependent code
+  ([#1154](https://github.com/melange-re/melange/issues/1154))
+
+- PPX: reject invalid JavaScript globals and scope roots in external
+  declarations and allow arbitrary property names on modules and receivers
+  ([#2208](https://github.com/melange-re/melange/pull/2208),
+  [#2210](https://github.com/melange-re/melange/pull/2210)).
+
+- compiler: preserve eager argument evaluation during inlining and keep
+  each operand's effects and result together when generating JavaScript
+  statements
+  ([#2141](https://github.com/melange-re/melange/pull/2141),
+  [#2142](https://github.com/melange-re/melange/pull/2142)).
+
+- compiler: initialize recursive arrays before their elements or earlier
+  members of the recursive group refer to them
+  ([#2399](https://github.com/melange-re/melange/pull/2399),
+  [#2400](https://github.com/melange-re/melange/pull/2400)).
+
+- compiler: preserve recursive record layouts and cycles when initializers
+  contain effects, local bindings, nested options or record updates,
+  including updates to fields with numeric names
+  ([#2171](https://github.com/melange-re/melange/pull/2171),
+  [#2175](https://github.com/melange-re/melange/pull/2175),
+  [#2383](https://github.com/melange-re/melange/pull/2383),
+  [#2385](https://github.com/melange-re/melange/pull/2385)).
+
+- compiler: evaluate polymorphic variant arguments and optional getters
+  once in JavaScript calls and object construction
+  ([#2170](https://github.com/melange-re/melange/pull/2170),
+  [#2176](https://github.com/melange-re/melange/pull/2176)).
+
+- compiler: preserve values captured before mutation in tuples, records,
+  variants, closures and inlined function arguments
+  ([#2168](https://github.com/melange-re/melange/pull/2168),
+  [#2172](https://github.com/melange-re/melange/pull/2172)).
+
+- compiler: preserve module initialization when only an inline constant is used
+  ([#2341](https://github.com/melange-re/melange/pull/2341),
+  [#2346](https://github.com/melange-re/melange/pull/2346)).
+
+- compiler: capture record-pattern fields before mutating guards and branch
+  bodies, including inline records and extensible variants
+  ([#2362](https://github.com/melange-re/melange/pull/2362),
+  [#2363](https://github.com/melange-re/melange/pull/2363)).
+
+- compiler: report embedded JavaScript diagnostics at their original source
+  positions, accounting for Unicode, escapes and line endings
+  ([#2355](https://github.com/melange-re/melange/pull/2355),
+  [#2356](https://github.com/melange-re/melange/pull/2356)).
+
+- compiler: preserve option boxing and unwrapping for constructors represented
+  by JavaScript `undefined`, including constants and nested options
+  ([#2161](https://github.com/melange-re/melange/pull/2161),
+  [#2162](https://github.com/melange-re/melange/pull/2162)).
+
+- compiler: compile nested conditional branches once and keep raw JavaScript
+  statements out of ternary expressions
+  ([#2347](https://github.com/melange-re/melange/pull/2347),
+  [#2348](https://github.com/melange-re/melange/pull/2348)).
+
+- runtime: distinguish missing entries from stored `undefined` values in
+  `Js.Array`, `Js.Map` and `Js.WeakMap`
+  ([#2169](https://github.com/melange-re/melange/pull/2169),
+  [#2174](https://github.com/melange-re/melange/pull/2174)).
+
+- runtime: compare native JavaScript errors by name, message, cause and
+  enumerable fields, and distinguish symbols, arrays, dates and plain objects
+  in structural equality
+  ([#2076](https://github.com/melange-re/melange/pull/2076),
+  [#2083](https://github.com/melange-re/melange/pull/2083)).
+
+- compiler: simplify redundant `typeof` checks next to strict comparisons
+  with literals on the same local variable
+  ([#2088](https://github.com/melange-re/melange/pull/2088),
+  [#2095](https://github.com/melange-re/melange/pull/2095)).
+
+- compiler: check inline constants against their declared types and preserve
+  type annotations and coercions on inlined bindings
+  ([#2329](https://github.com/melange-re/melange/pull/2329),
+  [#2330](https://github.com/melange-re/melange/pull/2330)).
+
+- compiler: reject function aliases in constructor externals after type expansion,
+  while preserving zero-argument constructor values with abstract result types
+  ([#2072](https://github.com/melange-re/melange/pull/2072),
+  [#2284](https://github.com/melange-re/melange/pull/2284)).
+
+- compiler: prevent imports, module bindings and loop bounds from shadowing
+  dotted JavaScript globals used by externals
+  ([#2009](https://github.com/melange-re/melange/pull/2009),
+  [#2369](https://github.com/melange-re/melange/pull/2369),
+  [#2370](https://github.com/melange-re/melange/pull/2370)).
+
+- compiler: collect recursive-binding dependencies without scanning the entire
+  group for each binding
+  ([#2152](https://github.com/melange-re/melange/pull/2152)).
+
+- compiler: preserve exceptions raised while evaluating arguments to inlined
+  functions, including bounds checks on unused arguments
+  ([#2373](https://github.com/melange-re/melange/pull/2373),
+  [#2374](https://github.com/melange-re/melange/pull/2374)).
+
+- compiler: preserve NaN semantics when negating floating-point and
+  JavaScript comparisons
+  ([#2034](https://github.com/melange-re/melange/pull/2034),
+  [#2035](https://github.com/melange-re/melange/pull/2035)).
+
+- compiler: preserve signed zero in floating-point subtraction and negation
+  and keep adjacent minus signs from printing as a decrement
+  ([#2263](https://github.com/melange-re/melange/pull/2263),
+  [#2266](https://github.com/melange-re/melange/pull/2266)).
+
+- compiler: freshen static-exit labels when inlining functions and functors
+  so each copy keeps its own pattern-match handlers
+  ([#2243](https://github.com/melange-re/melange/pull/2243),
+  [#2249](https://github.com/melange-re/melange/pull/2249)).
+
+- compiler: preserve record field layouts and constructor representations
+  when merging switch arms and conditional branches
+  ([#2237](https://github.com/melange-re/melange/pull/2237),
+  [#2238](https://github.com/melange-re/melange/pull/2238)).
+
+- compiler: eliminate unused updates of freshly constructed large records
+  while preserving calls that compute field values
+  ([#2048](https://github.com/melange-re/melange/pull/2048),
+  [#2049](https://github.com/melange-re/melange/pull/2049)).
+
+- feat(compiler): emit native JavaScript spread (`...args`) for dynamic
+  `[@@mel.variadic]` calls and constructors. This preserves the receiver,
+  looks up the method before evaluating arguments and uses the array iterator
+  ([#2090](https://github.com/melange-re/melange/pull/2090),
+  [#2094](https://github.com/melange-re/melange/pull/2094)).
+
+- compiler: retain static imports when `Js.import` references the same
+  module first, while keeping dynamic-only imports lazy
+  ([#2116](https://github.com/melange-re/melange/pull/2116),
+  [#2117](https://github.com/melange-re/melange/pull/2117)).
+
+- runtime: include exception payload fields named `name`, `message`, `stack`
+  or `cause` in structural equality and hashing
+  ([#2091](https://github.com/melange-re/melange/pull/2091),
+  [#2093](https://github.com/melange-re/melange/pull/2093)).
+
+- compiler: preserve the timing of side effects when partially applying
+  wrappers around imported functions
+  ([#2315](https://github.com/melange-re/melange/pull/2315),
+  [#2316](https://github.com/melange-re/melange/pull/2316)).
+
+- compiler: simplify negations of compound equality checks while preserving
+  short-circuit evaluation
+  ([#2077](https://github.com/melange-re/melange/pull/2077),
+  [#2082](https://github.com/melange-re/melange/pull/2082)).
+
+- PPX: prevent local `Js` and `Obj` modules from intercepting the runtime
+  helpers generated by `[@mel.open]`
+  ([#2149](https://github.com/melange-re/melange/pull/2149),
+  [#2151](https://github.com/melange-re/melange/pull/2151)).
+
+- compiler: retain source locations when reporting malformed string escapes
+  and other source parsing errors
+  ([#2226](https://github.com/melange-re/melange/pull/2226),
+  [#2227](https://github.com/melange-re/melange/pull/2227)).
+
+- PPX: keep `.` and `..` module externals relative to their defining modules
+  ([#2364](https://github.com/melange-re/melange/pull/2364),
+  [#2360](https://github.com/melange-re/melange/pull/2360)).
+
+- stdlib: inline `Option.map`, `bind`, `join`, `value`, `fold` and `iter`
+  when cross-module optimization is enabled
+  ([#2133](https://github.com/melange-re/melange/pull/2133),
+  [#2134](https://github.com/melange-re/melange/pull/2134)).
+
+- runtime: raise immediately when forcing an uninitialized recursive module's
+  lazy value, before subsequent effects
+  ([#2317](https://github.com/melange-re/melange/pull/2317),
+  [#2318](https://github.com/melange-re/melange/pull/2318)).
+
+- compiler: remove redundant checks for `None` when matching option
+  fields against literals
+  ([#2064](https://github.com/melange-re/melange/pull/2064),
+  [#2065](https://github.com/melange-re/melange/pull/2065)).
+
+- compiler: replace stale function and parameter metadata during repeated collection
+  ([#2042](https://github.com/melange-re/melange/pull/2042),
+  [#2043](https://github.com/melange-re/melange/pull/2043)).
+
+- compiler: capture mutable function values before creating arity wrappers
+  ([#2282](https://github.com/melange-re/melange/pull/2282),
+  [#2283](https://github.com/melange-re/melange/pull/2283)).
+
+- compiler: remove redundant nullish checks around strict literal comparisons
+  ([#2129](https://github.com/melange-re/melange/pull/2129),
+  [#2130](https://github.com/melange-re/melange/pull/2130)).
+
+- compiler: preserve mutable nullable-conversion bindings after inlining
+  ([#2278](https://github.com/melange-re/melange/pull/2278),
+  [#2279](https://github.com/melange-re/melange/pull/2279)).
+
+- PPX: report located errors for erased unit receivers, indices and values
+  in property and index externals instead of crashing
+  ([#2221](https://github.com/melange-re/melange/pull/2221),
+  [#2225](https://github.com/melange-re/melange/pull/2225)).
+
+- compiler: omit the type check in mixed variant switches when ordinary
+  constructors share a default branch
+  ([#2066](https://github.com/melange-re/melange/pull/2066),
+  [#2067](https://github.com/melange-re/melange/pull/2067)).
+
+- compiler: preserve results when folding grouped switch cases
+  ([#2308](https://github.com/melange-re/melange/pull/2308),
+  [#2311](https://github.com/melange-re/melange/pull/2311)).
+
+- compiler: fold physical equality and inequality between float literals
+  ([#2062](https://github.com/melange-re/melange/pull/2062),
+  [#2063](https://github.com/melange-re/melange/pull/2063)).
+
+- compiler: preserve object identity of allocating constant arguments during inlining
+  ([#2307](https://github.com/melange-re/melange/pull/2307),
+  [#2310](https://github.com/melange-re/melange/pull/2310)).
+
+- compiler: preserve total comparison semantics when comparing with zero,
+  including NaN nested in structural values
+  ([#2241](https://github.com/melange-re/melange/pull/2241),
+  [#2247](https://github.com/melange-re/melange/pull/2247)).
+
+- compiler: reuse known non-nesting Some payloads through inlined helpers
+  and refresh payload facts after simplification
+  ([#2357](https://github.com/melange-re/melange/pull/2357),
+  [#2358](https://github.com/melange-re/melange/pull/2358)).
+
+- compiler: keep declarations introduced by nested JS inlining
+  ([#2337](https://github.com/melange-re/melange/pull/2337),
+  [#2342](https://github.com/melange-re/melange/pull/2342))
+
+- compiler: preserve effects in raw JavaScript computed property keys
+  ([#2339](https://github.com/melange-re/melange/pull/2339),
+  [#2344](https://github.com/melange-re/melange/pull/2344))
+
+- compiler: preserve payload effects when folding option presence checks
+  ([#2340](https://github.com/melange-re/melange/pull/2340),
+  [#2345](https://github.com/melange-re/melange/pull/2345))
+
+- compiler: preserve recursive forwarders until their callees are initialized
+  ([#2338](https://github.com/melange-re/melange/pull/2338),
+  [#2343](https://github.com/melange-re/melange/pull/2343))
+
+- compiler: keep for-loop variables scoped to each iteration when evaluating
+  bounds requires statements, preserving closure captures
+  ([#2244](https://github.com/melange-re/melange/pull/2244),
+  [#2250](https://github.com/melange-re/melange/pull/2250))
+
+- compiler: prevent local bindings and generated loop temporaries from
+  shadowing JavaScript globals and raw-code identifiers, including escaped
+  names, dotted paths and suffixed names
+  ([#2242](https://github.com/melange-re/melange/pull/2242),
+  [#2248](https://github.com/melange-re/melange/pull/2248)).
+
+- compiler: normalize integer remainder to signed int32, avoiding negative
+  zero in `int` and `Int32` results while preserving float remainder
+  ([#2246](https://github.com/melange-re/melange/pull/2246),
+  [#2252](https://github.com/melange-re/melange/pull/2252))
+
+- compiler: preserve operand calls and exceptions when simplifying `typeof`
+  of arrays and lengths
+  ([#2245](https://github.com/melange-re/melange/pull/2245),
+  [#2251](https://github.com/melange-re/melange/pull/2251))
+
+- compiler: simplify Boolean-returning variant matches to equality comparisons
+  ([#2070](https://github.com/melange-re/melange/pull/2070),
+  [#2075](https://github.com/melange-re/melange/pull/2075))
+
+- compiler: allow cross-module inlining of closed exception handlers
+  ([#2135](https://github.com/melange-re/melange/pull/2135),
+  [#2136](https://github.com/melange-re/melange/pull/2136))
+
+- compiler: protect raw JavaScript literals containing comments from
+  consuming surrounding generated syntax
+  ([#2220](https://github.com/melange-re/melange/pull/2220),
+  [#2224](https://github.com/melange-re/melange/pull/2224))
+
+- compiler: parenthesize `typeof` results used as JavaScript property or
+  method receivers
+  ([#2219](https://github.com/melange-re/melange/pull/2219),
+  [#2223](https://github.com/melange-re/melange/pull/2223))
+
+- compiler: parenthesize sequence expressions in for-loop initializers
+  ([#2264](https://github.com/melange-re/melange/pull/2264),
+   [#2265](https://github.com/melange-re/melange/pull/2265))
+
+- compiler: rename local assignment targets during cross-module inlining and
+  preserve copied mutable bindings and reads
+  ([#2261](https://github.com/melange-re/melange/pull/2261),
+  [#2274](https://github.com/melange-re/melange/pull/2274))
+
+- compiler: evaluate nonconstant for-loop bounds once before iteration,
+  preserving snapshots of mutable references and foreign bindings
+  ([#2218](https://github.com/melange-re/melange/pull/2218),
+  [#2222](https://github.com/melange-re/melange/pull/2222))
+
+- compiler: preserve `mel.as` runtime representations when folding variant
+  comparisons, arithmetic and matches
+  ([#2056](https://github.com/melange-re/melange/pull/2056),
+  [#2057](https://github.com/melange-re/melange/pull/2057))
+
+- compiler: load CMJ metadata from hidden include paths, preserving cross-module
+  arity information and optimization without exposing hidden modules
+  ([#2209](https://github.com/melange-re/melange/pull/2209)).
+
+- PPX: report located errors for out-of-range `[@@mel.inline]` integers in
+  implementations and interfaces instead of crashing
+  ([#2204](https://github.com/melange-re/melange/pull/2204),
+  [#2205](https://github.com/melange-re/melange/pull/2205)).
+
+- runtime: decode native-endian string integers directly from character codes,
+  without copying the source, and provide the unchecked string integer primitives
+  ([#2178](https://github.com/melange-re/melange/pull/2178)).
+
+- runtime: preserve the sign of negative zero in `string_of_float`,
+  `Float.to_string`, and decimal `Printf` / `Format` conversions
+  ([#2167](https://github.com/melange-re/melange/issues/2167),
+  [#2188](https://github.com/melange-re/melange/pull/2188),
+  [#2189](https://github.com/melange-re/melange/pull/2189))
+
+- compiler: distinguish JavaScript global names when comparing identifiers,
+  preserving branches that return different globals such as `null` and `undefined`
+  ([#2185](https://github.com/melange-re/melange/pull/2185),
+  [#2186](https://github.com/melange-re/melange/pull/2186))
+
+- runtime: respect the length argument to `output_substring` when the offset is
+  nonzero ([#2193](https://github.com/melange-re/melange/issues/2193),
+  [#2197](https://github.com/melange-re/melange/pull/2197),
+  [#2199](https://github.com/melange-re/melange/pull/2199))
+
+- compiler: preserve exceptions raised through `Fun.protect` and
+  `Printexc.raise_with_backtrace`
+  ([#2194](https://github.com/melange-re/melange/issues/2194),
+  [#2198](https://github.com/melange-re/melange/pull/2198),
+  [#2200](https://github.com/melange-re/melange/pull/2200))
 
 - runtime: avoid copying the entire source in `String.sub`, fixing quadratic
   `String.split_on_char` performance on strings with many fields
@@ -19,6 +371,11 @@ Unreleased
 - CLI: add `melobjinfo` to inspect implementation, runtime and JavaScript
   dependencies stored in `.cmj` files
   ([#1858](https://github.com/melange-re/melange/pull/1858))
+- runtime: honor both offset and length when hashing substrings with
+  `Digest.substring` and `Digest.subbytes`
+  ([#2192](https://github.com/melange-re/melange/issues/2192),
+  [#2196](https://github.com/melange-re/melange/pull/2196),
+  [#2183](https://github.com/melange-re/melange/pull/2183)).
 - compiler: warn when `--mel-cross-module-opt` cannot find a dependency's
   `.cmj` file ([#1857](https://github.com/melange-re/melange/pull/1857))
 - Belt.List: avoid redundant length traversals in `reduceReverse` and
@@ -40,6 +397,9 @@ Unreleased
   `Bytes.length`, including when its result is ignored
   ([#2058](https://github.com/melange-re/melange/pull/2058),
   [#2059](https://github.com/melange-re/melange/pull/2059))
+- runtime: convert only the requested byte range in `Digest.subbytes`, avoiding
+  a full-buffer conversion for each digest slice
+  ([#2184](https://github.com/melange-re/melange/pull/2184)).
 - compiler: preserve escaped OCaml export names in dynamic imports while
   keeping literal FFI names unchanged
   ([#2123](https://github.com/melange-re/melange/pull/2123),
@@ -75,6 +435,16 @@ Unreleased
   and callee expressions of uncurried calls
   ([#2156](https://github.com/melange-re/melange/pull/2156),
   [#2157](https://github.com/melange-re/melange/pull/2157))
+- compiler: use Lambda analysis to infer function and callback arities and emit
+  direct calls in more cases
+  ([#2191](https://github.com/melange-re/melange/pull/2191))
+- compiler: normalise fresh callbacks passed at known local call sites before
+  their repeated use in loops and recursive functions, using shared runtime
+  dispatchers without allocating callback adapters
+  ([#2335](https://github.com/melange-re/melange/pull/2335))
+- compiler: inline cross-module functor applications with closed arguments,
+  including calls to functions from argument modules
+  ([#2191](https://github.com/melange-re/melange/pull/2191))
 
 
 7.0.1-55 2026-07-12

@@ -45,7 +45,7 @@ catch (raw_exn){
   if (exn.MEL_EXN_ID === Stdlib.Not_found) {
     standard_library = standard_library_default;
   } else {
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -1026,7 +1026,7 @@ function remove_file(filename) {
     if (msg.MEL_EXN_ID === Stdlib.Sys_error) {
       return;
     }
-    throw msg;
+    throw raw_msg;
   }
 }
 
@@ -1136,7 +1136,7 @@ function chop_extension_if_any(fname) {
     if (exn.MEL_EXN_ID === Stdlib.Invalid_argument) {
       return fname;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -1157,7 +1157,7 @@ function chop_extensions(file) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return file;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -1203,7 +1203,7 @@ function replace_substring(before, after, str) {
             tl: acc
           });
         }
-        throw exn;
+        throw raw_exn;
       }
       const prefix = Stdlib__String.sub(str, curr, next - curr | 0);
       _curr = next + before.length | 0;
@@ -1326,7 +1326,7 @@ function set(tbl, ind, c) {
 }
 
 function blit(src, srcoff, dst, dstoff, len) {
-  for (let i = 0; i < len; ++i) {
+  for (let i = 0, i_finish = len; i < i_finish; ++i) {
     set(dst, dstoff + i | 0, get(src, srcoff + i | 0));
   }
 }
@@ -1338,7 +1338,7 @@ function output(oc, tbl, pos, len) {
 }
 
 function unsafe_blit_to_bytes(src, srcoff, dst, dstoff, len) {
-  for (let i = 0; i < len; ++i) {
+  for (let i = 0, i_finish = len; i < i_finish; ++i) {
     dst[dstoff + i | 0] = get(src, srcoff + i | 0);
   }
 }
@@ -1371,14 +1371,14 @@ function edit_distance(a, b, cutoff) {
   }
   const m = Stdlib__Array.make_matrix(la + 1 | 0, lb + 1 | 0, cutoff$1 + 1 | 0);
   Caml_array.set(Caml_array.get(m, 0), 0, 0);
-  for (let i = 1; i <= la; ++i) {
+  for (let i = 1, i_finish = la; i <= i_finish; ++i) {
     Caml_array.set(Caml_array.get(m, i), 0, i);
   }
-  for (let j = 1; j <= lb; ++j) {
+  for (let j = 1, j_finish = lb; j <= j_finish; ++j) {
     Caml_array.set(Caml_array.get(m, 0), j, j);
   }
-  for (let i$1 = 1; i$1 <= la; ++i$1) {
-    for (let j$1 = Caml.caml_int_max(1, (i$1 - cutoff$1 | 0) - 1 | 0), j_finish = Caml.caml_int_min(lb, (i$1 + cutoff$1 | 0) + 1 | 0); j$1 <= j_finish; ++j$1) {
+  for (let i$1 = 1, i_finish$1 = la; i$1 <= i_finish$1; ++i$1) {
+    for (let j$1 = Caml.caml_int_max(1, (i$1 - cutoff$1 | 0) - 1 | 0), j_finish$1 = Caml.caml_int_min(lb, (i$1 + cutoff$1 | 0) + 1 | 0); j$1 <= j_finish$1; ++j$1) {
       const cost = Caml_string.get(a, i$1 - 1 | 0) === Caml_string.get(b, j$1 - 1 | 0) ? 0 : 1;
       const best = Caml.caml_int_min(1 + Caml.caml_int_min(Caml_array.get(Caml_array.get(m, i$1 - 1 | 0), j$1), Caml_array.get(Caml_array.get(m, i$1), j$1 - 1 | 0)) | 0, Caml_array.get(Caml_array.get(m, i$1 - 1 | 0), j$1 - 1 | 0) + cost | 0);
       const best$1 = i$1 > 1 && j$1 > 1 && Caml_string.get(a, i$1 - 1 | 0) === Caml_string.get(b, j$1 - 2 | 0) && Caml_string.get(a, i$1 - 2 | 0) === Caml_string.get(b, j$1 - 1 | 0) ? Caml.caml_int_min(best, Caml_array.get(Caml_array.get(m, i$1 - 2 | 0), j$1 - 2 | 0) + cost | 0) : best;
@@ -1415,7 +1415,7 @@ function split(s, c) {
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
         pos2 = undefined;
       } else {
-        throw exn;
+        throw raw_exn;
       }
     }
     if (pos2 === undefined) {
@@ -1471,7 +1471,7 @@ function ansi_of_color(param) {
 }
 
 function code_of_style(c) {
-  if (!/* tag */ (typeof c !== "object" && typeof c !== "function")) {
+  if (/* tag */ typeof c === "object" || typeof c === "function") {
     if (c.TAG === /* FG */ 0) {
       return "3" + ansi_of_color(c._0);
     } else {
@@ -1606,7 +1606,7 @@ function set_color_tag_handling(ppf) {
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
         return Curry._1(partial_arg, param);
       }
-      throw exn;
+      throw raw_exn;
     }
   };
   const functions$p_mark_close_stag = function (param) {
@@ -1626,7 +1626,7 @@ function set_color_tag_handling(ppf) {
       if (exn.MEL_EXN_ID === Stdlib.Not_found) {
         return Curry._1(partial_arg$1, param);
       }
-      throw exn;
+      throw raw_exn;
     }
   };
   const functions$p_print_open_stag = functions.print_open_stag;
@@ -2211,7 +2211,7 @@ function parse_opt(error, active, flags, s) {
     }
     const match$1 = get_range(i);
     for (let n = match$1[1], n_finish = Caml.caml_int_min(match$1[2], 104); n <= n_finish; ++n) {
-      Curry._1(myset, n);
+      myset(n);
     }
     loop(match$1[0]);
   };
@@ -2600,6 +2600,8 @@ function message(s) {
         }), s._0, s._1);
       case /* Eliminated_optional_arguments */ 31 :
         const sl = s._0;
+        const apply_arg = Stdlib__List.length(sl) === 1 ? "" : "s";
+        const apply_arg$1 = Stdlib__String.concat(", ", sl);
         return Curry._2(Stdlib__Printf.sprintf({
           TAG: /* Format */ 0,
           _0: {
@@ -2620,7 +2622,7 @@ function message(s) {
             }
           },
           _1: "implicit elimination of optional argument%s %s"
-        }), Stdlib__List.length(sl) === 1 ? "" : "s", Stdlib__String.concat(", ", sl));
+        }), apply_arg, apply_arg$1);
       case /* No_cmi_file */ 32 :
         return "no cmi file was found in path for module " + s._0;
       case /* Bad_docstring */ 33 :
@@ -3050,6 +3052,10 @@ function help_warnings(param) {
     const l = letter(c);
     if (l) {
       if (l.tl) {
+        const apply_arg = Stdlib__Char.uppercase_ascii(c);
+        const apply_arg$1 = Stdlib__String.concat(", ", Stdlib__List.map((function (prim) {
+          return String(prim);
+        }), l));
         Curry._2(Stdlib__Printf.printf({
           TAG: /* Format */ 0,
           _0: {
@@ -3073,10 +3079,9 @@ function help_warnings(param) {
             }
           },
           _1: "  %c warnings %s.\n"
-        }), Stdlib__Char.uppercase_ascii(c), Stdlib__String.concat(", ", Stdlib__List.map((function (prim) {
-          return String(prim);
-        }), l)));
+        }), apply_arg, apply_arg$1);
       } else {
+        const apply_arg$2 = Stdlib__Char.uppercase_ascii(c);
         Curry._2(Stdlib__Printf.printf({
           TAG: /* Format */ 0,
           _0: {
@@ -3102,7 +3107,7 @@ function help_warnings(param) {
             }
           },
           _1: "  %c warning %i\n"
-        }), Stdlib__Char.uppercase_ascii(c), l.hd);
+        }), apply_arg$2, l.hd);
       }
     }
     
@@ -3297,7 +3302,7 @@ function highlight_dumb(ppf, lb, loc) {
   const end_pos = (lb.lex_buffer_len - pos0 | 0) - 1 | 0;
   let line_start = 0;
   let line_end = 0;
-  for (let pos = 0; pos <= end_pos; ++pos) {
+  for (let pos = 0, pos_finish = end_pos; pos <= pos_finish; ++pos) {
     if (Caml_bytes.get(lb.lex_buffer, pos + pos0 | 0) === /* '\n' */10) {
       if (loc.loc_start.pos_cnum > pos) {
         line_start = line_start + 1 | 0;
@@ -3309,6 +3314,8 @@ function highlight_dumb(ppf, lb, loc) {
     }
     
   }
+  const apply_arg = loc.loc_start.pos_cnum;
+  const apply_arg$1 = loc.loc_end.pos_cnum;
   Curry._2(Stdlib__Format.fprintf(ppf)({
     TAG: /* Format */ 0,
     _0: {
@@ -3341,11 +3348,11 @@ function highlight_dumb(ppf, lb, loc) {
       }
     },
     _1: "Characters %i-%i:@."
-  }), loc.loc_start.pos_cnum, loc.loc_end.pos_cnum);
+  }), apply_arg, apply_arg$1);
   Stdlib__Format.pp_print_string(ppf, "  ");
   let line = 0;
   let pos_at_bol = 0;
-  for (let pos$1 = 0; pos$1 <= end_pos; ++pos$1) {
+  for (let pos$1 = 0, pos_finish$1 = end_pos; pos$1 <= pos_finish$1; ++pos$1) {
     const c = Caml_bytes.get(lb.lex_buffer, pos$1 + pos0 | 0);
     if (c !== 10) {
       if (c !== 13) {
@@ -3433,7 +3440,7 @@ function highlight_locations(ppf, locs) {
         if (exn.MEL_EXN_ID === Stdlib.Not_found) {
           norepeat = false;
         } else {
-          throw exn;
+          throw raw_exn;
         }
       }
       if (norepeat) {
@@ -3449,7 +3456,7 @@ function highlight_locations(ppf, locs) {
         if (exn$1.MEL_EXN_ID === Stdlib.Exit) {
           return false;
         }
-        throw exn$1;
+        throw raw_exn$1;
       }
     } else {
       const lb$1 = input_lexbuf.contents;
@@ -3465,7 +3472,7 @@ function highlight_locations(ppf, locs) {
         if (exn$2.MEL_EXN_ID === Stdlib.Exit) {
           return false;
         }
-        throw exn$2;
+        throw raw_exn$2;
       }
     }
   };
@@ -3504,6 +3511,7 @@ function show_filename(file) {
 }
 
 function print_filename(ppf, file) {
+  const apply_arg = show_filename(file);
   Curry._1(Stdlib__Format.fprintf(ppf)({
     TAG: /* Format */ 0,
     _0: {
@@ -3512,7 +3520,7 @@ function print_filename(ppf, file) {
       _1: /* End_of_format */ 0
     },
     _1: "%s"
-  }), show_filename(file));
+  }), apply_arg);
 }
 
 function reset(param) {
@@ -3540,108 +3548,108 @@ function print_loc(ppf, loc) {
         tl: /* [] */ 0
       })) {
       return;
-    } else {
-      return Curry._2(Stdlib__Format.fprintf(ppf)({
-        TAG: /* Format */ 0,
-        _0: {
-          TAG: /* String_literal */ 11,
-          _0: "Characters ",
-          _1: {
-            TAG: /* Int */ 4,
-            _0: /* Int_i */ 3,
-            _1: /* No_padding */ 0,
-            _2: /* No_precision */ 0,
-            _3: {
-              TAG: /* Char_literal */ 12,
-              _0: /* '-' */45,
-              _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_i */ 3,
-                _1: /* No_padding */ 0,
-                _2: /* No_precision */ 0,
-                _3: /* End_of_format */ 0
-              }
+    }
+    const apply_arg = loc.loc_start.pos_cnum;
+    const apply_arg$1 = loc.loc_end.pos_cnum;
+    return Curry._2(Stdlib__Format.fprintf(ppf)({
+      TAG: /* Format */ 0,
+      _0: {
+        TAG: /* String_literal */ 11,
+        _0: "Characters ",
+        _1: {
+          TAG: /* Int */ 4,
+          _0: /* Int_i */ 3,
+          _1: /* No_padding */ 0,
+          _2: /* No_precision */ 0,
+          _3: {
+            TAG: /* Char_literal */ 12,
+            _0: /* '-' */45,
+            _1: {
+              TAG: /* Int */ 4,
+              _0: /* Int_i */ 3,
+              _1: /* No_padding */ 0,
+              _2: /* No_precision */ 0,
+              _3: /* End_of_format */ 0
             }
           }
+        }
+      },
+      _1: "Characters %i-%i"
+    }), apply_arg, apply_arg$1);
+  }
+  Curry._5(Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* String */ 2,
+      _0: /* No_padding */ 0,
+      _1: {
+        TAG: /* Formatting_gen */ 18,
+        _0: {
+          TAG: /* Open_tag */ 0,
+          _0: {
+            TAG: /* Format */ 0,
+            _0: {
+              TAG: /* String_literal */ 11,
+              _0: "<loc>",
+              _1: /* End_of_format */ 0
+            },
+            _1: "<loc>"
+          }
         },
-        _1: "Characters %i-%i"
-      }), loc.loc_start.pos_cnum, loc.loc_end.pos_cnum);
-    }
-  } else {
-    Curry._5(Stdlib__Format.fprintf(ppf)({
+        _1: {
+          TAG: /* Alpha */ 15,
+          _0: {
+            TAG: /* String */ 2,
+            _0: /* No_padding */ 0,
+            _1: {
+              TAG: /* Int */ 4,
+              _0: /* Int_i */ 3,
+              _1: /* No_padding */ 0,
+              _2: /* No_precision */ 0,
+              _3: /* End_of_format */ 0
+            }
+          }
+        }
+      }
+    },
+    _1: "%s@{<loc>%a%s%i"
+  }), "File \"", print_filename, file, "\", line ", match[1]);
+  if (startchar$1 >= 0) {
+    Curry._4(Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
       _0: {
         TAG: /* String */ 2,
         _0: /* No_padding */ 0,
         _1: {
-          TAG: /* Formatting_gen */ 18,
-          _0: {
-            TAG: /* Open_tag */ 0,
-            _0: {
-              TAG: /* Format */ 0,
-              _0: {
-                TAG: /* String_literal */ 11,
-                _0: "<loc>",
-                _1: /* End_of_format */ 0
-              },
-              _1: "<loc>"
-            }
-          },
-          _1: {
-            TAG: /* Alpha */ 15,
-            _0: {
-              TAG: /* String */ 2,
-              _0: /* No_padding */ 0,
-              _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_i */ 3,
-                _1: /* No_padding */ 0,
-                _2: /* No_precision */ 0,
-                _3: /* End_of_format */ 0
-              }
+          TAG: /* Int */ 4,
+          _0: /* Int_i */ 3,
+          _1: /* No_padding */ 0,
+          _2: /* No_precision */ 0,
+          _3: {
+            TAG: /* String */ 2,
+            _0: /* No_padding */ 0,
+            _1: {
+              TAG: /* Int */ 4,
+              _0: /* Int_i */ 3,
+              _1: /* No_padding */ 0,
+              _2: /* No_precision */ 0,
+              _3: /* End_of_format */ 0
             }
           }
         }
       },
-      _1: "%s@{<loc>%a%s%i"
-    }), "File \"", print_filename, file, "\", line ", match[1]);
-    if (startchar$1 >= 0) {
-      Curry._4(Stdlib__Format.fprintf(ppf)({
-        TAG: /* Format */ 0,
-        _0: {
-          TAG: /* String */ 2,
-          _0: /* No_padding */ 0,
-          _1: {
-            TAG: /* Int */ 4,
-            _0: /* Int_i */ 3,
-            _1: /* No_padding */ 0,
-            _2: /* No_precision */ 0,
-            _3: {
-              TAG: /* String */ 2,
-              _0: /* No_padding */ 0,
-              _1: {
-                TAG: /* Int */ 4,
-                _0: /* Int_i */ 3,
-                _1: /* No_padding */ 0,
-                _2: /* No_precision */ 0,
-                _3: /* End_of_format */ 0
-              }
-            }
-          }
-        },
-        _1: "%s%i%s%i"
-      }), ", characters ", startchar$1, "-", endchar);
-    }
-    return Stdlib__Format.fprintf(ppf)({
-      TAG: /* Format */ 0,
-      _0: {
-        TAG: /* Formatting_lit */ 17,
-        _0: /* Close_tag */ 1,
-        _1: /* End_of_format */ 0
-      },
-      _1: "@}"
-    });
+      _1: "%s%i%s%i"
+    }), ", characters ", startchar$1, "-", endchar);
   }
+  Stdlib__Format.fprintf(ppf)({
+    TAG: /* Format */ 0,
+    _0: {
+      TAG: /* Formatting_lit */ 17,
+      _0: /* Close_tag */ 1,
+      _1: /* End_of_format */ 0
+    },
+    _1: "@}"
+  });
 }
 
 function print$1(ppf, loc) {
@@ -3890,14 +3898,19 @@ function error_of_exn$1(exn) {
 }
 
 function default_error_reporter(ppf, err) {
+  const loc = err.loc;
+  const msg = err.msg;
+  const sub = err.sub;
   const if_highlight = err.if_highlight;
   let highlighted;
   if (if_highlight !== "") {
     const collect_locs = function (locs, param) {
+      const loc = param.loc;
+      const sub = param.sub;
       return Stdlib__List.fold_left(collect_locs, {
-        hd: param.loc,
+        hd: loc,
         tl: locs
-      }, param.sub);
+      }, sub);
     };
     const locs = collect_locs(/* [] */ 0, err);
     highlighted = highlight_locations(ppf, locs);
@@ -3925,7 +3938,7 @@ function default_error_reporter(ppf, err) {
         }
       },
       _1: "%a%a %s"
-    }), print$1, err.loc, print_error_prefix, undefined, err.msg);
+    }), print$1, loc, print_error_prefix, undefined, msg);
     return Stdlib__List.iter(Curry._1(Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
       _0: {
@@ -3956,7 +3969,7 @@ function default_error_reporter(ppf, err) {
         }
       },
       _1: "@\n@[<2>%a@]"
-    }), default_error_reporter), err.sub);
+    }), default_error_reporter), sub);
   }
 }
 
@@ -4073,7 +4086,7 @@ function report_exception(ppf, exn) {
         _n = n - 1 | 0;
         continue;
       }
-      throw exn$2;
+      throw raw_exn;
     }
   };
 }
@@ -4091,19 +4104,20 @@ function raise_errorf(locOpt, subOpt, if_highlightOpt) {
   const loc = locOpt !== undefined ? locOpt : none;
   const sub = subOpt !== undefined ? subOpt : /* [] */ 0;
   const if_highlight = if_highlightOpt !== undefined ? if_highlightOpt : "";
-  const partial_arg = print_phanton_error_prefix;
+  const partial_arg = function (msg) {
+    throw new Caml_js_exceptions.MelangeError($$Error, {
+        MEL_EXN_ID: $$Error,
+        _1: {
+          loc,
+          msg,
+          sub,
+          if_highlight
+        }
+      });
+  };
+  const partial_arg$1 = print_phanton_error_prefix;
   return function (param) {
-    return pp_ksprintf(partial_arg, (function (msg) {
-      throw new Caml_js_exceptions.MelangeError($$Error, {
-          MEL_EXN_ID: $$Error,
-          _1: {
-            loc,
-            msg,
-            sub,
-            if_highlight
-          }
-        });
-    }), param);
+    return pp_ksprintf(partial_arg$1, partial_arg, param);
   };
 }
 
@@ -4206,7 +4220,7 @@ function split_at_dots(s, pos) {
         tl: /* [] */ 0
       };
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4505,7 +4519,7 @@ function get_pre_docs(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4518,7 +4532,7 @@ function mark_pre_docs(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4542,7 +4556,7 @@ function get_post_docs(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4555,7 +4569,7 @@ function mark_post_docs(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4569,7 +4583,7 @@ function get_info(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4591,7 +4605,7 @@ function get_text(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return /* [] */ 0;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4613,7 +4627,7 @@ function get_pre_extra_text(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return /* [] */ 0;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4635,7 +4649,7 @@ function get_post_extra_text(pos) {
     if (exn.MEL_EXN_ID === Stdlib.Not_found) {
       return /* [] */ 0;
     }
-    throw exn;
+    throw raw_exn;
   }
 }
 
@@ -4924,7 +4938,7 @@ function extension(loc, attrs, a) {
 
 function force_poly(t) {
   const match = t.ptyp_desc;
-  if (!/* tag */ (typeof match !== "object" && typeof match !== "function") && match.TAG === /* Ptyp_poly */ 8) {
+  if (match.TAG === /* Ptyp_poly */ 8) {
     return t;
   }
   return poly(t.ptyp_loc, undefined, /* [] */ 0, t);
@@ -7113,15 +7127,18 @@ function mkexp_constraint(e, param) {
 }
 
 function array_function(str, name) {
+  const d_0 = {
+    TAG: /* Lident */ 0,
+    _0: str
+  };
+  const d_1 = fast.contents ? "unsafe_" + name : name;
+  const d = {
+    TAG: /* Ldot */ 1,
+    _0: d_0,
+    _1: d_1
+  };
   return {
-    txt: {
-      TAG: /* Ldot */ 1,
-      _0: {
-        TAG: /* Lident */ 0,
-        _0: str
-      },
-      _1: fast.contents ? "unsafe_" + name : name
-    },
+    txt: d,
     loc: symbol_gloc()
   };
 }
@@ -7266,18 +7283,14 @@ function varify_constructors(var_names, t) {
           const s = longident.txt;
           switch (s.TAG) {
             case /* Lident */ 0 :
-              if (x._1) {
+              const s$1 = s._0;
+              if (x._1 || !Stdlib__List.mem(s$1, var_names)) {
                 exit = 1;
               } else {
-                const s$1 = s._0;
-                if (Stdlib__List.mem(s$1, var_names)) {
-                  desc = {
-                    TAG: /* Ptyp_var */ 0,
-                    _0: s$1
-                  };
-                } else {
-                  exit = 1;
-                }
+                desc = {
+                  TAG: /* Ptyp_var */ 0,
+                  _0: s$1
+                };
               }
               break;
             case /* Ldot */ 1 :
@@ -7459,7 +7472,7 @@ function text_def(pos) {
 function extra_text(text, pos, items) {
   const pre_extras = get_pre_extra_text(Stdlib__Parsing.rhs_start_pos(pos));
   const post_extras = get_post_extra_text(Stdlib__Parsing.rhs_end_pos(pos));
-  return Stdlib.$at(Curry._1(text, pre_extras), Stdlib.$at(items, Curry._1(text, post_extras)));
+  return Stdlib.$at(text(pre_extras), Stdlib.$at(items, text(post_extras)));
 }
 
 function extra_cstr(pos, items) {
@@ -8028,8 +8041,9 @@ const yyact = [
     let exit = 0;
     if (bindings) {
       const lb = bindings.hd;
-      let tmp = lb.lb_pattern.ppat_desc;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function" && !bindings.tl) {
+      const match = lb.lb_pattern;
+      const match$1 = match.ppat_desc;
+      if (/* tag */ typeof match$1 !== "object" && typeof match$1 !== "function" && !bindings.tl) {
         const exp = wrap_exp_attrs(lb.lb_expression, [
           undefined,
           lbs.lbs_attributes
@@ -9519,6 +9533,12 @@ const yyact = [
       }
       return mk$17(lb.lb_loc, undefined, undefined, undefined, lb.lb_pattern, lb.lb_expression);
     }), _1.lbs_bindings);
+    const attrs_0 = _1.lbs_extension;
+    const attrs_1 = _1.lbs_attributes;
+    const attrs = [
+      attrs_0,
+      attrs_1
+    ];
     const d_0 = _1.lbs_rec;
     const d_1 = Stdlib__List.rev(bindings);
     const d = {
@@ -9527,10 +9547,7 @@ const yyact = [
       _1: d_1,
       _2: _3
     };
-    return wrap_exp_attrs(mkexp(d), [
-      _1.lbs_extension,
-      _1.lbs_attributes
-    ]);
+    return wrap_exp_attrs(mkexp(d), attrs);
   }),
   (function (__caml_parser_env) {
     const _3 = Stdlib__Parsing.peek_val(__caml_parser_env, 4);
@@ -12158,14 +12175,18 @@ const yyact = [
     const _4 = Stdlib__Parsing.peek_val(__caml_parser_env, 2);
     const _5 = Stdlib__Parsing.peek_val(__caml_parser_env, 1);
     const _6 = Stdlib__Parsing.peek_val(__caml_parser_env, 0);
+    const tmp_loc = rhs_loc(3);
+    const tmp = {
+      txt: _3,
+      loc: tmp_loc
+    };
+    const tmp$1 = symbol_rloc();
+    const tmp$2 = Stdlib__List.rev(_6);
     const rhs = last(_3);
     return {
       TAG: /* Pwith_type */ 0,
-      _0: {
-        txt: _3,
-        loc: rhs_loc(3)
-      },
-      _1: mk$19(symbol_rloc(), undefined, undefined, undefined, _2, Stdlib__List.rev(_6), undefined, _4, _5, {
+      _0: tmp,
+      _1: mk$19(tmp$1, undefined, undefined, undefined, _2, tmp$2, undefined, _4, _5, {
         txt: rhs,
         loc: rhs_loc(3)
       })
@@ -13852,7 +13873,7 @@ catch (raw_exn$1){
   if (exn$2.MEL_EXN_ID === Stdlib.Not_found) {
     tmp = "";
   } else {
-    throw exn$2;
+    throw raw_exn$1;
   }
 }
 
@@ -14151,7 +14172,7 @@ function query(loc, str) {
             _0: false
           };
         }
-        throw exn$1;
+        throw raw_exn$1;
       }
       if (exit === 2) {
         try {
@@ -14185,7 +14206,7 @@ function query(loc, str) {
       }
       
     } else {
-      throw exn;
+      throw raw_exn;
     }
   }
   if (/* tag */ typeof v !== "object" && typeof v !== "function") {
@@ -14199,7 +14220,7 @@ function query(loc, str) {
 }
 
 function define_key_value(key, v) {
-  if (!(key.length !== 0 && Stdlib__Char.uppercase_ascii(Caml_string.get(key, 0)) === Caml_string.get(key, 0))) {
+  if (key.length === 0 || Stdlib__Char.uppercase_ascii(Caml_string.get(key, 0)) !== Caml_string.get(key, 0)) {
     return false;
   }
   let tmp;
@@ -14296,7 +14317,7 @@ function directive_parse(token_with_comments, lexbuf) {
     }
     let _param;
     while (true) {
-      const t = Curry._1(token_with_comments, lexbuf);
+      const t = token_with_comments(lexbuf);
       if (/* tag */ typeof t !== "object" && typeof t !== "function") {
         switch (t) {
           case /* EOF */ 25 :
@@ -14347,11 +14368,11 @@ function directive_parse(token_with_comments, lexbuf) {
           exit = 1;
           break;
         default:
-          return Curry._1(no, op);
+          return no(op);
       }
     } else {
       if (op.TAG !== /* INFIXOP0 */ 2) {
-        return Curry._1(no, op);
+        return no(op);
       }
       switch (op._0) {
         case "=~" :
@@ -14359,20 +14380,14 @@ function directive_parse(token_with_comments, lexbuf) {
             return true;
           }
           let exit$1 = 0;
-          if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function" || lhs.TAG !== /* Dir_string */ 3) {
-            exit$1 = 2;
-          } else {
+          if (lhs.TAG === /* Dir_string */ 3) {
             const curr_loc = curr(lexbuf);
             const rhs = value_of_token(curr_loc, token());
             let exit$2 = 0;
-            if (/* tag */ typeof rhs !== "object" && typeof rhs !== "function") {
-              exit$2 = 3;
-            } else {
-              if (rhs.TAG === /* Dir_string */ 3) {
-                return semver(curr_loc, lhs._0, rhs._0);
-              }
-              exit$2 = 3;
+            if (rhs.TAG === /* Dir_string */ 3) {
+              return semver(curr_loc, lhs._0, rhs._0);
             }
+            exit$2 = 3;
             if (exit$2 === 3) {
               throw new Caml_js_exceptions.MelangeError($$Error$2, {
                   MEL_EXN_ID: $$Error$2,
@@ -14385,6 +14400,8 @@ function directive_parse(token_with_comments, lexbuf) {
                 });
             }
             
+          } else {
+            exit$1 = 2;
           }
           if (exit$1 === 2) {
             throw new Caml_js_exceptions.MelangeError($$Error$2, {
@@ -14404,7 +14421,7 @@ function directive_parse(token_with_comments, lexbuf) {
           exit = 1;
           break;
         default:
-          return Curry._1(no, op);
+          return no(op);
       }
     }
     if (exit === 1) {
@@ -14457,6 +14474,25 @@ function directive_parse(token_with_comments, lexbuf) {
       }
     }
     
+  };
+  const parse_or_aux = function (calc, v) {
+    const e = token();
+    if (/* tag */ typeof e !== "object" && typeof e !== "function") {
+      if (e === /* BARBAR */ 8) {
+        const calc$1 = calc && !v;
+        const b = parse_or_aux(calc$1, parse_and_aux(calc$1, parse_relation(calc$1)));
+        if (v) {
+          return true;
+        } else {
+          return b;
+        }
+      }
+      push(e);
+      return v;
+    } else {
+      push(e);
+      return v;
+    }
   };
   const parse_and_aux = function (calc, v) {
     const e = token();
@@ -14553,13 +14589,6 @@ function directive_parse(token_with_comments, lexbuf) {
           }
           const t = token();
           const loc = curr(lexbuf);
-          if (/* tag */ typeof t !== "object" && typeof t !== "function") {
-            throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                MEL_EXN_ID: $$Error$2,
-                _1: /* Unexpected_token_in_conditional */ 4,
-                _2: loc
-              });
-          }
           if (t.TAG === /* UIDENT */ 17) {
             const s = t._0;
             if (calc) {
@@ -14597,7 +14626,7 @@ function directive_parse(token_with_comments, lexbuf) {
           const value_v = query(curr_loc, curr_token._0);
           return token_op(calc, (function (e) {
             push(e);
-            if (!/* tag */ (typeof value_v !== "object" && typeof value_v !== "function") && value_v.TAG === /* Dir_bool */ 0) {
+            if (value_v.TAG === /* Dir_bool */ 0) {
               return value_v._0;
             }
             const ty = type_of_directive(value_v);
@@ -14618,25 +14647,6 @@ function directive_parse(token_with_comments, lexbuf) {
               _2: curr_loc
             });
       }
-    }
-  };
-  const parse_or_aux = function (calc, v) {
-    const e = token();
-    if (/* tag */ typeof e !== "object" && typeof e !== "function") {
-      if (e === /* BARBAR */ 8) {
-        const calc$1 = calc && !v;
-        const b = parse_or_aux(calc$1, parse_and_aux(calc$1, parse_relation(calc$1)));
-        if (v) {
-          return true;
-        } else {
-          return b;
-        }
-      }
-      push(e);
-      return v;
-    } else {
-      push(e);
-      return v;
     }
   };
   const v = parse_or_aux(true, parse_and_aux(true, parse_relation(true)));
@@ -14660,10 +14670,10 @@ function directive_parse(token_with_comments, lexbuf) {
 }
 
 function is_elif(i) {
-  if (/* tag */ typeof i !== "object" && typeof i !== "function" || !(i.TAG === /* LIDENT */ 11 && i._0 === "elif")) {
-    return false;
+  if (i.TAG === /* LIDENT */ 11) {
+    return i._0 === "elif";
   } else {
-    return true;
+    return false;
   }
 }
 
@@ -15102,7 +15112,7 @@ function with_comment_buffer(comment, lexbuf) {
     tl: /* [] */ 0
   };
   reset_string_buffer();
-  const end_loc = Curry._1(comment, lexbuf);
+  const end_loc = comment(lexbuf);
   const s = get_stored_string();
   reset_string_buffer();
   const loc_loc_start = start_loc.loc_start;
@@ -15359,6 +15369,7 @@ function report_error$2(ppf, c) {
   } else {
     switch (c.TAG) {
       case /* Illegal_character */ 0 :
+        const apply_arg = Stdlib__Char.escaped(c._0);
         return Curry._1(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -15375,7 +15386,7 @@ function report_error$2(ppf, c) {
             }
           },
           _1: "Illegal character (%s)"
-        }), Stdlib__Char.escaped(c._0));
+        }), apply_arg);
       case /* Illegal_escape */ 1 :
         return Curry._1(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
@@ -15472,6 +15483,8 @@ function report_error$2(ppf, c) {
           _1: "Illegal semantic version string %s"
         }), c._0);
       case /* Conditional_expr_expected_type */ 7 :
+        const apply_arg$1 = string_of_type_directive(c._0);
+        const apply_arg$2 = string_of_type_directive(c._1);
         return Curry._2(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -15496,7 +15509,7 @@ function report_error$2(ppf, c) {
             }
           },
           _1: "Conditional expression type mismatch (%s,%s)"
-        }), string_of_type_directive(c._0), string_of_type_directive(c._1));
+        }), apply_arg$1, apply_arg$2);
     }
   }
 }
@@ -15521,6 +15534,286 @@ const __ocaml_lex_tables = {
   lex_check_code: "\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x18\0e\0\xa9\0\xb0\0e\0\xb1\0\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x18\0\xff\xffe\0\0\0f\0\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff`\0a\0\xff\xff\xff\xff\x18\0\x18\0\x18\0\x18\0\x18\0\x18\0\x18\0\x18\0\x18\0\x18\0`\0`\0`\0`\0`\0`\0`\0`\0`\0`\0a\0\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xffa\0a\0a\0a\0a\0a\0a\0a\0a\0a\0\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xffe\0\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff",
   lex_code: "\xff\x04\xff\xff\x05\xff\xff\x07\xff\x06\xff\xff\x03\xff\0\x04\x01\x05\xff\x07\xff\xff\x06\xff\x07\xff\xff\0\x04\x01\x05\x03\x06\x02\x07\xff\x01\xff\xff\0\x01\xff"
 };
+
+function string(lexbuf) {
+  lexbuf.lex_mem = Caml_array.make(2, -1);
+  let ___ocaml_lex_state = 164;
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.new_engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        return;
+      case 1 :
+        const space = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
+        update_loc(lexbuf, undefined, 1, false, space.length);
+        return string(lexbuf);
+      case 2 :
+        store_string_char(char_for_backslash(Stdlib__Lexing.lexeme_char(lexbuf, 1)));
+        return string(lexbuf);
+      case 3 :
+        store_string_char(char_for_decimal_code(lexbuf, 1));
+        return string(lexbuf);
+      case 4 :
+        store_string_char(char_for_hexadecimal_code(lexbuf, 2));
+        return string(lexbuf);
+      case 5 :
+        if (Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+          return string(lexbuf);
+        }
+        const loc = curr(lexbuf);
+        prerr_warning(loc, /* Illegal_backslash */ 7);
+        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 0));
+        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 1));
+        return string(lexbuf);
+      case 6 :
+        if (!Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+          prerr_warning(curr(lexbuf), /* Eol_in_string */ 14);
+        }
+        update_loc(lexbuf, undefined, 1, false, 0);
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        return string(lexbuf);
+      case 7 :
+        is_in_string.contents = false;
+        throw new Caml_js_exceptions.MelangeError($$Error$2, {
+            MEL_EXN_ID: $$Error$2,
+            _1: /* Unterminated_string */ 0,
+            _2: string_start_loc.contents
+          });
+      case 8 :
+        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 0));
+        return string(lexbuf);
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
+function __ocaml_lex_quoted_string_rec(delim, lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        update_loc(lexbuf, undefined, 1, false, 0);
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        ___ocaml_lex_state = 183;
+        continue;
+      case 1 :
+        is_in_string.contents = false;
+        throw new Caml_js_exceptions.MelangeError($$Error$2, {
+            MEL_EXN_ID: $$Error$2,
+            _1: /* Unterminated_string */ 0,
+            _2: string_start_loc.contents
+          });
+      case 2 :
+        const edelim = Stdlib__Lexing.lexeme(lexbuf);
+        const edelim$1 = Stdlib__String.sub(edelim, 1, edelim.length - 2 | 0);
+        if (delim === edelim$1) {
+          return;
+        }
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        ___ocaml_lex_state = 183;
+        continue;
+      case 3 :
+        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 0));
+        ___ocaml_lex_state = 183;
+        continue;
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
+function __ocaml_lex_comment_rec(lexbuf, ___ocaml_lex_state) {
+  while (true) {
+    const __ocaml_lex_state = ___ocaml_lex_state;
+    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
+    switch (__ocaml_lex_state$1) {
+      case 0 :
+        comment_start_loc.contents = {
+          hd: curr(lexbuf),
+          tl: comment_start_loc.contents
+        };
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        ___ocaml_lex_state = 132;
+        continue;
+      case 1 :
+        const match = comment_start_loc.contents;
+        if (match) {
+          if (match.tl) {
+            comment_start_loc.contents = match.tl;
+            store_string(Stdlib__Lexing.lexeme(lexbuf));
+            ___ocaml_lex_state = 132;
+            continue;
+          }
+          comment_start_loc.contents = /* [] */ 0;
+          return curr(lexbuf);
+        }
+        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+            MEL_EXN_ID: "Assert_failure",
+            _1: [
+              "parsing/lexer.mll",
+              992,
+              16
+            ]
+          });
+      case 2 :
+        string_start_loc.contents = curr(lexbuf);
+        store_string_char(/* '"' */34);
+        is_in_string.contents = true;
+        try {
+          string(lexbuf);
+        }
+        catch (raw_exn){
+          const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+          if (exn.MEL_EXN_ID === $$Error$2) {
+            let tmp = exn._1;
+            if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
+              if (tmp === /* Unterminated_string */ 0) {
+                const match$1 = comment_start_loc.contents;
+                if (match$1) {
+                  const start = Stdlib__List.hd(Stdlib__List.rev(comment_start_loc.contents));
+                  comment_start_loc.contents = /* [] */ 0;
+                  throw new Caml_js_exceptions.MelangeError($$Error$2, {
+                      MEL_EXN_ID: $$Error$2,
+                      _1: {
+                        TAG: /* Unterminated_string_in_comment */ 3,
+                        _0: start,
+                        _1: exn._2
+                      },
+                      _2: match$1.hd
+                    });
+                }
+                throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+                    MEL_EXN_ID: "Assert_failure",
+                    _1: [
+                      "parsing/lexer.mll",
+                      1006,
+                      18
+                    ]
+                  });
+              }
+              throw raw_exn;
+            } else {
+              throw raw_exn;
+            }
+          } else {
+            throw raw_exn;
+          }
+        }
+        is_in_string.contents = false;
+        store_string_char(/* '"' */34);
+        ___ocaml_lex_state = 132;
+        continue;
+      case 3 :
+        const delim = Stdlib__Lexing.lexeme(lexbuf);
+        const delim$1 = Stdlib__String.sub(delim, 1, delim.length - 2 | 0);
+        string_start_loc.contents = curr(lexbuf);
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        is_in_string.contents = true;
+        try {
+          __ocaml_lex_quoted_string_rec(delim$1, lexbuf, 183);
+        }
+        catch (raw_exn$1){
+          const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
+          if (exn$1.MEL_EXN_ID === $$Error$2) {
+            let tmp$1 = exn$1._1;
+            if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
+              if (tmp$1 === /* Unterminated_string */ 0) {
+                const match$2 = comment_start_loc.contents;
+                if (match$2) {
+                  const start$1 = Stdlib__List.hd(Stdlib__List.rev(comment_start_loc.contents));
+                  comment_start_loc.contents = /* [] */ 0;
+                  throw new Caml_js_exceptions.MelangeError($$Error$2, {
+                      MEL_EXN_ID: $$Error$2,
+                      _1: {
+                        TAG: /* Unterminated_string_in_comment */ 3,
+                        _0: start$1,
+                        _1: exn$1._2
+                      },
+                      _2: match$2.hd
+                    });
+                }
+                throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+                    MEL_EXN_ID: "Assert_failure",
+                    _1: [
+                      "parsing/lexer.mll",
+                      1026,
+                      18
+                    ]
+                  });
+              }
+              throw raw_exn$1;
+            } else {
+              throw raw_exn$1;
+            }
+          } else {
+            throw raw_exn$1;
+          }
+        }
+        is_in_string.contents = false;
+        store_string_char(/* '|' */124);
+        store_string(delim$1);
+        store_string_char(/* '}' */125);
+        ___ocaml_lex_state = 132;
+        continue;
+      case 5 :
+        update_loc(lexbuf, undefined, 1, false, 1);
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        ___ocaml_lex_state = 132;
+        continue;
+      case 10 :
+        const match$3 = comment_start_loc.contents;
+        if (match$3) {
+          const start$2 = Stdlib__List.hd(Stdlib__List.rev(comment_start_loc.contents));
+          comment_start_loc.contents = /* [] */ 0;
+          throw new Caml_js_exceptions.MelangeError($$Error$2, {
+              MEL_EXN_ID: $$Error$2,
+              _1: {
+                TAG: /* Unterminated_comment */ 2,
+                _0: start$2
+              },
+              _2: match$3.hd
+            });
+        }
+        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+            MEL_EXN_ID: "Assert_failure",
+            _1: [
+              "parsing/lexer.mll",
+              1056,
+              16
+            ]
+          });
+      case 11 :
+        update_loc(lexbuf, undefined, 1, false, 0);
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        ___ocaml_lex_state = 132;
+        continue;
+      case 4 :
+      case 6 :
+      case 7 :
+      case 8 :
+      case 9 :
+      case 12 :
+        store_string(Stdlib__Lexing.lexeme(lexbuf));
+        ___ocaml_lex_state = 132;
+        continue;
+      default:
+        Curry._1(lexbuf.refill_buff, lexbuf);
+        ___ocaml_lex_state = __ocaml_lex_state$1;
+        continue;
+    }
+  };
+}
+
+function comment(lexbuf) {
+  return __ocaml_lex_comment_rec(lexbuf, 132);
+}
 
 function token(lexbuf) {
   lexbuf.lex_mem = Caml_array.make(8, -1);
@@ -15594,7 +15887,7 @@ function token(lexbuf) {
               _0: s
             };
           }
-          throw exn;
+          throw raw_exn;
         }
       case 11 :
         prerr_warning(curr(lexbuf), {
@@ -15638,7 +15931,7 @@ function token(lexbuf) {
                 _2: curr(lexbuf)
               });
           }
-          throw exn$1;
+          throw raw_exn$1;
         }
       case 15 :
         return {
@@ -15664,7 +15957,7 @@ function token(lexbuf) {
                 _2: curr(lexbuf)
               });
           }
-          throw exn$2;
+          throw raw_exn$2;
         }
       case 17 :
         try {
@@ -15685,7 +15978,7 @@ function token(lexbuf) {
                 _2: curr(lexbuf)
               });
           }
-          throw exn$3;
+          throw raw_exn$3;
         }
       case 18 :
         try {
@@ -15706,7 +15999,7 @@ function token(lexbuf) {
                 _2: curr(lexbuf)
               });
           }
-          throw exn$4;
+          throw raw_exn$4;
         }
       case 19 :
         reset_string_buffer();
@@ -16011,286 +16304,6 @@ function token(lexbuf) {
   };
 }
 
-function string(lexbuf) {
-  lexbuf.lex_mem = Caml_array.make(2, -1);
-  let ___ocaml_lex_state = 164;
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.new_engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        return;
-      case 1 :
-        const space = Stdlib__Lexing.sub_lexeme(lexbuf, Caml_array.get(lexbuf.lex_mem, 0), lexbuf.lex_curr_pos);
-        update_loc(lexbuf, undefined, 1, false, space.length);
-        return string(lexbuf);
-      case 2 :
-        store_string_char(char_for_backslash(Stdlib__Lexing.lexeme_char(lexbuf, 1)));
-        return string(lexbuf);
-      case 3 :
-        store_string_char(char_for_decimal_code(lexbuf, 1));
-        return string(lexbuf);
-      case 4 :
-        store_string_char(char_for_hexadecimal_code(lexbuf, 2));
-        return string(lexbuf);
-      case 5 :
-        if (Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
-          return string(lexbuf);
-        }
-        const loc = curr(lexbuf);
-        prerr_warning(loc, /* Illegal_backslash */ 7);
-        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 0));
-        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 1));
-        return string(lexbuf);
-      case 6 :
-        if (!Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
-          prerr_warning(curr(lexbuf), /* Eol_in_string */ 14);
-        }
-        update_loc(lexbuf, undefined, 1, false, 0);
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        return string(lexbuf);
-      case 7 :
-        is_in_string.contents = false;
-        throw new Caml_js_exceptions.MelangeError($$Error$2, {
-            MEL_EXN_ID: $$Error$2,
-            _1: /* Unterminated_string */ 0,
-            _2: string_start_loc.contents
-          });
-      case 8 :
-        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 0));
-        return string(lexbuf);
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function __ocaml_lex_quoted_string_rec(delim, lexbuf, ___ocaml_lex_state) {
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        update_loc(lexbuf, undefined, 1, false, 0);
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        ___ocaml_lex_state = 183;
-        continue;
-      case 1 :
-        is_in_string.contents = false;
-        throw new Caml_js_exceptions.MelangeError($$Error$2, {
-            MEL_EXN_ID: $$Error$2,
-            _1: /* Unterminated_string */ 0,
-            _2: string_start_loc.contents
-          });
-      case 2 :
-        const edelim = Stdlib__Lexing.lexeme(lexbuf);
-        const edelim$1 = Stdlib__String.sub(edelim, 1, edelim.length - 2 | 0);
-        if (delim === edelim$1) {
-          return;
-        }
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        ___ocaml_lex_state = 183;
-        continue;
-      case 3 :
-        store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 0));
-        ___ocaml_lex_state = 183;
-        continue;
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
-function comment(lexbuf) {
-  return __ocaml_lex_comment_rec(lexbuf, 132);
-}
-
-function __ocaml_lex_comment_rec(lexbuf, ___ocaml_lex_state) {
-  while (true) {
-    const __ocaml_lex_state = ___ocaml_lex_state;
-    const __ocaml_lex_state$1 = Stdlib__Lexing.engine(__ocaml_lex_tables, __ocaml_lex_state, lexbuf);
-    switch (__ocaml_lex_state$1) {
-      case 0 :
-        comment_start_loc.contents = {
-          hd: curr(lexbuf),
-          tl: comment_start_loc.contents
-        };
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        ___ocaml_lex_state = 132;
-        continue;
-      case 1 :
-        const match = comment_start_loc.contents;
-        if (match) {
-          if (match.tl) {
-            comment_start_loc.contents = match.tl;
-            store_string(Stdlib__Lexing.lexeme(lexbuf));
-            ___ocaml_lex_state = 132;
-            continue;
-          }
-          comment_start_loc.contents = /* [] */ 0;
-          return curr(lexbuf);
-        }
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "parsing/lexer.mll",
-              992,
-              16
-            ]
-          });
-      case 2 :
-        string_start_loc.contents = curr(lexbuf);
-        store_string_char(/* '"' */34);
-        is_in_string.contents = true;
-        try {
-          string(lexbuf);
-        }
-        catch (raw_exn){
-          const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-          if (exn.MEL_EXN_ID === $$Error$2) {
-            let tmp = exn._1;
-            if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-              if (tmp === /* Unterminated_string */ 0) {
-                const match$1 = comment_start_loc.contents;
-                if (match$1) {
-                  const start = Stdlib__List.hd(Stdlib__List.rev(comment_start_loc.contents));
-                  comment_start_loc.contents = /* [] */ 0;
-                  throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                      MEL_EXN_ID: $$Error$2,
-                      _1: {
-                        TAG: /* Unterminated_string_in_comment */ 3,
-                        _0: start,
-                        _1: exn._2
-                      },
-                      _2: match$1.hd
-                    });
-                }
-                throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                    MEL_EXN_ID: "Assert_failure",
-                    _1: [
-                      "parsing/lexer.mll",
-                      1006,
-                      18
-                    ]
-                  });
-              }
-              throw exn;
-            } else {
-              throw exn;
-            }
-          } else {
-            throw exn;
-          }
-        }
-        is_in_string.contents = false;
-        store_string_char(/* '"' */34);
-        ___ocaml_lex_state = 132;
-        continue;
-      case 3 :
-        const delim = Stdlib__Lexing.lexeme(lexbuf);
-        const delim$1 = Stdlib__String.sub(delim, 1, delim.length - 2 | 0);
-        string_start_loc.contents = curr(lexbuf);
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        is_in_string.contents = true;
-        try {
-          __ocaml_lex_quoted_string_rec(delim$1, lexbuf, 183);
-        }
-        catch (raw_exn$1){
-          const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
-          if (exn$1.MEL_EXN_ID === $$Error$2) {
-            let tmp$1 = exn$1._1;
-            if (/* tag */ typeof tmp$1 !== "object" && typeof tmp$1 !== "function") {
-              if (tmp$1 === /* Unterminated_string */ 0) {
-                const match$2 = comment_start_loc.contents;
-                if (match$2) {
-                  const start$1 = Stdlib__List.hd(Stdlib__List.rev(comment_start_loc.contents));
-                  comment_start_loc.contents = /* [] */ 0;
-                  throw new Caml_js_exceptions.MelangeError($$Error$2, {
-                      MEL_EXN_ID: $$Error$2,
-                      _1: {
-                        TAG: /* Unterminated_string_in_comment */ 3,
-                        _0: start$1,
-                        _1: exn$1._2
-                      },
-                      _2: match$2.hd
-                    });
-                }
-                throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-                    MEL_EXN_ID: "Assert_failure",
-                    _1: [
-                      "parsing/lexer.mll",
-                      1026,
-                      18
-                    ]
-                  });
-              }
-              throw exn$1;
-            } else {
-              throw exn$1;
-            }
-          } else {
-            throw exn$1;
-          }
-        }
-        is_in_string.contents = false;
-        store_string_char(/* '|' */124);
-        store_string(delim$1);
-        store_string_char(/* '}' */125);
-        ___ocaml_lex_state = 132;
-        continue;
-      case 5 :
-        update_loc(lexbuf, undefined, 1, false, 1);
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        ___ocaml_lex_state = 132;
-        continue;
-      case 10 :
-        const match$3 = comment_start_loc.contents;
-        if (match$3) {
-          const start$2 = Stdlib__List.hd(Stdlib__List.rev(comment_start_loc.contents));
-          comment_start_loc.contents = /* [] */ 0;
-          throw new Caml_js_exceptions.MelangeError($$Error$2, {
-              MEL_EXN_ID: $$Error$2,
-              _1: {
-                TAG: /* Unterminated_comment */ 2,
-                _0: start$2
-              },
-              _2: match$3.hd
-            });
-        }
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
-            _1: [
-              "parsing/lexer.mll",
-              1056,
-              16
-            ]
-          });
-      case 11 :
-        update_loc(lexbuf, undefined, 1, false, 0);
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        ___ocaml_lex_state = 132;
-        continue;
-      case 4 :
-      case 6 :
-      case 7 :
-      case 8 :
-      case 9 :
-      case 12 :
-        store_string(Stdlib__Lexing.lexeme(lexbuf));
-        ___ocaml_lex_state = 132;
-        continue;
-      default:
-        Curry._1(lexbuf.refill_buff, lexbuf);
-        ___ocaml_lex_state = __ocaml_lex_state$1;
-        continue;
-    }
-  };
-}
-
 function skip_sharp_bang(lexbuf) {
   let ___ocaml_lex_state = 192;
   while (true) {
@@ -16348,7 +16361,7 @@ function interpret_directive(lexbuf, cont, look_ahead) {
           case /* Dir_if_true */ 0 :
           case /* Dir_if_false */ 1 :
             if_then_else.contents = /* Dir_out */ 2;
-            return Curry._1(cont, lexbuf);
+            return cont(lexbuf);
           case /* Dir_out */ 2 :
             throw new Caml_js_exceptions.MelangeError($$Error$2, {
                 MEL_EXN_ID: $$Error$2,
@@ -16368,7 +16381,7 @@ function interpret_directive(lexbuf, cont, look_ahead) {
           case /* Dir_out */ 2 :
             if (directive_parse(token_with_comments, lexbuf)) {
               if_then_else.contents = /* Dir_if_true */ 0;
-              return Curry._1(cont, lexbuf);
+              return cont(lexbuf);
             } else {
               let _param;
               while (true) {
@@ -16386,10 +16399,10 @@ function interpret_directive(lexbuf, cont, look_ahead) {
                     switch (token$1) {
                       case /* ELSE */ 23 :
                         if_then_else.contents = /* Dir_if_false */ 1;
-                        return Curry._1(cont, lexbuf);
+                        return cont(lexbuf);
                       case /* END */ 24 :
                         if_then_else.contents = /* Dir_out */ 2;
-                        return Curry._1(cont, lexbuf);
+                        return cont(lexbuf);
                       case /* IF */ 37 :
                         throw new Caml_js_exceptions.MelangeError($$Error$2, {
                             MEL_EXN_ID: $$Error$2,
@@ -16400,7 +16413,7 @@ function interpret_directive(lexbuf, cont, look_ahead) {
                   }
                   if (is_elif(token$1) && directive_parse(token_with_comments, lexbuf)) {
                     if_then_else.contents = /* Dir_if_true */ 0;
-                    return Curry._1(cont, lexbuf);
+                    return cont(lexbuf);
                   }
                   _param = undefined;
                   continue;
@@ -16411,14 +16424,14 @@ function interpret_directive(lexbuf, cont, look_ahead) {
             }
         }
       default:
-        return Curry._1(look_ahead, match);
+        return look_ahead(match);
     }
   } else {
     if (match.TAG !== /* LIDENT */ 11) {
-      return Curry._1(look_ahead, match);
+      return look_ahead(match);
     }
     if (match._0 !== "elif") {
-      return Curry._1(look_ahead, match);
+      return look_ahead(match);
     }
     switch (if_then_else$1) {
       case /* Dir_if_true */ 0 :
@@ -16461,7 +16474,7 @@ function interpret_directive(lexbuf, cont, look_ahead) {
                 continue;
               case /* END */ 24 :
                 if_then_else.contents = /* Dir_out */ 2;
-                return Curry._1(cont, lexbuf);
+                return cont(lexbuf);
               case /* IF */ 37 :
                 throw new Caml_js_exceptions.MelangeError($$Error$2, {
                     MEL_EXN_ID: $$Error$2,
@@ -16483,7 +16496,7 @@ function interpret_directive(lexbuf, cont, look_ahead) {
       };
     case /* Dir_if_false */ 1 :
     case /* Dir_out */ 2 :
-      return Curry._1(look_ahead, match);
+      return look_ahead(match);
   }
 }
 
@@ -16766,7 +16779,7 @@ function skip_phrase(lexbuf) {
   while (true) {
     try {
       const match = token$1(lexbuf);
-      if (!/* tag */ (typeof match !== "object" && typeof match !== "function")) {
+      if (/* tag */ typeof match === "object" || typeof match === "function") {
         return skip_phrase(lexbuf);
       }
       switch (match) {
@@ -16785,7 +16798,7 @@ function skip_phrase(lexbuf) {
           if (tmp === /* Unterminated_string */ 0) {
             continue;
           }
-          throw exn;
+          throw raw_exn;
         } else {
           switch (tmp.TAG) {
             case /* Illegal_character */ 0 :
@@ -16793,11 +16806,11 @@ function skip_phrase(lexbuf) {
             case /* Unterminated_string_in_comment */ 3 :
               continue;
             default:
-              throw exn;
+              throw raw_exn;
           }
         }
       } else {
-        throw exn;
+        throw raw_exn;
       }
     }
   };
@@ -16815,7 +16828,7 @@ function wrap(parsing_fun, lexbuf) {
   try {
     init$1();
     init$2();
-    const ast = Curry._2(parsing_fun, token$1, lexbuf);
+    const ast = parsing_fun(token$1, lexbuf);
     Stdlib__Parsing.clear_parser();
     warn_bad_docstrings();
     return ast;
@@ -16823,30 +16836,24 @@ function wrap(parsing_fun, lexbuf) {
   catch (raw_err){
     const err = Caml_js_exceptions.internalToOCamlException(raw_err);
     if (err.MEL_EXN_ID === $$Error$2) {
-      let tmp = err._1;
-      if (/* tag */ typeof tmp !== "object" && typeof tmp !== "function") {
-        throw err;
-      }
-      if (tmp.TAG === /* Illegal_character */ 0) {
+      if (err._1.TAG === /* Illegal_character */ 0) {
         if (input_name.contents === "//toplevel//") {
           skip_phrase(lexbuf);
-          throw err;
+          throw raw_err;
         }
-        throw err;
+        throw raw_err;
       }
-      throw err;
-    } else {
-      if (err.MEL_EXN_ID === $$Error$1) {
-        if (input_name.contents === "//toplevel//") {
-          maybe_skip_phrase(lexbuf);
-          throw err;
-        }
-        throw err;
+      throw raw_err;
+    }
+    if (err.MEL_EXN_ID === $$Error$1) {
+      if (input_name.contents === "//toplevel//") {
+        maybe_skip_phrase(lexbuf);
+        throw raw_err;
       }
-      if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
-        throw err;
-      }
-      
+      throw raw_err;
+    }
+    if (err.MEL_EXN_ID !== Stdlib__Parsing.Parse_error && err.MEL_EXN_ID !== Escape_error) {
+      throw raw_err;
     }
     const loc = curr(lexbuf);
     if (input_name.contents === "//toplevel//") {

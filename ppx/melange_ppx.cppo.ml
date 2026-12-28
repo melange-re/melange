@@ -361,6 +361,13 @@ module Mapper = struct
   let inline_literal (expression : expression) =
     let loc = expression.pexp_loc in
     let make typ ffi = Some (typ, ffi) in
+    let integer ~typ of_string s =
+      try of_string s
+      with Failure _ ->
+        Location.raise_errorf ~loc
+          "Integer literal is out of range for type %s"
+          typ
+    in
     let string ~loc value delimiter =
       make [%type: string]
         (Melange_ffi.External_ffi_types.inline_string_primitive value
@@ -398,11 +405,11 @@ module Mapper = struct
     | Pexp_constant (Pconst_integer (s, None)) ->
         make [%type: int]
           (Melange_ffi.External_ffi_types.inline_int_primitive
-             (Int32.of_string s))
+             (integer ~typ:"int" Int32.of_string s))
     | Pexp_constant (Pconst_integer (s, Some 'L')) ->
         make [%type: int64]
           (Melange_ffi.External_ffi_types.inline_int64_primitive
-             (Int64.of_string s))
+             (integer ~typ:"int64" Int64.of_string s))
     | Pexp_constant (Pconst_float (s, None)) ->
         make [%type: float]
           (Melange_ffi.External_ffi_types.inline_float_primitive s)
@@ -697,12 +704,23 @@ module Mapper = struct
                 match inline_literal pvb_expr with
                 | Some (pval_type, ffi) ->
                     succeed attr pvb_attributes;
-                    {
-                      str with
-                      pstr_desc =
-                        Pstr_primitive
-                          (pval_ffi ~pval_name ~pval_type ~pval_loc:pvb_loc ffi);
-                    }
+                    let loc = pvb_loc in
+                    let primitive =
+                      Str.primitive ~loc:str.pstr_loc
+                        (pval_ffi ~pval_name ~pval_type ~pval_loc:loc ffi)
+                    in
+                    (match pvb_constraint with
+                    | None -> primitive
+                    | Some constraint_ ->
+                        (* Let OCaml check the annotation or coercion without
+                           emitting a second binding in JavaScript. *)
+                        let value_constraint = self#value_constraint constraint_ in
+                        let check =
+                          Vb.mk ~loc ~value_constraint (Pat.any ~loc ()) pvb_expr
+                        in
+                        let check = Str.value ~loc Nonrecursive [ check ] in
+                        Str.include_ ~loc
+                          (Incl.mk ~loc (Mod.structure ~loc [ check; primitive ])))
                 | None -> value_item ())
             | None -> value_item ())
         | Pstr_value (r, vbs) ->

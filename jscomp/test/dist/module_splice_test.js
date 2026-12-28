@@ -2,7 +2,6 @@
 'use strict';
 
 const JoinClasses = require("./joinClasses");
-const Caml_splice_call = require("melange.js/caml_splice_call.js");
 const Mt = require("./mt.js");
 
 const suites = {
@@ -33,7 +32,7 @@ function eq(loc, param) {
 }
 
 function joinClasses(prim) {
-  return Caml_splice_call.spliceApply(JoinClasses, [prim]);
+  return JoinClasses(...prim);
 }
 
 const a = JoinClasses(1, 2, 3);

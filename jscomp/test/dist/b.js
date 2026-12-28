@@ -3,8 +3,8 @@
 
 
 function f(point) {
-  const y = point.y;
   const x = point.x;
+  const y = point.y;
   return Math.pow(x * x + y * y, 2);
 }
 

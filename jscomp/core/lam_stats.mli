@@ -29,6 +29,7 @@ open Import
 (** Keep track of which identifiers are aliased *)
 
 type t = {
+  assigned : unit Ident.Hashtbl.t;
   export_idents : Ident.Set.t;
   exports : Ident.t list;
   ident_tbl : Lam_id_kind.t Ident.Hashtbl.t;

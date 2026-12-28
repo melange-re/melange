@@ -2,7 +2,7 @@
 'use strict';
 
 const Caml_option = require("melange.js/caml_option.js");
-const Js__Js_dict = require("melange.js/js_dict.js");
+const Js__Dict = require("melange.js/dict.js");
 const Mt = require("./mt.js");
 
 const suites = {
@@ -25,7 +25,7 @@ const d = {};
 
 d["foo"] = undefined;
 
-const match = Js__Js_dict.get(d, "foo");
+const match = Js__Dict.get(d, "foo");
 
 if (match !== undefined && Caml_option.valFromOption(match) === undefined) {
   b("File \"jscomp/test/gpr_3154_test.ml\", line 12, characters 19-26", true);
@@ -37,7 +37,7 @@ const d0 = {};
 
 d0["foo"] = undefined;
 
-eq("File \"jscomp/test/gpr_3154_test.ml\", line 18, characters 5-12", Js__Js_dict.get(d0, "foo"), Caml_option.some(undefined));
+eq("File \"jscomp/test/gpr_3154_test.ml\", line 18, characters 5-12", Js__Dict.get(d0, "foo"), Caml_option.some(undefined));
 
 Mt.from_pair_suites("Gpr_3154_test", suites.contents);
 

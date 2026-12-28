@@ -39,14 +39,12 @@ Melange build and run
   const CamlinternalLazy = require("melange/camlinternalLazy.js");
   const Stdlib = require("melange/stdlib.js");
   
-  let a = {};
-  
   let b = {};
   
-  Caml_obj.update_dummy(a, {
+  const a = {
     value: 1,
     next: b
-  });
+  };
   
   Caml_obj.update_dummy(b, {
     LAZY_DONE: false,

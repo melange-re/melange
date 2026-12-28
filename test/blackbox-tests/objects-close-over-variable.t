@@ -82,10 +82,11 @@ Test classes that close over an init variable from the outside scope
       CamlinternalOO.init_class($$class);
       object_tables.key = env_init;
     }
-    return Curry._1(object_tables.key, [
+    const envs = [
       undefined,
       2
-    ]);
+    ];
+    return Curry._1(object_tables.key, envs);
   }
   
   const f = fresh();

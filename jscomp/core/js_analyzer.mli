@@ -58,7 +58,8 @@ val rev_flatten_seq : J.expression -> J.expression Nonempty_list.t
 val rev_toplevel_flatten : J.block -> J.block
 (** return the block in reverse order *)
 
-(* val is_constant : J.expression -> bool *)
+val is_local_variable : J.expression -> bool
+(** Reading a property or a JavaScript global can run a getter. *)
 
 (** Simple expression,
     no computation involved so that  it is okay to be duplicated

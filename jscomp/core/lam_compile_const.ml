@@ -89,6 +89,9 @@ and translate_some =
     match x with
     | Const_some v -> is_some_none_aux v (acc + 1)
     | Const_module_alias | Const_js_undefined _ -> Nest (acc, x)
+    | Const_int { comment; _ }
+      when Lam.Constant.modifier_of_pointer_info comment = Some Undefined ->
+        Nest (acc, x)
     | _ -> Unnest
   in
   let rec nested_some_none n none =
@@ -106,4 +109,5 @@ let translate_arg_cst (cst : Melange_ffi.External_arg_spec.Arg_cst.t) =
   match cst with
   | Int i -> E.int (Int32.of_int i)
   | Str i -> E.str i
-  | Js_literal s -> E.raw_js_code (Exp (Js_literal { comment = None })) s
+  | Js_literal { code; has_comments } ->
+      E.raw_js_code (Exp (Js_literal { comment = None; has_comments })) code

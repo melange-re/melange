@@ -37,6 +37,8 @@ module Element : sig
     | SimpleForm of Lam.t
     | Function of Lam_arity.t
     | ImmutableBlock of t array
+
+  val of_lambda : Lam.t -> t
 end
 
 type boxed_nullable = Undefined | Null | Null_undefined
@@ -54,7 +56,9 @@ type boxed_nullable = Undefined | Null | Null_undefined
        [Lif(v/1)] will be translated into [Lif (v/2 === undefined )]
 *)
 type t =
-  | Normal_optional of Lam.t
+  | Normal_optional of { payload : Lam.t; not_nested : bool }
+      (** [Some payload]. With [Psome_not_nest], the bound value is already
+          the payload, so reading it needs no runtime unwrapping. *)
   | OptionalBlock of Lam.t * boxed_nullable
   | ImmutableBlock of Element.t array
   | MutableBlock of Element.t array
@@ -66,7 +70,7 @@ type t =
       call_summary : Lam_call_summary.t;
     }
   | Exception
-  | Parameter
+  | Parameter of Lam_arity.t
       (** For this case, it can help us determine whether it should be inlined or not *)
   | NA
       (** Not such information is associated with an identifier, it is immutable,

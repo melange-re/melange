@@ -220,7 +220,7 @@ let exp_need_paren (e : J.expression) =
   | Bin _ | Is_null_or_undefined _ | String_index _ | Array_index _
   | String_append _ | Char_of_int _ | Char_to_int _ | Var _ | Undefined _ | Null
   | Str _ | Unicode _ | Module _ | Array _ | Optional_block _ | Caml_block _
-  | FlatCall _ | Typeof _ | Number _ | Js_not _ | Bool _ | New _ ->
+  | Spread _ | FlatCall _ | Typeof _ | Number _ | Js_not _ | Bool _ | New _ ->
       false
 
 (* Print as underscore for unused vars, may not be
@@ -310,20 +310,6 @@ type fn_exp_state =
 
 let default_fn_exp_state = No_name { single_arg = false }
 
-let block_has_all_int_fields =
-  let exception Local of bool in
-  fun fields ->
-    let len = Array.length fields in
-    let r = ref true in
-    try
-      for i = 0 to len - 1 do
-        let k_eq_v = string_of_int i = Array.unsafe_get fields i in
-        r := !r && k_eq_v;
-        if not !r then raise_notrace (Local false)
-      done;
-      !r
-    with Local r -> r
-
 let pp_assign =
   let pp_var_assign cxt id =
     string cxt L.let_;
@@ -390,8 +376,11 @@ and pp_function ~return_unit ~is_method cxt ~fn_state (l : Ident.t list)
     when (* match such case:
             {[ function(x,y){ return u(x,y) } ]}
             it can be optimized in to either [u] or [Curry.__n(u)]
+            Keep the wrapper for unknown arities above the Curry helper limit.
          *)
          (not is_method)
+         && (arity = Full
+            || Js_fun_env.get_length env <= Js_runtime_modules.curry_max_arity)
          && List.for_all2_no_exn ls l ~f:is_var
          &&
          match v with
@@ -401,21 +390,23 @@ and pp_function ~return_unit ~is_method cxt ~fn_state (l : Ident.t list)
          *)
          | Id id -> not (List.exists ~f:(fun x -> Ident.same x id) l)
          | Qualified _ -> true -> (
-      let optimize len ~p cxt v =
-        if p then try_optimize_curry cxt len function_id else vident cxt v
-      in
       let len = Js_fun_env.get_length env in
       (* length *)
+      let optimize cxt =
+        if arity = NA && len <= Js_runtime_modules.curry_max_arity then
+          try_optimize_curry cxt len function_id
+        else vident cxt v
+      in
       match fn_state with
       | Name_top { name = i; property } | Name_non_top { name = i; property } ->
           let cxt = pp_assign ~property cxt i in
-          let cxt = optimize len ~p:(arity = NA && len <= 8) cxt v in
+          let cxt = optimize cxt in
           semi cxt;
           cxt
       | Is_return ->
           return_sp cxt;
-          optimize len ~p:(arity = NA && len <= 8) cxt v
-      | No_name _ -> optimize len ~p:(arity = NA && len <= 8) cxt v)
+          optimize cxt
+      | No_name _ -> optimize cxt)
   | _ ->
       let set_env =
         (* identifiers will be printed following*)
@@ -548,6 +539,28 @@ and expression ~level cxt (exp : J.expression) : cxt =
   pp_comment_option cxt exp.comment;
   expression_desc cxt ~level exp.expression_desc
 
+and int32_operand ~level cxt (exp : J.expression) =
+  match exp.expression_desc with
+  | Bin
+      {
+        op = Minus;
+        expr1 = { expression_desc = Number (Int { i = 0l; _ }); _ };
+        expr2 = operand;
+      } ->
+      (* A bitwise operator discards the sign of zero. Keep integer negation
+         compact, separating minus signs so they cannot become a decrement. *)
+      pp_comment_option cxt exp.comment;
+      cond_paren_group cxt (level > 13) (fun () ->
+          string cxt
+            (match operand.expression_desc with
+            | Number _
+            | Bin { op = Minus; _ }
+            | Optional_block _ | Raw_js_code _ ->
+                "- "
+            | _ -> "-");
+          expression ~level:13 cxt operand)
+  | _ -> expression ~level cxt exp
+
 and expression_desc cxt ~(level : int) x : cxt =
   match x with
   | Null ->
@@ -610,13 +623,16 @@ and expression_desc cxt ~(level : int) x : cxt =
                       | _ -> arguments cxt el)
               | _, _ ->
                   let len = List.length el in
-                  if 1 <= len && len <= 8 then
+                  if 1 <= len && len <= Js_runtime_modules.curry_max_arity then
                     let cxt = Curry_gen.pp_app cxt len in
                     paren_group cxt 0 (fun () -> arguments cxt (e :: el))
                   else
                     let cxt = Curry_gen.pp_app_any cxt in
                     paren_group cxt 0 (fun () ->
                         arguments cxt [ e; E.array Mutable el ])))
+  | Spread e ->
+      string cxt "...";
+      expression ~level:1 cxt e
   | FlatCall { expr = e; args = el } ->
       group cxt 0 (fun () ->
           let cxt = expression ~level:15 cxt e in
@@ -669,7 +685,7 @@ and expression_desc cxt ~(level : int) x : cxt =
       | Exp exp_info ->
           let raw_paren =
             match exp_info with
-            | Js_literal _ -> false
+            | Js_literal { has_comments; _ } -> has_comments
             | Js_function _ | Js_exp_unknown ->
                 not (raw_snippet_exp_simple_enough s)
           in
@@ -722,29 +738,20 @@ and expression_desc cxt ~(level : int) x : cxt =
           string cxt "!";
           expression ~level:13 cxt e)
   | Typeof e ->
-      string cxt "typeof";
-      space cxt;
-      expression ~level:13 cxt e
+      cond_paren_group cxt (level > 13) (fun () ->
+          string cxt "typeof";
+          space cxt;
+          expression ~level:13 cxt e)
   | Bin
       {
         op = Minus;
-        expr1 =
-          {
-            expression_desc =
-              Number ((Int { i = 0l; _ } | Float { f = "0." }) as desc);
-            _;
-          };
+        expr1 = { expression_desc = Number (Float { f = "-0." }); _ };
         expr2 = e;
       }
-  (* TODO:
-     Handle multiple cases like
-     {[ 0. - x ]}
-     {[ 0.00 - x ]}
-     {[ 0.000 - x ]}
-  *)
+  (* [-0 - x] is negation; [0 - x] has a different result at positive zero. *)
     ->
       cond_paren_group cxt (level > 13) (fun () ->
-          string cxt (match desc with Float _ -> "- " | _ -> "-");
+          string cxt "- ";
           expression ~level:13 cxt e)
   | Bin { op; expr1 = e1; expr2 = e2 } ->
       let out, lft, rght = Js_op.Binop.prec op in
@@ -753,12 +760,17 @@ and expression_desc cxt ~(level : int) x : cxt =
       in
       (* We are more conservative here, to make the generated code more readable
             to the user *)
+      let operand =
+        match op with
+        | Bor | Bxor | Band | Lsl | Lsr | Asr -> int32_operand
+        | _ -> expression
+      in
       cond_paren_group cxt need_paren (fun () ->
-          let cxt = expression ~level:lft cxt e1 in
+          let cxt = operand ~level:lft cxt e1 in
           space cxt;
           string cxt (Js_op.Binop.to_string op);
           space cxt;
-          expression ~level:rght cxt e2)
+          operand ~level:rght cxt e2)
   | String_append { prefix = e1; suffix = e2 } ->
       let op = Js_op.Binop.Plus in
       let out, lft, rght = Js_op.Binop.prec op in
@@ -787,7 +799,7 @@ and expression_desc cxt ~(level : int) x : cxt =
         (Object (List.map_combine fields el ~f:(fun x -> Ident.convert x)))
   (*name convention of Record is slight different from modules*)
   | Caml_block { fields = el; mutable_flag; tag_info = Blk_record fields; _ } ->
-      if block_has_all_int_fields fields then
+      if Lam.Tag_info.record_is_array fields then
         expression_desc cxt ~level (Array { items = el; mutable_flag })
       else
         expression_desc cxt ~level
@@ -1029,7 +1041,7 @@ and statement_desc top cxt (s : J.statement_desc) : cxt =
       | Raw_js_code { code; code_info = Stmt Js_stmt_comment } ->
           string cxt code;
           cxt
-      | Raw_js_code { code_info = Exp (Js_literal { comment }); _ } ->
+      | Raw_js_code { code_info = Exp (Js_literal { comment; _ }); _ } ->
           (match comment with
           (* The %raw is just a comment *)
           | Some s -> string cxt s
@@ -1122,9 +1134,9 @@ and statement_desc top cxt (s : J.statement_desc) : cxt =
                         match
                           (for_ident_expression, finish.expression_desc)
                         with
-                        | Some ident_expression, (Number _ | Var _) ->
+                        | Some ident_expression, Number _ ->
                             let cxt = pp_assign ~property:Variable cxt id in
-                            (expression ~level:0 cxt ident_expression, None)
+                            (expression ~level:1 cxt ident_expression, None)
                         | Some ident_expression, _ ->
                             let cxt = pp_assign ~property:Variable cxt id in
                             let cxt =
@@ -1138,7 +1150,7 @@ and statement_desc top cxt (s : J.statement_desc) : cxt =
                             string cxt L.eq;
                             space cxt;
                             (expression ~level:1 cxt finish, Some id)
-                        | None, (Number _ | Var _) -> (cxt, None)
+                        | None, Number _ -> (cxt, None)
                         | None, _ ->
                             let id = Ident.create (Ident.name id ^ "_finish") in
                             let cxt = pp_assign ~property:Variable cxt id in

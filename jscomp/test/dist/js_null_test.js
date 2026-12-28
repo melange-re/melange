@@ -2,7 +2,7 @@
 'use strict';
 
 const Caml_option = require("melange.js/caml_option.js");
-const Js__Js_null = require("melange.js/js_null.js");
+const Js__Null = require("melange.js/null.js");
 const Mt = require("./mt.js");
 
 const suites_0 = [
@@ -67,7 +67,7 @@ const suites_1 = {
               return {
                 TAG: /* StrictEq */ 2,
                 _0: null,
-                _1: Js__Js_null.bind((function (v) {
+                _1: Js__Null.bind((function (v) {
                   return v;
                 }), null)
               };
@@ -80,7 +80,7 @@ const suites_1 = {
                 return {
                   TAG: /* StrictEq */ 2,
                   _0: 4,
-                  _1: Js__Js_null.map((function (n) {
+                  _1: Js__Null.map((function (n) {
                     return (n << 1);
                   }), 2)
                 };
@@ -93,7 +93,7 @@ const suites_1 = {
                   const hit = {
                     contents: false
                   };
-                  Js__Js_null.iter((function (param) {
+                  Js__Null.iter((function (param) {
                     hit.contents = true;
                   }), null);
                   return {
@@ -110,7 +110,7 @@ const suites_1 = {
                     const hit = {
                       contents: 0
                     };
-                    Js__Js_null.iter((function (v) {
+                    Js__Null.iter((function (v) {
                       hit.contents = v;
                     }), 2);
                     return {
@@ -127,7 +127,7 @@ const suites_1 = {
                       return {
                         TAG: /* Eq */ 0,
                         _0: null,
-                        _1: Js__Js_null.fromOption(undefined)
+                        _1: Js__Null.fromOption(undefined)
                       };
                     })
                   ],
@@ -138,7 +138,7 @@ const suites_1 = {
                         return {
                           TAG: /* Eq */ 0,
                           _0: 2,
-                          _1: Js__Js_null.fromOption(2)
+                          _1: Js__Null.fromOption(2)
                         };
                       })
                     ],

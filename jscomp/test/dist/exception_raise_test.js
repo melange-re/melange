@@ -4,7 +4,7 @@
 const Caml_exceptions = require("melange.js/caml_exceptions.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
 const Curry = require("melange.js/curry.js");
-const Js__Js_exn = require("melange.js/js_exn.js");
+const Js__Exn = require("melange.js/exn.js");
 const Mt = require("./mt.js");
 const Stdlib = require("melange/stdlib.js");
 const Stdlib__List = require("melange/list.js");
@@ -102,7 +102,7 @@ try {
 }
 catch (raw_x$3){
   const x$3 = Caml_js_exceptions.internalToOCamlException(raw_x$3);
-  if (x$3.MEL_EXN_ID === A || x$3.MEL_EXN_ID === Js__Js_exn.$$Error) {
+  if (x$3.MEL_EXN_ID === A || x$3.MEL_EXN_ID === Js__Exn.$$Error) {
     a0 = x$3._1;
   } else {
     throw new Caml_js_exceptions.MelangeError("Assert_failure", {
@@ -162,7 +162,7 @@ const suites = {
       hd: [
         "File \"jscomp/test/exception_raise_test.ml\", line 116, characters 4-11",
         (function (param) {
-          if (a1.MEL_EXN_ID === Js__Js_exn.$$Error) {
+          if (a1.MEL_EXN_ID === Js__Exn.$$Error) {
             return {
               TAG: /* Eq */ 0,
               _0: a1._1,
@@ -198,7 +198,7 @@ try {
 }
 catch (raw_e$2){
   const e = Caml_js_exceptions.internalToOCamlException(raw_e$2);
-  eq("File \"jscomp/test/exception_raise_test.ml\", line 131, characters 7-14", Js__Js_exn.asJsExn(e) !== undefined, true);
+  eq("File \"jscomp/test/exception_raise_test.ml\", line 131, characters 7-14", Js__Exn.asJsExn(e) !== undefined, true);
 }
 
 try {
@@ -208,7 +208,7 @@ try {
 }
 catch (raw_e$3){
   const e$1 = Caml_js_exceptions.internalToOCamlException(raw_e$3);
-  eq("File \"jscomp/test/exception_raise_test.ml\", line 138, characters 7-14", Js__Js_exn.asJsExn(e$1) !== undefined, false);
+  eq("File \"jscomp/test/exception_raise_test.ml\", line 138, characters 7-14", Js__Exn.asJsExn(e$1) !== undefined, false);
 }
 
 function fff0(x, g) {

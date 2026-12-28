@@ -185,26 +185,28 @@ let iter_process_mel_as_cst =
                           pexp_desc =
                             Pexp_constant
                               (Pconst_string
-                                 (s, _, ((None | Some "json") as dec)));
+                                 (s, content_loc, ((None | Some "json") as dec)));
                           pexp_loc;
                           _;
                         } -> (
                         match dec with
                         | None ->
                             inner rest (Some (External_arg_spec.Arg_cst.Str s))
-                        | Some _ ->
-                            (match
-                               Melange_ffi.Classify_function.classify
-                                 ~loc:pexp_loc
-                                 ~check_errors:(Check { delimiter = dec })
-                                 s
-                             with
-                            | Js_literal _ -> ()
+                        | Some _ -> (
+                            match
+                              Melange_ffi.Classify_function.classify
+                                ~loc:pexp_loc
+                                ~check_errors:
+                                  (Check { delimiter = dec; content_loc })
+                                s
+                            with
+                            | Js_literal { has_comments; _ } ->
+                                inner rest
+                                  (Some (Js_literal { code = s; has_comments }))
                             | Js_function _ | Js_exp_unknown ->
                                 Location.raise_errorf ~loc:pexp_loc
                                   "`[@mel.as {json| ... |json}]' only supports \
-                                   JavaScript literals");
-                            inner rest (Some (Js_literal s)))
+                                   JavaScript literals"))
                     | Some _ | None ->
                         Error.err ~loc Expect_int_or_string_or_json_literal)))
         | _ -> inner rest st)

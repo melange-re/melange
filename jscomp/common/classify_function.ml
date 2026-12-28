@@ -25,7 +25,18 @@
 open Import
 module Flow_ast = Js_parser.Flow_ast
 
-let classify_exp =
+let function_arity params =
+  (* Function.length excludes the first default parameter and all parameters
+     after it. Defaults inside a destructuring pattern do not affect it. *)
+  let rec count arity = function
+    | []
+    | (_, Flow_ast.Function.Param.RegularParam { default = Some _; _ }) :: _ ->
+        arity
+    | _ :: rest -> count (arity + 1) rest
+  in
+  count 0 params
+
+let classify_exp ~has_comments =
   let rec is_obj_literal = function
     | Flow_ast.Expression.Identifier (_, { name = "undefined"; _ })
     | StringLiteral _ | BooleanLiteral _ | NullLiteral _ | NumberLiteral _
@@ -42,7 +53,16 @@ let classify_exp =
           elements
     | _ -> false
   and is_literal_kv = function
-    | Flow_ast.Expression.Object.Property (_, Init { value = _, value; _ }) ->
+    | Flow_ast.Expression.Object.Property
+        ( _,
+          Init
+            {
+              key =
+                ( StringLiteral _ | NumberLiteral _ | BigIntLiteral _
+                | Identifier _ );
+              value = _, value;
+              _;
+            } ) ->
         is_obj_literal value
     | _ -> false
   in
@@ -56,7 +76,7 @@ let classify_exp =
         predicate = None;
         _;
       } ->
-      Js_raw_info.Js_function { arity = List.length params; arrow = false }
+      Js_raw_info.Js_function { arity = function_arity params; arrow = false }
   | ArrowFunction
       {
         id = None;
@@ -66,7 +86,7 @@ let classify_exp =
         predicate = None;
         _;
       } ->
-      Js_function { arity = List.length params; arrow = true }
+      Js_function { arity = function_arity params; arrow = true }
   | StringLiteral { comments; _ }
   | BooleanLiteral { comments; _ }
   | NullLiteral comments
@@ -83,27 +103,28 @@ let classify_exp =
             Some ("//" ^ comment)
         | Some _ -> None
       in
-      Js_literal { comment }
-  | Identifier (_, { name = "undefined"; _ }) -> Js_literal { comment = None }
+      Js_literal { comment; has_comments }
+  | Identifier (_, { name = "undefined"; _ }) ->
+      Js_literal { comment = None; has_comments }
   | prog -> (
       match is_obj_literal prog with
-      | true -> Js_literal { comment = None }
+      | true -> Js_literal { comment = None; has_comments }
       | false -> Js_exp_unknown)
 
 (* It seems we do the parse twice
    - in parsing
    - in code generation *)
 let classify ?(check_errors = Flow_ast_utils.Dont_check) ~loc str =
-  let { Flow_ast_utils.prog; error } =
+  let { Flow_ast_utils.prog; error; has_comments } =
     Flow_ast_utils.parse_expression ~loc ~check_errors str
   in
   match (check_errors, error) with
   | Check _, Some _ -> Js_raw_info.Js_exp_unknown
-  | Check _, None | Dont_check, None -> classify_exp prog
+  | Check _, None | Dont_check, None -> classify_exp ~has_comments prog
   | Dont_check, Some _ -> Js_exp_unknown
 
 let classify_stmt ~loc (prog : string) : Js_raw_info.stmt =
-  let { Flow_ast_utils.prog; error = _ } =
+  let { Flow_ast_utils.prog; _ } =
     Flow_ast_utils.parse_program ~loc ~check_errors:Dont_check prog
   in
   match prog with

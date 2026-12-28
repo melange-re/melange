@@ -218,35 +218,49 @@ let flush t () = flush t
 
 module Scope = struct
   type entry = { stamps : int Int.Map.t; next : int }
-  type t = entry String.Map.t
 
-  (* -- "name" --> int map -- stamp --> index suffix *)
-  let empty : t = String.Map.empty
+  type t = {
+    names : entry String.Map.t;
+    raw_names : String.Set.t;
+    globals : String.Set.t;
+  }
 
-  let add_ident ~mangled:name (stamp : int) (cxt : t) : int * t =
-    match String.Map.find_opt name cxt with
+  let empty =
+    {
+      names = String.Map.empty;
+      raw_names = String.Set.empty;
+      globals = String.Set.empty;
+    }
+
+  let reserve_raw t names =
+    { t with raw_names = String.Set.union t.raw_names names }
+
+  let add_ident ~generated ~mangled:name stamp cxt =
+    let entry =
+      match String.Map.find_opt name cxt.names with
+      | Some entry -> entry
+      | None -> { stamps = Int.Map.empty; next = 0 }
+    in
+    match Int.Map.find_opt stamp entry.stamps with
+    | Some i -> (i, cxt)
     | None ->
-        ( 0,
-          String.Map.add ~key:name
-            ~data:
-              {
-                stamps = Int.Map.add ~key:stamp ~data:0 Int.Map.empty;
-                next = 1;
-              }
-            cxt )
-    | Some entry -> (
-        match Int.Map.find_opt stamp entry.stamps with
-        | None ->
-            let v = entry.next in
-            ( v,
-              String.Map.add ~key:name
-                ~data:
-                  {
-                    stamps = Int.Map.add ~key:stamp ~data:v entry.stamps;
-                    next = v + 1;
-                  }
-                cxt )
-        | Some i -> (i, cxt))
+        let rec available i =
+          let candidate =
+            if i = 0 then name else name ^ "$" ^ string_of_int i
+          in
+          if
+            (i <> 0 && String.Map.mem candidate cxt.names)
+            || (generated || i <> 0)
+               && (String.Set.mem candidate cxt.raw_names
+                  || String.Set.mem candidate cxt.globals)
+          then available (i + 1)
+          else i
+        in
+        let i = available entry.next in
+        let entry =
+          { stamps = Int.Map.add ~key:stamp ~data:i entry.stamps; next = i + 1 }
+        in
+        (i, { cxt with names = String.Map.add ~key:name ~data:entry cxt.names })
 
   (*
    same as {!Js_dump.ident} except it generates a string instead of doing the printing
@@ -283,7 +297,10 @@ module Scope = struct
     match Ident.Mangled.of_ident id with
     | Reserved name -> (name, cxt)
     | Mangled name ->
-        let i, new_cxt = add_ident ~mangled:name (Ident.stamp id) cxt in
+        let i, new_cxt =
+          add_ident ~generated:(Ident.is_generated id) ~mangled:name
+            (Ident.stamp id) cxt
+        in
         ((if i == 0 then name else name ^ "$" ^ string_of_int i), new_cxt)
 
   let ident (cxt : t) f (id : Ident.t) : t =
@@ -291,22 +308,52 @@ module Scope = struct
     string f str;
     cxt
 
+  let scope_name id =
+    match Ident.Mangled.of_ident id with
+    | Mangled name -> name
+    | Reserved name -> (
+        (* Dotted globals are printed verbatim. Reserve their root, which is
+           the identifier a local binding could shadow. *)
+        match String.index_opt name '.' with
+        | None -> name
+        | Some len -> String.sub name ~pos:0 ~len)
+
+  (* An imported module and a JS global may both have stamp zero. Leave
+     the stamp free for the module when reserving the global's name. *)
+  let reserved = { stamps = Int.Map.empty; next = 1 }
+
+  let reserve_root t id =
+    let key = scope_name id in
+    if String.Map.mem key t.names then t
+    else { t with names = String.Map.add ~key ~data:reserved t.names }
+
+  (* Bare externals may refer to a source binding, but never to a
+     generated temporary or suffix. *)
+  let reserve_global t id =
+    let name = Ident.name id in
+    if String.contains name '.' then reserve_root t id
+    else { t with globals = String.Set.add name t.globals }
+
   let merge (cxt : t) (set : Ident.Set.t) =
     Ident.Set.fold set ~init:cxt ~f:(fun ident acc ->
-        snd
-          (add_ident
-             ~mangled:(Ident.convert (Ident.name ident))
-             (Ident.stamp ident) acc))
+        if Ident.is_js ident then reserve_root acc ident
+        else
+          snd
+            (add_ident ~generated:(Ident.is_generated ident)
+               ~mangled:(scope_name ident) (Ident.stamp ident) acc))
 
-  (* Assume that all idents are already in [scope]
-     so both [param/0] and [param/1] are in idents, we don't need
-     update twice,  once is enough *)
+  (* Nested functions inherit raw names and only the globals they capture. *)
   let sub_scope (scope : t) (idents : Ident.Set.t) : t =
-    Ident.Set.fold idents ~init:empty ~f:(fun id acc ->
-        let mangled = Ident.convert (Ident.name id) in
-        match String.Map.find_opt mangled scope with
+    Ident.Set.fold idents ~init:{ empty with raw_names = scope.raw_names }
+      ~f:(fun id acc ->
+        let mangled = scope_name id in
+        match String.Map.find_opt mangled scope.names with
         | None -> assert false
         | Some entry ->
-            if String.Map.mem mangled acc then acc
-            else String.Map.add ~key:mangled ~data:entry acc)
+            if String.Map.mem mangled acc.names then acc
+            else
+              {
+                acc with
+                names = String.Map.add ~key:mangled ~data:entry acc.names;
+              })
 end

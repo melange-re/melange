@@ -167,3 +167,125 @@ let emit_external_warnings_on_structure, emit_external_warnings_on_signature =
   in
   emit_external_warnings.structure emit_external_warnings,
   emit_external_warnings.signature emit_external_warnings
+
+let external_ffi attrs =
+  let read ffi (attr : Parsetree.attribute) =
+    match attr.attr_name with
+    | { txt = "mel.internal.ffi"; loc } -> (
+        match ffi, attr.attr_payload with
+        | Some _, _ ->
+            Location.raise_errorf ~loc
+              "Duplicate `[@mel.internal.ffi \"..\"]' annotation"
+        | None, PStr [{ pstr_desc = Pstr_eval ({ pexp_desc = Pexp_constant c; _ }, _); _ }] -> (
+            match
+#if OCAML_VERSION >= (5, 3, 0)
+              c.pconst_desc
+#else
+              c
+#endif
+            with
+            | Pconst_string (s, _, _) -> Some s
+            | _ -> None)
+        | None, _ ->
+            Location.raise_errorf ~loc
+              "`[@mel.internal.ffi \"..\"]' annotation must be a string")
+    | _ -> ffi
+  in
+  let ffi = List.fold_left attrs ~init:None ~f:read in
+  Melange_ffi.External_ffi_types.from_string (Option.value ~default:"" ffi)
+
+let check_typed_structure, check_typed_signature =
+  let check_inline ~env ~typ ~loc (constant : Melange_ffi.Lam_constant.t) =
+    let path =
+      match constant with
+      | Const_int _ -> Predef.path_int
+      | Const_int64 _ -> Predef.path_int64
+      | Const_float _ -> Predef.path_float
+      | Const_string _ -> Predef.path_string
+      | Const_js_true | Const_js_false -> Predef.path_bool
+      | _ -> assert false
+    in
+    let fits =
+      match Types.get_desc (Ctype.expand_head_opt env typ) with
+      | Tconstr ((Path.Pident id as declared), _, _) when Ident.is_predef id ->
+          Path.same declared path
+      | Tconstr (declared, _, _) -> (
+          (* A signature can hide the representation of an abstract type. *)
+          match Env.find_type declared env with
+          | { type_kind =
+#if OCAML_VERSION >= (5, 2, 0)
+                Type_abstract _;
+#else
+                Type_abstract;
+#endif
+              type_manifest = None; _ } -> true
+          | _ | (exception Not_found) -> false)
+      | _ -> false
+    in
+    if not fits then
+      Location.raise_errorf ~loc
+        "This inline constant has type %s, but is declared with type %s"
+        (Path.name path) (Format.asprintf "%a" Printtyp.type_expr typ)
+  in
+  let rec is_function env ty =
+    match Types.get_desc (Ctype.expand_head env ty) with
+    | Tarrow _ -> true
+    | Tpoly (ty, _) -> is_function env ty
+    | Tconstr (Path.Pdot (Path.Pdot (Path.Pident id, "Fn"), name), _, _)
+      when Ident.same id (Ident.create_persistent "Js") ->
+        String.starts_with ~prefix:"arity" name
+    | _ -> false
+  in
+  let check ~env ~typ ~loc attrs =
+    match external_ffi attrs with
+    | Ffi_mel ((Params [] | Param_number 0), _, (Js_new _ | Js_module_as_class _))
+      when is_function env typ ->
+        Location.raise_errorf ~loc
+          "`%s' requires explicit argument types for a function-valued external"
+          "[@@mel.new]"
+    | Ffi_inline_const constant -> check_inline ~env ~typ ~loc constant
+    | _ -> ()
+  in
+  let super = Tast_iterator.default_iterator in
+  let iterator =
+    { super with
+#if OCAML_VERSION >= (5, 6, 0)
+      primitive_description = (fun self p ->
+          (match p.prim_kind with
+           | Tprim_decl (ty, _) ->
+             check ~env:ty.ctyp_env ~typ:p.prim_val.val_type
+               ~loc:p.prim_loc p.prim_attributes
+           | Tprim_alias _ -> ());
+          super.primitive_description self p)
+#else
+      value_description = (fun self v ->
+          check ~env:v.val_desc.ctyp_env ~typ:v.val_val.val_type
+            ~loc:v.val_loc v.val_attributes;
+          super.value_description self v)
+#endif
+    }
+  in
+  let check_structure structure =
+    (* Inline constants become literals in Lambda. Remember the defining
+       units while the paths and their environments are still available. *)
+    let modules = ref Ident.Set.empty in
+    let expr self (e : Typedtree.expression) =
+      (match e.exp_desc with
+       | Texp_ident ((Pdot _ as path), _,
+           { val_kind = Val_prim { prim_arity = 0; prim_attrs; _ }; _ }) ->
+           (match external_ffi prim_attrs with
+            | Ffi_inline_const _ ->
+                let path = Env.normalize_value_path (Some e.exp_loc) e.exp_env path in
+                let id = Path.head path in
+                if Ident.global id then modules := Ident.Set.add id !modules
+            | _ -> ())
+       | _ -> ());
+      super.expr self e
+    in
+    (* Validate [module type of] expressions without adding runtime imports. *)
+    let module_type _ mty = iterator.module_type iterator mty in
+    let iterator = { iterator with expr; module_type } in
+    iterator.structure iterator structure;
+    !modules
+  in
+  check_structure, iterator.signature iterator

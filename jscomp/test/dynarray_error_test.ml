@@ -58,6 +58,14 @@ let cases =
       fun () ->
         let a = of_list [ 1; 2; 3 ] in
         Dynarray.blit ~src:a ~src_pos:0 ~dst:a ~dst_pos:4 ~len:1 );
+    ( "Dynarray.blit: invalid source region (overflow)",
+      fun () ->
+        let a = of_list [ 1 ] in
+        Dynarray.blit ~src:a ~src_pos:max_int ~dst:a ~dst_pos:0 ~len:1 );
+    ( "Dynarray.blit: invalid target region (overflow)",
+      fun () ->
+        let a = of_list [ 1 ] in
+        Dynarray.blit ~src:a ~src_pos:0 ~dst:a ~dst_pos:max_int ~len:1 );
     ( "Dynarray.iter: a length change from 2 to 3 occurred during iteration",
       fun () ->
         let a = of_list [ 1; 2 ] in

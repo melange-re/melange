@@ -194,7 +194,7 @@ function next(param) {
     if (exn.MEL_EXN_ID === Stdlib.End_of_file) {
       c = undefined;
     } else {
-      throw exn;
+      throw raw_exn;
     }
   }
   if (c === undefined) {
@@ -1124,11 +1124,11 @@ function postfix(stk) {
         }
       });
       pop(0);
-      if (align.contents % 2 !== 0) {
+      if ((align.contents % 2 | 0) !== 0) {
         out(1216605192);
       }
       out(65488);
-      if (align.contents % 2 !== 0) {
+      if ((align.contents % 2 | 0) !== 0) {
         return out(1216594952);
       } else {
         return;
@@ -1605,6 +1605,7 @@ function top(_param) {
       patch(true, retl.contents, opos.contents);
       out(51651);
       if (dbg.contents) {
+        const apply_arg = symstr(f$1);
         Curry._1(Stdlib__Printf.eprintf({
           TAG: /* Format */ 0,
           _0: {
@@ -1621,7 +1622,7 @@ function top(_param) {
             }
           },
           _1: "done with function %s\n"
-        }), symstr(f$1));
+        }), apply_arg);
       }
       _param = undefined;
       continue;
@@ -1712,7 +1713,7 @@ function elfgen(outf) {
     symitr(function (i, s) {
       const g = Caml_array.get(globs, i);
       if (g.va < 0 && g.loc !== 0) {
-        return Curry._3(f, s, s.length, g.loc);
+        return f(s, s.length, g.loc);
       }
       
     });
@@ -1778,7 +1779,7 @@ function elfgen(outf) {
   le(32, 1);
   le(32, n$2 + 1 | 0);
   le(32, n$2 > 0 ? 1 : 0);
-  for (let i = 1; i <= n$2; ++i) {
+  for (let i = 1, i_finish = n$2; i <= i_finish; ++i) {
     le(32, i);
   }
   le(32, 0);
@@ -1926,6 +1927,7 @@ function main(param) {
         }), s._1);
       case /* Sym */ 3 :
         const i = s._0;
+        const apply_arg = symstr(i);
         return Curry._2(Stdlib__Printf.printf({
           TAG: /* Format */ 0,
           _0: {
@@ -1952,7 +1954,7 @@ function main(param) {
             }
           },
           _1: "Symbol '%s' (%d)\n"
-        }), symstr(i), i);
+        }), apply_arg, i);
     }
   };
   const f = Caml_sys.caml_sys_argv().length < 2 ? "-blk" : Caml_array.get(Caml_sys.caml_sys_argv(), 1);
@@ -1970,7 +1972,7 @@ function main(param) {
       };
       let stk = /* [] */ 0;
       opos.contents = 0;
-      Curry._1(c, stk);
+      c(stk);
       return Stdlib.print_bytes(Stdlib__Bytes.sub(obuf, 0, opos.contents));
     case "-lex" :
       let _param;

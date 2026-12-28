@@ -209,6 +209,8 @@ type t =
   | Psome_not_nest
   | Pfield_computed (* Mostly used in object compilation *)
   | Psetfield_computed
+  (* Keep existing constructor tags stable in marshalled .cmj files. *)
+  | Pjs_curry of [ `Direct of int | `Stage of int * int | `Apply of int ]
 
 let eq_approx (lhs : t) (rhs : t) =
   match lhs with
@@ -291,6 +293,7 @@ let eq_approx (lhs : t) (rhs : t) =
   | Pinit_mod -> rhs = Pinit_mod
   | Pupdate_mod -> rhs = Pupdate_mod
   | Pjs_function_length -> rhs = Pjs_function_length
+  | Pjs_curry kind -> rhs = Pjs_curry kind
   (* | Pjs_string_of_small_array -> rhs = Pjs_string_of_small_array *)
   (* | Pjs_is_instance_array -> rhs = Pjs_is_instance_array *)
   | Pcaml_obj_length -> rhs = Pcaml_obj_length

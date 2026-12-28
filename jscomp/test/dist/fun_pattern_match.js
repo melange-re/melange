@@ -6,11 +6,23 @@ const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
 const Curry = require("melange.js/curry.js");
 
 function f(param, v) {
-  return ((((param.x0 + param.x1 | 0) + param.x2 | 0) + param.x3 | 0) + param.x4 | 0) + v | 0;
+  const x0 = param.x0;
+  const x1 = param.x1;
+  const x2 = param.x2;
+  const x3 = param.x3;
+  const x4 = param.x4;
+  return ((((x0 + x1 | 0) + x2 | 0) + x3 | 0) + x4 | 0) + v | 0;
 }
 
 function f2(param, param$1) {
-  return (((((param.x0 + param.x1 | 0) + param.x2 | 0) + param.x3 | 0) + param.x4 | 0) + param$1.a | 0) + param$1.b | 0;
+  const x0 = param.x0;
+  const x1 = param.x1;
+  const x2 = param.x2;
+  const x3 = param.x3;
+  const x4 = param.x4;
+  const a = param$1.a;
+  const b = param$1.b;
+  return (((((x0 + x1 | 0) + x2 | 0) + x3 | 0) + x4 | 0) + a | 0) + b | 0;
 }
 
 function f3(param, param$1) {
@@ -19,7 +31,7 @@ function f3(param, param$1) {
   if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function") {
     lhs === /* Uninitialized */ 0;
   } else {
-    if (!/* tag */ (typeof rhs !== "object" && typeof rhs !== "function")) {
+    if (/* tag */ typeof rhs === "object" || typeof rhs === "function") {
       return Caml.caml_int_compare(lhs._0, rhs._0);
     }
     rhs === /* Uninitialized */ 0;
@@ -40,7 +52,7 @@ function f4(param, param$1) {
   if (/* tag */ typeof lhs !== "object" && typeof lhs !== "function") {
     lhs === /* Uninitialized */ 0;
   } else {
-    if (!/* tag */ (typeof rhs !== "object" && typeof rhs !== "function")) {
+    if (/* tag */ typeof rhs === "object" || typeof rhs === "function") {
       return Caml.caml_int_compare(lhs._0, rhs._0);
     }
     rhs === /* Uninitialized */ 0;

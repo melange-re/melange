@@ -63,7 +63,9 @@ const M$p$p = {
   N$p: N
 };
 
-console.log(M$p$p.N$p.x);
+const prim$4 = M$p$p.N$p.x;
+
+console.log(prim$4);
 
 const M2 = {
   N
@@ -73,13 +75,17 @@ const M3 = {
   N$p: N
 };
 
-console.log(M3.N$p.x);
+const prim$5 = M3.N$p.x;
+
+console.log(prim$5);
 
 const M3$p = {
   N$p: N
 };
 
-console.log(M3$p.N$p.x);
+const prim$6 = M3$p.N$p.x;
+
+console.log(prim$6);
 
 const N$1 = {
   x: 1
@@ -89,7 +95,9 @@ const M4 = {
   N$p: N$1
 };
 
-console.log(M4.N$p.x);
+const prim$7 = M4.N$p.x;
+
+console.log(prim$7);
 
 function F0(X) {
   const N = {
@@ -108,7 +116,9 @@ const M5 = {
   N$p: N$2
 };
 
-console.log(M5.N$p.x);
+const prim$8 = M5.N$p.x;
+
+console.log(prim$8);
 
 const D = {
   y: 3
@@ -129,7 +139,9 @@ const M7 = {
   N$p: N$3
 };
 
-console.log(M7.N$p.x);
+const prim$9 = M7.N$p.x;
+
+console.log(prim$9);
 
 console.log(1);
 
@@ -139,17 +151,17 @@ const M9 = {
   C: Stdlib__Char
 };
 
-const prim$4 = Curry._1(M9.C.chr, 66);
+const prim$10 = Curry._1(M9.C.chr, 66);
 
-console.log(prim$4);
+console.log(prim$10);
 
 const M10 = {
   C$p: Stdlib__Char
 };
 
-const prim$5 = Curry._1(M10.C$p.chr, 66);
+const prim$11 = Curry._1(M10.C$p.chr, 66);
 
-console.log(prim$5);
+console.log(prim$11);
 
 const C$p$p$p = C$p;
 

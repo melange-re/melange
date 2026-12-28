@@ -81,27 +81,25 @@ let inline_call =
                    (f a4 b4 c4 (fold_right3 arest brest crest ~init:acc ~f)))))
     | _, _, _ -> invalid_arg "fold_right3"
   in
-  fun (immutable_list : bool list)
+  fun ~is_stable
+    (immutable_list : bool list)
     params
     (args : J.expression list)
     processed_blocks
   ->
+    let bind param (arg : J.expression) immutable (map, acc) =
+      match arg.expression_desc with
+      | Var (Id id) when immutable && is_stable id ->
+          (Ident.Map.add ~key:param ~data:id map, acc)
+      | _ -> (map, S.define_variable ~kind:Variable param arg :: acc)
+    in
+    let init = (Ident.Map.empty, processed_blocks) in
     let map, block =
-      if immutable_list = [] then
-        List.fold_right2
-          ~f:(fun param (arg : J.expression) (map, acc) ->
-            match arg.expression_desc with
-            | Var (Id id) -> (Ident.Map.add ~key:param ~data:id map, acc)
-            | _ -> (map, S.define_variable ~kind:Variable param arg :: acc))
-          params args
-          ~init:(Ident.Map.empty, processed_blocks)
-      else
-        fold_right3 params args immutable_list
-          ~init:(Ident.Map.empty, processed_blocks)
-          ~f:(fun param arg mask (map, acc) ->
-            match (mask, arg.expression_desc) with
-            | true, Var (Id id) -> (Ident.Map.add ~key:param ~data:id map, acc)
-            | _ -> (map, S.define_variable ~kind:Variable param arg :: acc))
+      match immutable_list with
+      | [] ->
+          List.fold_right2 params args ~init ~f:(fun param arg acc ->
+              bind param arg true acc)
+      | _ -> fold_right3 params args immutable_list ~init ~f:bind
     in
     if Ident.Map.is_empty map then block
     else
@@ -135,8 +133,13 @@ let inline_call =
 *)
 let super = Js_record_map.super
 
-let subst (export_set : Ident.Set.t)
-    (stats : J.variable_declaration Ident.Hashtbl.t) =
+let subst ~is_stable (stats : J.variable_declaration Ident.Hashtbl.t) =
+  let map_cons (self : Js_record_map.iter) original x xs =
+    (* Preserve the tail-first traversal: callbacks update usage information. *)
+    let xs' = self.block self xs in
+    let x' = self.statement self x in
+    if x == x' && xs == xs' then original else x' :: xs'
+  in
   {
     super with
     statement =
@@ -156,30 +159,12 @@ let subst (export_set : Ident.Set.t)
            does rely on this (otherwise, when you do beta-reduction you have to regenerate names)
         *)
         let v = super.variable_declaration self v in
-        Ident.Hashtbl.add stats ~key:ident ~data:v;
+        Ident.Hashtbl.replace stats ~key:ident ~data:v;
         (* see #278 before changes *)
         v);
     block =
       (fun self bs ->
         match bs with
-        | ({
-             statement_desc =
-               Variable
-                 ({ value = Some ({ expression_desc = Fun _; _ } as v); _ } as
-                  vd);
-             comment = _;
-           } as st)
-          :: rest -> (
-            let is_export = Ident.Set.mem vd.ident export_set in
-            if is_export then self.statement self st :: self.block self rest
-            else
-              match Ident.Hashtbl.find stats vd.ident with
-              (* TODO: could be improved as [mem] *)
-              | exception Not_found ->
-                  if Js_analyzer.no_side_effect_expression v then
-                    S.exp v :: self.block self rest
-                  else self.block self rest
-              | _ -> self.statement self st :: self.block self rest)
         | [
          ({
             statement_desc =
@@ -187,7 +172,11 @@ let subst (export_set : Ident.Set.t)
                 {
                   expression_desc =
                     Call
-                      { expr = { expression_desc = Var (Id id); _ }; args; _ };
+                      {
+                        expr = { expression_desc = Var (Id id); _ };
+                        args;
+                        info = { call_info = Call_builtin_runtime | Call_ml; _ };
+                      };
                   _;
                 };
             _;
@@ -217,7 +206,7 @@ let subst (export_set : Ident.Set.t)
                   self.block self block
                   (* see #278 before changes*)
                 in
-                inline_call no_tailcall params args processed_blocks
+                inline_call ~is_stable no_tailcall params args processed_blocks
                 (* Ext_list.fold_right2
                    params args  processed_blocks
                    (fun param arg acc ->
@@ -225,7 +214,9 @@ let subst (export_set : Ident.Set.t)
                 (* Mark a function as dead means it will never be scanned,
                    here we inline the function
                 *)
-            | _ | (exception Not_found) -> [ self.statement self st ])
+            | _ | (exception Not_found) ->
+                let st' = self.statement self st in
+                if st == st' then bs else [ st' ])
         | [
          {
            statement_desc =
@@ -255,13 +246,11 @@ let subst (export_set : Ident.Set.t)
               self.block self block
               (* see #278 before changes*)
             in
-            inline_call no_tailcall params args processed_blocks
-        | x :: xs -> self.statement self x :: self.block self xs
+            inline_call ~is_stable no_tailcall params args processed_blocks
+        | x :: xs -> map_cons self bs x xs
         | [] -> []);
   }
 
-let tailcall_inline (program : J.program) =
-  let stats = Js_pass_get_used.get_stats program in
-  let export_set = program.export_set in
-  let obj = subst export_set stats in
+let tailcall_inline ~is_stable ~stats (program : J.program) =
+  let obj = subst ~is_stable stats in
   obj.program obj program

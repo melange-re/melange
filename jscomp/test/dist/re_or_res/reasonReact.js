@@ -129,7 +129,8 @@ function createClass(debugName) {
       const curState = thisJs.state;
       const curReasonState = curState.reasonState;
       if (component.willUnmount !== anyToUnit) {
-        Curry._1(component.willUnmount, $$this.self(curReasonState, component.retainedProps));
+        const self = $$this.self(curReasonState, component.retainedProps);
+        Curry._1(component.willUnmount, self);
       }
       const subs = $$this.subscriptions;
       if (subs !== null) {
@@ -301,7 +302,8 @@ function createClass(debugName) {
       const created = convertedReasonProps._0;
       const curState = thisJs.state;
       const curReasonState = curState.reasonState;
-      return Curry._1(created.render, $$this.self(curReasonState, created.retainedProps));
+      const self = $$this.self(curReasonState, created.retainedProps);
+      return Curry._1(created.render, self);
     })
   });
 }

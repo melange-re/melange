@@ -11,10 +11,10 @@ while (console.log(String(v.contents)), v.contents = v.contents + 1 | 0, v.conte
 };
 
 function fib(n) {
-  if (n === 0 || n === 1) {
-    return 1;
-  } else {
+  if (n !== 0 && n !== 1) {
     return fib(n - 1 | 0) + fib(n - 2 | 0) | 0;
+  } else {
+    return 1;
   }
 }
 

@@ -194,7 +194,7 @@ external ( .![] ) : string -> int -> int32 = "charCodeAt" [@@mel.send]
 
 let caml_md5_string (s : string) start len =
   let module Array = Caml_array_extern (* reuse the sugar .. *) in
-  let s = Caml_string_extern.slice s start len in
+  let s = Caml_string_extern.slice s start (start + len) in
   let n = Caml_string_extern.length s in
   let () =
     state.(0) <- seed_a;
@@ -257,4 +257,4 @@ let caml_md5_string (s : string) start len =
     |]
 
 let caml_md5_bytes (s : bytes) start len =
-  caml_md5_string (Caml_bytes.bytes_to_string s) start len
+  caml_md5_string (Caml_bytes.string_of_large_bytes s start len) 0 len

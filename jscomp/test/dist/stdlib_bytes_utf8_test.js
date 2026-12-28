@@ -304,6 +304,20 @@ function uchar_map_of_spec(spec) {
     const bytes = param[1];
     const match = param[0];
     const len = bytes.length;
+    const bmin = function (i) {
+      if (i < len) {
+        return Caml_array.get(bytes, i)[0];
+      } else {
+        return Stdlib.max_int;
+      }
+    };
+    const bmax = function (i) {
+      if (i < len) {
+        return Caml_array.get(bytes, i)[1];
+      } else {
+        return Stdlib.min_int;
+      }
+    };
     const uchar = {
       contents: match[0]
     };
@@ -316,13 +330,13 @@ function uchar_map_of_spec(spec) {
       }
       
     };
-    for (let b0 = 0 < len ? Caml_array.get(bytes, 0)[0] : Stdlib.max_int, b0_finish = 0 < len ? Caml_array.get(bytes, 0)[1] : Stdlib.min_int; b0 <= b0_finish; ++b0) {
+    for (let b0 = bmin(0), b0_finish = bmax(0); b0 <= b0_finish; ++b0) {
       Caml_bytes.set(buf, 0, b0);
-      for (let b1 = 1 < len ? Caml_array.get(bytes, 1)[0] : Stdlib.max_int, b1_finish = 1 < len ? Caml_array.get(bytes, 1)[1] : Stdlib.min_int; b1 <= b1_finish; ++b1) {
+      for (let b1 = bmin(1), b1_finish = bmax(1); b1 <= b1_finish; ++b1) {
         Caml_bytes.set(buf, 1, b1);
-        for (let b2 = 2 < len ? Caml_array.get(bytes, 2)[0] : Stdlib.max_int, b2_finish = 2 < len ? Caml_array.get(bytes, 2)[1] : Stdlib.min_int; b2 <= b2_finish; ++b2) {
+        for (let b2 = bmin(2), b2_finish = bmax(2); b2 <= b2_finish; ++b2) {
           Caml_bytes.set(buf, 2, b2);
-          for (let b3 = 3 < len ? Caml_array.get(bytes, 3)[0] : Stdlib.max_int, b3_finish = 3 < len ? Caml_array.get(bytes, 3)[1] : Stdlib.min_int; b3 <= b3_finish; ++b3) {
+          for (let b3 = bmin(3), b3_finish = bmax(3); b3 <= b3_finish; ++b3) {
             Caml_bytes.set(buf, 3, b3);
             add(4);
           }
@@ -460,7 +474,7 @@ test_utf(map, Stdlib__Uchar.utf_16_byte_length, Stdlib__Bytes.get_utf_16le_uchar
 function raises(f) {
   let tmp;
   try {
-    Curry._1(f, undefined);
+    f();
     tmp = false;
   }
   catch (raw_exn){
@@ -468,7 +482,7 @@ function raises(f) {
     if (exn.MEL_EXN_ID === Stdlib.Invalid_argument) {
       tmp = true;
     } else {
-      throw exn;
+      throw raw_exn;
     }
   }
   if (tmp) {
@@ -510,7 +524,7 @@ raises(function (param) {
 
 const b = Stdlib__Bytes.make(1, /* '\171' */171);
 
-if (!(Stdlib__Bytes.set_utf_8_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes.get(b, 0) === /* '\171' */171)) {
+if (Stdlib__Bytes.set_utf_8_uchar(b, 0, Stdlib__Uchar.max) !== 0 || Caml_bytes.get(b, 0) !== /* '\171' */171) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -521,7 +535,7 @@ if (!(Stdlib__Bytes.set_utf_8_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes
     });
 }
 
-if (!(Stdlib__Bytes.set_utf_16be_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes.get(b, 0) === /* '\171' */171)) {
+if (Stdlib__Bytes.set_utf_16be_uchar(b, 0, Stdlib__Uchar.max) !== 0 || Caml_bytes.get(b, 0) !== /* '\171' */171) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -532,7 +546,7 @@ if (!(Stdlib__Bytes.set_utf_16be_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_by
     });
 }
 
-if (!(Stdlib__Bytes.set_utf_16le_uchar(b, 0, Stdlib__Uchar.max) === 0 && Caml_bytes.get(b, 0) === /* '\171' */171)) {
+if (Stdlib__Bytes.set_utf_16le_uchar(b, 0, Stdlib__Uchar.max) !== 0 || Caml_bytes.get(b, 0) !== /* '\171' */171) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [

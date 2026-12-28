@@ -22,13 +22,15 @@ function invalid_argument_message(f) {
     if (message.MEL_EXN_ID === Stdlib.Invalid_argument) {
       return message._1;
     }
-    throw message;
+    throw raw_message;
   }
 }
 
 function array_contents(a) {
-  return Stdlib__Array.init(a.length, (function (param) {
-    return Stdlib__Atomic.$$Array.get(a, param);
+  const tmp = a.length;
+  const partial_arg = Stdlib__Atomic.$$Array.get;
+  return Stdlib__Array.init(tmp, (function (param) {
+    return partial_arg(a, param);
   }));
 }
 

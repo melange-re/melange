@@ -80,10 +80,11 @@ function a_init($$class) {
         CamlinternalOO.init_class($$class);
         object_tables.key = env_init;
       }
-      return Curry._1(object_tables.key, [
+      const envs = [
         m1,
         self$1
-      ]);
+      ];
+      return Curry._1(object_tables.key, envs);
     })
   ]);
   return function (env, self) {

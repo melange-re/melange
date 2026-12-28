@@ -42,6 +42,7 @@ val hash_primitive : t
 val hash : t
 val oo : t
 val curry : t
+val curry_max_arity : int
 val caml_oo_curry : t
 val caml_primitive : t
 val int64 : t
@@ -51,4 +52,3 @@ val option : t
 val module_ : t
 val external_polyfill : t
 val caml_js_exceptions : t
-val caml_splice_call : t

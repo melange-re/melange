@@ -112,6 +112,25 @@ let make_switch ?comment ?declaration resolution =
             [ declare_variable ?comment ~kind did; { statement_desc; comment } ]
       | None -> { statement_desc; comment })
 
+let find_switch_case =
+  let rec continuation ~default = function
+    | [] -> Option.value default ~default:[]
+    | (_, ({ switch_body = []; should_break = false; _ } : J.case_clause))
+      :: rest ->
+        continuation ~default rest
+    | (_, clause) :: _ -> clause.switch_body
+  in
+  let rec find matches ~default = function
+    | [] -> default
+    | (key, _) :: rest as clauses ->
+        if matches key then Some (continuation ~default clauses)
+        else find matches ~default rest
+  in
+  fun matches clauses ~default ->
+    match find matches ~default clauses with
+    | Some body -> body
+    | None -> assert false
+
 let int_switch ?(comment : string option)
     ?(declaration : (J.property * Ident.t) option) ?(default : J.block option)
     (e : J.expression) (clauses : (int * J.case_clause) list) : t =
@@ -119,15 +138,7 @@ let int_switch ?(comment : string option)
     match e.expression_desc with
     | Number (Int { i; _ }) ->
         let continuation =
-          match
-            List.find_map
-              ~f:(fun (switch_case, (x : J.case_clause)) ->
-                if switch_case = Int32.to_int i then Some x.switch_body
-                else None)
-              clauses
-          with
-          | Some case -> case
-          | None -> ( match default with Some x -> x | None -> assert false)
+          find_switch_case (( = ) (Int32.to_int i)) clauses ~default
         in
         Resolved_switch continuation
     | _ -> Dynamic_switch (J.Int_switch { expr = e; clauses; default })
@@ -141,17 +152,11 @@ let string_switch ?(comment : string option)
     match e.expression_desc with
     | Str txt | Unicode txt ->
         let continuation =
-          match
-            List.find_map
-              ~f:(fun (switch_case, (x : J.case_clause)) ->
-                match switch_case with
-                | Lambda.String s ->
-                    if s = txt then Some x.switch_body else None
-                | Bool _ | Null | Undefined | Int _ -> None)
-              clauses
-          with
-          | Some case -> case
-          | None -> ( match default with Some x -> x | None -> assert false)
+          find_switch_case
+            (function
+              | Lambda.String s -> s = txt
+              | Bool _ | Null | Undefined | Int _ -> false)
+            clauses ~default
         in
         Resolved_switch continuation
     | _ -> Dynamic_switch (String_switch { expr = e; clauses; default })
@@ -166,6 +171,23 @@ let rec block_last_is_return_throw_or_continue (x : J.block) =
       | Return _ | Throw _ | Continue -> true
       | _ -> false)
   | _ :: rest -> block_last_is_return_throw_or_continue rest
+
+let redundant_option_check (outer : J.expression) (inner : J.expression) =
+  match (outer.expression_desc, inner.expression_desc) with
+  | ( Bin
+        {
+          op = NotEqEq;
+          expr1 = { expression_desc = Var (Id x); _ };
+          expr2 = { expression_desc = Undefined _; _ };
+        },
+      Bin
+        {
+          op = NotEqEq;
+          expr1 = { expression_desc = Var (Id y); _ };
+          expr2 = { expression_desc = Str _ | Number _ | Unicode _; _ };
+        } ) ->
+      Ident.same x y && not (Ident.is_js_or_global x)
+  | _ -> false
 
 (* TODO: it also make sense  to extract some common statements
      between those two branches, it does happen since in OCaml you
@@ -222,6 +244,12 @@ let if_ ?comment ?declaration ?else_ (e : J.expression) (then_ : J.block) : t =
         | ( [ { statement_desc = Return ret_ifso; _ } ],
             [ { statement_desc = Return ret_ifnot; _ } ] ) ->
             return_stmt (E.econd e ret_ifso ret_ifnot)
+        | { statement_desc = If { pred; then_; else_ = [] }; _ } :: rest, _
+          when redundant_option_check e pred
+               && block_last_is_return_throw_or_continue ifnot
+               && Js_analyzer.eq_block ifnot then_ ->
+            (* The failed literal test already handles undefined. *)
+            aux ?comment pred ifnot rest
         | _, [ { statement_desc = Return _; _ } ] ->
             block
               ({

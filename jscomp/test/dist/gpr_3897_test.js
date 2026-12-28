@@ -3,7 +3,9 @@
 
 
 function Make(U) {
-  return U;
+  return {
+    x: U.x
+  };
 }
 
 module.exports = {

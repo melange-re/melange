@@ -863,31 +863,39 @@ let blit_assume_room
 let blit ~src ~src_pos ~dst ~dst_pos ~len =
   let src_length = length src in
   let dst_length = length dst in
-#ifdef MELANGE
   if len < 0 then
+#ifdef MELANGE
     invalid_arg
       ("Dynarray.blit: invalid blit length (" ^ string_of_int len ^ ")");
-  if src_pos < 0 || src_pos + len > src_length then
-    invalid_arg
-      ("Dynarray.blit: invalid source region (" ^ string_of_int src_pos
-       ^ ".." ^ string_of_int (src_pos + len)
-       ^ ") in source dynarray of length " ^ string_of_int src_length);
+#else
+    Printf.ksprintf invalid_arg
+      "Dynarray.blit: invalid blit length (%d)"
+      len;
+#endif
+  if src_pos < 0 || src_pos > src_length - len then
+    if src_pos > max_int - len then
+      invalid_arg "Dynarray.blit: invalid source region (overflow)"
+    else
+#ifdef MELANGE
+      invalid_arg
+        ("Dynarray.blit: invalid source region (" ^ string_of_int src_pos
+         ^ ".." ^ string_of_int (src_pos + len)
+         ^ ") in source dynarray of length " ^ string_of_int src_length);
+#else
+      Printf.ksprintf invalid_arg
+        "Dynarray.blit: invalid source region (%d..%d) \
+         in source dynarray of length %d"
+        src_pos (src_pos + len) src_length;
+#endif
+  if dst_pos > max_int - len then
+    invalid_arg "Dynarray.blit: invalid target region (overflow)";
   if dst_pos < 0 || dst_pos > dst_length then
+#ifdef MELANGE
     invalid_arg
       ("Dynarray.blit: invalid target region (" ^ string_of_int dst_pos
        ^ ".." ^ string_of_int (dst_pos + len)
        ^ ") in target dynarray of length " ^ string_of_int dst_length);
 #else
-  if len < 0 then
-    Printf.ksprintf invalid_arg
-      "Dynarray.blit: invalid blit length (%d)"
-      len;
-  if src_pos < 0 || src_pos + len > src_length then
-    Printf.ksprintf invalid_arg
-      "Dynarray.blit: invalid source region (%d..%d) \
-       in source dynarray of length %d"
-      src_pos (src_pos + len) src_length;
-  if dst_pos < 0 || dst_pos > dst_length then
     Printf.ksprintf invalid_arg
       "Dynarray.blit: invalid target region (%d..%d) \
        in target dynarray of length %d"
