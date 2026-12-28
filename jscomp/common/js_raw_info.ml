@@ -45,3 +45,13 @@ type raw_kind = Raw_re | Raw_exp | Raw_program
 type stmt = Js_stmt_comment | Js_stmt_unknown
 type code_info = Exp of exp | Stmt of stmt
 type t = { code : string; code_info : code_info }
+
+(* Raw code names its bindings textually. Even a literal can refer to
+   [undefined], which can be shadowed in the destination scope. *)
+let may_read_variables { code; code_info } =
+  match code_info with
+  | Stmt Js_stmt_comment -> false
+  | Exp (Js_literal _) ->
+      String.contains code 'u'
+      && Melstd.String.Set.mem "undefined" (Js_raw_identifiers.collect code)
+  | Exp (Js_function _ | Js_exp_unknown) | Stmt Js_stmt_unknown -> true

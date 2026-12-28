@@ -439,5 +439,6 @@ let external_spec_uses_relative_module
   | Js_send _ | Js_set _ | Js_get _ | Js_get_index _ | Js_set_index _ -> false
 
 let is_relocatable = function
+  | Praw_js_code raw -> not (Melange_ffi.Js_raw_info.may_read_variables raw)
   | Pjs_call { ffi; _ } -> not (external_spec_uses_relative_module ffi)
   | _ -> true

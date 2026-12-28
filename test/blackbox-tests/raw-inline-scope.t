@@ -38,27 +38,27 @@ Raw JavaScript reads its parameters and module declarations by name.
   const Lib = require("./lib.js");
   
   function local(param) {
-    return (x + 1
-    );
+    const inc = function (x) {
+      return (x + 1
+      );
+    };
+    return inc(1);
   }
   
   function add(param) {
-    return (x + 1
-    );
+    return Lib.add(1);
   }
   
   function answer(param) {
-    return (twice(21)
-    );
+    return Lib.answer();
   }
   
   function nested(param) {
-    return [und\u0065fined];
+    return Lib.nested();
   }
   
   function key(param) {
-    return (({[x]: 1})
-    );
+    return Lib.key(1);
   }
   
   function Make(X) {
@@ -69,8 +69,9 @@ Raw JavaScript reads its parameters and module declarations by name.
   }
   
   function applied(param) {
-    const v = X.v;
-    return v;
+    return Make({
+      v: 7
+    }).v;
   }
   
   const x = 100;
@@ -92,9 +93,9 @@ Raw JavaScript reads its parameters and module declarations by name.
   >   try { console.log(f()); } catch (e) { console.log(e.name); }
   > }
   > JS
-  101
-  101
-  ReferenceError
-  [ undefined ]
-  { '100': 1 }
-  ReferenceError
+  2
+  2
+  42
+  [ 42 ]
+  { '1': 1 }
+  7

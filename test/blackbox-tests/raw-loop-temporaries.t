@@ -1,5 +1,5 @@
-Raw fragments must not be captured by generated loop temporaries, including
-fragments inlined from another module. Every loop below should return 3.
+Generated loop temporaries must not capture raw names. A raw read in
+another module must stay there. Every loop below should return 3.
 The source binding y must remain accessible to raw code as well.
 
   $ . ./setup.sh
@@ -79,8 +79,7 @@ The source binding y must remain accessible to raw code as well.
   
   function imported(param) {
     let count = 0;
-    for (let n = 0, n_finish$1 = (n_finish()
-      ); n <= n_finish$1; ++n) {
+    for (let n = 0, n_finish = Raw_lib.finish(); n <= n_finish; ++n) {
       count = count + 1 | 0;
     }
     return count;
@@ -97,7 +96,7 @@ The source binding y must remain accessible to raw code as well.
   
   function opaque(param) {
     let count = 0;
-    for (let n = 0, n_finish$1 = Raw_lib.opaque(); n <= n_finish$1; ++n) {
+    for (let n = 0, n_finish = Raw_lib.opaque(); n <= n_finish; ++n) {
       count = count + 1 | 0;
     }
     return count;
