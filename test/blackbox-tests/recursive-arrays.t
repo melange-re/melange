@@ -14,5 +14,5 @@
   > ML
   $ dune build @melange
   $ node _build/default/out/run.js
-  self ReferenceError
-  mutual ReferenceError
+  self true true
+  mutual true true
