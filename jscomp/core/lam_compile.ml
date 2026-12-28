@@ -468,6 +468,14 @@ and compile_recursive_let :
             result
             ~no_effects:(lazy (Lam_analysis.no_side_effects arg)),
           [] )
+    | Lsequence (first, rhs) when use = `Delayed ->
+        let prefix =
+          compile_lambda { cxt with continuation = EffectCall Not_tail } first
+        in
+        let code, decls =
+          compile_recursive_let ~use ~uninitialized cxt id rhs
+        in
+        (Js_output.append_output prefix code, decls)
     | _ when use = `Delayed -> direct cxt id arg
     | Lprim
         {

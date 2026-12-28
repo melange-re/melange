@@ -22,7 +22,9 @@ Load each case independently so one initialization error cannot hide another.
   
   console.log("a");
   
-  const a = b;
+  function a(x) {
+    return b(x);
+  }
   
   console.log("b");
   
@@ -39,7 +41,11 @@ Load each case independently so one initialization error cannot hide another.
   
   console.log("self");
   
-  const self = self;
+  function self(x) {
+    while (true) {
+      continue;
+    };
+  }
   
   module.exports = {
     self,
@@ -51,8 +57,11 @@ Load each case independently so one initialization error cannot hide another.
   
   function make(param) {
     console.log("left");
-    const a = a;
+    const a = function (x) {
+      return b(x);
+    };
     console.log("right");
+    const b = a;
     return a;
   }
   
@@ -71,8 +80,10 @@ Load each case independently so one initialization error cannot hide another.
   > }
   > JS
   a
-  ReferenceError
+  b
+  function function
   self
-  ReferenceError
+  function
   left
-  ReferenceError
+  right
+  function

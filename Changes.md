@@ -24,6 +24,9 @@ Unreleased
   ([#2141](https://github.com/melange-re/melange/pull/2141),
   [#2142](https://github.com/melange-re/melange/pull/2142)).
 
+- compiler: keep recursive forwarders callable after initialization effects
+  ([#2404](https://github.com/melange-re/melange/pull/2404)).
+
 - compiler: preserve recursive record layouts and cycles when initializers
   contain effects, local bindings, nested options or record updates,
   including updates to fields with numeric names
