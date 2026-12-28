@@ -13,8 +13,6 @@
 (*                                                                        *)
 (**************************************************************************)
 
-open Printf
-
 type t = exn = ..
 
 let printers = Atomic.make []
@@ -66,11 +64,11 @@ let to_string_default = function
       locfmt file line char (char+6) "Undefined recursive module"
 #else
   | Match_failure(file, line, char) ->
-      sprintf locfmt file line char (char+5) "Pattern matching failed"
+      Printf.sprintf locfmt file line char (char+5) "Pattern matching failed"
   | Assert_failure(file, line, char) ->
-      sprintf locfmt file line char (char+6) "Assertion failed"
+      Printf.sprintf locfmt file line char (char+6) "Assertion failed"
   | Undefined_recursive_module(file, line, char) ->
-      sprintf locfmt file line char (char+6) "Undefined recursive module"
+      Printf.sprintf locfmt file line char (char+6) "Undefined recursive module"
 #endif
   | x ->
       let constructor = exn_slot_name x in
@@ -81,11 +79,14 @@ let to_string e =
   | Some s -> s
   | None -> to_string_default e
 
+let print_uncaught exn =
+  prerr_string ("Uncaught exception: " ^ to_string exn ^ "\n")
+
 let print fct arg =
   try
     fct arg
   with x ->
-    eprintf "Uncaught exception: %s\n" (to_string x);
+    print_uncaught x;
     flush stderr;
     raise x
 
@@ -94,7 +95,7 @@ let catch fct arg =
     fct arg
   with x ->
     flush stdout;
-    eprintf "Uncaught exception: %s\n" (to_string x);
+    print_uncaught x;
     exit 2
 
 type raw_backtrace_slot
@@ -154,29 +155,29 @@ let format_backtrace_slot pos slot =
       if l.is_raise then
         (* compiler-inserted re-raise, skipped *) None
       else
-        Some (sprintf "%s unknown location" (info false))
+        Some (info false ^ " unknown location")
   | Known_location l ->
       let lines =
         if l.start_lnum = l.end_lnum then
-          Printf.sprintf " %d" l.start_lnum
+          "line " ^ string_of_int l.start_lnum
         else
-          Printf.sprintf "s %d-%d" l.start_lnum l.end_lnum
+          "lines " ^ string_of_int l.start_lnum ^ "-" ^ string_of_int l.end_lnum
       in
-      Some (sprintf "%s %s in file \"%s\"%s, line%s, characters %d-%d"
-              (info l.is_raise) l.defname l.filename
-              (if l.is_inline then " (inlined)" else "")
-              lines l.start_char l.end_char)
+      Some (info l.is_raise ^ " " ^ l.defname ^ " in file \"" ^ l.filename
+            ^ "\"" ^ (if l.is_inline then " (inlined)" else "")
+            ^ ", " ^ lines ^ ", characters " ^ string_of_int l.start_char
+            ^ "-" ^ string_of_int l.end_char)
 
 let print_exception_backtrace outchan backtrace =
   match backtrace with
   | None ->
-      fprintf outchan
+      output_string outchan
         "(Program not linked with -g, cannot print stack backtrace)\n"
   | Some a ->
       for i = 0 to Array.length a - 1 do
         match format_backtrace_slot i a.(i) with
           | None -> ()
-          | Some str -> fprintf outchan "%s\n" str
+          | Some str -> output_string outchan (str ^ "\n")
       done
 
 let print_raw_backtrace outchan raw_backtrace =
@@ -195,7 +196,7 @@ let backtrace_to_string backtrace =
       for i = 0 to Array.length a - 1 do
         match format_backtrace_slot i a.(i) with
           | None -> ()
-          | Some str -> bprintf b "%s\n" str
+          | Some str -> Buffer.add_string b str; Buffer.add_char b '\n'
       done;
       Buffer.contents b
 
@@ -308,9 +309,12 @@ let errors = [| "";
       -- too many open files. Try running with OCAMLRUNPARAM=b=2)"
 |]
 
+let print_fatal_exception exn raw_backtrace =
+  prerr_string ("Fatal error: exception " ^ to_string exn ^ "\n");
+  print_raw_backtrace stderr raw_backtrace
+
 let default_uncaught_exception_handler exn raw_backtrace =
-  eprintf "Fatal error: exception %s\n" (to_string exn);
-  print_raw_backtrace stderr raw_backtrace;
+  print_fatal_exception exn raw_backtrace;
   let status = get_debug_info_status () in
   if status < 0 then
     prerr_endline errors.(abs status);
@@ -347,10 +351,9 @@ let handle_uncaught_exception' exn debugger_in_use =
       !uncaught_exception_handler exn raw_backtrace
     with exn' ->
       let raw_backtrace' = try_get_raw_backtrace () in
-      eprintf "Fatal error: exception %s\n" (to_string exn);
-      print_raw_backtrace stderr raw_backtrace;
-      eprintf "Fatal error in uncaught exception handler: exception %s\n"
-        (to_string exn');
+      print_fatal_exception exn raw_backtrace;
+      prerr_string ("Fatal error in uncaught exception handler: exception "
+                    ^ to_string exn' ^ "\n");
       print_raw_backtrace stderr raw_backtrace';
       flush stderr
   with
