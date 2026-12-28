@@ -15,4 +15,4 @@ Only the direct call should bind `this` to box. Both calls pass one argument.
   > ML
   $ dune build @melange
   $ node _build/default/out/run.js
-  [ true, 1 ] [ true, 1 ]
+  [ true, 1 ] [ false, 1 ]
