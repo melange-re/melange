@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- Allow ESM bundlers to remove `CamlinternalFormat` from programs using
+  `Fun`, `Domain`, `Hashtbl`, `Printexc.to_string` or `Dynarray` by building
+  their exception messages without `Printf`.
+  ([#2195](https://github.com/melange-re/melange/pull/2195))
+
 - BREAKING(Belt): rename the `Belt` compilation units so that `Belt.X` is an
   alias of `Belt__X` (e.g. `Belt__Belt_Array` is now `Belt__Array`). Type errors
   now print `Belt.MutableStack.t` instead of `Belt__Belt_MutableStack.t`.
