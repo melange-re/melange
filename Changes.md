@@ -34,6 +34,12 @@ Unreleased
   ([#2141](https://github.com/melange-re/melange/pull/2141),
   [#2142](https://github.com/melange-re/melange/pull/2142)).
 
+- compiler: preserve effects and exceptions when negating raw JavaScript
+  objects. In `[@mel.as]` JSON arguments, restrict unary minus to primitive
+  literals and their negations
+  ([#2405](https://github.com/melange-re/melange/pull/2405),
+  [#2406](https://github.com/melange-re/melange/pull/2406)).
+
 - compiler: preserve JavaScript `this` when one branch calls a method
   directly and another calls it as a standalone function
   ([#2388](https://github.com/melange-re/melange/pull/2388),

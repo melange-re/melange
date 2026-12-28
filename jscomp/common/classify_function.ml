@@ -37,13 +37,19 @@ let function_arity params =
   count 0 params
 
 let classify_exp ~has_comments =
+  (* Unary minus can run user code or throw when it coerces an object. *)
+  let rec is_primitive_literal = function
+    | Flow_ast.Expression.StringLiteral _ | BooleanLiteral _ | NullLiteral _
+    | NumberLiteral _ | BigIntLiteral _ ->
+        true
+    | Unary { operator = Minus; argument = _, arg; _ } ->
+        is_primitive_literal arg
+    | _ -> false
+  in
   let rec is_obj_literal = function
     | Flow_ast.Expression.Identifier (_, { name = "undefined"; _ })
-    | StringLiteral _ | BooleanLiteral _ | NullLiteral _ | NumberLiteral _
-    | BigIntLiteral _ | RegExpLiteral _ | ModuleRefLiteral _ ->
+    | RegExpLiteral _ | ModuleRefLiteral _ ->
         true
-    | Unary { operator = Minus; argument = _, argument; _ } ->
-        is_obj_literal argument
     | Object { properties; _ } -> List.for_all ~f:is_literal_kv properties
     | Array { elements; _ } ->
         List.for_all
@@ -51,7 +57,7 @@ let classify_exp ~has_comments =
             | Flow_ast.Expression.Array.Expression (_, x) -> is_obj_literal x
             | _ -> false)
           elements
-    | _ -> false
+    | expr -> is_primitive_literal expr
   and is_literal_kv = function
     | Flow_ast.Expression.Object.Property
         ( _,
