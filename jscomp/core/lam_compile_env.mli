@@ -96,6 +96,8 @@ val resolve_external_call_summary :
   arity:Lam_arity.t option ->
   Lam_call_summary.t
 
+val relocatable_summary : Lam_call_summary.t -> Lam_call_summary.t
+val primitive_is_relocatable : Lam_primitive.t -> bool
 val lambda_is_relocatable : Lam.t -> bool
 val is_pure_module : ?if_missing:bool -> Lam_module_ident.t -> bool
 
