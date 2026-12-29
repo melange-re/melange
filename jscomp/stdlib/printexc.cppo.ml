@@ -13,6 +13,10 @@
 (*                                                                        *)
 (**************************************************************************)
 
+#ifndef MELANGE
+open Printf
+#endif
+
 type t = exn = ..
 
 let printers = Atomic.make []
@@ -64,11 +68,11 @@ let to_string_default = function
       locfmt file line char (char+6) "Undefined recursive module"
 #else
   | Match_failure(file, line, char) ->
-      Printf.sprintf locfmt file line char (char+5) "Pattern matching failed"
+      sprintf locfmt file line char (char+5) "Pattern matching failed"
   | Assert_failure(file, line, char) ->
-      Printf.sprintf locfmt file line char (char+6) "Assertion failed"
+      sprintf locfmt file line char (char+6) "Assertion failed"
   | Undefined_recursive_module(file, line, char) ->
-      Printf.sprintf locfmt file line char (char+6) "Undefined recursive module"
+      sprintf locfmt file line char (char+6) "Undefined recursive module"
 #endif
   | x ->
       let constructor = exn_slot_name x in
@@ -79,14 +83,20 @@ let to_string e =
   | Some s -> s
   | None -> to_string_default e
 
+#ifdef MELANGE
 let print_uncaught exn =
   prerr_string ("Uncaught exception: " ^ to_string exn ^ "\n")
+#endif
 
 let print fct arg =
   try
     fct arg
   with x ->
+#ifdef MELANGE
     print_uncaught x;
+#else
+    eprintf "Uncaught exception: %s\n" (to_string x);
+#endif
     flush stderr;
     raise x
 
@@ -95,7 +105,11 @@ let catch fct arg =
     fct arg
   with x ->
     flush stdout;
+#ifdef MELANGE
     print_uncaught x;
+#else
+    eprintf "Uncaught exception: %s\n" (to_string x);
+#endif
     exit 2
 
 type raw_backtrace_slot
@@ -155,8 +169,13 @@ let format_backtrace_slot pos slot =
       if l.is_raise then
         (* compiler-inserted re-raise, skipped *) None
       else
+#ifdef MELANGE
         Some (info false ^ " unknown location")
+#else
+        Some (sprintf "%s unknown location" (info false))
+#endif
   | Known_location l ->
+#ifdef MELANGE
       let lines =
         if l.start_lnum = l.end_lnum then
           "line " ^ string_of_int l.start_lnum
@@ -167,17 +186,38 @@ let format_backtrace_slot pos slot =
             ^ "\"" ^ (if l.is_inline then " (inlined)" else "")
             ^ ", " ^ lines ^ ", characters " ^ string_of_int l.start_char
             ^ "-" ^ string_of_int l.end_char)
+#else
+      let lines =
+        if l.start_lnum = l.end_lnum then
+          Printf.sprintf " %d" l.start_lnum
+        else
+          Printf.sprintf "s %d-%d" l.start_lnum l.end_lnum
+      in
+      Some (sprintf "%s %s in file \"%s\"%s, line%s, characters %d-%d"
+              (info l.is_raise) l.defname l.filename
+              (if l.is_inline then " (inlined)" else "")
+              lines l.start_char l.end_char)
+#endif
 
 let print_exception_backtrace outchan backtrace =
   match backtrace with
   | None ->
+#ifdef MELANGE
       output_string outchan
         "(Program not linked with -g, cannot print stack backtrace)\n"
+#else
+      fprintf outchan
+        "(Program not linked with -g, cannot print stack backtrace)\n"
+#endif
   | Some a ->
       for i = 0 to Array.length a - 1 do
         match format_backtrace_slot i a.(i) with
           | None -> ()
+#ifdef MELANGE
           | Some str -> output_string outchan (str ^ "\n")
+#else
+          | Some str -> fprintf outchan "%s\n" str
+#endif
       done
 
 let print_raw_backtrace outchan raw_backtrace =
@@ -196,7 +236,11 @@ let backtrace_to_string backtrace =
       for i = 0 to Array.length a - 1 do
         match format_backtrace_slot i a.(i) with
           | None -> ()
+#ifdef MELANGE
           | Some str -> Buffer.add_string b str; Buffer.add_char b '\n'
+#else
+          | Some str -> bprintf b "%s\n" str
+#endif
       done;
       Buffer.contents b
 
@@ -309,12 +353,19 @@ let errors = [| "";
       -- too many open files. Try running with OCAMLRUNPARAM=b=2)"
 |]
 
+#ifdef MELANGE
 let print_fatal_exception exn raw_backtrace =
   prerr_string ("Fatal error: exception " ^ to_string exn ^ "\n");
   print_raw_backtrace stderr raw_backtrace
+#endif
 
 let default_uncaught_exception_handler exn raw_backtrace =
+#ifdef MELANGE
   print_fatal_exception exn raw_backtrace;
+#else
+  eprintf "Fatal error: exception %s\n" (to_string exn);
+  print_raw_backtrace stderr raw_backtrace;
+#endif
   let status = get_debug_info_status () in
   if status < 0 then
     prerr_endline errors.(abs status);
@@ -351,9 +402,16 @@ let handle_uncaught_exception' exn debugger_in_use =
       !uncaught_exception_handler exn raw_backtrace
     with exn' ->
       let raw_backtrace' = try_get_raw_backtrace () in
+#ifdef MELANGE
       print_fatal_exception exn raw_backtrace;
       prerr_string ("Fatal error in uncaught exception handler: exception "
                     ^ to_string exn' ^ "\n");
+#else
+      eprintf "Fatal error: exception %s\n" (to_string exn);
+      print_raw_backtrace stderr raw_backtrace;
+      eprintf "Fatal error in uncaught exception handler: exception %s\n"
+        (to_string exn');
+#endif
       print_raw_backtrace stderr raw_backtrace';
       flush stderr
   with
