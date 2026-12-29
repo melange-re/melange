@@ -237,12 +237,16 @@ let check_typed_structure, check_typed_signature =
     | _ -> false
   in
   let check ~env ~typ ~loc attrs =
-    match external_ffi attrs with
-    | Ffi_mel ((Params [] | Param_number 0), _, (Js_new _ | Js_module_as_class _))
-      when is_function env typ ->
+    let require_arguments attr =
+      if is_function env typ then
         Location.raise_errorf ~loc
           "`%s' requires explicit argument types for a function-valued external"
-          "[@@mel.new]"
+          attr
+    in
+    match external_ffi attrs with
+    | Ffi_mel ((Params [] | Param_number 0), _, (Js_new _ | Js_module_as_class _)) ->
+        require_arguments "[@@mel.new]"
+    | Ffi_obj_create [] -> require_arguments "[@@mel.obj]"
     | Ffi_inline_const constant -> check_inline ~env ~typ ~loc constant
     | _ -> ()
   in
