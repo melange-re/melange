@@ -42,3 +42,45 @@ let collect code =
      in
      scan 0);
   !names
+
+(* Only var escapes a block. Bindings in functions and classes stay local. *)
+let iter_bindings statements ~f =
+  let open Js_parser in
+  let bind (_, { Flow_ast.Identifier.name; _ }) = f name in
+  let collector =
+    object
+      inherit [Loc.t] Flow_ast_mapper.mapper as super
+      val mutable block_depth = 0
+      method! expression expression = expression
+
+      method! statement ((_, statement) as node) =
+        match statement with
+        | Flow_ast.Statement.Block _ | For _ | ForIn _ | ForOf _ | Switch _
+        | Try _ ->
+            block_depth <- block_depth + 1;
+            let node = super#statement node in
+            block_depth <- block_depth - 1;
+            node
+        | _ -> super#statement node
+
+      method! function_declaration _loc function_ =
+        let { Flow_ast.Function.id; _ } = function_ in
+        if block_depth = 0 then Option.iter ~f:bind id;
+        function_
+
+      method! class_declaration _loc class_ =
+        let { Flow_ast.Class.id; _ } = class_ in
+        if block_depth = 0 then Option.iter ~f:bind id;
+        class_
+
+      method! pattern_identifier ?kind identifier =
+        (match kind with
+        | Some Flow_ast.Variable.Var -> bind identifier
+        | Some (Let | Const) when block_depth = 0 -> bind identifier
+        | Some (Let | Const) | None -> ());
+        identifier
+
+      method! pattern_object_property_identifier_key ?kind:_ key = key
+    end
+  in
+  ignore (collector#toplevel_statement_list statements)

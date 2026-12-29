@@ -129,12 +129,12 @@ let classify ?(check_errors = Flow_ast_utils.Dont_check) ~loc str =
   | Check _, None | Dont_check, None -> classify_exp ~has_comments prog
   | Dont_check, Some _ -> Js_exp_unknown
 
-let classify_stmt ~loc (prog : string) : Js_raw_info.stmt =
+let classify_stmt ~loc ~on_binding (prog : string) : Js_raw_info.stmt =
   let { Flow_ast_utils.prog; _ } =
     Flow_ast_utils.parse_program ~loc ~check_errors:Dont_check prog
   in
   match prog with
   | { statements = []; _ } -> Js_stmt_comment
-  | _ -> Js_stmt_unknown
-(* we can also analyze throw
-   x.x pure access *)
+  | { statements; _ } ->
+      Js_raw_identifiers.iter_bindings statements ~f:on_binding;
+      Js_stmt_unknown
