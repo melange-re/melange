@@ -30,6 +30,7 @@ module Types := Data_types
 
 val find_mel_as_name : Parsetree.attribute list -> Lambda.as_modifier option
 val find_mel_as_name_exn : Parsetree.attribute list -> Lambda.as_modifier
+val find_name_with_loc : Parsetree.attribute -> string Asttypes.loc option
 
 val check_mel_attributes_inclusion :
   Parsetree.attributes ->

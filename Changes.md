@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: reject variant payload fields that would overwrite the JavaScript
+  constructor tag, including inline record fields renamed with `[@mel.as]`
+  ([#2436](https://github.com/melange-re/melange/pull/2436)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),
