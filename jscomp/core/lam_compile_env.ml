@@ -147,8 +147,15 @@ let primitive_is_relocatable (primitive : Lam_primitive.t) =
           | Js_new { name; scopes; external_module_name = None; _ } );
         _;
       } ->
-      let root = match scopes with [] -> name | root :: _ -> root in
-      not (is_local_js_binding root)
+      let path = match scopes with [] -> name | root :: _ -> root in
+      let root =
+        match String.index_opt path '.' with
+        | None -> path
+        | Some len -> String.sub path ~pos:0 ~len
+      in
+      (* Declarations have decoded names. An escaped root could refer to
+         a binding under a different spelling. *)
+      not (String.contains root '\\' || is_local_js_binding root)
   | _ -> true
 
 (* Check both the defining unit and the importing unit. A global can be
