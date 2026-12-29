@@ -215,7 +215,7 @@ open struct
   let find_with ~last f a =
     let matched_undefined = ref false in
     let test x i =
-      if Js.Undefined.testAny x then (
+      if Undefined.testAny x then (
         let present = has_index a i in
         let matches = (f x i [@u]) in
         matched_undefined.contents <- matches && present;
@@ -223,7 +223,7 @@ open struct
       else f x i [@u]
     in
     let value = if last then find_last_raw a test else find_raw a test in
-    if Js.Undefined.testAny value && not matched_undefined.contents then None
+    if Undefined.testAny value && not matched_undefined.contents then None
     else Some value
 
   (* Adapt the callback once per search, outside the per-element loop. *)
