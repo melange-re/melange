@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- compiler: preserve forwarding closures captured during recursive initialization
+  ([#2426](https://github.com/melange-re/melange/pull/2426)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),

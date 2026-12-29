@@ -68,6 +68,7 @@ let continuation_is_return (x : continuation) =
 type t = {
   mutable continuation : continuation;
   jmp_table : jmp_table;
+  uninitialized : Ident.Set.t;
   meta : Lam_stats.t;
 }
 

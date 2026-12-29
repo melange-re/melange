@@ -407,6 +407,10 @@ and compile_recursive_let :
     (compile_lambda { cxt with continuation = Declare (Alias, id) } arg, [])
   in
   fun ~use ~uninitialized (cxt : Lam_compile_context.t) id arg ->
+    (* Only initializers run now. The body of a recursive function runs later. *)
+    let cxt =
+      match arg with Lam.Lfunction _ -> cxt | _ -> { cxt with uninitialized }
+    in
     match arg with
     | Lfunction { params; body; attr = { return_unit; _ }; _ } ->
         (* TODO: Think about recursive value
@@ -531,7 +535,7 @@ and compile_recursive_lets_aux cxt (id_args : Lam_scc.bindings) : Js_output.t =
   (* #1716 *)
   let output_code, ids, _ =
     let id_args = recursive_reads (Nonempty_list.to_list id_args) in
-    List.fold_right id_args ~init:(Js_output.dummy, [], Ident.Set.empty)
+    List.fold_right id_args ~init:(Js_output.dummy, [], cxt.uninitialized)
       ~f:(fun (ident, arg, use) (acc, ids, uninitialized) ->
         let uninitialized = Ident.Set.add ident uninitialized in
         let code, declare_ids =
@@ -1937,7 +1941,9 @@ and compile_lambda (lambda_cxt : Lam_compile_context.t) (cur_lam : Lam.t) :
                              { label = None; in_staticcatch = false }));
                    jmp_table = Lam_compile_context.empty_handler_map;
                  }
-                 body)))
+                 body)
+           (* A closure stored by an initializer must delay a recursive read. *)
+           |> keep_recursive_forwarder lambda_cxt.uninitialized))
   | Lapply appinfo -> compile_apply appinfo lambda_cxt
   | Llet (let_kind, id, arg, body) ->
       (* Order matters..  see comment below in [Lletrec] *)

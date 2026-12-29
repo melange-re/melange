@@ -64,6 +64,8 @@ val continuation_is_return : continuation -> bool
 type t = {
   mutable continuation : continuation;
   jmp_table : jmp_table;
+  uninitialized : Ident.Set.t;
+      (** Recursive bindings that an initializer cannot read yet. *)
   meta : Lam_stats.t;
 }
 
