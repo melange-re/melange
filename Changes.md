@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- Keep JavaScript externals in their defining module when inlining could
+  lose a local binding or capture one in the caller
+  ([#2005](https://github.com/melange-re/melange/pull/2005),
+  [#2007](https://github.com/melange-re/melange/pull/2007)).
+
 - Allow ESM bundlers to remove `CamlinternalFormat` from programs using
   `Fun`, `Domain`, `Hashtbl`, `Printexc.to_string` or `Dynarray` by building
   their exception messages without `Printf`.
