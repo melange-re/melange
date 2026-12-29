@@ -23,6 +23,10 @@
 
 (* Read *)
 val with_file_in_fd : string -> f:(Unix.file_descr -> 'a) -> 'a
+
+val read_up_to : Unix.file_descr -> len:int -> string
+(** Read [len] bytes, returning a shorter string only at end of file. *)
+
 val read_file_exn : ?binary:bool -> string -> string
 val read_file : ?binary:bool -> string -> (string, exn) result
 
