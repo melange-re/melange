@@ -1908,6 +1908,23 @@ and compile_prim (prim_info : Lam.prim_info)
         | Pjs_call { arg_types; ffi; dynamic_import; _ } ->
             Lam_compile_external_call.translate_ffi lambda_cxt arg_types ffi
               args_expr ~dynamic_import
+        | Pjs_typeof when args_block <> [] ->
+            (* Only typeof applied to a bare identifier suppresses a missing
+               binding error. A sequence must still read its final value. *)
+            let rec may_be_identifier (e : J.expression) =
+              match e.expression_desc with
+              | Var (Id id) -> Ident.is_js id
+              | Raw_js_code _ -> true
+              | Optional_block (payload, true) -> may_be_identifier payload
+              | _ -> false
+            in
+            let arg = List.hd args_expr in
+            let value =
+              if may_be_identifier arg then
+                { arg with expression_desc = Seq (E.zero_int_literal, arg) }
+              else arg
+            in
+            ([], E.typeof value)
         | _ ->
             ( [],
               Lam_compile_primitive.translate loc lambda_cxt primitive args_expr

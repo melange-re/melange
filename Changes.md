@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: preserve missing-global errors when a `Js.typeof` operand
+  starts with statements
+  ([#2434](https://github.com/melange-re/melange/pull/2434)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),
