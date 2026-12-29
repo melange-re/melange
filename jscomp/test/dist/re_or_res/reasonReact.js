@@ -57,7 +57,7 @@ function convertPropsIfTheyreFromJs(props, jsPropsToReason, debugName) {
 }
 
 function createClass(debugName) {
-  return ReasonReactOptimizedCreateClass.createClass({
+  return (0, ReasonReactOptimizedCreateClass.createClass)({
     displayName: debugName,
     subscriptions: null,
     self: (function (state, retainedProps) {

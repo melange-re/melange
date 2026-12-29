@@ -168,10 +168,23 @@ end
 
 module AsValueMap = Map.Make (AsValue)
 
-let call_info_of_apply_status = function
-  | Lam.App_infer_full -> Js_call_info.ml_full_call
-  | App_uncurry -> { arity = Full; call_info = Call_na }
-  | App_na -> { arity = NA; call_info = Call_ml }
+let apply (app : Lam.apply) (fn : J.expression) args =
+  match app.ap_info.ap_status with
+  | App_infer_full -> E.call ~info:Js_call_info.ml_full_call fn args
+  | App_na -> E.call ~info:{ arity = NA; call_info = Call_ml } fn args
+  | App_uncurry ->
+      let rec callee (lam : Lam.t) =
+        match lam with
+        | Lprim { primitive = Popaque; args = [ inner ]; _ } -> callee inner
+        | Lprim { primitive = Pfield (_, Fld_module _); _ } ->
+            (* An OCaml module holds a function value. Calling it as a JS
+               method after inlining would pass the module as [this]. *)
+            { fn with expression_desc = Seq (E.zero_int_literal, fn) }
+        | _ -> fn
+      in
+      E.call
+        ~info:{ arity = Full; call_info = Call_na }
+        (callee app.ap_func) args
 
 let apply_with_arity =
   let rec apply_with_arity (fn : J.expression) (arity : int list)
@@ -384,8 +397,7 @@ and compile_external_field_apply ~dynamic_import (appinfo : Lam.apply)
       let fn = E.ml_var_dot ~dynamic_import module_id field_name in
       let expression =
         match appinfo.ap_info.ap_status with
-        | (App_infer_full | App_uncurry) as ap_status ->
-            E.call ~info:(call_info_of_apply_status ap_status) fn args
+        | App_infer_full | App_uncurry -> apply appinfo fn args
         | App_na -> (
             match Js_cmj_format.call_arity arity with
             | Arity_na -> E.call ~info:Js_call_info.dummy fn args
@@ -1579,9 +1591,7 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
       | _ ->
           Js_output.output_of_block_and_expression lambda_cxt.continuation
             args_code
-            (E.call
-               ~info:(call_info_of_apply_status appinfo.ap_info.ap_status)
-               fn_code args))
+            (apply appinfo fn_code args))
 
 and compile_prim (prim_info : Lam.prim_info)
     (lambda_cxt : Lam_compile_context.t) =

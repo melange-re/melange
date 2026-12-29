@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: call uncurried functions stored in OCaml modules without passing
+  the module as the JavaScript receiver
+  ([#2432](https://github.com/melange-re/melange/pull/2432)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),

@@ -39,11 +39,11 @@ Inlining a callback must not turn a module field into a method call.
   
   function inlined(param) {
     install();
-    return Lib.m(1);
+    return (0, Lib.m)(1);
   }
   
   function nested(param) {
-    return Lib.N.m(1);
+    return (0, Lib.N.m)(1);
   }
   
   function send(xs) {
@@ -67,5 +67,5 @@ Inlining a callback must not turn a module field into a method call.
   > const xs = []
   > console.log(m.send(xs), xs, calls)
   > JS
-  [object Undefined] [object Object] [object Object]
+  [object Undefined] [object Undefined] [object Undefined]
   1 [ 1 ] 3
