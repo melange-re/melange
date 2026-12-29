@@ -3,7 +3,7 @@
 
 
 function M(U) {
-  const v = U.f(100, "x");
+  const v = (0, U.f)(100, "x");
   return {
     v
   };

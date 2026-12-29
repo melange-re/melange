@@ -7,7 +7,7 @@ const Belt__List = require("melange.belt/list.js");
 const N = {};
 
 function f(X, xs) {
-  X.forEach(xs, {
+  (0, X.forEach)(xs, {
     i: (function (x) {
       console.log(x.x);
     })

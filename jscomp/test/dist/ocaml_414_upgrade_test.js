@@ -17,7 +17,7 @@ const Y = {
 };
 
 function f(X, xs) {
-  X.forEach(xs, {
+  (0, X.forEach)(xs, {
     i: (function (x) {
       console.log(x.x);
     })
