@@ -31,7 +31,9 @@ Both calls should return 5. The try handler can mask a premature read.
   let g;
   
   try {
-    const a = [f];
+    const a = [(function (x) {
+        return f(x);
+      })];
     g = (function (x) {
       if (x === 0) {
         return 5;
@@ -51,7 +53,9 @@ Both calls should return 5. The try handler can mask a premature read.
   function run(b) {
     let g;
     if (b) {
-      const a = [f];
+      const a = [(function (x) {
+          return f(x);
+        })];
       g = (function (x) {
         if (x === 0) {
           return 5;
@@ -78,5 +82,5 @@ Both calls should return 5. The try handler can mask a premature read.
   > console.log(f(2))
   > try { console.log(run(true)) } catch (e) { console.log(e.name) }
   > JS
-  3
-  ReferenceError
+  5
+  5
