@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: report a missing explicit argument list on `[@@mel.variadic]`
+  and function-valued `[@@mel.obj]` externals
+  ([#2427](https://github.com/melange-re/melange/pull/2427)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),

@@ -907,9 +907,7 @@ let external_spec_of_desc ~loc (st : External_desc.t)
   | Value { target = Named { external_module_name; scopes }; variadic } -> (
       let name = Lazy.force prim_name_or_pval_prim in
       match arg_type_specs_length with
-      | 0 ->
-          (* FIXME: variadic is not supported here. *)
-          Js_var { name; external_module_name; scopes }
+      | 0 -> Js_var { name; external_module_name; scopes }
       | _ -> Js_call { variadic; name; external_module_name; scopes })
   | Send { scopes; variadic } -> send ~scopes ~variadic ~new_:false
   | Send_new { scopes; variadic } -> send ~scopes ~variadic ~new_:true
@@ -1104,6 +1102,9 @@ module From_attributes = struct
                 pval_attributes = unused_attrs;
                 dont_inline_cross_module = false;
               }
+          | External { variadic = true; _ } when arg_types_ty = [] ->
+              Location.raise_errorf ~loc
+                "`[%@mel.variadic]' requires an explicit array argument"
           | External external_attributes ->
               let has_mel_send =
                 External_attributes.is_send external_attributes.operation
