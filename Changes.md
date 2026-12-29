@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: resolve JavaScript dependencies on hidden include paths when
+  emitting scripts after cross-module inlining
+  ([#2430](https://github.com/melange-re/melange/pull/2430)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),
