@@ -58,6 +58,10 @@ type error =
 
 exception Stop of error (* used internally *)
 
+#ifndef MELANGE
+open Printf
+#endif
+
 let rec assoc3 x l =
   match l with
   | [] -> raise Not_found
@@ -78,6 +82,7 @@ let make_symlist prefix sep suffix l =
 
 
 let print_spec buf (key, spec, doc) =
+#ifdef MELANGE
   if String.length doc > 0 then begin
     Buffer.add_string buf ("  " ^ key ^ " ");
     begin match spec with
@@ -87,6 +92,14 @@ let print_spec buf (key, spec, doc) =
     Buffer.add_string buf doc;
     Buffer.add_char buf '\n'
   end
+#else
+  if String.length doc > 0 then
+    match spec with
+    | Symbol (l, _) ->
+        bprintf buf "  %s %s%s\n" key (make_symlist "{" "|" "}" l) doc
+    | _ ->
+        bprintf buf "  %s %s\n" key doc
+#endif
 
 
 let help_action () = raise (Stop (Unknown "-help"))
@@ -105,8 +118,12 @@ let add_help speclist =
 
 
 let usage_b buf speclist errmsg =
+#ifdef MELANGE
   Buffer.add_string buf errmsg;
   Buffer.add_char buf '\n';
+#else
+  bprintf buf "%s\n" errmsg;
+#endif
   List.iter (print_spec buf) (add_help speclist)
 
 
@@ -117,7 +134,11 @@ let usage_string speclist errmsg =
 
 
 let usage speclist errmsg =
+#ifdef MELANGE
   prerr_string (usage_string speclist errmsg)
+#else
+  eprintf "%s" (usage_string speclist errmsg)
+#endif
 
 
 let current = ref 0
@@ -136,6 +157,7 @@ let parse_and_expand_argv_dynamic_aux allow_expand current argv speclist anonfun
     begin match error with
       | Unknown "-help" -> ()
       | Unknown "--help" -> ()
+#ifdef MELANGE
       | Unknown s ->
           Buffer.add_string b (progname ^ ": unknown option '" ^ s ^ "'.\n")
       | Missing s ->
@@ -147,6 +169,17 @@ let parse_and_expand_argv_dynamic_aux allow_expand current argv speclist anonfun
              ^ "' expects " ^ expected ^ ".\n")
       | Message s -> (* user error message *)
           Buffer.add_string b (progname ^ ": " ^ s ^ ".\n")
+#else
+      | Unknown s ->
+          bprintf b "%s: unknown option '%s'.\n" progname s
+      | Missing s ->
+          bprintf b "%s: option '%s' needs an argument.\n" progname s
+      | Wrong (opt, arg, expected) ->
+          bprintf b "%s: wrong argument '%s'; option '%s' expects %s.\n"
+                  progname arg opt expected
+      | Message s -> (* user error message *)
+          bprintf b "%s: %s.\n" progname s
+#endif
     end;
     usage_b b !speclist errmsg;
     if error = Unknown "-help" || error = Unknown "--help"
@@ -291,16 +324,26 @@ let parse l f msg =
   try
     parse_argv Sys.argv l f msg
   with
+#ifdef MELANGE
   | Bad msg -> prerr_string msg; exit 2
   | Help msg -> print_string msg; exit 0
+#else
+  | Bad msg -> eprintf "%s" msg; exit 2
+  | Help msg -> printf "%s" msg; exit 0
+#endif
 
 
 let parse_dynamic l f msg =
   try
     parse_argv_dynamic Sys.argv l f msg
   with
+#ifdef MELANGE
   | Bad msg -> prerr_string msg; exit 2
   | Help msg -> print_string msg; exit 0
+#else
+  | Bad msg -> eprintf "%s" msg; exit 2
+  | Help msg -> printf "%s" msg; exit 0
+#endif
 
 let parse_expand l f msg =
   try
@@ -309,8 +352,13 @@ let parse_expand l f msg =
     let current = ref (!current) in
     parse_and_expand_argv_dynamic current argv spec f msg
   with
+#ifdef MELANGE
   | Bad msg -> prerr_string msg; exit 2
   | Help msg -> print_string msg; exit 0
+#else
+  | Bad msg -> eprintf "%s" msg; exit 2
+  | Help msg -> printf "%s" msg; exit 0
+#endif
 
 
 let second_word s =
@@ -402,7 +450,11 @@ let read_arg0 = read_aux false '\x00'
 
 let write_aux sep file args =
   let oc = open_out_bin file in
+#ifdef MELANGE
   Array.iter (fun s -> output_string oc s; output_char oc sep) args;
+#else
+  Array.iter (fun s -> fprintf oc "%s%c" s sep) args;
+#endif
   close_out oc
 
 let write_arg = write_aux '\n'
