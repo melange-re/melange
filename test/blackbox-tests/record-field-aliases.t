@@ -7,19 +7,10 @@ Renaming a field frees its JavaScript name for another field.
   > let () = Js.log (swap { a = 1; b = "two" })
   > ML
   $ melc run.ml -o run.js && node run.js
-  File "run.ml", line 1, characters 34-35:
-  1 | type t = { a : int [@mel.as "b"]; b : string [@mel.as "a"] }
-                                        ^
-  Error: Two labels are named b
-  [2]
+  { b: 2, a: 'two' }
 
   $ echo 'type t = A of { x : int [@mel.as "y"]; z : int [@mel.as "x"] }' > inline.mli
   $ melc --mel-cmi-only inline.mli
-  File "inline.mli", line 1, characters 49-55:
-  1 | type t = A of { x : int [@mel.as "y"]; z : int [@mel.as "x"] }
-                                                       ^^^^^^
-  Error: Two labels are named x
-  [2]
 
 Duplicate source labels and duplicate JavaScript keys are still errors.
 
