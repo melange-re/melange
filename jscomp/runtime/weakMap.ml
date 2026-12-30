@@ -35,7 +35,7 @@ external get : ('k, 'v) t -> 'k Js.dict -> 'v = "get" [@@mel.send]
 
 let get ~key m =
   let value = get m key in
-  if Js.Undefined.testAny value && not (has ~key m) then None else Some value
+  if Undefined.testAny value && not (has ~key m) then None else Some value
 
 external set :
   key:'k Js.dict -> value:'v -> (('k, 'v) t[@mel.this]) -> ('k, 'v) t = "set"

@@ -109,12 +109,9 @@ let simplify_alias =
         nested_call_summary_at_path nested_call_summary path
     | None -> Lam_call_summary.Unknown
   in
-  let primitive_summary_is_safe_to_inline primitive =
-    Lam_primitive.is_relocatable primitive
-    &&
-    match primitive with
+  let primitive_summary_is_safe_to_inline = function
     | Lam_primitive.Pccall _ | Pjs_call _ | Pjs_object_create _ -> false
-    | _ -> true
+    | primitive -> Lam_compile_env.primitive_is_relocatable primitive
   in
   let direct_primitive_of_value value args =
     match value with
@@ -443,7 +440,7 @@ let simplify_alias =
               call_summary = Lam_call_summary.Direct_primitive primitive;
               _;
             }
-          when Lam_primitive.is_relocatable primitive
+          when Lam_compile_env.primitive_is_relocatable primitive
                && fully_applied (Js_cmj_format.call_arity arity) args
                && Lam.can_inline_primitive primitive args ->
             Lam.prim ~primitive

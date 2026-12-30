@@ -79,39 +79,60 @@ Mt.from_suites("Stdlib_56_fun_test", {
   ],
   tl: {
     hd: [
-      "Fun.todo can be passed as a function",
+      "Fun.Todo printer escapes the file name",
       (function (param) {
-        let f = function (prim) {
-          throw new Caml_js_exceptions.MelangeError("Todo", {
-              MEL_EXN_ID: "Todo",
-              _1: [
-                "./stdlib_56_fun_test.cppo.ml",
-                26
-              ]
-            });
-        };
-        let val;
-        try {
-          val = f();
-        }
-        catch (raw_exn){
-          const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
-          if (exn.MEL_EXN_ID === Stdlib__Fun.Todo) {
-            return;
-          }
-          throw raw_exn;
-        }
-        throw new Caml_js_exceptions.MelangeError("Assert_failure", {
-            MEL_EXN_ID: "Assert_failure",
+        eq("Fun.Todo\nFile \"-\", line 0", Stdlib__Printexc.to_string(new Caml_js_exceptions.MelangeError(Stdlib__Fun.Todo, {
+            MEL_EXN_ID: Stdlib__Fun.Todo,
             _1: [
-              "./stdlib_56_fun_test.cppo.ml",
-              23,
-              19
+              "",
+              0
             ]
-          });
+          })));
+        eq("Fun.Todo\nFile \"a\\\"b\\\\c\\n\\t\\200\", line -1", Stdlib__Printexc.to_string(new Caml_js_exceptions.MelangeError(Stdlib__Fun.Todo, {
+            MEL_EXN_ID: Stdlib__Fun.Todo,
+            _1: [
+              "a\"b\\c\n\t\xc8",
+              -1
+            ]
+          })));
       })
     ],
-    tl: /* [] */ 0
+    tl: {
+      hd: [
+        "Fun.todo can be passed as a function",
+        (function (param) {
+          let f = function (prim) {
+            throw new Caml_js_exceptions.MelangeError("Todo", {
+                MEL_EXN_ID: "Todo",
+                _1: [
+                  "./stdlib_56_fun_test.cppo.ml",
+                  34
+                ]
+              });
+          };
+          let val;
+          try {
+            val = f();
+          }
+          catch (raw_exn){
+            const exn = Caml_js_exceptions.internalToOCamlException(raw_exn);
+            if (exn.MEL_EXN_ID === Stdlib__Fun.Todo) {
+              return;
+            }
+            throw raw_exn;
+          }
+          throw new Caml_js_exceptions.MelangeError("Assert_failure", {
+              MEL_EXN_ID: "Assert_failure",
+              _1: [
+                "./stdlib_56_fun_test.cppo.ml",
+                31,
+                19
+              ]
+            });
+        })
+      ],
+      tl: /* [] */ 0
+    }
   }
 });
 
