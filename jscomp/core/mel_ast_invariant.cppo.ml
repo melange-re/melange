@@ -265,20 +265,48 @@ let check_typed_structure, check_typed_signature =
 #endif
     }
   in
+  let is_inline_constant (prim : Primitive.description) =
+    prim.prim_arity = 0 &&
+    match external_ffi prim.prim_attrs with Ffi_inline_const _ -> true | _ -> false
+  in
+  (* The PPX leaves the primitive name of an inline constant empty. On the
+     tree passed to Translmod only, use that slot for the defining unit.
+     This keeps the dependency with the use through pattern compilation. *)
+  let mark_inline_constants structure =
+    let super = Tast_mapper.default in
+    let expr self (e : Typedtree.expression) =
+      match e.exp_desc with
+      | Texp_ident ((Pdot _ as path), lid, ({ val_kind = Val_prim p; _ } as v))
+        when is_inline_constant p ->
+          let loc = e.exp_loc in
+          let id = Path.head (Env.normalize_value_path (Some loc) e.exp_env path) in
+          if not (Ident.global id) then e
+          else
+            let prim = [Ident.name id] and attrs = p.prim_attrs in
+            let p =
+#if OCAML_VERSION >= (5, 6, 0)
+              Primitive.parse_description ~prim ~attrs ~loc
+#else
+              Primitive.parse_declaration
+                (Ast_helper.Val.mk ~prim ~attrs ~loc (Location.mknoloc "")
+                   (Ast_helper.Typ.any ~loc ()))
+#endif
+                ~native_repr_args:[] ~native_repr_res:p.prim_native_repr_res
+            in
+            let v = { v with val_kind = Val_prim p } in
+            { e with exp_desc = Texp_ident (path, lid, v) }
+      | _ -> super.expr self e
+    in
+    let mapper = { super with expr; module_type = (fun _ t -> t) } in
+    mapper.structure mapper structure
+  in
   let check_structure structure =
-    (* Inline constants become literals in Lambda. Remember the defining
-       units while the paths and their environments are still available. *)
-    let modules = ref Ident.Set.empty in
+    let has_inline_constants = ref false in
     let expr self (e : Typedtree.expression) =
       (match e.exp_desc with
-       | Texp_ident ((Pdot _ as path), _,
-           { val_kind = Val_prim { prim_arity = 0; prim_attrs; _ }; _ }) ->
-           (match external_ffi prim_attrs with
-            | Ffi_inline_const _ ->
-                let path = Env.normalize_value_path (Some e.exp_loc) e.exp_env path in
-                let id = Path.head path in
-                if Ident.global id then modules := Ident.Set.add id !modules
-            | _ -> ())
+       | Texp_ident (Pdot _, _, { val_kind = Val_prim p; _ })
+         when not !has_inline_constants && is_inline_constant p ->
+           has_inline_constants := true
        | _ -> ());
       super.expr self e
     in
@@ -286,6 +314,6 @@ let check_typed_structure, check_typed_signature =
     let module_type _ mty = iterator.module_type iterator mty in
     let iterator = { iterator with expr; module_type } in
     iterator.structure iterator structure;
-    !modules
+    if !has_inline_constants then mark_inline_constants structure else structure
   in
   check_structure, iterator.signature iterator

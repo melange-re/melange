@@ -207,8 +207,7 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
       Typemod.type_implementation fname outputprefix modulename env ast
 #endif
     in
-    let typedtree_coercion = (typedtree, coercion) in
-    let inline_constants = Mel_ast_invariant.check_typed_structure typedtree in
+    let typedtree = Mel_ast_invariant.check_typed_structure typedtree in
     print_if ppf Clflags.dump_typedtree Printtyped.implementation_with_coercion
       implementation;
     if !Clflags.print_types || !Js_config.cmi_only then Warnings.check_fatal ()
@@ -220,12 +219,12 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
       let js_program =
         let lambda =
           let program =
-            Translmod.transl_implementation modulename typedtree_coercion
+            Translmod.transl_implementation modulename (typedtree, coercion)
           in
           Lambda_simplif.simplify_lambda program.code
           |> print_if_pipe ppf Clflags.dump_rawlambda Printlambda.lambda
         in
-        Lam_compile_main.compile ~inline_constants ~package_info outputprefix lambda
+        Lam_compile_main.compile ~package_info outputprefix lambda
       in
       if not !Js_config.cmj_only then
         Lam_compile_main.lambda_as_module ~package_info js_program outputprefix

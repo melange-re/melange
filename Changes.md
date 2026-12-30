@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- Skip module initialization for inline constants referenced only in
+  unreachable match arms or exception handlers
+  ([#2440](https://github.com/melange-re/melange/pull/2440)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),
