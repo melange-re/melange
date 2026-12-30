@@ -162,28 +162,20 @@ let check_mel_attributes_inclusion (attrs1 : Parsetree.attributes)
   let b = find_with_default attrs2 ~default:lbl_name in
   if a = b then None else Some (a, b)
 
-let check_duplicated_labels =
-  let rec check_duplicated_labels_aux (lbls : Parsetree.label_declaration list)
-      (coll : String.Set.t) =
-    match lbls with
-    | [] -> raise_notrace Not_found
-    | { pld_name = { txt; _ } as pld_name; pld_attributes; _ } :: rest -> (
-        if String.Set.mem txt coll then pld_name
+let check_duplicated_labels fields =
+  (* Share the two sets until the first rename. Set.add returns the original
+     set when the name is already present. *)
+  let rec loop labels keys = function
+    | [] -> None
+    | { Parsetree.pld_name; pld_attributes; _ } :: rest ->
+        let labels' = String.Set.add pld_name.txt labels in
+        if labels' == labels then Some pld_name
         else
-          let coll_with_lbl = String.Set.add txt coll in
           match List.find_map ~f:find_name_with_loc pld_attributes with
-          | None -> check_duplicated_labels_aux rest coll_with_lbl
-          | Some ({ txt = s; _ } as l) ->
-              if
-                String.Set.mem s coll
-                (* use coll to make check a bit looser
-                   allow cases like [ x : int [@as "x"]] *)
-              then l
-              else
-                check_duplicated_labels_aux rest
-                  (String.Set.add s coll_with_lbl))
+          | None when labels == keys -> loop labels' labels' rest
+          | alias ->
+              let key = Option.value alias ~default:pld_name in
+              let keys' = String.Set.add key.txt keys in
+              if keys' == keys then Some key else loop labels' keys' rest
   in
-  fun lbls ->
-    match check_duplicated_labels_aux lbls String.Set.empty with
-    | l -> Some l
-    | exception Not_found -> None
+  loop String.Set.empty String.Set.empty fields

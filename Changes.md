@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: allow `[@mel.as]` to reuse a record label whose JavaScript key
+  was renamed, including swaps
+  ([#2438](https://github.com/melange-re/melange/pull/2438)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),
