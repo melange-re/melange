@@ -114,10 +114,7 @@ let to_file =
     match Sys.file_exists name with
     | true ->
         let holder =
-          Io.with_file_in_fd name ~f:(fun fd ->
-              let buf = Bytes.create marshal_header_size in
-              let _len = Unix.read fd buf 0 marshal_header_size in
-              Bytes.unsafe_to_string buf)
+          Io.with_file_in_fd name ~f:(Io.read_up_to ~len:marshal_header_size)
         in
         String.equal holder header
     | false -> false

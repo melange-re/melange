@@ -36,8 +36,29 @@ let with_file_in ?(binary = true) fn ~f =
     (if binary then Stdlib.open_in_bin fn else Stdlib.open_in fn)
     ~finally:close_in ~f
 
+let rec openfile fn flags perm =
+  match Unix.openfile fn flags perm with
+  | fd -> fd
+  | exception Unix.Unix_error (EINTR, _, _) -> openfile fn flags perm
+
 let with_file_in_fd fn ~f =
-  protectx (Unix.openfile fn [ O_RDONLY; O_CLOEXEC ] 0) ~f ~finally:Unix.close
+  protectx (openfile fn [ O_RDONLY; O_CLOEXEC ] 0) ~f ~finally:Unix.close
+
+let rec unix_read fd buf pos len =
+  match Unix.read fd buf pos len with
+  | bytes_read -> bytes_read
+  | exception Unix.Unix_error (EINTR, _, _) -> unix_read fd buf pos len
+
+let read_up_to fd ~len =
+  let buf = Bytes.create len in
+  let rec loop pos =
+    if pos = len then Bytes.unsafe_to_string buf
+    else
+      match unix_read fd buf pos (len - pos) with
+      | 0 -> Bytes.sub_string buf ~pos:0 ~len:pos
+      | n -> loop (pos + n)
+  in
+  loop 0
 
 let read_file_exn =
   (* We use 65536 because that is the size of OCaml's IO buffers. *)
@@ -105,18 +126,10 @@ let read_file_exn =
         | Error () -> file_too_big ())
   in
   let read_all_fd =
-    let rec unix_read fd buf pos len =
-      match Unix.read fd buf pos len with
-      | bytes_read -> bytes_read
-      | exception Unix.Unix_error (EINTR, _, _) -> unix_read fd buf pos len
-    in
-    let rec read fd buf pos left =
-      match left with
-      | 0 -> pos
-      | left -> (
-          match unix_read fd buf pos left with
-          | 0 -> pos
-          | n -> read fd buf (pos + n) (left - n))
+    let rec fstat fd =
+      match Unix.fstat fd with
+      | stats -> stats
+      | exception Unix.Unix_error (EINTR, _, _) -> fstat fd
     in
     let read_to_eof fd initial =
       let probe = Bytes.create 1 in
@@ -148,13 +161,12 @@ let read_file_exn =
             loop ()
     in
     fun fd ->
-      let { Unix.st_size; _ } = Unix.fstat fd in
+      let { Unix.st_size; _ } = fstat fd in
       if st_size > Sys.max_string_length then file_too_big ()
       else
-        let b = Bytes.create st_size in
-        let bytes_read = read fd b 0 st_size in
-        if bytes_read < st_size then Bytes.sub_string b ~pos:0 ~len:bytes_read
-        else read_to_eof fd (Bytes.unsafe_to_string b)
+        let initial = read_up_to fd ~len:st_size in
+        if String.length initial < st_size then initial
+        else read_to_eof fd initial
   in
   match Sys.backend_type with
   | Other _ ->
@@ -188,7 +200,7 @@ let with_file_out ?binary ?perm p ~f =
 
 let with_file_out_fd ?(perm = default_out_perm) fn ~f =
   protectx
-    (Unix.openfile fn [ O_WRONLY; O_CLOEXEC; O_CREAT; O_TRUNC ] perm)
+    (openfile fn [ O_WRONLY; O_CLOEXEC; O_CREAT; O_TRUNC ] perm)
     ~finally:Unix.close ~f
 
 let rec write fd str ~off ~len =

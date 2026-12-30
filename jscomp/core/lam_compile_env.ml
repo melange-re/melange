@@ -43,6 +43,13 @@ type external_id_info = { is_relative : bool }
 
 let external_id_tbl : external_id_info Ident.Hashtbl.t = Ident.Hashtbl.create 31
 
+let local_js_bindings = String.Hashtbl.create 31
+
+let register_local_js_binding name =
+  String.Hashtbl.replace local_js_bindings ~key:name ~data:()
+
+let is_local_js_binding name = String.Hashtbl.mem local_js_bindings name
+
 (* Several optimization passes can query the same module. *)
 let missing_cmj_warnings : unit Lam_module_ident.Hashtbl.t =
   Lam_module_ident.Hashtbl.create 7
@@ -55,7 +62,8 @@ let reset () =
      In the payground, it seems we need reset more states *)
   Lam_module_ident.Hashtbl.clear cached_tbl;
   Lam_module_ident.Hashtbl.clear missing_cmj_warnings;
-  Ident.Hashtbl.clear external_id_tbl
+  Ident.Hashtbl.clear external_id_tbl;
+  String.Hashtbl.clear local_js_bindings
 
 let register_external_id id module_name =
   Ident.Hashtbl.replace external_id_tbl ~key:id
@@ -166,6 +174,37 @@ let external_id_is_relative id =
   | { is_relative } -> Some is_relative
   | exception Not_found -> None
 
+let primitive_is_relocatable (primitive : Lam_primitive.t) =
+  Lam_primitive.is_relocatable primitive
+  &&
+  match primitive with
+  | Pjs_call
+      {
+        ffi =
+          ( Js_var { name; scopes; external_module_name = None }
+          | Js_call { name; scopes; external_module_name = None; _ }
+          | Js_new { name; scopes; external_module_name = None; _ } );
+        _;
+      } ->
+      let path = match scopes with [] -> name | root :: _ -> root in
+      let root =
+        match String.index_opt path '.' with
+        | None -> path
+        | Some len -> String.sub path ~pos:0 ~len
+      in
+      (* Declarations have decoded names. An escaped root could refer to
+         a binding under a different spelling. *)
+      not (String.contains root '\\' || is_local_js_binding root)
+  | _ -> true
+
+(* Check both the defining unit and the importing unit. A global can be
+   shadowed by a different local declaration at either end. *)
+let relocatable_summary (summary : Lam_call_summary.t) : Lam_call_summary.t =
+  match summary with
+  | Direct_primitive p when not (primitive_is_relocatable p) -> Unknown
+  | Direct_external { relocatable = false; _ } -> Unknown
+  | _ -> summary
+
 let resolve_external_call_summary ~dynamic_import ident name
     ~arity:direct_arity =
   let direct_external arity ~relocatable =
@@ -180,11 +219,12 @@ let resolve_external_call_summary ~dynamic_import ident name
   | None -> (
       match query_external_id_info ~dynamic_import ident name with
       | Some { arity; call_summary; _ } -> (
-          if not (Lam_call_summary.is_unknown call_summary) then call_summary
-          else
-            let arity = Js_cmj_format.call_arity arity in
-            if Lam_arity.first_arity_na arity then Lam_call_summary.Unknown
-            else direct_external arity ~relocatable:true)
+          match relocatable_summary call_summary with
+          | Unknown ->
+              let arity = Js_cmj_format.call_arity arity in
+              if Lam_arity.first_arity_na arity then Lam_call_summary.Unknown
+              else direct_external arity ~relocatable:true
+          | summary -> summary)
       | None -> Lam_call_summary.Unknown)
 
 let is_relative_external_id id =
@@ -196,7 +236,7 @@ let rec lambda_is_relocatable (lam : Lam.t) =
   match lam with
   | Lglobal_module { id; dynamic_import = _ } ->
       not (is_relative_external_id id)
-  | Lprim { primitive; _ } when not (Lam_primitive.is_relocatable primitive) ->
+  | Lprim { primitive; _ } when not (primitive_is_relocatable primitive) ->
       false
   | _ ->
       not
