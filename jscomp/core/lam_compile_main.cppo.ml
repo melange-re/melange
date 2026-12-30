@@ -107,7 +107,7 @@ let _d s lam =
 
 (* Actually simplify_lets is kind of global optimization since it requires you
    to know whether it's used or not *)
-let compile ?(inline_constants = Ident.Set.empty) ~package_info
+let compile ~package_info
     (output_prefix: string) (lam: Lambda.lambda) =
   let _j =
     Js_pass_debug.dump
@@ -128,7 +128,9 @@ let compile ?(inline_constants = Ident.Set.empty) ~package_info
 #endif
     Lam_compile_env.reset ();
   in
-  let lam, may_required_modules = Lam_convert.convert export_ident_sets lam in
+  let lam, may_required_modules, inline_constants =
+    Lam_convert.convert export_ident_sets lam
+  in
 
   let lam = _d "initial"  lam in
   let lam  = Lam_pass_deep_flatten.deep_flatten lam in

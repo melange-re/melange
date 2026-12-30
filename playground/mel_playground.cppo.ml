@@ -202,7 +202,7 @@ let compile =
         |> melange_ppx
         |> Builtin_ast_mapper.rewrite_structure
       in
-      let typed_tree, inline_constants =
+      let typed_tree =
         let { Typedtree.structure; coercion; shape = _; signature } =
 #if OCAML_VERSION >= (5,3,0)
           let unit_info = Unit_info.make ~source_file:modulename Unit_info.Impl modulename in
@@ -216,8 +216,7 @@ let compile =
         in
         (* finalenv := c ; *)
         types_signature := signature;
-        let inline_constants = Mel_ast_invariant.check_typed_structure structure in
-        ((structure, coercion), inline_constants)
+        (Mel_ast_invariant.check_typed_structure structure, coercion)
       in
       typed_tree |> Translmod.transl_implementation modulename
       |> (* Printlambda.lambda ppf *) fun { Lambda.code = lam; _ } ->
@@ -232,7 +231,7 @@ let compile =
                 suffix = Js_suffix.default;
               }
             (Js_pp.from_buffer buffer)
-            (Lam_compile_main.compile ~inline_constants
+            (Lam_compile_main.compile
             ~package_info:Js_packages_info.empty
             "" lam)
         in

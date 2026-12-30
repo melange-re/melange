@@ -671,10 +671,11 @@ let register_binding id =
   Lam_compile_env.register_local_js_binding (Ident.mangle id)
 
 let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
-    Lam.t * Lam_module_ident.Hash_set.t =
+    Lam.t * Lam_module_ident.Hash_set.t * Ident.Set.t =
   let alias_tbl = Ident.Hashtbl.create 64 in
   let exit_map = Int.Hashtbl.create 0 in
   let may_depends = Lam_module_ident.Hash_set.create 0 in
+  let inline_constants = ref Ident.Set.empty in
   let rec convert_ccall (a_prim : Primitive.description)
       (args : Lambda.lambda list) loc ~dynamic_import : Lam.t =
     let prim_name = a_prim.prim_name in
@@ -704,7 +705,11 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
           ~loc
           prim_name
           ~dynamic_import
-    | Ffi_inline_const i -> Lam.const i
+    | Ffi_inline_const i ->
+        if prim_name <> "" then
+          inline_constants :=
+            Ident.Set.add (Ident.create_persistent prim_name) !inline_constants;
+        Lam.const i
   and convert_js_primitive (p : Primitive.description)
       (args : Lambda.lambda list) loc =
     match p.prim_name with
@@ -1128,7 +1133,8 @@ let convert (exports : Ident.Set.t) (lam : Lambda.lambda) :
             sw_names = s.sw_names;
           }
   in
-  convert_aux lam, may_depends
+  let lam = convert_aux lam in
+  lam, may_depends, !inline_constants
 
 (* FIXME: more precise analysis of [id], if it is not
     used, we can remove it

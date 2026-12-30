@@ -22,8 +22,8 @@ and ordinary references should both print 0, with no startup exception.
   > done
   0
   0
-  unexpected startup
-  unexpected startup
+  0
+  0
 
 A reachable use of the same inline constant still requires the import.
 
