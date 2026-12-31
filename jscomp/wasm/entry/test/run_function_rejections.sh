@@ -44,9 +44,10 @@ if [ -n "$POSITIVE_SOURCE" ]; then
   printf 'POSITIVE_ROOT_REJECTION module=%s exit=%s unchanged_js_cmj=true\n' "$POSITIVE_MODULE" "$status"
   exit 0
 fi
-"$CC" -I "$WORK/js" "$ROOT/jscomp/wasm/entry/test/unsupported_provider17.ml" -o "$WORK/js/Unsupported_provider17.js"
-for name in unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_unknown_apply unsupported_optional unsupported_labelled; do
+for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_projected_opaque_apply unsupported_unknown_apply unsupported_optional unsupported_labelled; do
   "$CC" -I "$WORK/js" "$ROOT/jscomp/wasm/entry/test/$name.ml" -o "$WORK/js/$name.js" >"$WORK/$name.js.stdout" 2>"$WORK/$name.js.stderr"
+  cp "$WORK/js/$name.js" "$WORK/js/$name.before.js"
+  cp "$WORK/js/$name.cmj" "$WORK/js/$name.before.cmj"
 done
 for runtime in node bun; do
   runner=("$runtime")
@@ -54,7 +55,7 @@ for runtime in node bun; do
   "${runner[@]}" "$ROOT/jscomp/wasm/entry/test/unsupported_function_js.cjs" \
     "$WORK/js/unsupported_arity17.js" >>"$WORK/rejections.txt"
 done
-for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_unknown_apply unsupported_optional unsupported_labelled; do
+for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_projected_opaque_apply unsupported_unknown_apply unsupported_optional unsupported_labelled; do
   mkdir -p "$WORK/capture/$name"
   if "$CC" -I "$WORK/js" --experimental-wasm-lowering "$WORK/capture/$name" \
     "$ROOT/jscomp/wasm/entry/test/$name.ml" -o "$WORK/js/$name.js" \
@@ -75,7 +76,7 @@ for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias
   case "$name" in
     unsupported_provider17|unsupported_arity17|unsupported_total17_alias|unsupported_consumer17)
       diagnostic='export arrow exceeds 16' ;;
-    unsupported_opaque_apply)
+    unsupported_opaque_apply|unsupported_projected_opaque_apply)
       diagnostic='opaque non-function source cannot establish a callable value: opaque_function' ;;
     unsupported_unknown_apply)
       diagnostic='external/FFI primitive is not in the portable core: unknown_ml_closure' ;;
@@ -86,7 +87,9 @@ for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias
       exit 1 ;;
   esac
   grep -F "$diagnostic" "$WORK/$name.stderr"
-  printf 'name=%s capture_exit=%s diagnostic=' "$name" "$status" >>"$WORK/rejections.txt"
+  cmp "$WORK/js/$name.js" "$WORK/js/$name.before.js"
+  cmp "$WORK/js/$name.cmj" "$WORK/js/$name.before.cmj"
+  printf 'name=%s capture_exit=%s unchanged_js_cmj=true diagnostic=' "$name" "$status" >>"$WORK/rejections.txt"
   tr '\n' ' ' <"$WORK/$name.stderr" >>"$WORK/rejections.txt"
   printf '\n' >>"$WORK/rejections.txt"
 done

@@ -126,8 +126,12 @@
   ../../../test/blackbox-tests/wasm-derived.t/run_functions.sh
   ../../../test/blackbox-tests/wasm-derived.t/Z_structured_provider.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_structured_consumer.ml
+  ../../../test/blackbox-tests/wasm-derived.t/Z_stage_join_provider.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_stage_join_consumer.ml
   ../../../test/blackbox-tests/wasm-derived.t/structured_js_assert.cjs
+  ../../../test/blackbox-tests/wasm-derived.t/stage_join_js_assert.cjs
   ../../../test/blackbox-tests/wasm-derived.t/function_semantic_checks.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/stage_join_semantic_checks.mjs
   ../../../test/blackbox-tests/wasm-derived.t/function_source_assert.mjs)
  (action
   (chdir ../../../test/blackbox-tests/wasm-derived.t

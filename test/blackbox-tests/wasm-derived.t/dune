@@ -23,8 +23,12 @@
   A_function_consumer.ml
   Z_structured_provider.ml
   A_structured_consumer.ml
+  Z_stage_join_provider.ml
+  A_stage_join_consumer.ml
   structured_js_assert.cjs
+  stage_join_js_assert.cjs
   function_js_assert.mjs
   function_semantic_checks.mjs
+  stage_join_semantic_checks.mjs
   function_source_assert.mjs
   run_functions.sh))

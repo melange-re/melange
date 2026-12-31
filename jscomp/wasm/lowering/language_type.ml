@@ -405,8 +405,17 @@ and infer_branches t expected = function
   | [ branch ] -> infer_expression t expected branch
   | branch :: branches ->
       let first = infer_expression t expected branch in
-      List.iter (fun other -> ignore (infer_expression t expected other)) branches;
-      first
+      let stages_agree =
+        List.for_all
+          (fun other ->
+            let other = infer_expression t expected other in
+            other.stages = first.stages)
+          branches
+      in
+      (* Different source implementations of one type can expose different
+         staging.  Keep the first branch's callable shape, but never invent a
+         shared stage count: dynamic dispatch must inspect the chosen callee. *)
+      { first with stages = if stages_agree then first.stages else None }
 
 and bind t id value = t.shapes := (id, value) :: !(t.shapes)
 
@@ -485,7 +494,7 @@ and infer_apply t apply =
   if arrow_count result > max_arity then error "partial application result arity exceeds 16";
   result
 
-and infer_primitive t expected primitive arguments =
+and infer_primitive t _expected primitive arguments =
   match (primitive, arguments) with
   | Lambda.Pgetglobal global, [] -> (
       match List.assoc_opt (Ident.name global) t.dependencies with
@@ -515,15 +524,21 @@ and infer_primitive t expected primitive arguments =
           (* Simplified Lambda may retain only [Fld_na] for a direct source
              projection.  Its tuple origin and index still select one exact
              CMI/source field; this is not evidence for an opaque block. *)
-          match List.nth_opt fields index with Some field -> { shape = field; stages = None } | None -> unknown_value)
+          match List.nth_opt fields index with
+          | Some field -> { shape = field; stages = None }
+          | None -> { shape = Non_function; stages = None })
       | Record fields, Fld_record { name; _ } -> (
-          match List.assoc_opt name fields with Some field -> { shape = field; stages = None } | None -> unknown_value)
+          match List.assoc_opt name fields with
+          | Some field -> { shape = field; stages = None }
+          | None -> { shape = Non_function; stages = None })
       | List element, Fld_cons when index = 0 -> { shape = element; stages = None }
       | List _, Fld_cons when index = 1 -> record_value
-      | _ -> (
-          match expected with
-          | Some expected_value -> expected_value
-          | None -> unknown_value))
+      | _ ->
+          (* A binding's expected CMI arrow is not evidence about an arbitrary
+             projected word.  Only actual dependency/immutable-field evidence
+             above can supply callable provenance.  In particular, a mutable
+             block remains noncallable instead of reaching an invalid cast. *)
+          { shape = Non_function; stages = None })
   | Pmakeblock (_, Lambda.Blk_tuple, Asttypes.Immutable, _), _ ->
       let fields = List.map (infer_expression t None) arguments in
       { shape = Tuple (List.map (fun (field : value) -> field.shape) fields); stages = None }

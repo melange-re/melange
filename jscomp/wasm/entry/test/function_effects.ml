@@ -90,3 +90,26 @@ let unit_check =
   let unit_fn () = events := 90 :: !events; 42 in
   let result = unit_fn () in
   (match result, !events with 42, [90] -> result | _ -> -107)
+
+let staged_control_check =
+  let add3 x y z = x + y + z in
+  let via_first x = add3 (10 + x) in
+  let evaluate flag =
+    let selected = if flag then add3 else via_first in
+    selected 1 2 3
+  in
+  (match evaluate false, evaluate true, evaluate false with
+  | 16, 6, 16 -> 16
+  | _ -> -108)
+
+let staged_residual_check =
+  let add3 x y z = x + y + z in
+  let first_stage x = add3 (10 + x) in
+  let nested_stage x = fun y -> add3 (20 + x) y in
+  let evaluate flag =
+    let selected = if flag then first_stage else nested_stage in
+    selected 1 2 3
+  in
+  (match evaluate false, evaluate true, evaluate false with
+  | 26, 16, 26 -> 26
+  | _ -> -109)

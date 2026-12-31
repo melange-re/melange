@@ -38,7 +38,7 @@ async function runCase(path, name, expected) {
 }
 const paths = process.argv.slice(2);
 expect(paths.length === 3, "three actual function Wasm files or linker run.mjs inputs");
-const effects = await runCase(paths[0], "Function_effects", [21,2122,136,2122,212223,6,42].map((value, index) => [index, value]));
+const effects = await runCase(paths[0], "Function_effects", [21,2122,136,2122,212223,6,42,16,26].map((value, index) => [index, value]));
 const prefixes = await runCase(paths[1], "Function_prefix", Array.from({length:15}, (_, index) => [index + 1, 136]));
 // Actual exports 0/1/6/7/8 contain typed functions, not numeric results.
 const over = await runCase(paths[2], "Function_over", [
