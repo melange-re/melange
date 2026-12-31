@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { __melange_wasm_composition as linked } from "./forward-linked/run.mjs";
+import { __melange_wasm_composition as linked } from "./run.mjs";
 
 const z = linked.instances.get("Z_shared_root");
 const b = linked.instances.get("B_reexport");

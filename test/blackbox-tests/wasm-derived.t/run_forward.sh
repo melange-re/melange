@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source_dir=$PWD
+source_dir=$(pwd -P)
 if [ -z "${INSIDE_DUNE:-}" ]; then
   workspace_root=$(cd "$source_dir/../../.." && pwd)
   export INSIDE_DUNE="${MELANGE_WASM_BUILD_ROOT:-$workspace_root/_build/default}"
@@ -52,6 +52,7 @@ done
   C_reexport "$source_dir/forward-units/C_reexport.cmw" "$source_dir/forward-shared/C_reexport.cmi"
 "$linker" validate "$source_dir/forward-units.mwlink"
 "$linker" compose "$source_dir/forward-units.mwlink" "$source_dir/forward-linked"
-"$node_bin" --no-warnings "$source_dir/forward_assert.mjs"
-"$bun_bin" "$source_dir/forward_assert.mjs"
+cp "$source_dir/forward_assert.mjs" "$source_dir/forward-linked/forward_assert.mjs"
+"$node_bin" --no-warnings "$source_dir/forward-linked/forward_assert.mjs"
+"$bun_bin" "$source_dir/forward-linked/forward_assert.mjs"
 printf '%s\n' 'FORWARD_SOURCE_TESTS_DONE'

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source_dir=$PWD
+source_dir=$(pwd -P)
 if [ -z "${INSIDE_DUNE:-}" ]; then
   workspace_root=$(cd "$source_dir/../../.." && pwd)
   export INSIDE_DUNE="${MELANGE_WASM_BUILD_ROOT:-$workspace_root/_build/default}"
@@ -79,8 +79,9 @@ printf '%s\n' 'SOURCE_CMW_AND_WASM_DETERMINISTIC'
   Z_wasm_shared "$source_dir/units/Z_wasm_shared.cmw" "$source_dir/shared/Z_wasm_shared.cmi"
 "$linker" validate "$source_dir/units.mwlink"
 "$linker" compose "$source_dir/units.mwlink" "$source_dir/linked"
-"$node_bin" --no-warnings "$source_dir/source_assert.mjs"
-"$bun_bin" "$source_dir/source_assert.mjs"
+cp "$source_dir/source_assert.mjs" "$source_dir/linked/source_assert.mjs"
+"$node_bin" --no-warnings "$source_dir/linked/source_assert.mjs"
+"$bun_bin" "$source_dir/linked/source_assert.mjs"
 mkdir -p "$source_dir/linked-fail"
 "$node_bin" "$d_source_root/jscomp/wasm/link/make_artifact_manifest.mjs" \
   "$source_dir/units-fail.mwlink" A_wasm_main \
