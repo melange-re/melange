@@ -104,6 +104,9 @@ Unreleased
   ([#2169](https://github.com/melange-re/melange/pull/2169),
   [#2174](https://github.com/melange-re/melange/pull/2174)).
 
+- runtime: avoid temporary argument tuples when comparing record fields
+  ([#2448](https://github.com/melange-re/melange/pull/2448)).
+
 - runtime: compare native JavaScript errors by name, message, cause and
   enumerable fields, and distinguish symbols, arrays, dates and plain objects
   in structural equality

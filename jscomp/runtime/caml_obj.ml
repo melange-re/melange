@@ -263,7 +263,7 @@ and aux_length_b_short (a : Obj.t array) (b : Obj.t array) i short_length =
 and aux_obj_compare (a : Obj.t) (b : Obj.t) =
   let min_key_lhs = ref None in
   let min_key_rhs = ref None in
-  let do_key (a, b, min_key) key =
+  let[@inline] do_key a b min_key key =
     if
       (not (O.hasOwnProperty b key))
       || caml_compare (O.get_value a key) (O.get_value b key) > 0
@@ -272,8 +272,8 @@ and aux_obj_compare (a : Obj.t) (b : Obj.t) =
       | None -> min_key.contents <- Some key
       | Some mk -> if key < mk then min_key.contents <- Some key
   in
-  let do_key_a = do_key (a, b, min_key_rhs) in
-  let do_key_b = do_key (b, a, min_key_lhs) in
+  let do_key_a key = do_key a b min_key_rhs key in
+  let do_key_b key = do_key b a min_key_lhs key in
   O.for_in a do_key_a;
   O.for_in b do_key_b;
   let res =
