@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 const [zPath, mainPath] = process.argv.slice(2);
 const zBytes = readFileSync(zPath);
 const mainBytes = readFileSync(mainPath);
+assert.equal(WebAssembly.validate(zBytes), true);
+assert.equal(WebAssembly.validate(mainBytes), true);
 const zModule = await WebAssembly.compile(zBytes);
 const mainModule = await WebAssembly.compile(mainBytes);
 

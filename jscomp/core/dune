@@ -335,6 +335,7 @@
 
 (rule
  (targets git_commit.ml)
+ (deps (universe))
  (action
   (with-stdout-to
    %{targets}

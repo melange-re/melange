@@ -24,11 +24,38 @@ for unit in z main; do
   cmp "$work/baseline/$unit.cmj" "$work/shared/$unit.cmj"
 done
 
-shasum -a 256 "$work/units/Z.wasm" "$work/units/Z.cmw" "$work/units/Main.wasm" "$work/units/Main.cmw"
+# A real three-unit chain: Z -> Bridge -> Leaf.  D's synthetic-forwarding
+# fixtures are not used here (that separate suite remains source_acceptance=false).
+for unit in bridge leaf; do
+  (cd "$work" && "$compiler" -I "$work/shared" -o "shared/$unit.js" "$source_root/jscomp/wasm/entry/test/$unit.ml")
+  cp "$work/shared/$unit.js" "$work/shared/$unit.cmj" "$work/baseline/"
+  (cd "$work" && "$compiler" -I "$work/shared" --experimental-wasm-lowering units -o "shared/$unit.js" "$source_root/jscomp/wasm/entry/test/$unit.ml")
+  cmp "$work/baseline/$unit.js" "$work/shared/$unit.js"
+  cmp "$work/baseline/$unit.cmj" "$work/shared/$unit.cmj"
+done
+
+# Structured mutable-cell reexports: no scalar substitute for the original
+# source cell, which is ordinal 2 in Z_shared_root (ordinal 1 is the exception).
+for unit in z_shared_root b_reexport c_reexport a_forward; do
+  (cd "$work" && "$compiler" -I "$work/shared" -o "shared/$unit.js" "$source_root/jscomp/wasm/entry/test/$unit.ml")
+  cp "$work/shared/$unit.js" "$work/shared/$unit.cmj" "$work/baseline/"
+  (cd "$work" && "$compiler" -I "$work/shared" --experimental-wasm-lowering units -o "shared/$unit.js" "$source_root/jscomp/wasm/entry/test/$unit.ml")
+  cmp "$work/baseline/$unit.js" "$work/shared/$unit.js"
+  cmp "$work/baseline/$unit.cmj" "$work/shared/$unit.cmj"
+done
+
+shasum -a 256 "$work/units/Z.wasm" "$work/units/Z.cmw" "$work/units/Main.wasm" "$work/units/Main.cmw" \
+  "$work/units/Bridge.wasm" "$work/units/Bridge.cmw" "$work/units/Leaf.wasm" "$work/units/Leaf.cmw" \
+  "$work/units/Z_shared_root.wasm" "$work/units/Z_shared_root.cmw" "$work/units/B_reexport.wasm" "$work/units/B_reexport.cmw" \
+  "$work/units/C_reexport.wasm" "$work/units/C_reexport.cmw" "$work/units/A_forward.wasm" "$work/units/A_forward.cmw"
 node_bin=/Users/anmonteiro/.nix-profile/bin/node
 bun_bin=/Users/anmonteiro/.nix-profile/bin/bun
 "$node_bin" --no-warnings jscomp/wasm/entry/test/acceptance.mjs "$work/units/Z.wasm" "$work/units/Main.wasm"
+"$node_bin" --no-warnings jscomp/wasm/entry/test/forwarding.mjs "$work/units/Z.wasm" "$work/units/Bridge.wasm" "$work/units/Leaf.wasm"
+"$node_bin" --no-warnings jscomp/wasm/entry/test/identity.mjs "$work/units/Z_shared_root.wasm" "$work/units/B_reexport.wasm" "$work/units/C_reexport.wasm" "$work/units/A_forward.wasm"
 "$bun_bin" jscomp/wasm/entry/test/acceptance.mjs "$work/units/Z.wasm" "$work/units/Main.wasm"
+"$bun_bin" jscomp/wasm/entry/test/forwarding.mjs "$work/units/Z.wasm" "$work/units/Bridge.wasm" "$work/units/Leaf.wasm"
+"$bun_bin" jscomp/wasm/entry/test/identity.mjs "$work/units/Z_shared_root.wasm" "$work/units/B_reexport.wasm" "$work/units/C_reexport.wasm" "$work/units/A_forward.wasm"
 
 # These remain actual parser/PPX/typing/Simplif captures. Expected numbers are
 # only checked at the private numeric-index observer, not a public JS value ABI.

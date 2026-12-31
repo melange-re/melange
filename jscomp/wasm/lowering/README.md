@@ -39,8 +39,9 @@ is `00` for absent or `01 + string(hex)` when present. After the four bytes
    multi-root composition requires an explicit owner and never infers identity
    from textual imports; it is not an implicit cross-program compatibility
    guarantee.
-8. `canonical_root`: the compiler's `Ident.print` global identity, for example
-   `Z!`. It is not a guessed CMI path or a unit-name hash.
+8. `canonical_root`: the persistent Lambda global symbol (`unique_toplevel_name`
+   with the captured `!` convention), for example `Z!`. It is not a guessed CMI
+   path or a unit-name hash.
    `root_layout` follows immediately and is the encoded nominal layout string:
    `CMW.root.ml-block.v1:tag+i32,length+i32,fields[16]:eqref;tag248=generative-constructor`.
    Closure layout is `code:funcref,arity:i32,captured[16]:eqref` with a

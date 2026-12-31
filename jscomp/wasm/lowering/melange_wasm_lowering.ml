@@ -71,7 +71,12 @@ let unit_name id = Ident.name id
 let import_namespace id = "melange.unit." ^ unit_name id
 let register_name id = "register_" ^ unit_name id
 let canonical_layout = "CMW.root.ml-block.v1:tag+i32,length+i32,fields[16]:eqref;tag248=generative-constructor"
-let canonical_global_name id = Format.asprintf "%a" Ident.print id
+let canonical_global_name id =
+  if not (Ident.persistent id) then invalid_arg "non-persistent Lambda module root cannot be a global unit root";
+  (* The private Lambda global symbol uses the captured [name!] convention;
+     this is deliberately distinct from the plain CMI unit name. *)
+  let name = Ident.unique_toplevel_name id in
+  if String.ends_with ~suffix:"!" name then name else name ^ "!"
 let call_convention = "CMW.call.ml-closure.v1:16-eqref-arguments,closure-block,exact-runtime-arity"
 let integer_representation = "signed-i31; arithmetic follows bounded i31 wrapping; larger OCaml integer constants rejected"
 

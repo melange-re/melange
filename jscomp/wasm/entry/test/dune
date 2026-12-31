@@ -5,6 +5,8 @@
   ../../../../bin/melc.exe
   run.sh
   acceptance.mjs
+  forwarding.mjs
+  identity.mjs
   acceptance_single.mjs
   acceptance_init_failure.mjs
   (glob_files *.ml))

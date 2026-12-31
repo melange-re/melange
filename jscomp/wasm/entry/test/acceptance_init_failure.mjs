@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
+assert.equal(WebAssembly.validate(readFileSync(process.argv[2])), true);
 const module_ = await WebAssembly.compile(readFileSync(process.argv[2]));
 const unit = await WebAssembly.instantiate(module_, {});
 let first;
