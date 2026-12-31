@@ -9,7 +9,7 @@ export async function runCurriedSemanticChecks(composition) {
     expect(unit.exports.main() === root, `${name}: idempotent initialization`);
   }
   const consumer = composition.instances.get("A_structured_consumer");
-  const expected = [8, 708, 708, 304, 708, 708, 708, 708, 1, 6, 13, 20, 1, 5, 11, 111];
+  const expected = [8, 708, 708, 304, 708, 708, 708, 708, 30, 6, 13, 20, 1, 5, 11, 111];
   const values = expected.map((value, index) => {
     const encoded = consumer.exports.get_export(index);
     const actual = new WebAssembly.Global({value:"i32", mutable:false}, encoded).value;
@@ -19,7 +19,10 @@ export async function runCurriedSemanticChecks(composition) {
   const provider = composition.instances.get("Z_structured_provider");
   expect(provider.exports.get_export(6) === provider.exports.get_export(7),
     "structured shared closure alias identity");
+  expect(provider.exports.get_export(12) === provider.exports.get_export(13),
+    "zero-stage activation result alias identity");
   return {status: "PASS", values, staged_closure_reference_identity: true,
     imported_projection_partial: values[3], recursion: values[13], mutual: values.slice(14, 16),
+    activation_direct_partial_overapplied: values[8],
     structured_source_bounded: true};
 }

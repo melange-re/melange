@@ -113,3 +113,13 @@ let staged_residual_check =
   (match evaluate false, evaluate true, evaluate false with
   | 26, 16, 26 -> 26
   | _ -> -109)
+
+(* Zero Lambda parameters are an internal recursive-value activation.  The
+   source function and its CMW signature retain their positive curried arrows. *)
+let rec activation_nested = let offset = 1 in fun x -> fun y -> x + y + offset
+let activation_direct = activation_nested 4 5
+let activation_partial = let pending = activation_nested 4 in pending 5
+let activation_over =
+  let apply f x () = f x in
+  (* The first source call returns a genuine second staged function. *)
+  apply activation_nested 4 () 5

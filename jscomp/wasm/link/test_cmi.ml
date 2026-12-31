@@ -311,6 +311,9 @@ let () =
     { info with signatures = List.map (fun (signature : Unit_info.signature) ->
         if signature.export_name = export_name then transform signature else signature) info.signatures }
   in
+  expect_error "empty CMW runtime parameter list is not a zero-argument function" "closure parameter relation differs"
+    (fun () -> Cmi_check.verify (transform_function "add_via_closure"
+      (fun signature -> { signature with parameters = [] }) main));
   expect_error "missing arrow result provenance" "canonical arrow result relation differs"
     (fun () -> Cmi_check.verify (transform_function "add_via_closure"
       (fun signature -> { signature with language_result = "" }) main));

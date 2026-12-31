@@ -236,15 +236,12 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
             Melange_wasm_capture.snapshot ~source_filename:fname
               ~output_prefix:outputprefix ~module_name:modulename
               ~export_identifiers:(Translmod.get_export_identifiers ())
-              { program with code }
+              ~typedtree { program with code }
           in
           if Melange_wasm_entry.enabled () then
             Melange_wasm_entry.emit ~compiler_revision:Git_commit.version snapshot;
           if Melange_wasm_capture.enabled () then
-            Melange_wasm_capture.capture ~source_filename:fname
-            ~output_prefix:outputprefix ~module_name:modulename
-            ~export_identifiers:(Translmod.get_export_identifiers ())
-            { program with code });
+            Melange_wasm_capture.capture snapshot);
         Lam_compile_main.compile ~inline_constants ~package_info outputprefix code
       in
       if not !Js_config.cmj_only then

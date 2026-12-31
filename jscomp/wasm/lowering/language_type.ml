@@ -30,6 +30,7 @@ type substitution = (int * shape) list ref
 type t = {
   current : unit_cmi;
   dependencies : (string * unit_cmi) list;
+  local_types : (Ident.t * shape) list;
   records : (string * (Types.type_expr list * (string * Types.type_expr) list)) list;
   shapes : (Ident.t * value) list ref;
   mutable applications : (Lambda.lambda_apply * value) list;
@@ -55,7 +56,7 @@ let arrow_count ({ shape; _ } : value) =
   in
   visit 0 shape
 
-let type_description records cmi ty =
+let shape_of_type records variables ty =
   let rec from_type variables ty =
     match Types.get_desc ty with
     | Types.Tarrow (label, parameter, result, _) ->
@@ -69,7 +70,7 @@ let type_description records cmi ty =
     | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_list ->
         List (from_type variables argument)
     | Types.Tconstr (path, arguments, _) -> (
-        match List.assoc_opt (Path.name path) !records with
+        match List.assoc_opt (Path.name path) records with
         | None -> Unknown
         | Some (parameters, fields) when List.compare_lengths parameters arguments = 0 ->
             let variables =
@@ -82,6 +83,9 @@ let type_description records cmi ty =
     | Types.Tsubst (expanded, _) -> from_type variables expanded
     | _ -> Unknown
   in
+  from_type variables ty
+
+let type_description records cmi ty =
   let representation = canonical cmi ty in
   let parameters, result =
     match Types.get_desc ty with
@@ -98,7 +102,8 @@ let type_description records cmi ty =
     in
     remaining ty
   in
-  { parameters; language_parameters = parameters; result; representation; residuals; shape = from_type [] ty }
+  { parameters; language_parameters = parameters; result; representation; residuals;
+    shape = shape_of_type !records [] ty }
 
 let declared_labels declaration =
   match declaration.Types.type_kind with
@@ -197,6 +202,7 @@ let load ~cmi_path ~dependencies =
   {
     current;
     dependencies;
+    local_types = [];
     records = !records;
     shapes = ref [];
     substitutions = ref [];
@@ -240,6 +246,11 @@ let lookup_description unit name =
     | None -> error message
 
 let value t id = List.find_opt (fun (other, _) -> Ident.same id other) !(t.shapes) |> Option.map snd
+
+let local_type t id fallback =
+  match List.find_opt (fun (other, _) -> Ident.same id other) t.local_types with
+  | Some (_, shape) -> shape
+  | None -> fallback
 
 let rec deref substitutions shape =
   match shape with
@@ -346,8 +357,8 @@ let rec infer_expression t expected expression =
         (match expected_definition with
         | None -> definition_value
         | Some expected_value ->
-            (match expected_value.shape, definition_value.shape with
-            | Arrow _, (Arrow _ | Variable _) -> ()
+            (match expected_value.shape, deref t.substitutions definition_value.shape with
+            | Arrow _, Arrow _ -> ()
             | Arrow _, _ when does_not_return definition -> ()
             | Arrow _, Non_function ->
                 error ("opaque non-function source cannot establish a callable value: " ^ Ident.name id)
@@ -428,14 +439,14 @@ and infer_branches t expected branches =
         List.iter2
           (fun branch (value : value) ->
             match deref t.substitutions value.shape with
-            | Arrow _ | Variable _ -> ()
+            | Arrow _ -> ()
             | _ when does_not_return branch -> ()
             | _ -> error "control-flow alternatives disagree on callable provenance")
           branches values;
       let first =
         match List.find_opt
                 (fun (value : value) ->
-                  match deref t.substitutions value.shape with Arrow _ | Variable _ -> true | _ -> false)
+                  match deref t.substitutions value.shape with Arrow _ -> true | _ -> false)
                 values with
         | Some callable -> callable
         | None when expected_arrow && List.for_all does_not_return branches ->
@@ -467,7 +478,9 @@ and infer_function t expected description =
   let expected_parameters, expected_body =
     match expected with
     | None ->
-        (List.map (fun _ -> Variable (fresh_variable t)) description.params, None)
+        (List.map
+           (fun (id, _) -> local_type t id (Variable (fresh_variable t)))
+           description.params, None)
     | Some expected_value when arity = 0 -> ([], Some expected_value)
     | Some expected_value -> (
         match split_arrows arity expected_value.shape with
@@ -478,6 +491,13 @@ and infer_function t expected description =
     (fun (id, _) parameter_shape -> bind t id { shape = parameter_shape; stages = None })
     description.params expected_parameters;
   let body = infer_expression t expected_body description.body in
+  (match expected_body with
+  | Some { shape = Arrow _; _ } -> (
+      match deref t.substitutions body.shape with
+      | Arrow _ -> ()
+      | _ when does_not_return description.body -> ()
+      | _ -> error "function result does not establish its residual CMI/source arrow")
+  | Some _ | None -> ());
   expected_function expected expected_parameters body.shape body.stages
 
 and infer_apply t apply =
@@ -494,11 +514,21 @@ and infer_apply t apply =
   in
   let rec consume (current : value) = function
     | [] -> advance_zero current
-    | (argument : value) :: rest ->
+    | (argument_expression, (argument : value)) :: rest ->
         let current = advance_zero current in
         (match deref t.substitutions current.shape with
         | Arrow (parameter, result) ->
             unify t.substitutions parameter argument.shape;
+            (* Unification may have resolved a callback variable in either
+               direction.  Check the argument after that substitution: a
+               variable which is now a non-function is not callable evidence. *)
+            (match deref t.substitutions parameter with
+            | Arrow _ -> (
+                match deref t.substitutions argument.shape with
+                | Arrow _ -> ()
+                | _ when does_not_return argument_expression -> ()
+                | _ -> error "application argument has no callable provenance after substitution")
+            | _ -> ());
             let stages =
               match current.stages with
               | None -> None
@@ -520,7 +550,8 @@ and infer_apply t apply =
     match arguments, target.stages with
     | [], None -> error "zero-argument application lacks a source Lfunction[] stage"
     | [], _ -> advance_zero target
-    | _ -> consume target arguments
+    | _ ->
+        consume target (List.combine apply.ap_args arguments)
   in
   if arrow_count result > max_arity then error "partial application result arity exceeds 16";
   result
@@ -613,14 +644,20 @@ let analyze t expression =
         | Lambda.Llet (_, _, id, _, body) ->
             (match List.assoc_opt (Ident.name id) t.current.values with
             | Some description -> bind t id (cmi_value description)
-            | None -> ());
+            | None -> (
+                match local_type t id Unknown with
+                | Unknown -> ()
+                | shape -> bind t id { shape; stages = None }));
             seed_exports body
         | Lletrec (bindings, body) ->
             List.iter
               (fun (binding : Lambda.rec_binding) ->
                 match List.assoc_opt (Ident.name binding.id) t.current.values with
                 | Some description -> bind t binding.id (cmi_value description)
-                | None -> ())
+                | None -> (
+                    match local_type t binding.id Unknown with
+                    | Unknown -> ()
+                    | shape -> bind t binding.id { shape; stages = None }))
               bindings;
             seed_exports body
         | _ -> ()
@@ -755,9 +792,14 @@ let analyze_program (capture : Melange_wasm_capture.t) =
             error ("dependency " ^ unit_name ^ " exports closure language arity exceeding 16"))
         unit.values)
     dependencies;
+  let local_types =
+    List.map
+      (fun (id, ty) -> id, shape_of_type records [] ty)
+      capture.Melange_wasm_capture.local_types
+  in
   let t =
-    { current; dependencies; records; shapes = ref []; applications = []; substitutions = ref [];
-      next_variable = ref (-1) }
+    { current; dependencies; local_types; records; shapes = ref []; applications = [];
+      substitutions = ref []; next_variable = ref (-1) }
   in
   analyze t capture.program.code;
   let rec take count values =
@@ -772,11 +814,14 @@ let analyze_program (capture : Melange_wasm_capture.t) =
     if full_count = 0 then description
     else
       let runtime_arity =
+        let rec first_positive_stage = function
+          | [] -> full_count
+          | 0 :: rest -> first_positive_stage rest
+          | arity :: _ -> arity
+        in
         match value t id with
-        | Some { stages = Some (arity :: _); _ } when arity > 0 -> arity
-        | Some { stages = Some (0 :: _); _ } ->
-            error ("exported zero-stage closure has inconsistent CMI arrows: " ^ Ident.name id)
-        | _ -> full_count
+        | Some { stages = Some stages; _ } -> first_positive_stage stages
+        | Some { stages = None; _ } | None -> full_count
       in
       if runtime_arity > full_count then
         error ("source runtime arity exceeds full CMI arrows for " ^ Ident.name id);

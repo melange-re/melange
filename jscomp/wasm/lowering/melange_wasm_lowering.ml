@@ -505,6 +505,15 @@ module Compile = struct
                   If (Block_empty, [ Local_get closure; Br 2 ], []) ]
                 @ check_typed_closure context closure None
                 @ closure_remaining context closure
+                @ [ I32_unary I32_eqz;
+                    If (Block_empty,
+                        (* A compiler-generated activation consumes no source
+                           argument.  Return to the loop head without adding
+                           an If around the positive-arity choice nest: its
+                           existing branch depths depend on that nest. *)
+                        invoke_from_array context closure pending_arguments used 0 (Some 0)
+                        @ [ Local_set closure; Br 1 ], []) ]
+                @ closure_remaining context closure
                 @ [ I32_const 1l; I32_binary I32_lt_u; If (Block_empty, [ Unreachable ], []) ]
                 @ closure_remaining context closure
                 @ arguments_left @ [ I32_binary I32_gt_u;
@@ -864,6 +873,11 @@ module Compile = struct
 
   and recursive_bindings ?(tail = false) context frame bindings body =
     let compile ?(tail = false) frame expression = compile ~tail context frame expression in
+    let activation_result (binding : Lambda.rec_binding) =
+      match Language_type.value context.language_types binding.id with
+      | Some { shape = Language_type.Arrow _; stages = Some (0 :: _) } -> true
+      | Some _ | None -> false
+    in
     let locals =
       List.map
         (fun ({ id; _ } : Lambda.rec_binding) -> id, fresh_value frame)
@@ -874,19 +888,19 @@ module Compile = struct
     in
     let allocations =
       List.concat_map
-        (fun ({ id; def } : Lambda.rec_binding) ->
+        (fun (({ id; def } : Lambda.rec_binding) as binding) ->
           let local = List.assoc id locals in
           match def.body with
           | Lambda.Lprim (Lambda.Pmakeblock (tag, info, _, _), args, _) when def.attr.smuggled_lambda ->
               ignore (tag, info, args);
               [ Struct_new_default context.block_type; Local_set local ]
-          | _ when not def.attr.smuggled_lambda -> [ Struct_new_default context.closure_type; Local_set local ]
+          | _ when not def.attr.smuggled_lambda || activation_result binding -> [ Struct_new_default context.closure_type; Local_set local ]
           | _ -> fail "generic recursive definition is not a known preallocated block or function")
         bindings
     in
     let initializers =
       List.concat_map
-        (fun ({ id; def } : Lambda.rec_binding) ->
+        (fun (({ id; def } : Lambda.rec_binding) as binding) ->
           let local = List.assoc id locals in
           match def.body with
           | Lambda.Lprim (Lambda.Pmakeblock (tag, info, _, _), args, _) when def.attr.smuggled_lambda ->
@@ -898,7 +912,7 @@ module Compile = struct
                   (fun index ->
                     [ Local_get local; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.block_type }; Local_get temporary; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.block_type }; Struct_get (context.block_type, index); Struct_set (context.block_type, index) ])
                   (List.init (max_fields + 1) (fun n -> n + 1))
-            | _ when not def.attr.smuggled_lambda ->
+            | _ when not def.attr.smuggled_lambda || activation_result binding ->
                 let code, free = emit_function context rec_frame (Some id) def in
                 let temporary = fresh_value rec_frame in
                 make_typed_closure context rec_frame code (List.length def.params) free

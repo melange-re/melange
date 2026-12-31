@@ -10,16 +10,42 @@ type t = {
   output_prefix : string evidence;
   module_name : string evidence;
   export_identifiers : Ident.t list;
+  local_types : (Ident.t * Types.type_expr) list;
   program : Lambda.program;
 }
 
+(* Simplified Lambda retains the source binding identifiers but not their
+   function types.  Retain the type assigned to each actual source-local
+   binder, not every use-site instantiation or an arbitrary primitive result.
+   No parallel parsing or source-text type recovery is involved. *)
+let local_types typedtree =
+  let bindings = ref [] in
+  let add id ty = bindings := (id, ty) :: !bindings in
+  let rec pat : type k. Tast_iterator.iterator -> k Typedtree.general_pattern -> unit =
+    fun iterator pattern ->
+      match pattern.pat_desc with
+      | Typedtree.Tpat_value inner -> pat iterator (inner :> Typedtree.pattern)
+      | Typedtree.Tpat_exception inner -> pat iterator inner
+      | Typedtree.Tpat_var (id, _, _) ->
+          add id pattern.pat_type;
+          Tast_iterator.default_iterator.pat iterator pattern
+      | Typedtree.Tpat_alias (_, id, _, _, ty) ->
+          add id ty;
+          Tast_iterator.default_iterator.pat iterator pattern
+      | _ -> Tast_iterator.default_iterator.pat iterator pattern
+  in
+  let iterator = { Tast_iterator.default_iterator with pat } in
+  iterator.Tast_iterator.structure iterator typedtree;
+  List.rev !bindings
+
 let snapshot ~source_filename ~output_prefix ~module_name ~export_identifiers
-    program =
+    ~typedtree program =
   {
     source_filename = Known source_filename;
     output_prefix = Known output_prefix;
     module_name = Known module_name;
     export_identifiers;
+    local_types = local_types typedtree;
     program;
   }
 
@@ -89,14 +115,14 @@ let diagnostic_path directory module_name =
   then fail ("invalid compilation-unit name for diagnostic path: " ^ module_name);
   Filename.concat directory (module_name ^ ".lambda-capture")
 
-let capture ~source_filename ~output_prefix ~module_name ~export_identifiers
-    program =
+let capture capture =
   match !output_directory with
   | None -> ()
   | Some directory ->
-      let capture =
-        snapshot ~source_filename ~output_prefix ~module_name ~export_identifiers
-          program
+      let module_name =
+        match capture.module_name with
+        | Known name -> name
+        | Unknown { reason } | Error { message = reason } -> fail reason
       in
       let path = diagnostic_path directory module_name in
       (try

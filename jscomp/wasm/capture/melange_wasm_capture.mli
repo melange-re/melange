@@ -13,6 +13,7 @@ type t = {
   output_prefix : string evidence;
   module_name : string evidence;
   export_identifiers : Ident.t list;
+  local_types : (Ident.t * Types.type_expr) list;
   program : Lambda.program;
 }
 
@@ -21,6 +22,7 @@ val snapshot :
   output_prefix:string ->
   module_name:string ->
   export_identifiers:Ident.t list ->
+  typedtree:Typedtree.structure ->
   Lambda.program ->
   t
 
@@ -32,13 +34,7 @@ val configure : string option -> unit
 val enabled : unit -> bool
 (** Whether textual capture was explicitly enabled. *)
 
-val capture :
-  source_filename:string ->
-  output_prefix:string ->
-  module_name:string ->
-  export_identifiers:Ident.t list ->
-  Lambda.program ->
-  unit
+val capture : t -> unit
 (** When enabled, preserve the whole simplified program and its provenance in a
     textual diagnostic named [<module>.lambda-capture] in the configured
     directory. Do nothing when disabled. *)

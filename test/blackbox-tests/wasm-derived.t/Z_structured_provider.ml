@@ -33,3 +33,6 @@ let make_mutual start =
     if n = 0 then !cell + 100
     else begin cell := !cell + 10; even (n - 1) end
   in (even, odd)
+
+let rec activation_nested = let offset = 1 in fun x -> fun y -> x + y + offset
+let activation_alias = activation_nested

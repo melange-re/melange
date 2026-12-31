@@ -16,7 +16,18 @@ let list_partial =
   match Z_structured_provider.function_list with
   | fn :: _ -> let pending = fn 7 in pending 8
   | [] -> 0
-let imported_tuple_alias_identity = Z_structured_provider.tuple_binary_identity
+let activation_result =
+  let direct = Z_structured_provider.activation_nested 4 5 in
+  let pending = Z_structured_provider.activation_nested 4 in
+  let partial = pending 5 in
+  let overstaged =
+    let apply f x = f x in
+    apply Z_structured_provider.activation_nested 4 5
+  in
+  let shared = Z_structured_provider.activation_nested == Z_structured_provider.activation_alias in
+  if Z_structured_provider.tuple_binary_identity && shared && direct = 10 && partial = 10 && overstaged = 10 then
+    direct + partial + overstaged
+  else -1
 let nested_result =
   let pending = Z_structured_provider.nested 1 in
   pending 2 3
