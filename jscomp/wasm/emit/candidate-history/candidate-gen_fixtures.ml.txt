@@ -1,0 +1,344 @@
+open Wasm_emit
+open Ast
+
+let write_file path raw =
+  let channel = open_out_bin path in
+  Fun.protect
+    ~finally:(fun () -> close_out channel)
+    (fun () -> output_string channel raw)
+
+type common_types = {
+  node : type_index;
+  derived : type_index;
+  buf : type_index;
+  unary : type_index;
+  void_ : type_index;
+  log : type_index;
+  make : type_index;
+  score : type_index;
+  make_array : type_index;
+  array_score : type_index;
+  tail0 : type_index;
+  tail_apply : type_index;
+  block_node : type_index;
+  block_node_exn : type_index;
+  tag : type_index;
+  callback : type_index;
+  f64_binary : type_index;
+  i64_unary : type_index;
+}
+
+let field ?(mutable_ = false) label storage =
+  { field_label = Some label; storage; mutable_ }
+
+let add_common_types builder =
+  let add label value = Builder.add_type builder value in
+  let node_fields () =
+    [
+      field ~mutable_:true "next" (Value (nullable (Type (Type_index 0))));
+      field ~mutable_:true "value" (Value I32);
+    ]
+  in
+  let node = add "Node" (subtype ~final:false (Composite_struct (node_fields ()))) in
+  assert (node = Type_index 0);
+  let derived =
+    add "DerivedNode"
+      (subtype ~supertypes:[ node ]
+         (Composite_struct (node_fields () @ [ field "extra" (Value I32) ])))
+  in
+  let buf = add "Buf" (subtype (Composite_array (field ~mutable_:true "item" (Value I32)))) in
+  let unary = add "Unary" (subtype (Composite_func (func_type [ I32 ] [ I32 ]))) in
+  let void_ = add "Void" (subtype (Composite_func (func_type [] []))) in
+  let log = add "Log" (subtype (Composite_func (func_type [ I32 ] []))) in
+  let make = add "MakeNode" (subtype (Composite_func (func_type [ I32 ] [ non_null (Type node) ]))) in
+  let score = add "NodeScore" (subtype (Composite_func (func_type [ non_null (Type node) ] [ I32 ]))) in
+  let make_array = add "MakeArray" (subtype (Composite_func (func_type [ I32 ] [ non_null (Type buf) ]))) in
+  let array_score = add "ArrayScore" (subtype (Composite_func (func_type [ non_null (Type buf) ] [ I32 ]))) in
+  let tail0 = add "Tail0" (subtype (Composite_func (func_type [] [ I32 ]))) in
+  let tail_apply = add "TailApply" (subtype (Composite_func (func_type [ non_null (Type tail0) ] [ I32 ]))) in
+  let block_node = add "BlockNode" (subtype (Composite_func (func_type [] [ non_null (Type node) ]))) in
+  let block_node_exn =
+    add "BlockNodeExn"
+      (subtype (Composite_func (func_type [] [ non_null (Type node); nullable Exn ])))
+  in
+  let tag = add "PacketTag" (subtype (Composite_func (func_type [ non_null (Type node) ] []))) in
+  let callback =
+    add "Callback"
+      (subtype (Composite_func (func_type [ non_null (Type unary); I32 ] [ I32 ])))
+  in
+  let f64_binary = add "F64Binary" (subtype (Composite_func (func_type [ F64; F64 ] [ F64 ]))) in
+  let i64_unary = add "I64Unary" (subtype (Composite_func (func_type [ I64 ] [ I64 ]))) in
+  { node; derived; buf; unary; void_; log; make; score; make_array; array_score;
+    tail0; tail_apply; block_node; block_node_exn; tag; callback; f64_binary; i64_unary }
+
+let local name value_type = (Some name, value_type)
+let null_local name type_index = local name (nullable (Type type_index))
+
+let populate_a () =
+  let builder = Builder.create () in
+  let types = add_common_types builder in
+  let log =
+    Builder.import_function builder ~module_name:"host" ~name:"log" ~label:"host.log" types.log
+  in
+  let table_type = { nullable = true; heap = Type types.unary } in
+  let callbacks = Builder.add_table builder ~label:"callbacks" ~min:1L ~max:1L table_type in
+  let keep = Builder.add_global builder ~label:"keep" ~mutable_:true I32 (Const_i32 101l) in
+  let packet = Builder.add_tag builder ~label:"packet" types.tag in
+  let s = Builder.add_function builder ~label:"S" types.void_ [ I32_const 11l; Call log ] in
+  let forty_one = Builder.add_function builder ~label:"fortyOne" types.tail0 [ I32_const 41l ] in
+  let make_cycle =
+    Builder.add_function builder ~label:"makeCycle" ~locals:[ null_local "n" types.node ] types.make
+      [
+        Ref_null (Type types.node); Local_get 0; Struct_new types.node; Local_set 1;
+        Local_get 1; Local_get 1; Struct_set (types.node, 0);
+        Local_get 1; Ref_as_non_null;
+      ]
+  in
+  let node_score =
+    Builder.add_function builder ~label:"nodeScore" ~locals:[ local "newValue" I32 ] types.score
+      [
+        Local_get 0; Local_get 0; Struct_get (types.node, 0); Ref_eq;
+        I32_const 1000l; I32_binary I32_mul;
+        Local_get 0; Local_get 0; Struct_get (types.node, 1);
+        I32_const 1l; I32_binary I32_add; Local_tee 1; Struct_set (types.node, 1);
+        Local_get 1; I32_binary I32_add;
+      ]
+  in
+  let make_array =
+    Builder.add_function builder ~label:"makeArray" types.make_array
+      [ Local_get 0; I32_const 3l; Array_new types.buf ]
+  in
+  let array_score =
+    Builder.add_function builder ~label:"arrayScore"
+      ~locals:[ local "sum" I32; local "newValue" I32 ] types.array_score
+      [
+        I32_const 2000l; Local_set 1;
+        Local_get 1; Local_get 0; I32_const 0l; Array_get types.buf; I32_binary I32_add; Local_set 1;
+        Local_get 1; Local_get 0; I32_const 1l; Array_get types.buf; I32_binary I32_add; Local_set 1;
+        Local_get 1; Local_get 0; I32_const 2l; Array_get types.buf; I32_binary I32_add; Local_set 1;
+        Local_get 0; I32_const 1l;
+        Local_get 0; I32_const 1l; Array_get types.buf; I32_const 1l; I32_binary I32_add;
+        Local_tee 2; Array_set types.buf;
+        Local_get 1; Local_get 2; I32_const 100l; I32_binary I32_mul; I32_binary I32_add;
+        Local_get 0; Array_len types.buf; I32_binary I32_add;
+      ]
+  in
+  let closure =
+    Builder.add_function builder ~label:"closure" types.unary
+      [ I32_const 1000l; Local_get 0; I32_binary I32_add ]
+  in
+  let tail_direct =
+    Builder.add_function builder ~label:"tailDirect" types.tail0 [ Return_call forty_one ]
+  in
+  let tail_even = Builder.reserve_function builder ~label:"tailEven" types.unary in
+  let tail_odd = Builder.reserve_function builder ~label:"tailOdd" types.unary in
+  Builder.define_function builder tail_even
+    [
+      Local_get 0; I32_unary I32_eqz;
+      If (Block_value I32, [ I32_const 1l ],
+        [ Local_get 0; I32_const 1l; I32_binary I32_sub; Return_call tail_odd ]);
+    ];
+  Builder.define_function builder tail_odd
+    [
+      Local_get 0; I32_unary I32_eqz;
+      If (Block_value I32, [ I32_const 0l ],
+        [ Local_get 0; I32_const 1l; I32_binary I32_sub; Return_call tail_even ]);
+    ];
+  let tail_cap = Builder.add_function builder ~label:"tailCap" types.tail0 [ I32_const 77l ] in
+  let tail_indirect =
+    Builder.add_function builder ~label:"tailIndirect" types.tail_apply
+      [ Local_get 0; Return_call_ref types.tail0 ]
+  in
+  let defaults =
+    Builder.add_function builder ~label:"defaults"
+      ~locals:[ null_local "n" types.node; null_local "items" types.buf ] types.tail0
+      [
+        Struct_new_default types.node; Local_set 0;
+        Local_get 0; I32_const 5l; Struct_set (types.node, 1);
+        Local_get 0; Struct_get (types.node, 0); Ref_is_null; I32_const 100l; I32_binary I32_mul;
+        Local_get 1; Ref_as_non_null; Struct_get (types.node, 1); I32_binary I32_add;
+        I32_const 2l; Array_new_default types.buf; Local_set 2;
+        Local_get 2; I32_const 0l; I32_const 9l; Array_set types.buf;
+        Local_get 2; I32_const 0l; Array_get types.buf; I32_binary I32_add;
+        Local_get 2; Array_len types.buf; I32_binary I32_add;
+      ]
+  in
+  let ref_ops =
+    Builder.add_function builder ~label:"refOps" types.tail0
+      [
+        I32_const 3l; Call make_cycle;
+        Ref_test { nullable = false; heap = Type types.node };
+        I32_const 10000l; I32_binary I32_mul;
+        I32_const 4l; Call make_cycle;
+        Ref_cast { nullable = false; heap = Type types.node };
+        Call node_score; I32_binary I32_add;
+        I32_const (-123l); Ref_i31; I31_get true; I32_binary I32_add;
+        I32_const 7l; Ref_i31; I32_const 7l; Ref_i31; Ref_eq; I32_binary I32_add;
+      ]
+  in
+  let check_derived =
+    Builder.add_function builder ~label:"checkDerived" types.unary
+      [ Ref_null (Type types.node); Local_get 0; I32_const 9l; Struct_new types.derived; Call node_score ]
+  in
+  let throw_cycle =
+    Builder.add_function builder ~label:"throwCycle" ~locals:[ null_local "payload" types.node ] types.unary
+      [
+        Local_get 0; Call make_cycle; Local_set 1;
+        I32_const 31l; Call log;
+        Local_get 1; Ref_as_non_null; Throw packet;
+      ]
+  in
+  let catch_callback =
+    Builder.add_function builder ~label:"catchCallback" ~locals:[ null_local "payload" types.node ] types.callback
+      [
+        Block
+          ( Block_type types.block_node,
+            [
+              Try_table
+                ( Block_empty,
+                  [ { catch_tag = packet; catch_label = 0; catch_ref = false } ],
+                  [ Local_get 1; Local_get 0; Call_ref types.unary; Drop ] );
+              Local_get 1; Call make_cycle;
+            ] );
+        Local_set 2;
+        I32_const 61l; Call log;
+        Local_get 2; Ref_as_non_null; Call node_score;
+      ]
+  in
+  let bump =
+    Builder.add_function builder ~label:"bumpKeep" types.tail0
+      [ Global_get keep; I32_const 1l; I32_binary I32_add; Global_set keep; Global_get keep ]
+  in
+  let exports =
+    [ "packet_tag", `Tag packet; "keep", `Global keep; "callbacks", `Table callbacks;
+      "S", `Function s; "make_cycle", `Function make_cycle; "node_score", `Function node_score;
+      "make_array", `Function make_array; "array_score", `Function array_score;
+      "closure", `Function closure; "tail_direct", `Function tail_direct;
+      "tail_even", `Function tail_even; "tail_odd", `Function tail_odd;
+      "tail_cap", `Function tail_cap; "tail_indirect", `Function tail_indirect;
+      "defaults", `Function defaults; "ref_ops", `Function ref_ops;
+      "check_derived", `Function check_derived; "throw_cycle", `Function throw_cycle;
+      "catch_callback", `Function catch_callback; "bump_keep", `Function bump ]
+  in
+  List.iter
+    (fun (name, value) ->
+      match value with
+      | `Function index -> Builder.export_function builder name index
+      | `Global index -> Builder.export_global builder name index
+      | `Table index -> Builder.export_table builder name index
+      | `Tag index -> Builder.export_tag builder name index)
+    exports;
+  builder
+
+let populate_b () =
+  let builder = Builder.create () in
+  let types = add_common_types builder in
+  let import name type_index =
+    Builder.import_function builder ~module_name:"a" ~name:("a." ^ name) type_index
+  in
+  let log = Builder.import_function builder ~module_name:"host" ~name:"log" ~label:"host.log" types.log in
+  let make_cycle = import "make_cycle" types.make in
+  let node_score = import "node_score" types.score in
+  let make_array = import "make_array" types.make_array in
+  let array_score = import "array_score" types.array_score in
+  let throw_cycle = import "throw_cycle" types.unary in
+  let closure = import "closure" types.unary in
+  let tail_cap = import "tail_cap" types.tail0 in
+  let keep_type = { global_value = I32; global_mutable = true } in
+  let keep = Builder.import_global builder ~module_name:"a" ~name:"keep" ~label:"a.keep" keep_type in
+  let table_type = { table_limits = { min = 1L; max = Some 1L }; table_element = { nullable = true; heap = Type types.unary } } in
+  let callbacks = Builder.import_table builder ~module_name:"a" ~name:"callbacks" ~label:"a.callbacks" table_type in
+  let packet = Builder.import_tag builder ~module_name:"a" ~name:"packet_tag" ~label:"a.packet" types.tag in
+  let own_keep = Builder.add_global builder ~label:"bKeep" I32 (Const_i32 202l) in
+  let s = Builder.add_function builder ~label:"B.S" types.void_ [ I32_const 22l; Call log ] in
+  let check_gc =
+    Builder.add_function builder ~label:"B.checkGC"
+      ~locals:[ null_local "n" types.node; null_local "items" types.buf ] types.unary
+      [
+        Local_get 0; Call make_cycle; Local_set 1;
+        Local_get 0; Call make_array; Local_set 2;
+        Local_get 1; Ref_as_non_null; Call node_score;
+        Local_get 2; Ref_as_non_null; Call array_score; I32_binary I32_add;
+        Local_get 1; Local_get 1; Struct_get (types.node, 0); Ref_eq; I32_binary I32_add;
+      ]
+  in
+  let call_closure =
+    Builder.add_function builder ~label:"B.callClosure" types.unary
+      [ Local_get 0; Ref_func closure; Call_ref types.unary ]
+  in
+  let catch_same =
+    Builder.add_function builder ~label:"B.catchSame" ~locals:[ null_local "payload" types.node ] types.unary
+      [
+        Block
+          ( Block_type types.block_node,
+            [
+              Try_table
+                ( Block_empty,
+                  [ { catch_tag = packet; catch_label = 0; catch_ref = false } ],
+                  [ Local_get 0; Call throw_cycle; Drop ] );
+              Local_get 0; Call make_cycle;
+            ] );
+        Local_set 1;
+        I32_const 41l; Call log;
+        Local_get 1; Ref_as_non_null; Call node_score;
+      ]
+  in
+  let rethrow =
+    Builder.add_function builder ~label:"B.rethrow"
+      ~locals:[ null_local "payload" types.node; local "exception" (nullable Exn) ] types.unary
+      [
+        Block
+          ( Block_type types.block_node_exn,
+            [
+              Try_table
+                ( Block_empty,
+                  [ { catch_tag = packet; catch_label = 0; catch_ref = true } ],
+                  [ Local_get 0; Call throw_cycle; Drop ] );
+              Unreachable;
+            ] );
+        Local_set 2; Local_set 1;
+        I32_const 52l; Call log;
+        Local_get 2; Throw_ref;
+      ]
+  in
+  let tail_indirect =
+    Builder.add_function builder ~label:"B.tailIndirect" types.tail_apply
+      [ Local_get 0; Return_call_ref types.tail0 ]
+  in
+  let f64_ops =
+    Builder.add_function builder ~label:"B.f64Ops" types.f64_binary
+      [ Local_get 0; Local_get 1; F64_binary F64_add;
+        Local_get 0; Local_get 1; F64_binary F64_mul; F64_binary F64_div ]
+  in
+  let i64_ops =
+    Builder.add_function builder ~label:"B.i64Ops" types.i64_unary
+      [ Local_get 0; I64_const 2L; I64_binary I64_mul; I64_const 1L; I64_binary I64_add ]
+  in
+  Builder.export_function builder "closure_alias" closure;
+  Builder.export_function builder "tail_cap_alias" tail_cap;
+  Builder.export_global builder "keep_alias" keep;
+  Builder.export_global builder "own_keep" own_keep;
+  Builder.export_table builder "callbacks_alias" callbacks;
+  Builder.export_tag builder "packet_tag_alias" packet;
+  List.iter
+    (fun (name, index) -> Builder.export_function builder name index)
+    [ "S", s; "check_gc", check_gc; "call_closure", call_closure;
+      "catch_same", catch_same; "rethrow", rethrow; "tail_indirect", tail_indirect;
+      "f64_ops", f64_ops; "i64_ops", i64_ops ];
+  builder
+
+let serialized builder =
+  match Builder.serialize builder with
+  | Ok bytes -> bytes
+  | Error message -> failwith ("writer rejected generated fixture: " ^ message)
+
+let () =
+  if Array.length Sys.argv <> 3 then
+    failwith "gen_fixtures.exe UNIT_A.wasm UNIT_B.wasm";
+  let units = [ populate_a (), Sys.argv.(1); populate_b (), Sys.argv.(2) ] in
+  List.iter
+    (fun (builder, path) ->
+      let bytes = serialized builder in
+      write_file path bytes;
+      Printf.printf "WRITER-GENERATED %s bytes=%d\n%!" (Filename.basename path) (String.length bytes))
+    units

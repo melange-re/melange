@@ -1,0 +1,8 @@
+Using saved setting for 'extra-substituters = https://anmonteiro.nix-cache.workers.dev' from ~/.local/share/nix/trusted-settings.json.
+Using saved setting for 'extra-trusted-public-keys = ocaml.nix-cache.com-1:/xI2h2+56rwFfKyyFVbkJSeGqSIYMC/Je+7XXqGKDIY=' from ~/.local/share/nix/trusted-settings.json.
+      ocamlc jscomp/wasm/emit/.gen_fixtures.eobjs/byte/dune__exe__Gen_fixtures.{cmi,cmti}
+    ocamlopt jscomp/wasm/emit/.gen_fixtures.eobjs/native/dune__exe__Gen_fixtures.{cmx,o}
+    ocamlopt jscomp/wasm/emit/gen_fixtures.exe
+Fatal error: exception Failure("writer rejected generated fixture: function 12 defaults: instruction 12: operand type mismatch: expected ref null type 0, got ref non-null type 2")
+command: nix --offline develop --no-write-lock-file '.?submodules=1#' --command dune exec jscomp/wasm/emit/gen_fixtures.exe -- candidate-history/rejected-a.wasm candidate-history/rejected-b.wasm
+actual exit status: 2
