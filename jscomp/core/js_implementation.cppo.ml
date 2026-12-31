@@ -67,6 +67,8 @@ let output_prefix ?(f = Filename.remove_extension) name =
   | None -> Filename.remove_extension name
   | Some oname -> f oname
 
+let set_experimental_wasm_capture = Melange_wasm_capture.configure
+
 let after_parsing_sig ppf fname ast =
   let outputprefix = output_prefix fname in
   if !Js_config.as_pp then
@@ -218,14 +220,19 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
          package specs. *)
       let package_info = Js_packages_state.get_packages_info () in
       let js_program =
-        let lambda =
-          let program =
-            Translmod.transl_implementation modulename typedtree_coercion
-          in
+        let program =
+          Translmod.transl_implementation modulename typedtree_coercion
+        in
+        let code =
           Lambda_simplif.simplify_lambda program.code
           |> print_if_pipe ppf Clflags.dump_rawlambda Printlambda.lambda
         in
-        Lam_compile_main.compile ~inline_constants ~package_info outputprefix lambda
+        if Melange_wasm_capture.enabled () then
+          Melange_wasm_capture.capture ~source_filename:fname
+          ~output_prefix:outputprefix ~module_name:modulename
+          ~export_identifiers:(Translmod.get_export_identifiers ())
+          { program with code };
+        Lam_compile_main.compile ~inline_constants ~package_info outputprefix code
       in
       if not !Js_config.cmj_only then
         Lam_compile_main.lambda_as_module ~package_info js_program outputprefix

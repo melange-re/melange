@@ -267,11 +267,14 @@ let main: Melc_cli.t -> _ Cmdliner.Term.ret
       warn_error;
       bs_stop_after_cmj;
       runtime = _;
+      wasm_capture;
       filenames;
       store_occurrences = _store_occurrences
     } ->
   let open Melangelib in
   try
+    Option.iter wasm_capture ~f:(fun directory ->
+        Js_implementation.set_experimental_wasm_capture (Some directory));
     Clflags.include_dirs :=
       (* The OCaml compiler expects include_dirs in reverse CLI order, but
          cmdliner returns it in CLI order. *)

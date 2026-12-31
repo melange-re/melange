@@ -1,0 +1,3 @@
+(library
+ (name melange_wasm_capture)
+ (libraries melange_compiler_libs))
