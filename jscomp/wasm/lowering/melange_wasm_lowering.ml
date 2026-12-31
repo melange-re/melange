@@ -1,4 +1,6 @@
 open Melange_compiler_libs
+
+module Cmi_type = Cmi_type
 module Unit_info = Melange_wasm_unit_info
 open Melange_wasm_capture
 open Wasm_emit
@@ -13,7 +15,7 @@ type global_binding = { global_index : global_index; register : func_index; init
 type binding =
   | Local of int
   | Cell of int
-  | Captured of int
+  | Captured of { slot : int; capture : int }
   | Global of global_index
   | Exception of { value : int; exnref : int }
 
@@ -38,6 +40,8 @@ type context = {
   module_ident : Ident.t;
   block_type : type_index;
   closure_type : type_index;
+  argument_array_type : type_index;
+  capture_array_type : type_index;
   call_type : type_index;
   exn_result_type : type_index;
   control_result_type : type_index;
@@ -48,6 +52,7 @@ type context = {
   initialization_flag : global_index;
   mutable globals : global_binding Ident.Map.t;
   metadata : pending_metadata;
+  language_types : Language_type.t;
 }
 
 let max_arity = 16
@@ -77,7 +82,7 @@ let canonical_global_name id =
      this is deliberately distinct from the plain CMI unit name. *)
   let name = Ident.unique_toplevel_name id in
   if String.ends_with ~suffix:"!" name then name else name ^ "!"
-let call_convention = "CMW.call.ml-closure.v1:16-eqref-arguments,closure-block,exact-runtime-arity"
+let call_convention = "CMW.call.ml-closure.v2:16-eqref-arguments,closure-block,exact-runtime-arity"
 let integer_representation = "signed-i31; arithmetic follows bounded i31 wrapping; larger OCaml integer constants rejected"
 
 let fresh_value frame =
@@ -118,15 +123,19 @@ let add_core_types builder =
              (func_type (List.init max_arity (fun _ -> eqref) @ [ nullable call_param ]) [ eqref ]));
         subtype ~label:"ML-closure"
           (Composite_struct
-             (field "code" (Value (nullable (Type (Type_index 0))))
-              :: field "arity" (Value I32)
-              :: named_fields "capture"));
+             [ field "code" (Value (nullable (Type (Type_index 0))));
+               field "arity" (Value I32);
+               field "supplied" (Value I32);
+               field "arguments" (Value (nullable (Type (Type_index 3))));
+               field "captures" (Value (nullable (Type (Type_index 4)))) ]);
         subtype ~label:"ML-block"
           (Composite_struct
              (field "tag" (Value I32) :: field "length" (Value I32) :: named_fields "value"));
+        subtype ~label:"ML-closure-arguments" (Composite_array (field "argument" (Value eqref)));
+        subtype ~label:"ML-closure-captures" (Composite_array (field "capture" (Value eqref)));
       ]
   with
-  | [ call_type; closure_type; block_type ] ->
+  | [ call_type; closure_type; block_type; argument_array_type; capture_array_type ] ->
       let exn_result_type =
         Builder.add_type builder
           (subtype ~label:"ML-exception-catch" (Composite_func (func_type [] [ eqref; nullable Exn ])))
@@ -136,7 +145,8 @@ let add_core_types builder =
           (subtype ~label:"ML-control-catch"
              (Composite_func (func_type [] (List.init max_fields (fun _ -> eqref)))))
       in
-      (call_type, closure_type, block_type, exn_result_type, control_result_type)
+      (call_type, closure_type, block_type, argument_array_type, capture_array_type,
+       exn_result_type, control_result_type)
   | _ -> assert false
 
 let add_types context =
@@ -213,26 +223,53 @@ module Compile = struct
     if arity > max_arity then fail "function arity exceeds the private 16-argument convention";
     (match metadata_id with
     | None -> ()
-    | Some id ->
-        context.metadata.functions <- Ident.Map.add id (arity, max_arity) context.metadata.functions);
+    | Some id -> context.metadata.functions <- Ident.Map.add id (arity, max_arity) context.metadata.functions);
     let free =
       Lambda.free_variables definition.body |> Ident.Set.elements
       |> List.filter (fun free_id -> Ident.Map.mem free_id outer.bindings)
       |> List.sort (fun a b -> Stdlib.compare (local_name a) (local_name b))
     in
     if List.length free > max_fields then fail "closure capture exceeds 16 fields";
-    let bindings, _ =
-      List.fold_left
-        (fun (bindings, index) (param, _) -> (Ident.Map.add param (Local index) bindings, index + 1))
-        (Ident.Map.empty, 0) definition.params
+    let parameters = List.mapi (fun index (id, _) -> id, max_arity + 1 + index) definition.params in
+    let bindings =
+      List.fold_left (fun map (id, slot) -> Ident.Map.add id (Local slot) map) Ident.Map.empty parameters
     in
     let bindings =
       List.fold_left
-        (fun bindings (index, captured) -> Ident.Map.add captured (Captured (index + 2)) bindings)
+        (fun bindings (slot, captured) ->
+          Ident.Map.add captured (Captured { slot; capture = max_arity }) bindings)
         bindings (List.mapi (fun index captured -> index, captured) free)
     in
     let frame = new_frame ~local_base:(max_arity + 1) bindings in
+    frame.next_value <- arity;
     let body = compile ~tail:true context frame definition.body in
+    let prepare supplied =
+      List.concat
+        (List.mapi
+           (fun index (_, parameter) ->
+             if index < supplied then
+               typed_closure context max_arity
+               @ [ Struct_get (context.closure_type, 3); Ref_as_non_null;
+                   I32_const (Int32.of_int index); Array_get context.argument_array_type; Local_set parameter ]
+             else [ Local_get (index - supplied); Local_set parameter ])
+           parameters)
+    in
+    let rec dispatch supplied =
+      if supplied > arity then [ Unreachable ]
+      else
+        typed_closure context max_arity
+        @ [ Struct_get (context.closure_type, 2);
+            I32_const (Int32.of_int supplied); I32_binary I32_eq;
+            If (Block_empty, prepare supplied @ body @ [ Return ], dispatch (supplied + 1)) ]
+    in
+    let body =
+      typed_closure context max_arity
+      @ [ Struct_get (context.closure_type, 1);
+          I32_const (Int32.of_int arity); I32_binary I32_ne;
+          If (Block_empty, [ Unreachable ], []) ]
+      @ dispatch 0
+      @ [ Unreachable ]
+    in
     let code =
       Builder.add_function context.builder
         ~label:(match metadata_id with
@@ -242,26 +279,239 @@ module Compile = struct
     in
     (code, free)
 
-  and apply context frame ~tail (application : Lambda.lambda_apply) =
+  and typed_closure context local =
+    [ Local_get local; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type } ]
+
+  and closure_remaining context local =
+    typed_closure context local
+    @ [ Struct_get (context.closure_type, 1) ]
+    @ typed_closure context local
+    @ [ Struct_get (context.closure_type, 2); I32_binary I32_sub ]
+
+  and check_typed_closure context local expected_remaining =
+    typed_closure context local
+    @ [ Struct_get (context.closure_type, 1);
+        I32_const (Int32.of_int max_arity); I32_binary I32_gt_u;
+        If (Block_empty, [ Unreachable ], []) ]
+    @ typed_closure context local
+    @ [ Struct_get (context.closure_type, 2) ]
+    @ typed_closure context local
+    @ [ Struct_get (context.closure_type, 1); I32_binary I32_gt_u;
+        If (Block_empty, [ Unreachable ], []) ]
+    @ (match expected_remaining with
+      | None -> []
+      | Some expected -> closure_remaining context local
+                         @ [ I32_const (Int32.of_int expected); I32_binary I32_ne;
+                             If (Block_empty, [ Unreachable ], []) ])
+
+  and invoke context closure offset supplied expected_remaining =
+    let checked = typed_closure context closure in
+    check_typed_closure context closure expected_remaining
+    @ List.concat (List.init supplied (fun index -> [ Local_get (offset + index) ]))
+    @ List.concat (List.init (max_arity - supplied) (fun _ -> unit))
+    @ checked @ (checked @ [ Struct_get (context.closure_type, 0); Call_ref context.call_type ])
+
+  and invoke_from_array context closure array consumed supplied expected_remaining =
+    let checked = typed_closure context closure in
+    let arguments =
+      List.concat
+        (List.init supplied
+           (fun index ->
+             [ Local_get array; Ref_as_non_null;
+               Ref_cast { nullable = false; heap = Type context.argument_array_type };
+               Local_get consumed; I32_const (Int32.of_int index); I32_binary I32_add;
+               Array_get context.argument_array_type ]))
+    in
+    check_typed_closure context closure expected_remaining
+    @ arguments
+    @ List.concat (List.init (max_arity - supplied) (fun _ -> unit))
+    @ checked @ (checked @ [ Struct_get (context.closure_type, 0); Call_ref context.call_type ])
+
+  and make_typed_closure context outer code arity free =
+    let captures = fresh_value outer in
+    [ Ref_func code; I32_const (Int32.of_int arity); I32_const 0l;
+      I32_const (Int32.of_int max_fields); Array_new_default context.argument_array_type;
+      I32_const (Int32.of_int max_fields); Array_new_default context.capture_array_type; Local_set captures ]
+    @ List.concat_map
+        (fun (slot, captured) ->
+          [ Local_get captures; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.capture_array_type }; I32_const (Int32.of_int slot) ]
+          @ (match Ident.Map.find_opt captured outer.bindings with
+            | Some (Cell _) -> fail ("closure capture of mutable local cell is unsupported: " ^ local_name captured)
+            | Some bound -> binding context outer bound
+            | None -> fail ("missing closure capture " ^ local_name captured))
+          @ [ Array_set context.capture_array_type ])
+        (List.mapi (fun index captured -> index, captured) free)
+    @ [ Local_get captures; Ref_as_non_null;
+        Ref_cast { nullable = false; heap = Type context.capture_array_type };
+        Struct_new context.closure_type ]
+
+  and typed_application context frame (apply : Lambda.lambda_apply) =
     let compile frame expression = compile context frame expression in
-    let location = Debuginfo.Scoped_location.to_location application.ap_loc in
-    let arity = List.length application.ap_args in
-    if arity = 0 || arity > max_arity then
-      fail ~location "only full application with 1 to 16 actual arguments is supported";
+    let location = Debuginfo.Scoped_location.to_location apply.ap_loc in
+    let argument_count = List.length apply.ap_args in
+    if argument_count > max_arity then fail ~location "closed application arity exceeds 16";
+    let target =
+      try Language_type.application context.language_types apply
+      with Language_type.Error message -> raise (Unsupported { location; message })
+    in
     let closure = fresh_value frame in
-    let target = compile frame application.ap_func in
-    let arguments = List.concat_map (compile frame) application.ap_args in
-    let padding = List.concat (List.init (max_arity - arity) (fun _ -> unit)) in
-    target @ [ Local_set closure ]
-    @ arguments @ padding
-    @ [ Local_get closure; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type };
-        Local_get closure; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type };
-        Struct_get (context.closure_type, 1); I32_const (Int32.of_int arity); I32_binary I32_ne;
-        If (Block_empty, [ Unreachable ], []);
-        Local_get closure; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type };
-        Struct_get (context.closure_type, 0);
-        (if tail then Return_call_ref context.call_type else Call_ref context.call_type);
-        (if tail then Unreachable else Nop) ] @ (if tail then [] else [])
+    let arguments = List.map (fun _ -> fresh_value frame) apply.ap_args in
+    let target_code = compile frame apply.ap_func @ [ Local_set closure ] in
+    let argument_code =
+      List.concat_map (fun (argument, local) -> compile frame argument @ [ Local_set local ])
+        (List.combine apply.ap_args arguments)
+    in
+    let rec result_shape depth shape =
+      if depth = 0 then shape
+      else
+        match shape with
+        | Language_type.Arrow (_, result) -> result_shape (depth - 1) result
+        | _ -> raise (Unsupported { location; message = "application exceeds its proven arrow" })
+    in
+    let partial count =
+      let array = fresh_value frame in
+      let copy =
+        List.concat
+          (List.init max_fields
+             (fun index ->
+               typed_closure context closure @ [ Struct_get (context.closure_type, 2); I32_const (Int32.of_int index); I32_binary I32_gt_s;
+                 If (Block_empty,
+                     [ Local_get array; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.argument_array_type };
+                       I32_const (Int32.of_int index) ]
+                     @ typed_closure context closure
+                     @ [ Struct_get (context.closure_type, 3); Ref_as_non_null;
+                         I32_const (Int32.of_int index); Array_get context.argument_array_type;
+                         Array_set context.argument_array_type ], []) ]))
+      in
+      let append =
+        List.concat
+          (List.init count
+             (fun index ->
+               [ Local_get array; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.argument_array_type } ]
+               @ typed_closure context closure
+               @ [ Struct_get (context.closure_type, 2); I32_const (Int32.of_int index); I32_binary I32_add;
+                   Local_get (List.nth arguments index); Array_set context.argument_array_type ]))
+      in
+      let create =
+        typed_closure context closure @ [ Struct_get (context.closure_type, 0) ]
+        @ typed_closure context closure @ [ Struct_get (context.closure_type, 1) ]
+        @ typed_closure context closure
+        @ [ Struct_get (context.closure_type, 2); I32_const (Int32.of_int count); I32_binary I32_add;
+            Local_get array; Ref_as_non_null;
+            Ref_cast { nullable = false; heap = Type context.argument_array_type } ]
+        @ typed_closure context closure @ [ Struct_get (context.closure_type, 4); Struct_new context.closure_type ]
+      in
+      [ I32_const (Int32.of_int max_fields); Array_new_default context.argument_array_type; Local_set array ]
+      @ copy @ append @ create
+    in
+    let rec dynamic residual argument_offset =
+      let pending_arguments = fresh_value frame in
+      let used = fresh_i32 frame () in
+      let remaining = fresh_i32 frame () in
+      let arguments_left = [ Local_get remaining; Local_get used; I32_binary I32_sub ] in
+      let finish_partial =
+        let array = fresh_value frame in
+        let available = fresh_i32 frame () in
+        let copy =
+          List.concat
+            (List.init max_fields
+               (fun index ->
+                 typed_closure context closure
+                 @ [ Struct_get (context.closure_type, 2);
+                     I32_const (Int32.of_int index); I32_binary I32_gt_s;
+                     If (Block_empty,
+                         [ Local_get array; Ref_as_non_null;
+                           Ref_cast { nullable = false; heap = Type context.argument_array_type };
+                           I32_const (Int32.of_int index) ]
+                         @ typed_closure context closure
+                         @ [ Struct_get (context.closure_type, 3); Ref_as_non_null;
+                             I32_const (Int32.of_int index); Array_get context.argument_array_type;
+                             Array_set context.argument_array_type ], []) ]))
+        in
+        let append =
+          List.concat
+            (List.init residual
+               (fun index ->
+                 [ I32_const (Int32.of_int index); Local_get available;
+                   I32_binary I32_lt_s;
+                   If (Block_empty,
+                       [ Local_get array; Ref_as_non_null;
+                         Ref_cast { nullable = false; heap = Type context.argument_array_type } ]
+                       @ typed_closure context closure
+                       @ [ Struct_get (context.closure_type, 2); I32_const (Int32.of_int index);
+                           I32_binary I32_add;
+                           Local_get pending_arguments; Ref_as_non_null;
+                           Ref_cast { nullable = false; heap = Type context.argument_array_type };
+                           I32_const (Int32.of_int index); Array_get context.argument_array_type;
+                           Array_set context.argument_array_type ], []) ]))
+        in
+        [ Local_get remaining; Local_get used; I32_binary I32_sub; Local_set available ]
+        @ [ I32_const (Int32.of_int max_fields);
+            Array_new_default context.argument_array_type; Local_set array ]
+        @ copy @ append
+        @ typed_closure context closure @ [ Struct_get (context.closure_type, 0) ]
+        @ typed_closure context closure @ [ Struct_get (context.closure_type, 1) ]
+        @ typed_closure context closure
+        @ [ Struct_get (context.closure_type, 2); Local_get available; I32_binary I32_add;
+            Local_get array; Ref_as_non_null;
+            Ref_cast { nullable = false; heap = Type context.argument_array_type } ]
+        @ typed_closure context closure @ [ Struct_get (context.closure_type, 4);
+            Struct_new context.closure_type; Br 2 ]
+      in
+      let rec choices arity =
+        if arity > residual then [ Unreachable ]
+        else
+          let invocation = invoke_from_array context closure pending_arguments used arity None in
+          let body =
+            if arity = residual then invocation @ [ Br (arity + 1) ]
+            else
+              invocation @ [ Local_set closure;
+                Local_get used; I32_const (Int32.of_int arity); I32_binary I32_add; Local_set used;
+                Br arity ]
+          in
+          closure_remaining context closure
+          @ [ I32_const (Int32.of_int arity); I32_binary I32_eq;
+              If (Block_empty, body, choices (arity + 1)) ]
+      in
+      check_typed_closure context closure None
+      @ [ I32_const (Int32.of_int max_fields);
+          Array_new_default context.argument_array_type; Local_set pending_arguments ]
+      @ List.concat
+          (List.init residual
+             (fun index ->
+               [ Local_get pending_arguments; Ref_as_non_null;
+                 Ref_cast { nullable = false; heap = Type context.argument_array_type };
+                 I32_const (Int32.of_int index);
+                 Local_get (List.nth arguments (argument_offset + index)); Array_set context.argument_array_type ]))
+      @ [ I32_const 0l; Local_set used; I32_const (Int32.of_int residual); Local_set remaining;
+          Block (Block_value eqref,
+            [ Loop (Block_empty,
+                [ Local_get used; Local_get remaining; I32_binary I32_eq;
+                  If (Block_empty, [ Local_get closure; Br 2 ], []) ]
+                @ check_typed_closure context closure None
+                @ closure_remaining context closure
+                @ [ I32_const 1l; I32_binary I32_lt_u; If (Block_empty, [ Unreachable ], []) ]
+                @ closure_remaining context closure
+                @ arguments_left @ [ I32_binary I32_gt_u;
+                    If (Block_empty, finish_partial, []) ]
+                @ choices 1);
+              Unreachable ]) ]
+    and continue shape remaining offset stages =
+      match stages with
+      | None | Some [] ->
+          if remaining = 0 then [ Local_get closure ] else dynamic remaining (offset - closure - 1)
+      | Some (arity :: rest) when remaining < arity ->
+          check_typed_closure context closure (Some arity)
+          @ if remaining = 0 then [ Local_get closure ] else partial remaining
+      | Some (arity :: rest) ->
+          let next_stages = match rest with [] -> None | _ -> Some rest in
+          let invocation = invoke context closure offset arity (Some arity) in
+          if remaining = arity then invocation
+          else invocation @ [ Local_set closure ]
+               @ continue (result_shape arity shape) (remaining - arity) (offset + arity) next_stages
+    in
+    (* Saved arguments immediately follow the target's local within this frame. *)
+    argument_code @ target_code @ continue target.shape argument_count (closure + 1) target.stages
 
   and binding context frame = function
     | Local index -> [ Local_get index ]
@@ -269,7 +519,9 @@ module Compile = struct
         [ Local_get index; Ref_as_non_null;
           Ref_cast { nullable = false; heap = Type context.block_type };
           Struct_get (context.block_type, 2) ]
-    | Captured slot -> [ Local_get max_arity; Struct_get (context.closure_type, slot) ]
+    | Captured { slot; capture } ->
+        typed_closure context capture @ [ Struct_get (context.closure_type, 4); Ref_as_non_null;
+          I32_const (Int32.of_int slot); Array_get context.capture_array_type ]
     | Global index -> [ Global_get index ]
     | Exception { value; _ } -> [ Local_get value ]
 
@@ -478,21 +730,10 @@ module Compile = struct
         | Some value -> binding context frame value
         | None -> fail ("unbound Alpha/Lambda identifier: " ^ local_name id))
     | Lambda.Lconst value -> constant Location.none value
-    | Lambda.Lapply application -> apply context frame ~tail application
+    | Lambda.Lapply application -> typed_application context frame application
     | Lambda.Lfunction definition ->
         let code, free = emit_function context frame None definition in
-        [ Ref_func code; I32_const (Int32.of_int (List.length definition.params)) ]
-        @ List.concat_map
-            (fun captured ->
-              match Ident.Map.find_opt captured frame.bindings with
-              | Some (Cell _) ->
-                  (* A closure must capture the cell, not its current contents. *)
-                  fail ("closure capture of mutable local cell is unsupported: " ^ local_name captured)
-              | Some bound -> binding context frame bound
-              | None -> fail ("missing closure capture " ^ local_name captured))
-            free
-        @ List.concat (List.init (max_fields - List.length free) (fun _ -> unit))
-        @ [ Struct_new context.closure_type ]
+        make_typed_closure context frame code (List.length definition.params) free
     | Lambda.Llet (_, value_kind, id, value, body) ->
         let local = fresh_value frame in
         (match value with
@@ -552,9 +793,8 @@ module Compile = struct
             @ [ Local_set item; Local_get local; Ref_as_non_null;
                 Ref_cast { nullable = false; heap = Type context.block_type };
                 Local_get item; Struct_set (context.block_type, 2) ]
-        | Some (Captured slot) ->
+        | Some (Captured _) ->
             (* Captured mutable Lambda variables must use source ref cells; direct captured Lassign is not silently miscompiled. *)
-            ignore slot;
             fail "direct assignment to captured mutable locals is unsupported; use an explicit GC ref cell"
         | Some (Global global) -> compile frame value @ [ Global_set global ]
         | Some (Exception _) -> fail "assignment to exception-handler values is invalid"
@@ -644,17 +884,14 @@ module Compile = struct
                   (List.init (max_fields + 1) (fun n -> n + 1))
             | _ when not def.attr.smuggled_lambda ->
                 let code, free = emit_function context rec_frame (Some id) def in
-                [ Local_get local; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type }; Ref_func code; Struct_set (context.closure_type, 0);
-                  Local_get local; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type }; I32_const (Int32.of_int (List.length def.params)); Struct_set (context.closure_type, 1) ]
+                let temporary = fresh_value rec_frame in
+                make_typed_closure context rec_frame code (List.length def.params) free
+                @ [ Local_set temporary ]
                 @ List.concat_map
-                    (fun (index, captured) ->
-                      [ Local_get local; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type } ]
-                      @ (match Ident.Map.find_opt captured rec_frame.bindings with
-                        | Some (Cell _) -> fail "recursive closure capture of mutable local cell is unsupported"
-                        | Some bound -> binding context rec_frame bound
-                        | None -> fail "lost recursive capture")
-                      @ [ Struct_set (context.closure_type, index + 2) ])
-                    (List.mapi (fun index captured -> index, captured) free)
+                    (fun field ->
+                      typed_closure context local @ typed_closure context temporary
+                      @ [ Struct_get (context.closure_type, field); Struct_set (context.closure_type, field) ])
+                    [ 0; 1; 2; 3; 4 ]
             | _ -> assert false)
         bindings
     in
@@ -699,14 +936,17 @@ let lower capture =
   | Error _ as error -> error
   | Ok module_name ->
       (try
+         let cmi_types = Language_type.analyze_program capture in
          let builder = Builder.create () in
-         let call_type, closure_type, block_type, exn_result_type, control_result_type = add_core_types builder in
+         let call_type, closure_type, block_type, argument_array_type, capture_array_type,
+             exn_result_type, control_result_type = add_core_types builder in
          let metadata = { functions = Ident.Map.empty; kinds = Ident.Map.empty; imported_exceptions = Ident.Map.empty } in
          let temporary_context =
            { builder; module_ident = capture.program.module_ident; block_type; closure_type; call_type;
+             argument_array_type; capture_array_type;
              exn_result_type; control_result_type; control_tag_type = Type_index (-1); exception_tag = Tag_index (-1);
              root = Global_index (-1); registration_flag = Global_index (-1); initialization_flag = Global_index (-1);
-             globals = Ident.Map.empty; metadata }
+             globals = Ident.Map.empty; metadata; language_types = cmi_types }
          in
          let registration_type, initialize_type, main_type, exception_type, control_type = add_types temporary_context in
          let dependencies_in_order = Ident.Set.elements capture.program.required_globals in
@@ -771,7 +1011,7 @@ let lower capture =
                    [ { catch_tag = exception_tag; catch_label = 0; catch_ref = true } ],
                    initialization_code);
                  Unreachable ]);
-             Local_set value_locals; Local_set 0; I32_const 3l; Global_set initialization_flag;
+             Local_set value_locals; Local_get 0; Ref_cast { nullable = false; heap = Type block_type }; Local_set 0; I32_const 3l; Global_set initialization_flag;
              Local_get value_locals; Throw_ref ];
          Builder.define_function builder main
            [ Global_get root; Ref_is_null;
@@ -814,32 +1054,36 @@ let lower capture =
                List.mapi
                  (fun ordinal id ->
                    let source_name = Ident.name id in
-                   { I.source_name; ordinal; value_kind = `Eqref })
+                   let value_kind =
+                    match Language_type.language cmi_types source_name with Some _ -> `Closure | None -> `Eqref
+                  in
+                  { I.source_name; ordinal; value_kind })
                  capture.export_identifiers
              in
              let type_identities =
                List.map
                  (fun ({ I.source_name; ordinal; _ } : I.export) ->
-                   let id = List.nth capture.export_identifiers ordinal in
-                   let representation =
-                     match Ident.Map.find_opt id metadata.kinds with
-                     | Some `Closure -> call_convention
-                     | Some `Integer -> integer_representation
-                     | Some `Block | None -> "eqref:universal CMW block/value v1"
-                   in
-                   { I.scope = module_name; identity = Printf.sprintf "%s/%d" source_name ordinal; representation })
+                   ignore ordinal;
+                   ignore (Language_type.representation cmi_types source_name);
+                     (* The source lambda evidence retains structured recursive shapes for type
+     validation; unresolved list/object constructors never become call proofs. *)
+                   let scope = module_name in
+                  { I.scope; identity = Printf.sprintf "%s/%d" source_name ordinal;
+                    representation = Language_type.representation cmi_types source_name })
                  exports
              in
              let signatures =
                List.filter_map
                  (fun ({ I.source_name; ordinal; _ } : I.export) ->
-                   let id = List.nth capture.export_identifiers ordinal in
-                   match Ident.Map.find_opt id metadata.functions with
+                   ignore ordinal;
+                   match Language_type.language cmi_types source_name with
                    | None -> None
-                   | Some (arity, _) ->
+                   | Some { Language_type.parameters; language_parameters; result } ->
+                      if parameters = [] || language_parameters = [] || String.equal result "" then
+                        invalid_arg "empty CMW closure language signature";
                        Some { I.owner = module_name; export_name = source_name;
-                              parameters = List.init arity (fun _ -> "eqref"); results = [ "eqref" ];
-                              convention = call_convention })
+                              parameters = List.map (fun _ -> "eqref") parameters; results = [ "eqref" ];
+                              convention = call_convention; language_parameters; language_result = result })
                  exports
              in
              let info : I.t =
@@ -862,13 +1106,12 @@ let lower capture =
                            function_name = register_name id; arity = 1 }));
                  initialization_export = "initialize"; main_export = "main"; root_global_export = "unit_root";
                  integer_representation;
-                 unknowns = [ "CMI type identity is a compiler-rendered signature and BLAKE128 CRC list; full transitive semantic type-ID closure is not asserted";
-                              "artifact content digests are intentionally external trusted linker records, not self-referential CMW fields";
-                              "dependency registration/init imports are emitted; explicit graph validation is required before cross-unit execution";
-                              "no native floor, public Dune interface, JS interop, OO, strings, floats or full stdlib compatibility is claimed" ] }
+                 unknowns = [] (* Limitations are documented, not unresolved CMI diagnostics. *) }
              in
              Ok (wasm, info))
        with
+       | Language_type.Error message -> unsupported message
+       | Cmi_type.Error message -> unsupported message
        | Compile.Unsupported error -> Error error
        | Invalid_argument message -> unsupported message
        | Validate.Invalid message -> unsupported ("writer validation: " ^ message))

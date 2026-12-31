@@ -4,8 +4,9 @@ type required_global = { module_name : string; export_name : string; kind : requ
 type cmi_crc = { unit_name : string; digest : string option }
 type type_identity = { scope : string; identity : string; representation : string }
 type tag_signature = { owner : string; export_name : string; payload : string list }
-type signature = { owner : string; export_name : string; parameters : string list; results : string list; convention : string }
-type export = { source_name : string; ordinal : int; value_kind : [ `Eqref ] }
+type signature = { owner : string; export_name : string; parameters : string list; results : string list; convention : string;
+  language_parameters : string list; language_result : string }
+type export = { source_name : string; ordinal : int; value_kind : [ `Eqref | `Closure ] }
 type registration = { import_module : string; import_name : string; export_name : string; function_name : string; arity : int }
 
 type t = {
@@ -38,7 +39,7 @@ type t = {
 }
 
 let current_format = "melange-private-cmw"
-let current_version = 1
+let current_version = 2
 
 let encode info =
   let buffer = Buffer.create 256 in
@@ -78,7 +79,7 @@ let encode info =
     (fun (item : export) ->
       string item.source_name;
       u32 item.ordinal;
-      byte (match item.value_kind with `Eqref -> 0))
+      byte (match item.value_kind with `Eqref -> 0 | `Closure -> 1))
     info.exports;
   list
     (fun (item : type_identity) -> string item.scope; string item.identity; string item.representation)
@@ -89,7 +90,9 @@ let encode info =
       string item.export_name;
       list string item.parameters;
       list string item.results;
-      string item.convention)
+      string item.convention;
+      list string item.language_parameters;
+      string item.language_result)
     info.signatures;
   list
     (fun (item : tag_signature) -> string item.owner; string item.export_name; list string item.payload)
