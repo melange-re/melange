@@ -228,9 +228,7 @@ let get16 str idx =
     raise (Invalid_argument "index out of bounds");
   get16u str idx
 
-let get32 str idx =
-  if idx < 0 || idx > length str - 4 then
-    raise (Invalid_argument "index out of bounds");
+let get32u str idx =
   let b1 = str.![idx] in
   let b2 = str.![idx + 1] in
   let b3 = str.![idx + 2] in
@@ -243,9 +241,12 @@ let get32 str idx =
   in
   Caml_int32_extern.of_int res
 
-let get64 str idx =
-  if idx < 0 || idx > length str - 8 then
+let get32 str idx =
+  if idx < 0 || idx > length str - 4 then
     raise (Invalid_argument "index out of bounds");
+  get32u str idx
+
+let get64u str idx =
   let b1 = str.![idx] in
   let b2 = str.![idx + 1] in
   let b3 = str.![idx + 2] in
@@ -266,6 +267,11 @@ let get64 str idx =
     ||~ Caml_int64.of_int32 (unsafe_chr b1)
   in
   Caml_int64.unsafe_to_int64 res
+
+let get64 str idx =
+  if idx < 0 || idx > length str - 8 then
+    raise (Invalid_argument "index out of bounds");
+  get64u str idx
 
 let set16u b idx newval =
   (* XXX(anmonteiro): assumes little endian *)
