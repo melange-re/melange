@@ -181,6 +181,12 @@ Unreleased
   ([#2091](https://github.com/melange-re/melange/pull/2091),
   [#2093](https://github.com/melange-re/melange/pull/2093)).
 
+- runtime: respect the total traversal limit in `Hashtbl.hash_param` so
+  hashing cyclic values terminates. Hashes can change for keys that
+  exceed the limit
+  ([#2401](https://github.com/melange-re/melange/pull/2401),
+  [#2402](https://github.com/melange-re/melange/pull/2402)).
+
 - runtime: handle JavaScript `null` in polymorphic hashing, including
   inside records and arrays
   ([#2395](https://github.com/melange-re/melange/pull/2395),

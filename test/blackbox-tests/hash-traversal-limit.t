@@ -11,4 +11,4 @@ The getter breaks the cycle after five reads so a missing bound cannot hang the 
   > hash({value: undefined, get next() { return ++reads <= 5 ? this : null; }});
   > console.log(reads);
   > JS
-  6
+  2
