@@ -25,7 +25,11 @@ external magic : 'a -> 'b = "%identity"
 external is_int : t -> bool = "%obj_is_int"
 let [@inline always] is_block a = not (is_int a)
 external tag : t -> int = "caml_obj_tag" [@@noalloc]
+#ifdef MELANGE
 external size : t -> int = "#obj_length"
+#else
+external size : t -> int = "%obj_size"
+#endif
 external reachable_words : t -> int = "caml_obj_reachable_words"
 external field : t -> int -> t = "%obj_field"
 external set_field : t -> int -> t -> unit = "%obj_set_field"
@@ -85,6 +89,7 @@ let unaligned_tag = 1002
 module Extension_constructor =
 struct
   type t = extension_constructor
+#ifdef MELANGE
 
   (* [%extension_constructor C] is the string stored in C's MEL_EXN_ID. *)
   external slot : 'a -> t = "caml_exn_slot_name"
@@ -113,6 +118,26 @@ struct
         incr next_id;
         Js.Dict.set ids key !next_id;
         !next_id
+#else
+  let of_val x =
+    let x = repr x in
+    let slot =
+      if (is_block x) && (tag x) <> object_tag && (size x) >= 1 then field x 0
+      else x
+    in
+    let name =
+      if (is_block slot) && (tag slot) = object_tag then field slot 0
+      else invalid_arg "Obj.extension_constructor"
+    in
+      if (tag name) = string_tag then (obj slot : t)
+      else invalid_arg "Obj.extension_constructor"
+
+  let [@inline always] name (slot : t) =
+    (obj (field (repr slot) 0) : string)
+
+  let [@inline always] id (slot : t) =
+    (obj (field (repr slot) 1) : int)
+#endif
 end
 
 module Ephemeron = struct
