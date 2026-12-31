@@ -114,3 +114,32 @@ for name in Z_unsupported_structured_provider A_unsupported_structured_consumer;
   cmp "$negative_work/$name.before.cmj" "$negative_work/js/$name.cmj"
 done
 printf 'FUNCTION_STRUCTURED_PROVIDER_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'
+
+# A valid provider's imported callable tuple still cannot be mutated through a
+# raw alias in a consumer while retaining its immutable callable provenance.
+imported_mutation_work="$work/structured-import-mutation-rejection"
+mkdir -p "$imported_mutation_work/js" "$imported_mutation_work/units"
+mutation_source="$runtime_root/test/blackbox-tests/wasm-derived.t/A_unsupported_structured_mutation.ml"
+"$cc" -I "$work/lower/work/out" "$mutation_source" \
+  -o "$imported_mutation_work/js/A_unsupported_structured_mutation.js"
+cp "$imported_mutation_work/js/A_unsupported_structured_mutation.js" \
+  "$imported_mutation_work/A_unsupported_structured_mutation.before.js"
+cp "$imported_mutation_work/js/A_unsupported_structured_mutation.cmj" \
+  "$imported_mutation_work/A_unsupported_structured_mutation.before.cmj"
+if "$cc" -I "$work/lower/work/out" --experimental-wasm-lowering "$imported_mutation_work/units" \
+  "$mutation_source" -o "$imported_mutation_work/js/A_unsupported_structured_mutation.js" \
+  >"$imported_mutation_work/consumer.stdout" 2>"$imported_mutation_work/consumer.stderr"; then
+  printf 'imported structured mutation unexpectedly emitted Wasm/CMW\n' >&2
+  exit 1
+fi
+grep -F 'mutation of a callable-containing container is outside the typed call subset' \
+  "$imported_mutation_work/consumer.stderr"
+if find "$imported_mutation_work/units" -type f \( -name '*.wasm' -o -name '*.cmw' \) -print -quit | grep -q .; then
+  printf 'imported structured mutation emitted an artifact\n' >&2
+  exit 1
+fi
+cmp "$imported_mutation_work/A_unsupported_structured_mutation.before.js" \
+  "$imported_mutation_work/js/A_unsupported_structured_mutation.js"
+cmp "$imported_mutation_work/A_unsupported_structured_mutation.before.cmj" \
+  "$imported_mutation_work/js/A_unsupported_structured_mutation.cmj"
+printf 'FUNCTION_STRUCTURED_MUTATION_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'

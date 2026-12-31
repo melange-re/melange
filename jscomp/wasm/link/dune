@@ -142,6 +142,9 @@
   ../../../test/blackbox-tests/wasm-derived.t/A_structured_consumer.ml
   ../../../test/blackbox-tests/wasm-derived.t/Z_stage_join_provider.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_stage_join_consumer.ml
+  ../../../test/blackbox-tests/wasm-derived.t/Z_unsupported_structured_provider.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_consumer.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_mutation.ml
   ../../../test/blackbox-tests/wasm-derived.t/structured_js_assert.cjs
   ../../../test/blackbox-tests/wasm-derived.t/stage_join_js_assert.cjs
   ../../../test/blackbox-tests/wasm-derived.t/function_semantic_checks.mjs

@@ -31,6 +31,7 @@
   A_stage_join_consumer.ml
   Z_unsupported_structured_provider.ml
   A_unsupported_structured_consumer.ml
+  A_unsupported_structured_mutation.ml
   structured_js_assert.cjs
   stage_join_js_assert.cjs
   function_js_assert.mjs

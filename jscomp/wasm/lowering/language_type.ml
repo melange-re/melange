@@ -281,13 +281,11 @@ let rec unify substitutions left right =
   | Tuple left, Tuple right when List.compare_lengths left right = 0 ->
       List.iter2 (unify substitutions) left right
   | List left, List right -> unify substitutions left right
-  | Record left, Record right ->
-      List.iter
-        (fun (name, field) ->
-          match List.assoc_opt name right with
-          | Some other -> unify substitutions field other
-          | None -> ())
-        left
+  | Record left, Record right when List.compare_lengths left right = 0 ->
+      List.iter2
+        (fun (left_name, field) (right_name, other) ->
+          if String.equal left_name right_name then unify substitutions field other)
+        left right
   | _ -> ()
 
 let unknown_value = { shape = Unknown; stages = None }
@@ -340,19 +338,19 @@ let rec does_not_return expression =
       does_not_return body && does_not_return handler
   | _ -> false
 
-let rec shape_has_callable shape =
-  match shape with
+let rec shape_has_callable t shape =
+  match deref t.substitutions shape with
   | Arrow _ -> true
-  | Tuple fields -> List.exists shape_has_callable fields
-  | List element -> shape_has_callable element
-  | Record fields -> List.exists (fun (_, field) -> shape_has_callable field) fields
+  | Tuple fields -> List.exists (shape_has_callable t) fields
+  | List element -> shape_has_callable t element
+  | Record fields -> List.exists (fun (_, field) -> shape_has_callable t field) fields
   | Unknown | Non_function | Variable _ -> false
 
 let rec require_compatible t diagnostic expected actual =
   let expected = deref t.substitutions expected in
   let actual = deref t.substitutions actual in
   match expected, actual with
-  | Unknown, _ | _, _ when not (shape_has_callable expected) -> ()
+  | Unknown, _ | _, _ when not (shape_has_callable t expected) -> ()
   | Arrow (expected_parameter, expected_result), Arrow (actual_parameter, actual_result) ->
       require_compatible t diagnostic expected_parameter actual_parameter;
       require_compatible t diagnostic expected_result actual_result
@@ -363,12 +361,14 @@ let rec require_compatible t diagnostic expected actual =
       require_compatible t diagnostic expected_element actual_element
   | Record expected_fields, Record actual_fields
     when List.compare_lengths expected_fields actual_fields = 0 ->
-      List.iter
-        (fun (name, expected_field) ->
-          match List.assoc_opt name actual_fields with
-          | Some actual_field -> require_compatible t diagnostic expected_field actual_field
-          | None -> error diagnostic)
-        expected_fields
+      (* Record names are matched at their physical ordinals.  Looking up a
+         matching name elsewhere would validate a different closure layout
+         than the one actually projected at runtime. *)
+      List.iter2
+        (fun (expected_name, expected_field) (actual_name, actual_field) ->
+          if not (String.equal expected_name actual_name) then error diagnostic;
+          require_compatible t diagnostic expected_field actual_field)
+        expected_fields actual_fields
   | _ -> error diagnostic
 
 let rec infer_expression t expected expression =
@@ -432,8 +432,8 @@ let rec infer_expression t expected expression =
   | Lassign (id, definition) ->
       ignore (infer_expression t None definition);
       (match value t id with
-       | Some current when arrow_count current > 0 || current.stages <> None ->
-           error "mutable closure rebinding is outside the typed call subset"
+       | Some current when shape_has_callable t current.shape || current.stages <> None ->
+           error "mutable callable/container rebinding is outside the typed call subset"
        | Some _ | None -> ());
       { shape = Non_function; stages = None }
   | Lapply apply -> infer_apply t apply
@@ -679,8 +679,14 @@ and infer_primitive t expected primitive arguments =
       { shape = Record (List.map2 (fun name (field : value) -> name, field.shape)
                           (Array.to_list names) fields);
         stages = None }
-  | Pmakeblock _, _ | Psetglobal _, _ | Psetfield _, _ | Pfield _, _ | Psetfield_computed _, _
-  | Pfloatfield _, _ ->
+  | ((Lambda.Psetfield _ | Lambda.Psetfield_computed _
+     | Lambda.Parraysetu _ | Lambda.Parraysets _), target :: remaining) ->
+      let target_value = infer_expression t None target in
+      List.iter (fun argument -> ignore (infer_expression t None argument)) remaining;
+      if shape_has_callable t target_value.shape then
+        error "mutation of a callable-containing container is outside the typed call subset";
+      { shape = Non_function; stages = None }
+  | Pmakeblock _, _ | Psetglobal _, _ | Pfield _, _ | Pfloatfield _, _ ->
       List.iter (fun argument -> ignore (infer_expression t None argument)) arguments;
       { shape = Non_function; stages = None }
   | _ ->
