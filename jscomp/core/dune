@@ -4,6 +4,7 @@
  (libraries
   melstd
   melange_compiler_libs
+  melange_wasm_capture
   melange_ffi
   ppxlib.ast
   dune-build-info))

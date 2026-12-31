@@ -86,6 +86,7 @@ type t = {
   warn_error : string list;
   bs_stop_after_cmj : bool;
   runtime : string option;
+  wasm_capture : string option;
   filenames : string list;
   store_occurrences : bool;
 }
@@ -442,6 +443,18 @@ module Internal = struct
   let runtime =
     let doc = "*internal* Set the runtime directory" in
     Arg.(value & opt (some string) None & info [ "runtime" ] ~doc)
+
+  let wasm_capture =
+    let doc =
+      "*internal* (experimental) Write text diagnostics for the complete \
+       simplified Lambda program to $(docv). This captures Lambda only; it \
+       does not select a Wasm target or emit Wasm."
+    in
+    let docv = "directory" in
+    Arg.(
+      value
+      & opt (some string) None
+      & info [ "experimental-wasm-lambda-capture" ] ~doc ~docv)
 end
 
 let filenames =
@@ -474,7 +487,8 @@ let parse include_dirs hidden_include_dirs alerts warnings output_name ppx
     intf_suffix cmi_file g opaque preamble strict_sequence strict_formats
     dtypedtree dparsetree drawlambda dsource version pp absname bin_annot i
     nopervasives nolabels principal rectypes short_paths unsafe warn_help
-    warn_error bs_stop_after_cmj runtime filenames _c store_occurrences =
+    warn_error bs_stop_after_cmj runtime wasm_capture filenames _c
+    store_occurrences =
   {
     include_dirs;
     hidden_include_dirs;
@@ -536,6 +550,7 @@ let parse include_dirs hidden_include_dirs alerts warnings output_name ppx
     warn_error;
     bs_stop_after_cmj;
     runtime;
+    wasm_capture;
     filenames;
     store_occurrences;
   }
@@ -558,8 +573,8 @@ let cmd =
     $ Internal.dsource $ version $ pp $ absname $ bin_annot $ i
     $ Internal.nopervasives $ Internal.nolabels $ Internal.principal
     $ Internal.rectypes $ Internal.short_paths $ unsafe $ warn_help $ warn_error
-    $ bs_stop_after_cmj $ Internal.runtime $ filenames $ Compat.c
-    $ store_occurrences)
+    $ bs_stop_after_cmj $ Internal.runtime $ Internal.wasm_capture $ filenames
+    $ Compat.c $ store_occurrences)
 
 let normalize_argv argv =
   let needs_extra_dash s = String.length s > 2 && s.[0] = '-' && s.[1] <> '-' in

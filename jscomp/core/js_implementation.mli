@@ -37,3 +37,8 @@ val implementation :
 
 val implementation_cmj : Format.formatter -> string -> unit
 (** [implementation_cmj ppf cmj_file] compiles a cmj to JS *)
+
+val set_experimental_wasm_capture : string option -> unit
+(** Enable or disable the internal, experimental textual full-Lambda capture.
+    [None] is the default and has no capture side effects. This does not select
+    a Wasm target and does not emit Wasm. *)

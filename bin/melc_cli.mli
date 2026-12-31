@@ -85,6 +85,7 @@ type t = {
   warn_error : string list;
   bs_stop_after_cmj : bool;
   runtime : string option;
+  wasm_capture : string option;
   filenames : string list;
   store_occurrences : bool;
 }
