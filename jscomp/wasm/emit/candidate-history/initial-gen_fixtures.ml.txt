@@ -1,0 +1,20 @@
+open Wasm_emit
+open Ast
+
+let write_file path raw =
+  let channel = open_out_bin path in
+  output_string channel raw;
+  close_out channel
+
+let emit builder =
+  match Builder.serialize builder with
+  | Ok bytes -> bytes
+  | Error message -> failwith ("writer rejected generated fixture: " ^ message)
+
+let () =
+  if Array.length Sys.argv <> 3 then
+    failwith "gen_fixtures.exe UNIT_A.wasm UNIT_B.wasm";
+  let builder = Builder.create () in
+  let signature = Builder.add_type builder (subtype (Composite_func (func_type [] []))) in
+  ignore (Builder.add_function builder signature []);
+  Array.iteri (fun index path -> ignore index; write_file path (emit builder)) Sys.argv

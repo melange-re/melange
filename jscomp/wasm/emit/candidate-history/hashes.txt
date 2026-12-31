@@ -1,0 +1,10 @@
+Base a21687dda25d2d181b0a3ff56c845a1ae9cf5ee2 contains no jscomp/wasm/emit path.
+Original registered write tool call_6b35f0974280_1 started 2026-12-31T06:05:12.034Z, completed 2026-12-31T06:05:13.769Z.
+SHA-256 a415747b79b2f4ff9545b879b37e6715d845601170af1a5faa2b2fe2a3da90d2, 672 bytes.
+Full registered overwrite tool call_6b35f17d3543_0 started 2026-12-31T06:09:13.204Z, completed 2026-12-31T06:09:34.301Z.
+SHA-256 726939779d1a93f4123a0629bc6240fb12a4d9beb392efcb125aa626a83f68a5, 15414 bytes.
+Recorded edit call_6b35f1d611d8_0 2026-12-31T06:10:30.865Z to 2026-12-31T06:10:31.078Z removes ~label (seven bytes).
+Reconstructed SHA-256 61818b0258745ba70747bf90dcfd1cb51c3bf566371645ecf7c535c4740fc05a, 15407 bytes.
+Observed SHA-256 61818b0258745ba70747bf90dcfd1cb51c3bf566371645ecf7c535c4740fc05a, 15407 bytes: EXACT MATCH.
+
+The initial fixture was a transient skeleton, not a validated acceptance source. The full intended expansion's fixture and host interface was subsequently superseded by writer_acceptance. Even an intended own-source change must pass fresh validation; the failed candidate is evidence, never reused as an authoritative acceptance module.

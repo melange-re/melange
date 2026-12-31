@@ -1,0 +1,129 @@
+(* Each input pathname is emitted by ../gen_fixtures.exe. Do not read the
+   research/deep-wasm handwritten fixtures here. No feature fallback exists:
+   a missing tag or proposal is a host failure, not a reduced test. *)
+"use strict";
+
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+
+if (typeof globalThis.Bun !== "undefined"
+    && typeof Bun === "object" && "version" in Bun) {
+  console.log(`HOST_VERSION engine=Bun version=${Bun.version}`);
+} else {
+  console.log(`HOST_VERSION engine=Node version=${process.version} v8=${process.versions.v8}`);
+}
+console.log("HOST_FLAGS --experimental-wasm-exnref (Bun accepts this Node-style flag; recorded, not required by Bun)");
+console.log("HOST_FEATURES gc=required final-eh=required typed-function-references=required tail-calls=required");
+assert.equal(process.argv.length, 4, "usage: assert_host.js unit_a.wasm unit_b.wasm");
+if (typeof WebAssembly.Tag !== "function") {
+  throw new Error("REQUIRED FEATURE MISSING: WebAssembly.Tag; cannot certify final EH or run this generated suite");
+}
+for (const path of process.argv.slice(2)) {
+  assert.equal(fs.existsSync(path), true, `writer output missing: ${path}`);
+  const bytes = fs.readFileSync(path);
+  assert.equal(bytes.subarray(0, 4).toString("hex"), "0061736d");
+  // Compilation is synchronous: no asynchronous result can be silently ignored.
+  const module = new WebAssembly.Module(bytes);
+  assert.ok(module instanceof WebAssembly.Module);
+  console.log(`MODULE ${path} bytes=${bytes.length}`);
+}
+
+const [a, b] = process.argv.slice(2).map(
+  path => new WebAssembly.Module(fs.readFileSync(path)));
+const shared = { shared: {} };
+const table = new WebAssembly.Table({ element: "anyfunc", initial: 2 });
+let checks = 0;
+function ok(value) {
+  checks += 1;
+  assert.strictEqual(value, true);
+}
+function value(actual, expected, label) {
+  checks += 1;
+  assert.strictEqual(actual, expected, label);
+}
+function same(actual, expected, label) {
+  checks += 1;
+  assert.strictEqual(actual, expected, label);
+}
+function throws(action, expected, label) {
+  checks += 1;
+  assert.throws(action, expected, label);
+}
+
+// A imports a tail function, a typed nullable global, a table and a tag.
+// Passing B's canonical identity/tag instance is done only after A compiles
+// independently, rather than making the two units one generated module.
+try {
+  const pending = new WebAssembly.Instance(a, { shared:
+    { ...shared.shared, even: () => false, secret: null,
+      callbacks: table, Boom: new WebAssembly.Tag({ parameters: ["i32", "externref"] }) } });
+  value(pending.exports.odd(1), false, "A independently accepts a callable tail import");
+} catch (error) {
+  throw new Error(`REQUIRED FEATURE/HOST SUPPORT FAILURE: ${error.message}`, { cause: error });
+}
+const initialException = new WebAssembly.Exception(shared?.Boom ?? (() => {
+  throw new Error("internal exception-seeding guard");
+})(), [0, null]);
+void initialException;
+const bImports = { shared: {
+  height: null,
+  secret: null,
+  callbacks: table,
+  Boom: new WebAssembly.Tag({ parameters: ["i32", "externref"] }),
+} };
+let bi;
+try {
+  bi = new WebAssembly.Instance(b, bImports);
+  const ai = new WebAssembly.Instance(a, { shared: {
+    even: bi.exports.even,
+    secret: bi.exports.identity,
+    callbacks: bi.exports.callbacks,
+    Boom: bImports.shared.Boom,
+  } }).exports;
+  const be = bi.exports;
+  const token = { unit: "B" };
+
+  value(ai.odd(5), true, "qualified mutual tail calls, odd result");
+  value(ai.odd(8), false, "qualified mutual tail calls, even result");
+  value(be.tail_roundtrip(100), 1, "direct tail call survives deep recursion");
+
+  value(ai.gc_work(), 194, "struct/array/GC and f64 numeric aggregate");
+  value(be.array_work(10), 61, "array length/mutation and aggregation");
+  value(be.sum_range(100), 5050, "block/loop/br_if");
+  value(be.same_i31(), 0, "i31 payloads are different i32 values");
+  value(be.i31_bits(), 5, "i31 signed get and ref.cast i31");
+  value(be.box_i32(), 5, "bidirectional struct new/set/get/as_i31_box");
+  value(be.nullable_secret(), 0, "global imported null ref.eq");
+
+  value(ai.catch_code(222), 222, "cross-unit throw/catch payload");
+  throws(() => be.rethrowCode(0, token), WebAssembly.Exception,
+    "native exception identity crosses two units");
+  throws(() => ai.rethrow(token), expected => {
+    ok(expected instanceof WebAssembly.Exception);
+    ok(expected.is(bImports.shared.Boom));
+    value(expected.getArg(bImports.shared.Boom, 0), 257, "rethrow code payload");
+    same(expected.getArg(bImports.shared.Boom, 1), token, "rethrow extern payload");
+    return true;
+  }, "same tag and payload after direct tail call");
+
+  // Native EH catch_ref and throw_ref identity.
+  value(ai.catch_same(null), 0, "catch_ref null identity");
+  value(ai.catch_same(token), 1, "catch_ref rethrow identity");
+
+  // Typed WebAssembly.Function support requires an additional host flag. The
+  // table still has to be a real imported/exported Wasm table. Install the
+  // typed refs made by a dedicated writer-generated exported function below.
+  be.install_ref();
+  value(be.installed_result(), 7, "call_ref after ref.func/table mutation");
+  value(ai.identity(token), token, "cross-unit extern payload identity");
+
+  value(be.shared_secret() === be.identity, true, "imported/exported function ref identity");
+  value(be.table_kind(), 2, "imported/exported table identity");
+  console.log(`HOST_ASSERTIONS ${checks} passed, 0 failed`);
+} catch (error) {
+  if (error instanceof WebAssembly.CompileError
+      || error instanceof WebAssembly.LinkError) {
+    console.error("REQUIRED FEATURE/HOST SUPPORT OR BINARY VALIDATION FAILURE", error);
+  }
+  throw error;
+}

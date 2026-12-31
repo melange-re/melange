@@ -1,0 +1,67 @@
+(library
+ (name wasm_emit)
+ (modules ast validate encode builder)
+ (flags (:standard -w +a-4-9-27-32-35-70 -warn-error +a)))
+
+(executable
+ (name gen_fixtures)
+ (modules gen_fixtures)
+ (libraries wasm_emit)
+ (flags (:standard -w +a-4-9-27-32-35-70 -warn-error +a)))
+
+(test
+ (name test_emit)
+ (modules test_emit)
+ (libraries wasm_emit)
+ (flags (:standard -w +a-4-9-27-32-35-70 -warn-error +a)))
+
+(test
+ (name writer_contract)
+ (modules writer_contract)
+ (libraries wasm_emit)
+ (flags (:standard -w +a-4-9-27-32-35-70 -warn-error +a)))
+
+(executable
+ (name writer_acceptance)
+ (modules writer_acceptance)
+ (libraries wasm_emit)
+ (flags (:standard -w +a-4-9-27-32-35-70 -warn-error +a)))
+
+(rule
+ (targets acceptance_b.wasm acceptance_a.wasm)
+ (deps writer_acceptance.exe)
+ (action
+  (run %{exe:writer_acceptance.exe} %{targets})))
+
+(rule
+ (alias runtest)
+ (deps acceptance_a.wasm acceptance_b.wasm writer_acceptance.mjs)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/node --no-warnings
+    %{dep:writer_acceptance.mjs} %{dep:acceptance_b.wasm} %{dep:acceptance_a.wasm})))
+
+(rule
+ (alias runtest)
+ (deps acceptance_a.wasm acceptance_b.wasm writer_acceptance.mjs)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/bun
+    %{dep:writer_acceptance.mjs} %{dep:acceptance_b.wasm} %{dep:acceptance_a.wasm})))
+
+
+(rule
+ (targets unit_a.wasm unit_b.wasm)
+ (deps gen_fixtures.exe)
+ (action
+  (run %{exe:gen_fixtures.exe} %{targets})))
+
+(rule
+ (alias runtest)
+ (deps unit_a.wasm unit_b.wasm host_test.mjs)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/node --no-warnings %{dep:host_test.mjs} %{dep:unit_a.wasm} %{dep:unit_b.wasm})))
+
+(rule
+ (alias runtest)
+ (deps unit_a.wasm unit_b.wasm host_test.mjs)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/bun %{dep:host_test.mjs} %{dep:unit_a.wasm} %{dep:unit_b.wasm})))
