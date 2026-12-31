@@ -1,0 +1,196 @@
+(library
+ (name wasm_link)
+ (modules unit_info graph cmi_check semantic_check artifact_manifest composer sha256)
+ (libraries melange_compiler_libs)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
+(rule
+ (targets Z_cmi_shared.cmi)
+ (deps ../../../bin/melc.exe Z_cmi_shared.ml
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; exec \"$@\""
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot %{dep:Z_cmi_shared.ml})))
+
+(rule
+ (targets A_cmi_main.cmi)
+ (deps ../../../bin/melc.exe A_cmi_main.ml Z_cmi_shared.cmi
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; export MELANGELIB=.:$MELANGELIB; exec \"$@\""
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot -I . %{dep:A_cmi_main.ml})))
+
+(rule
+ (targets M_cmi_alias.cmi)
+ (deps ../../../bin/melc.exe M_cmi_alias.ml M_cmi_alias.mli Z_cmi_shared.cmi
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; export MELANGELIB=.:$MELANGELIB; \"$@\" %{dep:M_cmi_alias.mli} && exec \"$@\" %{dep:M_cmi_alias.ml}"
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot -I .)))
+
+(rule
+ (targets source-observed.log)
+ (deps
+  %{exe:melange_wasm_link.exe}
+  make_artifact_manifest.mjs expect_link_failure.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/Z_wasm_shared.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_wasm_main.ml
+  ../../../test/blackbox-tests/wasm-derived.t/Init_failure.ml
+  ../../../test/blackbox-tests/wasm-derived.t/Other_tagged.ml
+  ../../../test/blackbox-tests/wasm-derived.t/init_failure_assert.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/mutate_source_artifact.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/mutate_source_composition.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/expect_source_failure.sh
+  ../../../test/blackbox-tests/wasm-derived.t/source_assert.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/run_source.sh)
+ (action
+  (chdir ../../../test/blackbox-tests/wasm-derived.t
+    (with-stdout-to %{targets}
+      (run bash run_source.sh)))))
+
+(rule
+ (targets forward-observed.log)
+ (deps
+  %{exe:melange_wasm_link.exe}
+  make_artifact_manifest.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/Z_shared_root.ml
+  ../../../test/blackbox-tests/wasm-derived.t/B_reexport.ml
+  ../../../test/blackbox-tests/wasm-derived.t/C_reexport.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_forward.ml
+  ../../../test/blackbox-tests/wasm-derived.t/forward_assert.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/run_forward.sh)
+ (action
+  (chdir ../../../test/blackbox-tests/wasm-derived.t
+    (with-stdout-to %{targets}
+      (run bash run_forward.sh)))))
+
+(test
+ (name test_unit_info)
+ (modules test_unit_info)
+ (libraries wasm_link)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
+(test
+ (name test_artifact_manifest)
+ (modules test_artifact_manifest)
+ (libraries wasm_link)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
+(executable
+ (name test_cmi)
+ (modules test_cmi)
+ (libraries wasm_link melange_compiler_libs)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
+(executable
+ (name melange_wasm_link)
+ (modules melange_wasm_link)
+ (libraries wasm_link)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
+(executable
+ (name gen_synthetic)
+ (modules gen_synthetic)
+ (libraries wasm_emit wasm_link)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-44-45-70 -warn-error +a)))
+
+(rule
+ (targets (dir synthetic-host))
+ (deps gen_synthetic.exe hash_synthetic_manifest.mjs)
+ (action
+  (progn
+   (run mkdir -p synthetic-host)
+   (run %{dep:gen_synthetic.exe} synthetic-host)
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:hash_synthetic_manifest.mjs} synthetic-host)
+   (run %{dep:gen_synthetic.exe} synthetic-host --compose))))
+
+(rule
+ (targets (dir synthetic-forwarding))
+ (deps gen_synthetic.exe hash_synthetic_manifest.mjs)
+ (action
+  (progn
+   (run mkdir -p synthetic-forwarding)
+   (run %{dep:gen_synthetic.exe} synthetic-forwarding --forward)
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:hash_synthetic_manifest.mjs} synthetic-forwarding)
+   (run %{dep:gen_synthetic.exe} synthetic-forwarding --forward --compose))))
+
+(rule
+ (targets (dir synthetic-sha))
+ (deps synthetic-host mutate_composition.mjs expect_link_failure.mjs)
+ (action
+  (progn
+   (run cp -R synthetic-host synthetic-sha)
+   (run chmod -R u+w synthetic-sha)
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:mutate_composition.mjs} synthetic-sha sha))))
+
+(rule
+ (targets (dir synthetic-type))
+ (deps synthetic-host mutate_composition.mjs expect_link_failure.mjs)
+ (action
+  (progn
+   (run cp -R synthetic-host synthetic-type)
+   (run chmod -R u+w synthetic-type)
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:mutate_composition.mjs} synthetic-type type))))
+
+(rule
+ (targets (dir synthetic-tag))
+ (deps synthetic-host mutate_composition.mjs expect_link_failure.mjs)
+ (action
+  (progn
+   (run cp -R synthetic-host synthetic-tag)
+   (run chmod -R u+w synthetic-tag)
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:mutate_composition.mjs} synthetic-tag tag))))
+
+(rule
+ (alias runtest)
+ (deps test_cmi.exe Z_cmi_shared.cmi A_cmi_main.cmi M_cmi_alias.cmi)
+ (action
+  (run %{dep:test_cmi.exe} %{dep:Z_cmi_shared.cmi} %{dep:A_cmi_main.cmi} %{dep:M_cmi_alias.cmi})))
+
+(rule
+ (alias runtest)
+ (deps synthetic-host)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/node --no-warnings synthetic-host/run.mjs)))
+
+(rule
+ (alias runtest)
+ (deps synthetic-host)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/bun synthetic-host/run.mjs)))
+
+(rule
+ (alias runtest)
+ (deps synthetic-forwarding)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/node --no-warnings synthetic-forwarding/run.mjs)))
+
+(rule
+ (alias runtest)
+ (deps synthetic-forwarding)
+ (action
+  (run /Users/anmonteiro/.nix-profile/bin/bun synthetic-forwarding/run.mjs)))
+
+(rule
+ (alias runtest)
+ (deps synthetic-sha synthetic-type synthetic-tag expect_link_failure.mjs)
+ (action
+  (progn
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:expect_link_failure.mjs}
+     synthetic-sha/run.mjs "SHA-256 mismatch")
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:expect_link_failure.mjs}
+     synthetic-type/run.mjs "LinkError" "type mismatch" "incompatible")
+   (run /Users/anmonteiro/.nix-profile/bin/node %{dep:expect_link_failure.mjs}
+     synthetic-tag/run.mjs "Exception" "exception" "WebAssembly")
+   (run /Users/anmonteiro/.nix-profile/bin/bun %{dep:expect_link_failure.mjs}
+     synthetic-sha/run.mjs "SHA-256 mismatch")
+   (run /Users/anmonteiro/.nix-profile/bin/bun %{dep:expect_link_failure.mjs}
+     synthetic-type/run.mjs "LinkError" "type mismatch" "incompatible")
+   (run /Users/anmonteiro/.nix-profile/bin/bun %{dep:expect_link_failure.mjs}
+     synthetic-tag/run.mjs "Exception" "exception" "WebAssembly"))))
