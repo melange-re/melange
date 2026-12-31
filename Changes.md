@@ -383,6 +383,10 @@ Unreleased
   ([#2185](https://github.com/melange-re/melange/pull/2185),
   [#2186](https://github.com/melange-re/melange/pull/2186))
 
+- runtime: avoid building exceptions on successful calls to `float_of_string`
+  and the two `ocamllex` engines
+  ([#2445](https://github.com/melange-re/melange/pull/2445)).
+
 - runtime: respect the length argument to `output_substring` when the offset is
   nonzero ([#2193](https://github.com/melange-re/melange/issues/2193),
   [#2197](https://github.com/melange-re/melange/pull/2197),
