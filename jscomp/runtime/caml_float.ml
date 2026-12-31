@@ -34,22 +34,17 @@ external pow_float : base:float -> exp:float -> float = "Math.pow"
 external int_of_float : float -> int = "%intoffloat"
 external float_of_int : int -> float = "%floatofint"
 
-let caml_int32_float_of_bits : int32 -> float =
-  [%raw
-    {|function(x){
-    return new Float32Array(new Int32Array([x]).buffer)[0]
-    }|}]
-(* let int32 = Int32_array.make [| x |] in
-   let float32 = Float32_array.fromBuffer ( Int32_array.buffer int32) in
-   Float32_array.unsafe_get float32 0 *)
+let caml_int32_float_of_bits x =
+  let open Caml_float_extern in
+  let v = bit_view () in
+  setInt32 v 0 (Caml_int32_extern.to_int x);
+  getFloat32 v 0
 
-let caml_int32_bits_of_float : float -> int32 =
-  [%raw
-    {|function(x){
-  return new Int32Array(new Float32Array([x]).buffer)[0]
-}|}]
-(* let float32 = Float32_array.make [|x|] in
-   Int32_array.unsafe_get (Int32_array.fromBuffer (Float32_array.buffer float32)) 0 *)
+let caml_int32_bits_of_float x =
+  let open Caml_float_extern in
+  let v = bit_view () in
+  setFloat32 v 0 x;
+  Caml_int32_extern.of_int (getInt32 v 0)
 
 let caml_modf_float (x : float) : float * float =
   if Caml_float_extern.isFinite x then
