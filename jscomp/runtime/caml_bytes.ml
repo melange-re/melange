@@ -224,12 +224,12 @@ let get16u str idx =
   (unsafe_chr b2 lsl 8) lor unsafe_chr b1
 
 let get16 str idx =
-  if idx < 0 || idx + 1 >= length str then
+  if idx < 0 || idx > length str - 2 then
     raise (Invalid_argument "index out of bounds");
   get16u str idx
 
 let get32 str idx =
-  if idx < 0 || idx + 3 >= length str then
+  if idx < 0 || idx > length str - 4 then
     raise (Invalid_argument "index out of bounds");
   let b1 = str.![idx] in
   let b2 = str.![idx + 1] in
@@ -244,7 +244,7 @@ let get32 str idx =
   Caml_int32_extern.of_int res
 
 let get64 str idx =
-  if idx < 0 || idx + 7 >= length str then
+  if idx < 0 || idx > length str - 8 then
     raise (Invalid_argument "index out of bounds");
   let b1 = str.![idx] in
   let b2 = str.![idx + 1] in
@@ -275,7 +275,7 @@ let set16u b idx newval =
   b.![idx + 1] <- unsafe_code b2
 
 let set16 b idx newval =
-  if idx < 0 || idx + 1 >= length b then
+  if idx < 0 || idx > length b - 2 then
     raise (Invalid_argument "index out of bounds");
   set16u b idx newval
 
@@ -290,7 +290,7 @@ let set32u str idx newval =
   str.![idx + 3] <- unsafe_code (Caml_int32_extern.to_int b4)
 
 let set32 str idx newval =
-  if idx < 0 || idx + 3 >= length str then
+  if idx < 0 || idx > length str - 4 then
     raise (Invalid_argument "index out of bounds");
   set32u str idx newval
 
@@ -314,6 +314,6 @@ let set64u str idx newval =
   str.![idx + 7] <- unsafe_code b8
 
 let set64 str idx newval =
-  if idx < 0 || idx + 7 >= length str then
+  if idx < 0 || idx > length str - 8 then
     raise (Invalid_argument "index out of bounds");
   set64u str idx newval
