@@ -81,7 +81,6 @@ let caml_hash (count : int) _limit (seed : int) (obj : Obj.t) : int =
         caml_hash_mix_string hash.contents (Obj.magic obj : string);
       caml_hash_final_mix hash.contents
   | _ ->
-      (* TODO: hash [null] [undefined] as well *)
       let queue = create_queue () in
       let num = ref count in
       let () =
@@ -106,6 +105,9 @@ let caml_hash (count : int) _limit (seed : int) (obj : Obj.t) : int =
             hash.contents <- caml_hash_mix_int hash.contents (u + u + 1);
             num.contents <- num.contents - 1
         | "undefined" | "symbol" | "function" -> ()
+        | _ when obj == Obj.repr Js.null ->
+            hash.contents <- caml_hash_mix_int hash.contents 0;
+            num.contents <- num.contents - 1
         | _ ->
             let size = Obj.size obj in
             if size <> 0 then
