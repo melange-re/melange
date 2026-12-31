@@ -340,6 +340,37 @@ let rec does_not_return expression =
       does_not_return body && does_not_return handler
   | _ -> false
 
+let rec shape_has_callable shape =
+  match shape with
+  | Arrow _ -> true
+  | Tuple fields -> List.exists shape_has_callable fields
+  | List element -> shape_has_callable element
+  | Record fields -> List.exists (fun (_, field) -> shape_has_callable field) fields
+  | Unknown | Non_function | Variable _ -> false
+
+let rec require_compatible t diagnostic expected actual =
+  let expected = deref t.substitutions expected in
+  let actual = deref t.substitutions actual in
+  match expected, actual with
+  | Unknown, _ | _, _ when not (shape_has_callable expected) -> ()
+  | Arrow (expected_parameter, expected_result), Arrow (actual_parameter, actual_result) ->
+      require_compatible t diagnostic expected_parameter actual_parameter;
+      require_compatible t diagnostic expected_result actual_result
+  | Tuple expected_fields, Tuple actual_fields
+    when List.compare_lengths expected_fields actual_fields = 0 ->
+      List.iter2 (require_compatible t diagnostic) expected_fields actual_fields
+  | List expected_element, List actual_element ->
+      require_compatible t diagnostic expected_element actual_element
+  | Record expected_fields, Record actual_fields
+    when List.compare_lengths expected_fields actual_fields = 0 ->
+      List.iter
+        (fun (name, expected_field) ->
+          match List.assoc_opt name actual_fields with
+          | Some actual_field -> require_compatible t diagnostic expected_field actual_field
+          | None -> error diagnostic)
+        expected_fields
+  | _ -> error diagnostic
+
 let rec infer_expression t expected expression =
   match expression with
   | Lambda.Lvar id | Lmutvar id -> (
@@ -348,23 +379,36 @@ let rec infer_expression t expected expression =
       (* Non-callable ordinary data can remain unknown. An application still
          requires its own source or actual-CMI arrow proof. *)
       | None -> unknown_value)
+  | Lconst (Const_int (0, _)) -> (
+      match expected with
+      | Some (expected_value : value) -> (
+          match deref t.substitutions expected_value.shape with
+          | List _ as list_shape -> { shape = list_shape; stages = None }
+          | _ -> { shape = Non_function; stages = None })
+      | None -> { shape = Non_function; stages = None })
   | Lconst _ -> { shape = Non_function; stages = None }
   | Lfunction function_description -> infer_function t expected function_description
   | Llet (_, _, id, definition, body) ->
       let expected_definition = value t id in
       let definition_value = infer_expression t expected_definition definition in
+      (match expected_definition with
+      | None -> ()
+      | Some expected_value when does_not_return definition -> ()
+      | Some expected_value ->
+          unify t.substitutions expected_value.shape definition_value.shape;
+          let diagnostic =
+            match expected_value.shape with
+            | Arrow _ -> (
+                match deref t.substitutions definition_value.shape with
+                | Non_function -> "opaque non-function source cannot establish a callable value: " ^ Ident.name id
+                | _ -> "unknown or non-callable source cannot establish a callable value: " ^ Ident.name id)
+            | _ -> "structured binding does not establish its callable provenance: " ^ Ident.name id
+          in
+          require_compatible t diagnostic expected_value.shape definition_value.shape);
       bind t id
         (match expected_definition with
         | None -> definition_value
         | Some expected_value ->
-            (match expected_value.shape, deref t.substitutions definition_value.shape with
-            | Arrow _, Arrow _ -> ()
-            | Arrow _, _ when does_not_return definition -> ()
-            | Arrow _, Non_function ->
-                error ("opaque non-function source cannot establish a callable value: " ^ Ident.name id)
-            | Arrow _, _ ->
-                error ("unknown or non-callable source cannot establish a callable value: " ^ Ident.name id)
-            | _ -> ());
             { expected_value with
               stages =
                 (match definition_value.stages with Some _ as stages -> stages | None -> expected_value.stages) });
@@ -427,10 +471,24 @@ let rec infer_expression t expected expression =
 and infer_branches t expected branches =
   (* Inference can bind local identifiers and validate applications, so no
      alternative may be skipped by a short-circuiting stage comparison. *)
-  let values = List.map (infer_expression t expected) branches in
+  let values : value list = List.map (infer_expression t expected) branches in
   match values with
   | [] -> unknown_value
   | first :: rest ->
+      let diagnostic = "control-flow alternatives disagree on callable provenance" in
+      (match expected with
+      | Some expected_value ->
+          List.iter2
+            (fun branch (value : value) ->
+              if not (does_not_return branch) then
+                require_compatible t diagnostic expected_value.shape value.shape)
+            branches values
+      | None ->
+          List.iter2
+            (fun branch (value : value) ->
+              if not (does_not_return branch) then
+                require_compatible t diagnostic first.shape value.shape)
+            (List.tl branches) rest);
       let has_arrow = List.exists (fun value -> arrow_count value > 0) values in
       let expected_arrow =
         match expected with Some { shape = Arrow _; _ } -> true | Some _ | None -> false
@@ -492,11 +550,10 @@ and infer_function t expected description =
     description.params expected_parameters;
   let body = infer_expression t expected_body description.body in
   (match expected_body with
-  | Some { shape = Arrow _; _ } -> (
-      match deref t.substitutions body.shape with
-      | Arrow _ -> ()
-      | _ when does_not_return description.body -> ()
-      | _ -> error "function result does not establish its residual CMI/source arrow")
+  | Some expected_result when not (does_not_return description.body) ->
+      unify t.substitutions expected_result.shape body.shape;
+      require_compatible t "function result does not establish its residual CMI/source arrow"
+        expected_result.shape body.shape
   | Some _ | None -> ());
   expected_function expected expected_parameters body.shape body.stages
 
@@ -520,15 +577,11 @@ and infer_apply t apply =
         | Arrow (parameter, result) ->
             unify t.substitutions parameter argument.shape;
             (* Unification may have resolved a callback variable in either
-               direction.  Check the argument after that substitution: a
-               variable which is now a non-function is not callable evidence. *)
-            (match deref t.substitutions parameter with
-            | Arrow _ -> (
-                match deref t.substitutions argument.shape with
-                | Arrow _ -> ()
-                | _ when does_not_return argument_expression -> ()
-                | _ -> error "application argument has no callable provenance after substitution")
-            | _ -> ());
+               direction. Check the argument after that substitution, including
+               callable provenance in supported structured containers. *)
+            if not (does_not_return argument_expression) then
+              require_compatible t "application argument has no callable provenance after substitution"
+                parameter argument.shape;
             let stages =
               match current.stages with
               | None -> None
@@ -556,7 +609,7 @@ and infer_apply t apply =
   if arrow_count result > max_arity then error "partial application result arity exceeds 16";
   result
 
-and infer_primitive t _expected primitive arguments =
+and infer_primitive t expected primitive arguments =
   match (primitive, arguments) with
   | Lambda.Pgetglobal global, [] -> (
       match List.assoc_opt (Ident.name global) t.dependencies with
@@ -601,6 +654,23 @@ and infer_primitive t _expected primitive arguments =
              above can supply callable provenance.  In particular, a mutable
              block remains noncallable instead of reaching an invalid cast. *)
           { shape = Non_function; stages = None })
+  | Pmakeblock (0, Lambda.Blk_constructor { name = "::"; _ }, Asttypes.Immutable, _), [ head; tail ] -> (
+      match expected with
+      | Some (expected_value : value) -> (
+          match deref t.substitutions expected_value.shape with
+          | List element as shape ->
+              let head_value = infer_expression t (Some { shape = element; stages = None }) head in
+              let tail_value = infer_expression t expected tail in
+              let diagnostic = "structured list does not establish its callable provenance" in
+              require_compatible t diagnostic element head_value.shape;
+              require_compatible t diagnostic shape tail_value.shape;
+              { shape = List head_value.shape; stages = None }
+          | _ ->
+              let fields = List.map (infer_expression t None) arguments in
+              { shape = Tuple (List.map (fun (field : value) -> field.shape) fields); stages = None })
+      | None ->
+          let fields = List.map (infer_expression t None) arguments in
+          { shape = Tuple (List.map (fun (field : value) -> field.shape) fields); stages = None })
   | Pmakeblock (_, Lambda.Blk_tuple, Asttypes.Immutable, _), _ ->
       let fields = List.map (infer_expression t None) arguments in
       { shape = Tuple (List.map (fun (field : value) -> field.shape) fields); stages = None }

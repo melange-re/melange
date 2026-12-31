@@ -86,3 +86,31 @@ cp "$source_dir/function_semantic_checks.mjs" "$source_dir/stage_join_semantic_c
 node --no-warnings "$work/linked-stage/function_source_assert.mjs" stage
 bun --bun "$work/linked-stage/function_source_assert.mjs" stage
 printf 'FUNCTION_STRUCTURED_AND_STAGE_JOIN_NODE_BUN_DONE\n'
+
+# A real two-unit CMI dependency cannot legitimize an opaque structured export.
+# Ordinary JS/CMJ for both units remains valid and unchanged on rejection.
+negative_work="$work/structured-provider-rejection"
+mkdir -p "$negative_work/js" "$negative_work/units"
+for name in Z_unsupported_structured_provider A_unsupported_structured_consumer; do
+  "$cc" -I "$negative_work/js" "$runtime_root/test/blackbox-tests/wasm-derived.t/$name.ml" \
+    -o "$negative_work/js/$name.js"
+  cp "$negative_work/js/$name.js" "$negative_work/$name.before.js"
+  cp "$negative_work/js/$name.cmj" "$negative_work/$name.before.cmj"
+done
+if "$cc" -I "$negative_work/js" --experimental-wasm-lowering "$negative_work/units" \
+  "$runtime_root/test/blackbox-tests/wasm-derived.t/Z_unsupported_structured_provider.ml" \
+  -o "$negative_work/js/Z_unsupported_structured_provider.js" \
+  >"$negative_work/provider.stdout" 2>"$negative_work/provider.stderr"; then
+  printf 'opaque structured provider unexpectedly emitted Wasm/CMW\n' >&2
+  exit 1
+fi
+grep -F 'structured binding does not establish its callable provenance' "$negative_work/provider.stderr"
+if find "$negative_work/units" -type f \( -name '*.wasm' -o -name '*.cmw' \) -print -quit | grep -q .; then
+  printf 'opaque structured provider emitted an artifact\n' >&2
+  exit 1
+fi
+for name in Z_unsupported_structured_provider A_unsupported_structured_consumer; do
+  cmp "$negative_work/$name.before.js" "$negative_work/js/$name.js"
+  cmp "$negative_work/$name.before.cmj" "$negative_work/js/$name.cmj"
+done
+printf 'FUNCTION_STRUCTURED_PROVIDER_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'
