@@ -88,6 +88,17 @@ let generate_fun args_number =
   let args_array = arguments args_number in
   let args = Array.to_list args_array in
   let args_string = String.concat ~sep:" " args in
+  (* [_N] calls an N-argument function directly before entering [curry_N]. *)
+  let cases =
+    List.filter_map
+      (List.init ~len:(number - 1) ~f:(fun i -> i + 1))
+      ~f:(fun arity ->
+        if arity = args_number then None
+        else
+          Some
+            (Printf.sprintf " %d -> %s" arity
+               (generate_application ~arity args_array)))
+  in
 
   Printf.sprintf
     {|
@@ -110,10 +121,7 @@ let __%d o =
 |}
     args_number args_string
     (String.concat ~sep:"\n  |"
-       (List.init ~len:(number - 1) ~f:(fun i ->
-            let arity = i + 1 in
-            Printf.sprintf " %d -> %s" arity
-              (generate_application ~arity args_array))
+       (cases
        @ [
            Printf.sprintf " _ -> Obj.magic (app o [|%s|])"
              (String.concat ~sep:";" args);
