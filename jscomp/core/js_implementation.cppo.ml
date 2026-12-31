@@ -67,7 +67,11 @@ let output_prefix ?(f = Filename.remove_extension) name =
   | None -> Filename.remove_extension name
   | Some oname -> f oname
 
-let set_experimental_wasm_capture = Melange_wasm_capture.configure
+let set_experimental_wasm_capture directory =
+  if Option.is_some directory && Melange_wasm_entry.enabled () then
+    raise (Arg.Bad "Lambda capture and Wasm lowering are mutually exclusive");
+  Melange_wasm_capture.configure directory
+let set_experimental_wasm_lowering = Melange_wasm_entry.configure
 
 let after_parsing_sig ppf fname ast =
   let outputprefix = output_prefix fname in
@@ -227,11 +231,20 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
           Lambda_simplif.simplify_lambda program.code
           |> print_if_pipe ppf Clflags.dump_rawlambda Printlambda.lambda
         in
-        if Melange_wasm_capture.enabled () then
-          Melange_wasm_capture.capture ~source_filename:fname
-          ~output_prefix:outputprefix ~module_name:modulename
-          ~export_identifiers:(Translmod.get_export_identifiers ())
-          { program with code };
+        if Melange_wasm_capture.enabled () || Melange_wasm_entry.enabled () then (
+          let snapshot =
+            Melange_wasm_capture.snapshot ~source_filename:fname
+              ~output_prefix:outputprefix ~module_name:modulename
+              ~export_identifiers:(Translmod.get_export_identifiers ())
+              { program with code }
+          in
+          if Melange_wasm_entry.enabled () then
+            Melange_wasm_entry.emit ~compiler_revision:Git_commit.version snapshot;
+          if Melange_wasm_capture.enabled () then
+            Melange_wasm_capture.capture ~source_filename:fname
+            ~output_prefix:outputprefix ~module_name:modulename
+            ~export_identifiers:(Translmod.get_export_identifiers ())
+            { program with code });
         Lam_compile_main.compile ~inline_constants ~package_info outputprefix code
       in
       if not !Js_config.cmj_only then

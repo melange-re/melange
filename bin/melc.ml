@@ -268,6 +268,7 @@ let main: Melc_cli.t -> _ Cmdliner.Term.ret
       bs_stop_after_cmj;
       runtime = _;
       wasm_capture;
+      wasm_lowering;
       filenames;
       store_occurrences = _store_occurrences
     } ->
@@ -275,6 +276,10 @@ let main: Melc_cli.t -> _ Cmdliner.Term.ret
   try
     Option.iter wasm_capture ~f:(fun directory ->
         Js_implementation.set_experimental_wasm_capture (Some directory));
+    Option.iter wasm_lowering ~f:(fun directory ->
+        Option.iter wasm_capture ~f:(fun _ ->
+            raise (Arg.Bad "experimental textual Lambda capture and Wasm lowering use separate invocations/output directories"));
+        Js_implementation.set_experimental_wasm_lowering (Some directory));
     Clflags.include_dirs :=
       (* The OCaml compiler expects include_dirs in reverse CLI order, but
          cmdliner returns it in CLI order. *)
