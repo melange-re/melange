@@ -42,7 +42,9 @@ val bswap32 : int32 -> int32
 val bswap64 : int64 -> int64
 val get16u : bytes -> int -> int
 val get16 : bytes -> int -> int
+val get32u : bytes -> int -> int32
 val get32 : bytes -> int -> int32
+val get64u : bytes -> int -> int64
 val get64 : bytes -> int -> int64
 val set16u : bytes -> int -> int -> unit
 val set16 : bytes -> int -> int -> unit

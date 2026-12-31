@@ -359,6 +359,9 @@ Unreleased
 - runtime: reject overflowing offsets in multi-byte `Bytes` reads and writes
   ([#2442](https://github.com/melange-re/melange/pull/2442)).
 
+- runtime: implement unchecked 32-bit and 64-bit integer reads from bytes
+  ([#2443](https://github.com/melange-re/melange/pull/2443)).
+
 - runtime: decode native-endian string integers directly from character codes,
   without copying the source, and provide the unchecked string integer primitives
   ([#2178](https://github.com/melange-re/melange/pull/2178)).
