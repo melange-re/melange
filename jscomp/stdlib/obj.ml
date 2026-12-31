@@ -85,24 +85,34 @@ let unaligned_tag = 1002
 module Extension_constructor =
 struct
   type t = extension_constructor
+
+  (* [%extension_constructor C] is the string stored in C's MEL_EXN_ID. *)
+  external slot : 'a -> t = "caml_exn_slot_name"
+  external slot_string : t -> string = "%identity"
+
   let of_val x =
-    let x = repr x in
-    let slot =
-      if (is_block x) && (tag x) <> object_tag && (size x) >= 1 then field x 0
-      else x
-    in
-    let name =
-      if (is_block slot) && (tag slot) = object_tag then field slot 0
-      else invalid_arg "Obj.extension_constructor"
-    in
-      if (tag name) = string_tag then (obj slot : t)
-      else invalid_arg "Obj.extension_constructor"
+    if Js.Exn.isCamlExceptionOrOpenVariant x then slot x
+    else invalid_arg "Obj.extension_constructor"
 
-  let [@inline always] name (slot : t) =
-    (obj (field (repr slot) 0) : string)
+  let name slot =
+    let s = slot_string slot in
+    match Js.String.lastIndexOf ~search:"/" s with
+    | -1 -> s (* Predefined exceptions *)
+    | end_ ->
+        let start = Js.String.lastIndexOf ~search:"." s + 1 in
+        Js.String.slice ~start ~end_ s
 
-  let [@inline always] id (slot : t) =
-    (obj (field (repr slot) 1) : int)
+  (* The /n counter is local to a name, so assign IDs by the full slot. *)
+  let ids = Js.Dict.empty ()
+  let next_id = ref 0
+  let id slot =
+    let key = slot_string slot in
+    match Js.Dict.get ids key with
+    | Some id -> id
+    | None ->
+        incr next_id;
+        Js.Dict.set ids key !next_id;
+        !next_id
 end
 
 module Ephemeron = struct
