@@ -29,9 +29,14 @@ let caml_hash_mix_string = Caml_hash_primitive.caml_hash_mix_string
 let is_date : (Obj.t -> bool[@u]) =
   [%raw {|function(x) { return x instanceof Date }|}]
 
-let enqueue_fields : (Obj.t -> Obj.t array -> int -> int[@u]) =
+(* Cache only field indices. A few slots let nested records of different widths
+   reuse their orders without retaining any keys or values. *)
+let field_orders = [| [||]; [||]; [||]; [||] |]
+
+let enqueue_fields : (Obj.t -> Obj.t array -> int -> int array array -> int[@u])
+    =
   [%raw
-    {|function(obj, queue, limit) {
+    {|function(obj, queue, limit, orders) {
   if (Array.isArray(obj)) return 0
   const keys = Object.keys(obj)
   const n = Math.min(keys.length, limit - queue.length)
@@ -45,24 +50,52 @@ let enqueue_fields : (Obj.t -> Obj.t array -> int -> int[@u]) =
     return keys.length
   }
 
-  // Keep indices of the n smallest keys, bounded by the traversal limit.
-  const order = []
-  for (let i = 0; i < keys.length; ++i) {
-    let lo = 0, hi = order.length
-    if (hi === n && keys[i] > keys[order[n - 1]]) continue
-    while (lo < hi) {
-      const mid = (lo + hi) >>> 1
-      if (keys[order[mid]] < keys[i]) lo = mid + 1
-      else hi = mid
+  const matches = (keys, n, order) => {
+    if (order.length < n) return false
+    for (let i = 0; i < n; ++i) {
+      if (order[i] >= keys.length) return false
+      if (i > 0 && keys[order[i - 1]] > keys[order[i]]) return false
     }
-    for (let j = Math.min(i, n - 1); j > lo; --j) order[j] = order[j - 1]
-    order[lo] = i
+    // When only a prefix fits, exactly n - 1 keys must precede its last key.
+    if (n < keys.length) {
+      const last = keys[order[n - 1]]
+      let smaller = 0
+      for (let i = 0; i < keys.length; ++i) {
+        if (keys[i] < last && ++smaller === n) return false
+      }
+    }
+    return true
+  }
+
+  const select = (keys, n) => {
+    // Keep indices of the n smallest keys, bounded by the traversal limit.
+    const order = []
+    for (let i = 0; i < keys.length; ++i) {
+      let lo = 0, hi = order.length
+      if (hi === n && keys[i] > keys[order[n - 1]]) continue
+      while (lo < hi) {
+        const mid = (lo + hi) >>> 1
+        if (keys[order[mid]] < keys[i]) lo = mid + 1
+        else hi = mid
+      }
+      for (let j = Math.min(i, n - 1); j > lo; --j) order[j] = order[j - 1]
+      order[lo] = i
+    }
+    return order
+  }
+
+  const slot = keys.length % orders.length
+  let order = orders[slot]
+  if (!matches(keys, n, order)) {
+    // A reentrant getter may still be using the old order.
+    order = select(keys, n)
+    orders[slot] = order
   }
 
   // Read selected properties once in enumeration order, then hash in key order.
-  const last = keys[order[n - 1]]
+  const last = n === keys.length ? null : keys[order[n - 1]]
   for (let i = 0; i < keys.length; ++i) {
-    if (keys[i] <= last) keys[i] = obj[keys[i]]
+    if (last === null || keys[i] <= last) keys[i] = obj[keys[i]]
   }
   for (let i = 0; i < n; ++i) queue.push(keys[order[i]])
   return keys.length
@@ -127,7 +160,7 @@ let caml_hash (count : int) (limit : int) (seed : int) (obj : Obj.t) : int =
                   i.contents <- i.contents + 1
                 done)
             else
-              let size = (enqueue_fields obj queue limit [@u]) in
+              let size = (enqueue_fields obj queue limit field_orders [@u]) in
               hash.contents <- caml_hash_mix_int hash.contents (size lsl 10)
       done;
       caml_hash_final_mix hash.contents
