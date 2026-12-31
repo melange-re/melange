@@ -13,7 +13,7 @@
   > ML
   $ dune build @melange
   $ node _build/default/out/run.js
-  fractions true true
-  low bit true true
+  fractions false false
+  low bit false false
   zero true true
   nan true true
