@@ -30,7 +30,7 @@
   $ grep -F 'FUNCTION_STRUCTURED_AND_STAGE_JOIN_NODE_BUN_DONE' functions-derived.log
   FUNCTION_STRUCTURED_AND_STAGE_JOIN_NODE_BUN_DONE
   $ tail -1 functions-derived.log
-  FUNCTION_STRUCTURED_MUTATION_REJECTION_AND_UNCHANGED_CAPTURE_OK
+  FUNCTION_STRUCTURED_MUTATION_REJECTION_AND_UNCHANGED_CAPTURE module=A_unsupported_structured_raw_computed_import_mutation
   $ bash run_forward.sh > forward-derived.log 2>&1 || { cat forward-derived.log forward-compiler.log; exit 1; }
   $ grep -F 'trusted-artifact-manifest units=4 root=A_forward' forward-derived.log
   trusted-artifact-manifest units=4 root=A_forward

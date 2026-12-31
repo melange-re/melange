@@ -9,6 +9,7 @@ and shape =
   | Arrow of shape * shape
   | Tuple of shape list
   | List of shape
+  | Array of shape list
   | Record of (string * shape) list
 
 type type_description = {
@@ -67,8 +68,12 @@ let shape_of_type records variables ty =
         | Some replacement -> replacement
         | None -> Variable (Types.get_id ty))
     | Types.Ttuple elements -> Tuple (List.map (fun (_, element) -> from_type variables element) elements)
+    | Types.Tconstr (path, [], _) when Path.same path Predef.path_int ->
+        Non_function
     | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_list ->
         List (from_type variables argument)
+    | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_array ->
+        Array [from_type variables argument]
     | Types.Tconstr (path, arguments, _) -> (
         match List.assoc_opt (Path.name path) records with
         | None -> Unknown
@@ -267,6 +272,7 @@ let rec occurs id shape =
   | Arrow (parameter, result) -> occurs id parameter || occurs id result
   | Tuple elements -> List.exists (occurs id) elements
   | List element -> occurs id element
+  | Array elements -> List.exists (occurs id) elements
   | Record fields -> List.exists (fun (_, field) -> occurs id field) fields
   | Unknown -> false
 
@@ -281,6 +287,12 @@ let rec unify substitutions left right =
   | Tuple left, Tuple right when List.compare_lengths left right = 0 ->
       List.iter2 (unify substitutions) left right
   | List left, List right -> unify substitutions left right
+  | Array left, Array right -> (
+      match left, right with
+      | [left], right -> List.iter (unify substitutions left) right
+      | left, [right] -> List.iter (unify substitutions right) left
+      | left, right when List.compare_lengths left right = 0 -> List.iter2 (unify substitutions) left right
+      | _ -> ())
   | Record left, Record right when List.compare_lengths left right = 0 ->
       List.iter2
         (fun (left_name, field) (right_name, other) ->
@@ -343,8 +355,23 @@ let rec shape_has_callable t shape =
   | Arrow _ -> true
   | Tuple fields -> List.exists (shape_has_callable t) fields
   | List element -> shape_has_callable t element
+  | Array elements -> List.exists (shape_has_callable t) elements
   | Record fields -> List.exists (fun (_, field) -> shape_has_callable t field) fields
   | Unknown | Non_function | Variable _ -> false
+
+(* Array writes are also the runtime representation of [Obj.set_field] and
+   unsafe raw/computed aliases.  Unknown is not proof of Non_function: only a
+   constructor/CMI array whose every known element is non-callable is a trusted
+   mutable target.  Ordinary typed ref/record [Psetfield] keeps its existing
+   check and does not use this raw-alias rule. *)
+let rec mutation_shape_unsafe t shape =
+  match deref t.substitutions shape with
+  | Unknown | Variable _ | Arrow _ -> true
+  | Tuple fields -> List.exists (mutation_shape_unsafe t) fields
+  | List element -> mutation_shape_unsafe t element
+  | Array elements -> List.exists (mutation_shape_unsafe t) elements
+  | Record fields -> List.exists (fun (_, field) -> mutation_shape_unsafe t field) fields
+  | Non_function -> false
 
 let rec require_compatible t diagnostic expected actual =
   let expected = deref t.substitutions expected in
@@ -359,6 +386,13 @@ let rec require_compatible t diagnostic expected actual =
       List.iter2 (require_compatible t diagnostic) expected_fields actual_fields
   | List expected_element, List actual_element ->
       require_compatible t diagnostic expected_element actual_element
+  | Array expected_elements, Array actual_elements -> (
+      match expected_elements, actual_elements with
+      | [expected_element], actual_elements ->
+          List.iter (require_compatible t diagnostic expected_element) actual_elements
+      | expected_elements, actual_elements when List.compare_lengths expected_elements actual_elements = 0 ->
+          List.iter2 (require_compatible t diagnostic) expected_elements actual_elements
+      | _ -> error diagnostic)
   | Record expected_fields, Record actual_fields
     when List.compare_lengths expected_fields actual_fields = 0 ->
       (* Record names are matched at their physical ordinals.  Looking up a
@@ -405,13 +439,27 @@ let rec infer_expression t expected expression =
             | _ -> "structured binding does not establish its callable provenance: " ^ Ident.name id
           in
           require_compatible t diagnostic expected_value.shape definition_value.shape);
-      bind t id
-        (match expected_definition with
+      let bound_value =
+        match expected_definition with
         | None -> definition_value
-        | Some expected_value ->
-            { expected_value with
-              stages =
-                (match definition_value.stages with Some _ as stages -> stages | None -> expected_value.stages) });
+        | Some expected_value -> (
+            let stages =
+              match definition_value.stages with
+              | Some _ as stages -> stages
+              | None -> expected_value.stages
+            in
+            match deref t.substitutions expected_value.shape with
+            | Unknown ->
+                (* Obj.t and other erased declarations must not replace the
+                   source provenance they just validated: doing so would make
+                   a raw callable-container alias appear safely mutable. *)
+                { definition_value with stages }
+            | _ ->
+                (* Concrete CMI structure remains authoritative once the
+                   definition has passed the compatibility check above. *)
+                { expected_value with stages })
+      in
+      bind t id bound_value;
       infer_expression t expected body
   | Lletrec (bindings, body) ->
       let placeholders =
@@ -679,11 +727,21 @@ and infer_primitive t expected primitive arguments =
       { shape = Record (List.map2 (fun name (field : value) -> name, field.shape)
                           (Array.to_list names) fields);
         stages = None }
+  | Lambda.Pmakearray
+      ((Lambda.Pgenarray | Lambda.Paddrarray | Lambda.Pintarray), _), _ ->
+      let elements = List.map (infer_expression t None) arguments in
+      { shape = Array (List.map (fun (element : value) -> element.shape) elements);
+        stages = None }
   | ((Lambda.Psetfield _ | Lambda.Psetfield_computed _
      | Lambda.Parraysetu _ | Lambda.Parraysets _), target :: remaining) ->
       let target_value = infer_expression t None target in
       List.iter (fun argument -> ignore (infer_expression t None argument)) remaining;
-      if shape_has_callable t target_value.shape then
+      let unsafe =
+        match primitive with
+        | Lambda.Parraysetu _ | Lambda.Parraysets _ -> mutation_shape_unsafe t target_value.shape
+        | _ -> shape_has_callable t target_value.shape
+      in
+      if unsafe then
         error "mutation of a callable-containing container is outside the typed call subset";
       { shape = Non_function; stages = None }
   | Pmakeblock _, _ | Psetglobal _, _ | Pfield _, _ | Pfloatfield _, _ ->

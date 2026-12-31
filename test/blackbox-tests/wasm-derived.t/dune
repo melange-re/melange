@@ -32,6 +32,11 @@
   Z_unsupported_structured_provider.ml
   A_unsupported_structured_consumer.ml
   A_unsupported_structured_mutation.ml
+  A_unsupported_structured_raw_nested_mutation.ml
+  A_unsupported_structured_raw_import_mutation.ml
+  A_unsupported_structured_raw_record_mutation.ml
+  A_unsupported_structured_raw_computed_local_mutation.ml
+  A_unsupported_structured_raw_computed_import_mutation.ml
   structured_js_assert.cjs
   stage_join_js_assert.cjs
   function_js_assert.mjs

@@ -44,7 +44,7 @@ if [ -n "$POSITIVE_SOURCE" ]; then
   printf 'POSITIVE_ROOT_REJECTION module=%s exit=%s unchanged_js_cmj=true\n' "$POSITIVE_MODULE" "$status"
   exit 0
 fi
-for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_projected_opaque_apply unsupported_projected_float_opaque_apply unsupported_computed_opaque_apply unsupported_branch_opaque_apply unsupported_catch_opaque_apply unsupported_structured_tuple unsupported_structured_record unsupported_structured_record_layout unsupported_structured_list unsupported_structured_branch unsupported_structured_mutation unsupported_structured_array_mutation unsupported_result_primitive unsupported_result_apply unsupported_higher_order_branch unsupported_unknown_apply unsupported_optional unsupported_labelled; do
+for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_projected_opaque_apply unsupported_projected_float_opaque_apply unsupported_computed_opaque_apply unsupported_branch_opaque_apply unsupported_catch_opaque_apply unsupported_structured_tuple unsupported_structured_record unsupported_structured_record_layout unsupported_structured_list unsupported_structured_branch unsupported_structured_mutation unsupported_structured_mutable_record unsupported_structured_array_mutation unsupported_result_primitive unsupported_result_apply unsupported_higher_order_branch unsupported_unknown_apply unsupported_optional unsupported_labelled; do
   "$CC" -I "$WORK/js" "$ROOT/jscomp/wasm/entry/test/$name.ml" -o "$WORK/js/$name.js" >"$WORK/$name.js.stdout" 2>"$WORK/$name.js.stderr"
   cp "$WORK/js/$name.js" "$WORK/js/$name.before.js"
   cp "$WORK/js/$name.cmj" "$WORK/js/$name.before.cmj"
@@ -55,7 +55,7 @@ for runtime in node bun; do
   "${runner[@]}" "$ROOT/jscomp/wasm/entry/test/unsupported_function_js.cjs" \
     "$WORK/js/unsupported_arity17.js" >>"$WORK/rejections.txt"
 done
-for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_projected_opaque_apply unsupported_projected_float_opaque_apply unsupported_computed_opaque_apply unsupported_branch_opaque_apply unsupported_catch_opaque_apply unsupported_structured_tuple unsupported_structured_record unsupported_structured_record_layout unsupported_structured_list unsupported_structured_branch unsupported_structured_mutation unsupported_structured_array_mutation unsupported_result_primitive unsupported_result_apply unsupported_higher_order_branch unsupported_unknown_apply unsupported_optional unsupported_labelled; do
+for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias unsupported_consumer17 unsupported_opaque_apply unsupported_projected_opaque_apply unsupported_projected_float_opaque_apply unsupported_computed_opaque_apply unsupported_branch_opaque_apply unsupported_catch_opaque_apply unsupported_structured_tuple unsupported_structured_record unsupported_structured_record_layout unsupported_structured_list unsupported_structured_branch unsupported_structured_mutation unsupported_structured_mutable_record unsupported_structured_array_mutation unsupported_result_primitive unsupported_result_apply unsupported_higher_order_branch unsupported_unknown_apply unsupported_optional unsupported_labelled; do
   mkdir -p "$WORK/capture/$name"
   if "$CC" -I "$WORK/js" --experimental-wasm-lowering "$WORK/capture/$name" \
     "$ROOT/jscomp/wasm/entry/test/$name.ml" -o "$WORK/js/$name.js" \
@@ -84,7 +84,7 @@ for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias
       diagnostic='control-flow alternatives disagree on callable provenance' ;;
     unsupported_result_primitive|unsupported_result_apply)
       diagnostic='function result does not establish its residual CMI/source arrow' ;;
-    unsupported_structured_tuple|unsupported_structured_record|unsupported_structured_record_layout)
+    unsupported_structured_tuple|unsupported_structured_record|unsupported_structured_record_layout|unsupported_structured_mutable_record)
       diagnostic='structured binding does not establish its callable provenance' ;;
     unsupported_structured_mutation|unsupported_structured_array_mutation)
       diagnostic='mutation of a callable-containing container is outside the typed call subset' ;;

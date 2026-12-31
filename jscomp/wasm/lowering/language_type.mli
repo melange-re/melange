@@ -12,6 +12,7 @@ and shape = private
   | Arrow of shape * shape
   | Tuple of shape list
   | List of shape
+  | Array of shape list
   | Record of (string * shape) list
 
 type type_description = private {

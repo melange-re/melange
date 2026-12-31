@@ -115,31 +115,27 @@ for name in Z_unsupported_structured_provider A_unsupported_structured_consumer;
 done
 printf 'FUNCTION_STRUCTURED_PROVIDER_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'
 
-# A valid provider's imported callable tuple still cannot be mutated through a
-# raw alias in a consumer while retaining its immutable callable provenance.
-imported_mutation_work="$work/structured-import-mutation-rejection"
-mkdir -p "$imported_mutation_work/js" "$imported_mutation_work/units"
-mutation_source="$runtime_root/test/blackbox-tests/wasm-derived.t/A_unsupported_structured_mutation.ml"
-"$cc" -I "$work/lower/work/out" "$mutation_source" \
-  -o "$imported_mutation_work/js/A_unsupported_structured_mutation.js"
-cp "$imported_mutation_work/js/A_unsupported_structured_mutation.js" \
-  "$imported_mutation_work/A_unsupported_structured_mutation.before.js"
-cp "$imported_mutation_work/js/A_unsupported_structured_mutation.cmj" \
-  "$imported_mutation_work/A_unsupported_structured_mutation.before.cmj"
-if "$cc" -I "$work/lower/work/out" --experimental-wasm-lowering "$imported_mutation_work/units" \
-  "$mutation_source" -o "$imported_mutation_work/js/A_unsupported_structured_mutation.js" \
-  >"$imported_mutation_work/consumer.stdout" 2>"$imported_mutation_work/consumer.stderr"; then
-  printf 'imported structured mutation unexpectedly emitted Wasm/CMW\n' >&2
-  exit 1
-fi
-grep -F 'mutation of a callable-containing container is outside the typed call subset' \
-  "$imported_mutation_work/consumer.stderr"
-if find "$imported_mutation_work/units" -type f \( -name '*.wasm' -o -name '*.cmw' \) -print -quit | grep -q .; then
-  printf 'imported structured mutation emitted an artifact\n' >&2
-  exit 1
-fi
-cmp "$imported_mutation_work/A_unsupported_structured_mutation.before.js" \
-  "$imported_mutation_work/js/A_unsupported_structured_mutation.js"
-cmp "$imported_mutation_work/A_unsupported_structured_mutation.before.cmj" \
-  "$imported_mutation_work/js/A_unsupported_structured_mutation.cmj"
-printf 'FUNCTION_STRUCTURED_MUTATION_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'
+for name in A_unsupported_structured_mutation A_unsupported_structured_raw_nested_mutation A_unsupported_structured_raw_import_mutation A_unsupported_structured_raw_record_mutation A_unsupported_structured_raw_computed_local_mutation A_unsupported_structured_raw_computed_import_mutation; do
+  mutation_work="$work/$name-rejection"
+  mkdir -p "$mutation_work/js" "$mutation_work/units"
+  mutation_source="$runtime_root/test/blackbox-tests/wasm-derived.t/$name.ml"
+  "$cc" -I "$work/lower/work/out" "$mutation_source" \
+    -o "$mutation_work/js/$name.js"
+  cp "$mutation_work/js/$name.js" "$mutation_work/$name.before.js"
+  cp "$mutation_work/js/$name.cmj" "$mutation_work/$name.before.cmj"
+  if "$cc" -I "$work/lower/work/out" --experimental-wasm-lowering "$mutation_work/units" \
+    "$mutation_source" -o "$mutation_work/js/$name.js" \
+    >"$mutation_work/consumer.stdout" 2>"$mutation_work/consumer.stderr"; then
+    printf 'structured mutation unexpectedly emitted Wasm/CMW: %s\n' "$name" >&2
+    exit 1
+  fi
+  grep -F 'mutation of a callable-containing container is outside the typed call subset' \
+    "$mutation_work/consumer.stderr"
+  if find "$mutation_work/units" -type f \( -name '*.wasm' -o -name '*.cmw' \) -print -quit | grep -q .; then
+    printf 'structured mutation emitted an artifact: %s\n' "$name" >&2
+    exit 1
+  fi
+  cmp "$mutation_work/$name.before.js" "$mutation_work/js/$name.js"
+  cmp "$mutation_work/$name.before.cmj" "$mutation_work/js/$name.cmj"
+  printf 'FUNCTION_STRUCTURED_MUTATION_REJECTION_AND_UNCHANGED_CAPTURE module=%s\n' "$name"
+done

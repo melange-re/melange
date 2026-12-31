@@ -145,6 +145,11 @@
   ../../../test/blackbox-tests/wasm-derived.t/Z_unsupported_structured_provider.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_consumer.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_mutation.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_nested_mutation.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_import_mutation.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_record_mutation.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_computed_local_mutation.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_computed_import_mutation.ml
   ../../../test/blackbox-tests/wasm-derived.t/structured_js_assert.cjs
   ../../../test/blackbox-tests/wasm-derived.t/stage_join_js_assert.cjs
   ../../../test/blackbox-tests/wasm-derived.t/function_semantic_checks.mjs
