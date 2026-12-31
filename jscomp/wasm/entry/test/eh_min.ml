@@ -1,5 +1,5 @@
 exception E of int
-let raise_one () = raise (E 1)
+let raise_one () : int = raise (E 1)
 let observed =
   try
     (try raise_one () with exn -> raise exn)

@@ -208,14 +208,18 @@ let verify (info : Unit_info.t) =
   in
   let entries = List.filter_map (fun item -> match item with
     | Types.Sig_value (id, description, _) -> Some (Ident.name id, `Value description.Types.val_type)
-    | Types.Sig_module (id, _, { Types.md_type = Types.Mty_alias path; _ }, _, _) ->
-        Some (Ident.name id, `Alias path)
+    | Types.Sig_module (_, _, { Types.md_type = Types.Mty_alias _; _ }, _, _) -> None
     | Types.Sig_module (id, _, _, _, _) -> Some (Ident.name id, `Module)
     | Types.Sig_typext (id, extension, _, _) -> Some (Ident.name id, `Exception (id, extension))
     | _ -> None) cmi.cmi_sign
   in
-  if List.map (fun (item : Unit_info.export) -> item.source_name) info.exports <> List.map fst entries then
-    fail "CMW export identities/order differ from the actual CMI signature";
+  let runtime_names = List.map fst entries in
+  let expected_names = List.mapi (fun ordinal name -> ordinal, name) runtime_names in
+  if List.mapi (fun ordinal (item : Unit_info.export) -> ordinal, item.source_name) info.exports <> expected_names then
+    fail (Printf.sprintf
+      "CMW export identities/order differ from the actual CMI signature: CMW [%s], CMI [%s]"
+      (info.exports |> List.map (fun (item : Unit_info.export) -> item.source_name) |> String.concat ";")
+      (List.mapi (fun ordinal name -> Printf.sprintf "%d:%s" ordinal name) runtime_names |> String.concat ";"));
   let expected_identities = List.mapi (fun ordinal (name, _) ->
     info.module_name, Printf.sprintf "%s/%d" name ordinal) entries
   in
@@ -226,20 +230,10 @@ let verify (info : Unit_info.t) =
     if signature.owner <> info.module_name then fail "CMW signature owner differs from the source unit";
     if not (List.exists (fun (item : Unit_info.export) -> item.source_name = signature.export_name) info.exports)
     then fail ("CMW signature names a missing export: " ^ signature.export_name)) info.signatures;
-  let path_identity path =
-    let scope = match path with
-      | Path.Pident _ | Path.Pdot _ -> Ident.name (Path.head path)
-      | Path.Papply _ | Path.Pextra_ty _ -> fail "unsupported module alias path"
-    in
-    match List.assoc_opt scope cmi.cmi_crcs with
-    | Some (Some digest) -> "cmi:" ^ Path.name path ^ "@" ^ Digest.to_hex digest
-    | _ -> fail ("module alias path lacks a real CMI identity: " ^ Path.name path)
-  in
   let values = List.map2 (fun (item : Unit_info.export) identity ->
     let language, expression = match List.assoc item.source_name entries with
       | `Value expression ->
           value_shape item.source_name expression, Some expression
-      | `Alias path -> opaque ("module-alias(" ^ path_identity path ^ ")"), None
       | `Exception (id, (extension : Types.extension_constructor)) ->
           if extension.ext_ret_type <> None then
             fail "GADT exception result types are outside the bounded source slice";

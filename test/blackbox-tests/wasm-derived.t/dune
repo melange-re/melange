@@ -21,6 +21,9 @@
   run_source.sh
   Z_function_provider.ml
   A_function_consumer.ml
+  Z_structured_provider.ml
+  A_structured_consumer.ml
+  structured_js_assert.cjs
   function_js_assert.mjs
   function_semantic_checks.mjs
   function_source_assert.mjs

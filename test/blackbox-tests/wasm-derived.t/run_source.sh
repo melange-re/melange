@@ -132,7 +132,7 @@ cp "$source_dir/units/Z_wasm_shared.wasm" "$source_dir/negative/result/Z_wasm_sh
 "$node_bin" "$helper_root/make_artifact_manifest.mjs" "$source_dir/negative/result/units.mwlink" A_wasm_main \
   A_wasm_main "$source_dir/units/A_wasm_main.cmw" "$source_dir/shared/A_wasm_main.cmi" \
   Z_wasm_shared "$source_dir/negative/result/Z_wasm_shared.cmw" "$source_dir/shared/Z_wasm_shared.cmi"
-bash "$source_dir/expect_source_failure.sh" "closure result relation differs" "$source_dir/negative/result/failure.log" \
+bash "$source_dir/expect_source_failure.sh" "inconsistent CMW v2 signature same_rethrow" "$source_dir/negative/result/failure.log" \
   "$linker" compose "$source_dir/negative/result/units.mwlink" "$source_dir/negative/result"
 
 "$node_bin" "$helper_root/make_artifact_manifest.mjs" "$source_dir/negative/tagged/units.mwlink" A_wasm_main \
@@ -178,9 +178,9 @@ cat "$source_dir/negative/root-kind/failure.log"
 bash "$source_dir/expect_source_failure.sh" "incompatible compiler revisions" "$source_dir/negative/revision/failure.log" \
   "$linker" compose "$source_dir/negative/revision/units.mwlink" "$source_dir/negative/revision"
 
-# Independent higher-order fixtures. These are intentionally not green until
-# the integrated source producer supports the source-generated closure calls.
+# Independent higher-order fixtures exercise real source-derived structured
+# functions, across two units, with ordinary-JS references before Wasm lowering.
 bash "$source_dir/run_functions.sh" "$compiler" \
-  "${DUNE_SOURCEROOT:-$workspace_root}" "$source_dir/functions" "$linker"
+  "$source_dir" "$source_dir/functions" "$linker"
 
 printf '%s\n' 'DEDICATED_REAL_SOURCE_TESTS_DONE'

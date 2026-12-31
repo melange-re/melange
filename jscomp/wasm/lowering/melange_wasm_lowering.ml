@@ -27,6 +27,7 @@ type frame = {
   mutable next_i32 : int;
   mutable module_root : bool;
   jumps : (int * tag_index) list;
+  recursive_self : Ident.t option;
 }
 
 type pending_metadata = {
@@ -108,8 +109,8 @@ let function_locals () =
         (Some (Printf.sprintf "exn%d" index), nullable Exn))
   @ List.init i32_locals (fun index -> (Some (Printf.sprintf "control%d" index), I32))
 
-let new_frame ?(local_base = 0) ?(jumps = []) bindings =
-  { local_base; bindings; next_value = 0; next_exn = 0; next_i32 = 0; module_root = false; jumps }
+let new_frame ?(local_base = 0) ?(jumps = []) ?(recursive_self = None) bindings =
+  { local_base; bindings; next_value = 0; next_exn = 0; next_i32 = 0; module_root = false; jumps; recursive_self }
 
 let named_fields prefix =
   List.init max_fields (fun index -> value_field (Printf.sprintf "%s%d" prefix index))
@@ -240,7 +241,7 @@ module Compile = struct
           Ident.Map.add captured (Captured { slot; capture = max_arity }) bindings)
         bindings (List.mapi (fun index captured -> index, captured) free)
     in
-    let frame = new_frame ~local_base:(max_arity + 1) bindings in
+    let frame = new_frame ~local_base:(max_arity + 1) ~recursive_self:metadata_id bindings in
     frame.next_value <- arity;
     let body = compile ~tail:true context frame definition.body in
     let prepare supplied =
@@ -304,12 +305,16 @@ module Compile = struct
                          @ [ I32_const (Int32.of_int expected); I32_binary I32_ne;
                              If (Block_empty, [ Unreachable ], []) ])
 
-  and invoke context closure offset supplied expected_remaining =
+  and invoke ?(tail = false) context closure offset supplied expected_remaining =
     let checked = typed_closure context closure in
     check_typed_closure context closure expected_remaining
     @ List.concat (List.init supplied (fun index -> [ Local_get (offset + index) ]))
     @ List.concat (List.init (max_arity - supplied) (fun _ -> unit))
-    @ checked @ (checked @ [ Struct_get (context.closure_type, 0); Call_ref context.call_type ])
+    @ checked
+    @ (checked
+       @ [ Struct_get (context.closure_type, 0);
+           (if tail then Return_call_ref context.call_type else Call_ref context.call_type) ])
+    @ if tail then [ Unreachable ] else []
 
   and invoke_from_array context closure array consumed supplied expected_remaining =
     let checked = typed_closure context closure in
@@ -345,14 +350,24 @@ module Compile = struct
         Ref_cast { nullable = false; heap = Type context.capture_array_type };
         Struct_new context.closure_type ]
 
-  and typed_application context frame (apply : Lambda.lambda_apply) =
+  and typed_application ?(tail = false) context frame (apply : Lambda.lambda_apply) =
     let compile frame expression = compile context frame expression in
     let location = Debuginfo.Scoped_location.to_location apply.ap_loc in
     let argument_count = List.length apply.ap_args in
-    if argument_count > max_arity then fail ~location "closed application arity exceeds 16";
+    (* Lambda may flatten a short call followed by another application into
+       one apply node.  Enforce the bound at each actual callee, not against
+       the total number of arguments across those distinct source stages. *)
     let target =
       try Language_type.application context.language_types apply
       with Language_type.Error message -> raise (Unsupported { location; message })
+    in
+    let direct_self_tail =
+      tail
+      &&
+      match apply.ap_func, frame.recursive_self, target.stages with
+      | (Lambda.Lvar id | Lambda.Lmutvar id), Some self, Some (arity :: _)
+        when Ident.same id self && Int.equal arity argument_count -> true
+      | _ -> false
     in
     let closure = fresh_value frame in
     let arguments = List.map (fun _ -> fresh_value frame) apply.ap_args in
@@ -499,13 +514,14 @@ module Compile = struct
     and continue shape remaining offset stages =
       match stages with
       | None | Some [] ->
+          if remaining > max_arity then fail ~location "dynamic application arity exceeds 16";
           if remaining = 0 then [ Local_get closure ] else dynamic remaining (offset - closure - 1)
       | Some (arity :: rest) when remaining < arity ->
           check_typed_closure context closure (Some arity)
           @ if remaining = 0 then [ Local_get closure ] else partial remaining
       | Some (arity :: rest) ->
           let next_stages = match rest with [] -> None | _ -> Some rest in
-          let invocation = invoke context closure offset arity (Some arity) in
+          let invocation = invoke ~tail:direct_self_tail context closure offset arity (Some arity) in
           if remaining = arity then invocation
           else invocation @ [ Local_set closure ]
                @ continue (result_shape arity shape) (remaining - arity) (offset + arity) next_stages
@@ -730,7 +746,7 @@ module Compile = struct
         | Some value -> binding context frame value
         | None -> fail ("unbound Alpha/Lambda identifier: " ^ local_name id))
     | Lambda.Lconst value -> constant Location.none value
-    | Lambda.Lapply application -> typed_application context frame application
+    | Lambda.Lapply application -> typed_application ~tail context frame application
     | Lambda.Lfunction definition ->
         let code, free = emit_function context frame None definition in
         make_typed_closure context frame code (List.length definition.params) free

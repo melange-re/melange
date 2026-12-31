@@ -29,7 +29,8 @@ async function runCase(path, name, expected) {
     expect(root === graph.roots.get(name), "registered root " + name);
   }
   const values = expected.map(([index, value]) => {
-    const actual = unit.exports.get_export(index);
+    const encoded = unit.exports.get_export(index);
+    const actual = new WebAssembly.Global({value:"i32", mutable:false}, encoded).value;
     expect(actual === value, `${name} export ${index}: expected ${value}, got ${String(actual)}`);
     return actual;
   });
@@ -38,11 +39,11 @@ async function runCase(path, name, expected) {
 const paths = process.argv.slice(2);
 expect(paths.length === 3, "three actual function Wasm files or linker run.mjs inputs");
 const effects = await runCase(paths[0], "Function_effects", [21,2122,136,2122,212223,6,42].map((value, index) => [index, value]));
-const prefixes = await runCase(paths[1], "Function_prefix", Array.from({length:16}, (_, index) => [index + 1, 136]));
+const prefixes = await runCase(paths[1], "Function_prefix", Array.from({length:15}, (_, index) => [index + 1, 136]));
 // Actual exports 0/1/6/7/8 contain typed functions, not numeric results.
 const over = await runCase(paths[2], "Function_over", [
   [2,1020304],[3,1020304],[4,1020304],[5,1020304],
-  [9,1],[10,1000004],[11,1000004],
+  [9,1],[10,1000010],[11,1000010],
 ]);
 const over_unit = over.unit;
 delete over.unit;

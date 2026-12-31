@@ -103,7 +103,7 @@
   ../../runtime/.js.objs/melange/js.cmi)
  (action
   (with-stdout-to %{targets}
-    (run bash test_source_cmi.sh %{workspace_root}/_build/default))))
+    (run bash test_source_cmi.sh %{exe:melange_wasm_link.exe}))))
 
 (rule
  (targets source-observed.log)
@@ -122,7 +122,13 @@
   ../../../test/blackbox-tests/wasm-derived.t/mutate_source_composition.mjs
   ../../../test/blackbox-tests/wasm-derived.t/expect_source_failure.sh
   ../../../test/blackbox-tests/wasm-derived.t/source_assert.mjs
-  ../../../test/blackbox-tests/wasm-derived.t/run_source.sh)
+  ../../../test/blackbox-tests/wasm-derived.t/run_source.sh
+  ../../../test/blackbox-tests/wasm-derived.t/run_functions.sh
+  ../../../test/blackbox-tests/wasm-derived.t/Z_structured_provider.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_structured_consumer.ml
+  ../../../test/blackbox-tests/wasm-derived.t/structured_js_assert.cjs
+  ../../../test/blackbox-tests/wasm-derived.t/function_semantic_checks.mjs
+  ../../../test/blackbox-tests/wasm-derived.t/function_source_assert.mjs)
  (action
   (chdir ../../../test/blackbox-tests/wasm-derived.t
     (with-stdout-to %{targets}

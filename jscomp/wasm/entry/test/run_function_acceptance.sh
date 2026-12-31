@@ -14,10 +14,12 @@ for name in function_prefix function_over function_effects; do
   mkdir -p "$base/work/out" "$base/work/capture" "$base/units"
   cp "$ROOT/jscomp/wasm/entry/test/$name.ml" "$base/work/$name.ml"
   (cd "$base/work" && "$CC" -w -a -I out "$name.ml" -o "out/$name.js")
-  (cd "$base/work" && "$CC" -w -a -I out --experimental-wasm-lambda-capture capture \
-    "$name.ml" -o "out/$name.js")
   cp "$base/work/out/$name.js" "$base/$name.before.js"
   cp "$base/work/out/$name.cmj" "$base/$name.before.cmj"
+  (cd "$base/work" && "$CC" -w -a -I out --experimental-wasm-lambda-capture capture \
+    "$name.ml" -o "out/$name.js")
+  cmp "$base/$name.before.js" "$base/work/out/$name.js"
+  cmp "$base/$name.before.cmj" "$base/work/out/$name.cmj"
   (cd "$base" && "$CC" -w -a -I work/out --experimental-wasm-lowering units \
     "work/$name.ml" -o "work/out/$name.js")
   cmp "$base/$name.before.js" "$base/work/out/$name.js"

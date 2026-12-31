@@ -12,6 +12,7 @@
   identity.mjs
   acceptance_single.mjs
   function_acceptance.mjs
+  function_reference.cjs
   unsupported_function_js.cjs
   run_function_acceptance.sh
   run_function_rejections.sh

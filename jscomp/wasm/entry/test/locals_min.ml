@@ -1,5 +1,5 @@
 let x = ref 10
-let parameter_let n = let temporary = ref n in !temporary
+let parameter_let (n : int) : int = let temporary = ref n in !temporary
 let many n =
   let a00 = ref n in
   let a01 = ref !a00 in

@@ -7,9 +7,11 @@ type value = private {
 
 and shape = private
   | Unknown
+  | Non_function
   | Variable of int
   | Arrow of shape * shape
   | Tuple of shape list
+  | List of shape
   | Record of (string * shape) list
 
 type type_description = private {

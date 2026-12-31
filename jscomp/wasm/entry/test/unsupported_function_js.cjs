@@ -7,6 +7,7 @@ const cases = [
   ["unsupported_arity17", m => assert.equal(m.result, 153)],
   ["unsupported_total17_alias", m => assert.equal(m.result, 153)],
   ["unsupported_consumer17", m => assert.equal(m.result, 153)],
+  ["unsupported_provider17", m => assert.equal(m.provider17(...Array.from({length:17}, (_, index) => index)), 136)],
   // A fabricated opaque value has no sound JS or Wasm closure semantics.
   // Only verify the ordinary-output load; never provide a global substitute.
   ["unsupported_opaque_apply", m => assert.equal(typeof m.apply_opaque, "function")],

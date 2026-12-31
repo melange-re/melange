@@ -4,9 +4,11 @@ type value = { shape : shape; stages : int list option }
 
 and shape =
   | Unknown
+  | Non_function
   | Variable of int
   | Arrow of shape * shape
   | Tuple of shape list
+  | List of shape
   | Record of (string * shape) list
 
 type type_description = {
@@ -64,6 +66,8 @@ let type_description records cmi ty =
         | Some replacement -> replacement
         | None -> Variable (Types.get_id ty))
     | Types.Ttuple elements -> Tuple (List.map (fun (_, element) -> from_type variables element) elements)
+    | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_list ->
+        List (from_type variables argument)
     | Types.Tconstr (path, arguments, _) -> (
         match List.assoc_opt (Path.name path) !records with
         | None -> Unknown
@@ -109,7 +113,7 @@ let load_cmi path =
 
 let scoped_digest unit_name = function
   | None | Some "" -> error ("dependency " ^ unit_name ^ " has no actual CMI CRC")
-  | Some digest -> digest
+  | Some digest -> Digest.to_hex digest
 
 let read_dependency unit_name expected =
   let basename = String.lowercase_ascii unit_name ^ ".cmi" in
@@ -248,8 +252,10 @@ let rec deref substitutions shape =
 let rec occurs id shape =
   match deref (ref []) shape with
   | Variable other -> Int.equal id other
+  | Non_function -> false
   | Arrow (parameter, result) -> occurs id parameter || occurs id result
   | Tuple elements -> List.exists (occurs id) elements
+  | List element -> occurs id element
   | Record fields -> List.exists (fun (_, field) -> occurs id field) fields
   | Unknown -> false
 
@@ -263,6 +269,7 @@ let rec unify substitutions left right =
       unify substitutions lr rr
   | Tuple left, Tuple right when List.compare_lengths left right = 0 ->
       List.iter2 (unify substitutions) left right
+  | List left, List right -> unify substitutions left right
   | Record left, Record right ->
       List.iter
         (fun (name, field) ->
@@ -316,8 +323,10 @@ let rec infer_expression t expected expression =
   | Lambda.Lvar id | Lmutvar id -> (
       match value t id with
       | Some found -> found
-      | None -> error ("no source or CMI type proof for " ^ Ident.name id))
-  | Lconst _ -> unknown_value
+      (* Non-callable ordinary data can remain unknown. An application still
+         requires its own source or actual-CMI arrow proof. *)
+      | None -> unknown_value)
+  | Lconst _ -> { shape = Non_function; stages = None }
   | Lfunction function_description -> infer_function t expected function_description
   | Llet (_, _, id, definition, body) ->
       let expected_definition = value t id in
@@ -326,6 +335,10 @@ let rec infer_expression t expected expression =
         (match expected_definition with
         | None -> definition_value
         | Some expected_value ->
+            (match expected_value.shape, definition_value.shape with
+            | Arrow _, Non_function ->
+                error ("opaque non-function source cannot establish a callable value: " ^ Ident.name id)
+            | _ -> ());
             { expected_value with
               stages =
                 (match definition_value.stages with Some _ as stages -> stages | None -> expected_value.stages) });
@@ -346,7 +359,13 @@ let rec infer_expression t expected expression =
           bind t binding.id inferred)
         placeholders;
       infer_expression t expected body
-  | Lassign _ -> error "local mutable capture or rebinding is unsupported"
+  | Lassign (id, definition) ->
+      ignore (infer_expression t None definition);
+      (match value t id with
+       | Some current when arrow_count current > 0 || current.stages <> None ->
+           error "mutable closure rebinding is outside the typed call subset"
+       | Some _ | None -> ());
+      { shape = Non_function; stages = None }
   | Lapply apply -> infer_apply t apply
   | Lsequence (first, second) | Lwhile (first, second) ->
       ignore (infer_expression t None first);
@@ -370,7 +389,16 @@ let rec infer_expression t expected expression =
   | Lifthenelse (condition, ifso, ifnot) ->
       ignore (infer_expression t None condition);
       infer_branches t expected [ ifso; ifnot ]
-  | Lmutlet _ | Lfor _ -> error "local mutable binding or loop is unsupported"
+  | Lfor (id, start, finish, _, body) ->
+      ignore (infer_expression t None start);
+      ignore (infer_expression t None finish);
+      bind t id { shape = Non_function; stages = None };
+      ignore (infer_expression t None body);
+      { shape = Non_function; stages = None }
+  | Lmutlet (_, id, definition, body) ->
+      let definition_value = infer_expression t None definition in
+      bind t id definition_value;
+      infer_expression t expected body
 
 and infer_branches t expected = function
   | [] -> unknown_value
@@ -413,8 +441,8 @@ and infer_function t expected description =
   expected_function expected expected_parameters body.shape body.stages
 
 and infer_apply t apply =
-  let argument_count = List.length apply.Lambda.ap_args in
-  if argument_count > max_arity then error "closed application arity exceeds 16";
+  (* A flattened apply can contain calls to several distinct closures.  The
+     16-argument bound applies to each emitted call, not their combined count. *)
   let target : value = infer_expression t None apply.ap_func in
   if arrow_count target > max_arity then error "closure language arity exceeds 16";
   t.applications <- (apply, target) :: t.applications;
@@ -442,7 +470,11 @@ and infer_apply t apply =
                   if remaining = [] then None else Some remaining
             in
             consume { shape = result; stages } rest
-        | _ -> error "application has no known remaining CMI/source arrow")
+        | _ ->
+            let location = Debuginfo.Scoped_location.to_location apply.ap_loc in
+            error
+              (Format.asprintf "application has no known remaining CMI/source arrow at %a: %a"
+                 Location.print_loc location Printlambda.lambda (Lambda.Lapply apply)))
   in
   let result =
     match arguments, target.stages with
@@ -467,43 +499,61 @@ and infer_primitive t expected primitive arguments =
         | None -> error ("no actual CMI for global " ^ name)
       in
       (match nth_value dependency index with
-      | description ->
+      | field_name, description ->
           (match field_info with
-          | Fld_module { name = field_name } ->
-              let found = List.nth_opt (List.map fst dependency.values) index in
-              if found <> Some field_name then error "import field identity disagrees with actual CMI"
+          | Fld_module { name = expected_name } ->
+              if not (String.equal field_name expected_name) then
+                error "import field identity disagrees with actual CMI"
           | _ -> ());
-          cmi_value description)
+          (match description with
+          | Some description -> cmi_value description
+          | None -> { shape = Non_function; stages = None }))
   | Pfield (index, _, _, field_info), [ record ] -> (
       let record_value = infer_expression t None record in
       match (deref t.substitutions record_value.shape, field_info) with
-      | Tuple fields, Fld_tuple -> (
+      | Tuple fields, (Fld_tuple | Fld_na _) -> (
+          (* Simplified Lambda may retain only [Fld_na] for a direct source
+             projection.  Its tuple origin and index still select one exact
+             CMI/source field; this is not evidence for an opaque block. *)
           match List.nth_opt fields index with Some field -> { shape = field; stages = None } | None -> unknown_value)
       | Record fields, Fld_record { name; _ } -> (
           match List.assoc_opt name fields with Some field -> { shape = field; stages = None } | None -> unknown_value)
+      | List element, Fld_cons when index = 0 -> { shape = element; stages = None }
+      | List _, Fld_cons when index = 1 -> record_value
       | _ -> (
           match expected with
           | Some expected_value -> expected_value
           | None -> unknown_value))
-  | Pmakeblock (_, Lambda.Blk_tuple, _, _), _ ->
+  | Pmakeblock (_, Lambda.Blk_tuple, Asttypes.Immutable, _), _ ->
       let fields = List.map (infer_expression t None) arguments in
       { shape = Tuple (List.map (fun (field : value) -> field.shape) fields); stages = None }
-  | Pmakeblock (_, Lambda.Blk_record names, _, _), _ when Array.length names = List.length arguments ->
+  | Pmakeblock (_, Lambda.Blk_record names, Asttypes.Immutable, _), _ when Array.length names = List.length arguments ->
       let fields = List.map (infer_expression t None) arguments in
       { shape = Record (List.map2 (fun name (field : value) -> name, field.shape)
                           (Array.to_list names) fields);
         stages = None }
   | Pmakeblock _, _ | Psetglobal _, _ | Psetfield _, _ | Pfield _, _ | Psetfield_computed _, _ ->
       List.iter (fun argument -> ignore (infer_expression t None argument)) arguments;
-      unknown_value
+      { shape = Non_function; stages = None }
   | _ ->
       List.iter (fun argument -> ignore (infer_expression t None argument)) arguments;
       unknown_value
 
 and nth_value unit index =
-  match List.nth_opt unit.values index with
-  | Some (_, description) -> description
-  | None -> error ("import field exceeds actual CMI values for " ^ unit.cmi.cmi_name)
+  let runtime_fields =
+    List.filter_map
+      (function
+        | Types.Sig_value (id, _, _) | Types.Sig_typext (id, _, _, _) -> Some (Ident.name id)
+        | Types.Sig_module (id, _, declaration, _, _) ->
+            (match declaration.Types.md_type with
+             | Types.Mty_alias _ -> None
+             | _ -> Some (Ident.name id))
+        | Types.Sig_type _ | Types.Sig_modtype _ | Types.Sig_class _ | Types.Sig_class_type _ -> None)
+      unit.cmi.cmi_sign
+  in
+  match List.nth_opt runtime_fields index with
+  | Some name -> (name, List.assoc_opt name unit.values)
+  | None -> error ("import field exceeds actual CMI exports for " ^ unit.cmi.cmi_name)
 
 let analyze t expression =
   match expression with
@@ -542,10 +592,7 @@ let language t name =
   | Some description when description.parameters <> [] -> Some description
   | _ -> None
 
-let representation t name =
-  match List.assoc_opt name t.current.values with
-  | Some description -> description.representation
-  | None -> error ("no CMI value type for export " ^ name)
+let representation t name = (lookup_description t.current name).representation
 
 let bound = 1024
 

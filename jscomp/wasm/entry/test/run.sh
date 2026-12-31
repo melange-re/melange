@@ -8,6 +8,7 @@ else
   build_root="$source_root/_build/default"
 fi
 compiler="$build_root/bin/melc.exe"
+runtime_package="$source_root/node_modules/melange.js"
 work=$(mktemp -d)
 mkdir -p "$work/baseline" "$work/units" "$work/shared"
 export MELANGELIB="$build_root/jscomp/stdlib/.stdlib.objs/melange"
@@ -59,12 +60,13 @@ bun_bin=/Users/anmonteiro/.nix-profile/bin/bun
 
 # These remain actual parser/PPX/typing/Simplif captures. Expected numbers are
 # only checked at the private numeric-index observer, not a public JS value ABI.
-for unit in minimal boundary_min closure_ref_capture closure_min locals_min array_min eh_min tail_min tail_bool_min init_fail; do
+for unit in minimal boundary_min closure_ref_capture closure_min cyclic_data_min locals_min array_min eh_min tail_min tail_bool_min init_fail; do
   case "$unit" in
     minimal) module_name=Minimal ;;
     boundary_min) module_name=Boundary_min ;;
     closure_ref_capture) module_name=Closure_ref_capture ;;
     closure_min) module_name=Closure_min ;;
+    cyclic_data_min) module_name=Cyclic_data_min ;;
     locals_min) module_name=Locals_min ;;
     array_min) module_name=Array_min ;;
     eh_min) module_name=Eh_min ;;
@@ -79,6 +81,7 @@ for unit in minimal boundary_min closure_ref_capture closure_min locals_min arra
     boundary_min) args=(_ _ 42 42 1 1073709056 _ _ 1 1) ;;
     closure_ref_capture) args=(_ _ 0 1 1) ;;
     closure_min) args=(_ _ 5) ;;
+    cyclic_data_min) args=(_ 0 1 5 1) ;;
     locals_min) args=(_ _ _ 23 11 6 4) ;;
     array_min) args=(_ 1 5 10 3) ;;
     eh_min) args=(_ _ 1 _ _ 1) ;;
@@ -177,11 +180,40 @@ printf 'PRIVATE-WASM-SOURCE-VALIDATION-OK\n'
 # Independent real-source higher-order/curried tests. Every clamped-private-
 # root rejection is reported to the caller, never converted into a JS-only pass.
 export MELANGELIB="$build_root/jscomp/stdlib/.stdlib.objs/melange"
-runtime_package="$source_root/runtime-export/x/node_modules/melange.js"
-if [ ! -d "$runtime_package" ]; then
-  runtime_package="$source_root/node_modules/melange.js"
-fi
 bash "$source_root/jscomp/wasm/entry/test/run_function_rejections.sh" \
   "$work/rejections" "$compiler" "$source_root" "$runtime_package"
+printf 'PRIVATE-WASM-FUNCTION-REJECTIONS-OK\n'
+export NODE_PATH="$(dirname "$runtime_package")${NODE_PATH:+:$NODE_PATH}"
+for name in Z_function_provider A_function_consumer; do
+  dependency_dir=""
+  if [ "$name" = A_function_consumer ]; then
+    dependency_dir="$work/limits/Z_function_provider/js"
+  fi
+  bash "$source_root/jscomp/wasm/entry/test/run_function_rejections.sh" \
+    "$work/limits/$name" "$compiler" "$source_root" "$runtime_package" \
+    "$source_root/test/blackbox-tests/wasm-derived.t/$name.ml" "$name" "$dependency_dir"
+done
+mkdir -p "$work/limits/javascript"
+for name in Z_function_provider A_function_consumer; do
+  "$compiler" -I "$work/limits/javascript" \
+    "$source_root/test/blackbox-tests/wasm-derived.t/$name.ml" \
+    -o "$work/limits/javascript/$name.js"
+done
+for runtime in node bun; do
+  runner=("$runtime")
+  if [ "$runtime" = bun ]; then runner=(bun --bun); fi
+  "${runner[@]}" "$source_root/test/blackbox-tests/wasm-derived.t/function_js_assert.mjs" \
+    "$work/limits/javascript" "$runtime"
+done
+printf 'PRIVATE-WASM-OVERSIZED-ROOT-REJECTIONS-OK\n'
 INTEGRATION_OUTPUT_DIR="$work" bash "$source_root/jscomp/wasm/entry/test/run_function_acceptance.sh" \
   "$compiler" "$source_root" "$build_root"
+for runtime in node bun; do
+  runner=("$runtime")
+  if [ "$runtime" = bun ]; then runner=(bun --bun); fi
+  "${runner[@]}" "$source_root/jscomp/wasm/entry/test/function_reference.cjs" \
+    "$work/functions/captures/function_effects/work/out" \
+    "$work/functions/captures/function_prefix/work/out" \
+    "$work/functions/captures/function_over/work/out"
+done
+printf 'PRIVATE-WASM-FUNCTION-JAVASCRIPT-REFERENCE-OK\n'
