@@ -26,7 +26,8 @@
   > const first = {c: 3, b: 2, d: 4};
   > limited(first);
   > const key = {c: 3, get b() { limited(first); return 2; }, a: 1};
-  > console.log('limited', limited(key) === limited({a: 1, b: 2, c: 3}));
+  > const sorted = {a: 1, b: 2, c: 3};
+  > console.log('limited', limited(key) === limited(sorted), limited([key]) === limited([sorted]));
   > JS
   fields true true 7
   nested true true 7
@@ -35,4 +36,4 @@
   length true
   wide true true 7
   getters ba
-  limited true
+  limited true true
