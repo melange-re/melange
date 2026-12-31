@@ -61,6 +61,12 @@
   -9))
 
 (rule
+ (deps arg.cppo.ml)
+ (target arg.ml)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
  (deps array.cppo.ml)
  (target array.ml)
  (action
