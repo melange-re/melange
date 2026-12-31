@@ -68,13 +68,32 @@ let enqueue_fields : (Obj.t -> Obj.t array -> int -> int[@u]) =
   return keys.length
 }|}]
 
+module DataView = Typed_array.DataView
+
+(* Share one scratch buffer, allocated on the first float hash. *)
+let float_bits = ref Js.undefined
+
+let mix_number hash x =
+  let i = Caml_nativeint_extern.of_float x in
+  if x = Caml_nativeint_extern.to_float i then
+    (* This also gives both signed zeros the same hash. *)
+    caml_hash_mix_int hash (i + i + 1)
+  else if Caml_float_extern.isNaN x then
+    (* Normalize all NaN payloads as in OCaml's caml_hash_mix_double. *)
+    caml_hash_mix_int (caml_hash_mix_int hash 1) 0x7ff00000
+  else (
+    if float_bits.contents == Js.undefined then
+      float_bits.contents <-
+        Undefined.return (DataView.make (Typed_array.ArrayBuffer.make 8));
+    let bits = Undefined.getUnsafe float_bits.contents in
+    DataView.setFloat64 0 x bits;
+    let hash = caml_hash_mix_int hash (DataView.getInt32 4 bits) in
+    caml_hash_mix_int hash (DataView.getInt32 0 bits))
+
 let caml_hash (count : int) (limit : int) (seed : int) (obj : Obj.t) : int =
   let hash = ref seed in
   match Js.typeof obj with
-  | "number" ->
-      let u = Caml_nativeint_extern.of_float (Obj.magic obj) in
-      hash.contents <- caml_hash_mix_int hash.contents (u + u + 1);
-      caml_hash_final_mix hash.contents
+  | "number" -> caml_hash_final_mix (mix_number seed (Obj.magic obj))
   | "string" ->
       hash.contents <-
         caml_hash_mix_string hash.contents (Obj.magic obj : string);
@@ -90,8 +109,7 @@ let caml_hash (count : int) (limit : int) (seed : int) (obj : Obj.t) : int =
         pos.contents <- pos.contents + 1;
         match Js.typeof obj with
         | "number" ->
-            let u = Caml_nativeint_extern.of_float (Obj.magic obj) in
-            hash.contents <- caml_hash_mix_int hash.contents (u + u + 1);
+            hash.contents <- mix_number hash.contents (Obj.magic obj);
             num.contents <- num.contents - 1
         | "string" ->
             hash.contents <-

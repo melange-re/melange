@@ -1,6 +1,11 @@
 Unreleased
 ----------
 
+- runtime: retain fractional bits when hashing floats, including floats
+  inside composite keys. Integer hashes are unchanged
+  ([#2451](https://github.com/melange-re/melange/pull/2451),
+  [#2452](https://github.com/melange-re/melange/pull/2452)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),
