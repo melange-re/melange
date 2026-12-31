@@ -42,3 +42,7 @@ val set_experimental_wasm_capture : string option -> unit
 (** Enable or disable the internal, experimental textual full-Lambda capture.
     [None] is the default and has no capture side effects. This does not select
     a Wasm target and does not emit Wasm. *)
+
+val set_experimental_wasm_lowering : string option -> unit
+(** Enable or disable the separate private Lambda-to-Wasm emitter. Disabled by
+    default; conflicts with textual Lambda capture and never changes default JS. *)

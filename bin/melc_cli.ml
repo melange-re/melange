@@ -87,6 +87,7 @@ type t = {
   bs_stop_after_cmj : bool;
   runtime : string option;
   wasm_capture : string option;
+  wasm_lowering : string option;
   filenames : string list;
   store_occurrences : bool;
 }
@@ -455,6 +456,9 @@ module Internal = struct
       value
       & opt (some string) None
       & info [ "experimental-wasm-lambda-capture" ] ~doc ~docv)
+  let wasm_lowering =
+    let doc = "*internal* (experimental) Validate and emit a private core-Wasm unit and CMW manifest to $(docv), alongside unchanged JS output." in
+    Arg.(value & opt (some string) None & info [ "experimental-wasm-lowering" ] ~doc ~docv:"directory")
 end
 
 let filenames =
@@ -487,7 +491,7 @@ let parse include_dirs hidden_include_dirs alerts warnings output_name ppx
     intf_suffix cmi_file g opaque preamble strict_sequence strict_formats
     dtypedtree dparsetree drawlambda dsource version pp absname bin_annot i
     nopervasives nolabels principal rectypes short_paths unsafe warn_help
-    warn_error bs_stop_after_cmj runtime wasm_capture filenames _c
+    warn_error bs_stop_after_cmj runtime wasm_capture wasm_lowering filenames _c
     store_occurrences =
   {
     include_dirs;
@@ -551,6 +555,7 @@ let parse include_dirs hidden_include_dirs alerts warnings output_name ppx
     bs_stop_after_cmj;
     runtime;
     wasm_capture;
+    wasm_lowering;
     filenames;
     store_occurrences;
   }
@@ -573,7 +578,8 @@ let cmd =
     $ Internal.dsource $ version $ pp $ absname $ bin_annot $ i
     $ Internal.nopervasives $ Internal.nolabels $ Internal.principal
     $ Internal.rectypes $ Internal.short_paths $ unsafe $ warn_help $ warn_error
-    $ bs_stop_after_cmj $ Internal.runtime $ Internal.wasm_capture $ filenames
+    $ bs_stop_after_cmj $ Internal.runtime $ Internal.wasm_capture
+    $ Internal.wasm_lowering $ filenames
     $ Compat.c $ store_occurrences)
 
 let normalize_argv argv =

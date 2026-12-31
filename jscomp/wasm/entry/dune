@@ -1,0 +1,5 @@
+(library
+ (name melange_wasm_entry)
+ (modules melange_wasm_entry)
+ (libraries melange_compiler_libs melange_wasm_capture melange_wasm_lowering)
+ (flags (:standard -w +a-4-9-40-42-44-45-48-58-70 -warn-error +a)))
