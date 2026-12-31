@@ -174,9 +174,14 @@ fi
 tr -s '[:space:]' ' ' < "$work/conflict.stderr" | grep -F 'separate invocations'
 printf 'PRIVATE-WASM-SOURCE-VALIDATION-OK\n'
 
-# Independent real-source higher-order/curried tests.  Initially this stops at
-# the first unsupported full application; it must not treat that trap as pass.
+# Independent real-source higher-order/curried tests. Every clamped-private-
+# root rejection is reported to the caller, never converted into a JS-only pass.
 export MELANGELIB="$build_root/jscomp/stdlib/.stdlib.objs/melange"
-bash "$source_root/jscomp/wasm/entry/test/run_function_rejections.sh" "$work/rejections" "$compiler" "$source_root"
+runtime_package="$source_root/runtime-export/x/node_modules/melange.js"
+if [ ! -d "$runtime_package" ]; then
+  runtime_package="$source_root/node_modules/melange.js"
+fi
+bash "$source_root/jscomp/wasm/entry/test/run_function_rejections.sh" \
+  "$work/rejections" "$compiler" "$source_root" "$runtime_package"
 INTEGRATION_OUTPUT_DIR="$work" bash "$source_root/jscomp/wasm/entry/test/run_function_acceptance.sh" \
   "$compiler" "$source_root" "$build_root"

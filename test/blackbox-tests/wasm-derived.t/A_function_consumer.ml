@@ -33,3 +33,10 @@ let shared_nested_result =
   let second = Z_function_provider.shared_nested_alias 3 4 in
   (first * 100) + second
 let rethrow_result = Z_function_provider.rethrow_shared ()
+
+(* These direct constants and results sit beyond source export 16 in the
+   provider. Reading them independently rejects a spurious 16-name cap. *)
+let imported_multilevel_result = Z_function_provider.multilevel_result
+let imported_isolated_stage_result = Z_function_provider.isolated_stage_result
+let imported_const_value = Z_function_provider.const_value
+

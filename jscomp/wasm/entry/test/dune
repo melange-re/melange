@@ -3,6 +3,9 @@
  (deps
   (alias ../../../../jscomp/stdlib/all)
   ../../../../bin/melc.exe
+  ../../link/melange_wasm_link.exe
+  ../../link/make_artifact_manifest.mjs
+  (glob_files ../../../../runtime-export/x/node_modules/melange.js/*.js)
   run.sh
   acceptance.mjs
   forwarding.mjs

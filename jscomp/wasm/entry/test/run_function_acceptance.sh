@@ -30,9 +30,12 @@ for name in function_prefix function_over function_effects; do
   cp "$ROOT/jscomp/wasm/entry/test/function_acceptance.mjs" "$WORK/$name/"
   sha256sum "$base/$name.before.js" "$base/$name.before.cmj" "$base/units/$module_name.cmw" > "$base/before.sha256"
 done
+: >"$WORK/runtime-results.txt"
 for runtime in node bun; do
-  printf '%s\n' "$runtime" >"$WORK/runtime-results.txt"
-  "$runtime" "$ROOT/jscomp/wasm/entry/test/function_acceptance.mjs" \
+  runner=("$runtime")
+  if [ "$runtime" = bun ]; then runner=(bun --bun); fi
+  printf '%s\n' "$runtime" >>"$WORK/runtime-results.txt"
+  "${runner[@]}" "$ROOT/jscomp/wasm/entry/test/function_acceptance.mjs" \
     "$WORK/function_effects/run.mjs" \
     "$WORK/function_prefix/run.mjs" \
     "$WORK/function_over/run.mjs" >>"$WORK/runtime-results.txt"

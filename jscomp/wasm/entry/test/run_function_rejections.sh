@@ -4,9 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
 ROOT="${3:-$(cd "$SCRIPT_DIR/../../../.." && pwd -P)}"
 CC="${2:-$ROOT/_build/default/bin/melc.exe}"
+RUNTIME_PACKAGE="${4:-$ROOT/node_modules/melange.js}"
 WORK="${1:?pass an empty output directory}"
 mkdir -p "$WORK/js" "$WORK/capture" "$WORK/node_modules"
-ln -s "$ROOT/node_modules/melange.js" "$WORK/node_modules/melange.js"
+ln -s "$RUNTIME_PACKAGE" "$WORK/node_modules/melange.js"
 export NODE_PATH="$WORK/node_modules${NODE_PATH:+:$NODE_PATH}"
 : >"$WORK/rejections.txt"
 "$CC" -I "$WORK/js" "$ROOT/jscomp/wasm/entry/test/unsupported_provider17.ml" -o "$WORK/js/Unsupported_provider17.js"
@@ -33,7 +34,7 @@ for name in unsupported_arity17 unsupported_total17_alias unsupported_consumer17
     printf 'FAIL: required negative diagnostic missing for %s\n' "$name" >&2
     exit 1
   fi
-  if [ -f "$WORK/capture/$name/$name.cmw" ] || [ -f "$WORK/capture/$name/$name.wasm" ]; then
+  if find "$WORK/capture/$name" -type f \( -name '*.cmw' -o -name '*.wasm' \) -print -quit | grep -q .; then
     printf 'FAIL: rejected %s emitted source artifacts\n' "$name" >&2
     exit 1
   fi

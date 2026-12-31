@@ -18,4 +18,10 @@
   forward_assert.mjs
   run_forward.sh
   source_assert.mjs
-  run_source.sh))
+  run_source.sh
+  Z_function_provider.ml
+  A_function_consumer.ml
+  function_js_assert.mjs
+  function_semantic_checks.mjs
+  function_source_assert.mjs
+  run_functions.sh))

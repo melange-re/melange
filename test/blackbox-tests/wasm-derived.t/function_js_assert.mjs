@@ -11,16 +11,16 @@ if (process.argv[3] === "bun") {
 const require = createRequire(import.meta.url);
 const Z = require(path.resolve(dir, "Z_function_provider.js"));
 const A = require(path.resolve(dir, "A_function_consumer.js"));
-const helpers = require(path.resolve(dir, "Z_function_helpers.js"));
 const observation_names = [
   "direct_unit", "direct_unary", "direct_binary", "imported_binary_partial",
   "imported_f16_prefix", "tuple_unary", "tuple_binary", "record_result",
   "list_result", "nested_result", "shared_alias_identity", "recursive_result",
   "mutual_even", "mutual_odd", "shared_nested_result", "rethrow_result",
+  "imported_multilevel_result", "imported_isolated_stage_result", "imported_const_value",
 ];
 assert.deepEqual(observation_names.map(name => A[name]),
-  [40,5,304,506,136,8,708,708,10,6,1,5,11,111,1320,11]);
-assert.strictEqual(helpers.isolated_stage_result, 23);
+  [40,5,304,506,136,8,708,708,10,6,1,5,11,111,1320,11,15,23,7]);
+assert.strictEqual(Z.isolated_stage_result, 23);
 const results = [
   Z.tuple_functions[1](3, 4),
   Z.record_function.call(3, 4),
@@ -31,11 +31,11 @@ const pending = Z.make_recursive(0);
 const c = pending(2);
 const pair = Z.make_mutual(1);
 const mutual_values = [pair[0](2), pair[1](2)];
-const shared_stage = helpers.isolated_stage_pending_alias;
+const shared_stage = Z.isolated_stage_pending_alias;
 const stage_values = [shared_stage(3), shared_stage(3)];
 assert.deepEqual(results, [304,304,5,5]);
 assert.deepEqual(mutual_values, [12,123]);
-assert.strictEqual(helpers.multilevel_pending_alias(7), 15);
+assert.strictEqual(Z.multilevel_pending_alias(7), 15);
 assert.deepEqual(stage_values, [26,29]);
 console.log(JSON.stringify({kind:"unchanged-js-multi-unit",results,
   pending_result:pending(2), captured_after_two_calls:c,

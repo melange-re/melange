@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source_dir=$(pwd -P)
+workspace_root=$(cd "$source_dir/../../.." && pwd)
 if [ -z "${INSIDE_DUNE:-}" ]; then
-  workspace_root=$(cd "$source_dir/../../.." && pwd)
   export INSIDE_DUNE="${MELANGE_WASM_BUILD_ROOT:-$workspace_root/_build/default}"
 fi
 compiler_root=${MELANGE_WASM_C_ROOT:-${MELANGE_WASM_ROOT:-$INSIDE_DUNE}}
@@ -180,6 +180,7 @@ bash "$source_dir/expect_source_failure.sh" "incompatible compiler revisions" "$
 
 # Independent higher-order fixtures. These are intentionally not green until
 # the integrated source producer supports the source-generated closure calls.
-bash "$source_dir/run_functions.sh" "$CONTRACTS_CC" "${DUNE_SOURCEROOT:-$source_dir}"
+bash "$source_dir/run_functions.sh" "$compiler" \
+  "${DUNE_SOURCEROOT:-$workspace_root}" "$source_dir/functions" "$linker"
 
 printf '%s\n' 'DEDICATED_REAL_SOURCE_TESTS_DONE'
