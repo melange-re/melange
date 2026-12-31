@@ -222,6 +222,13 @@ Unreleased
   ([#2364](https://github.com/melange-re/melange/pull/2364),
   [#2360](https://github.com/melange-re/melange/pull/2360)).
 
+- Fix `Obj.Extension_constructor.of_val` raising `Invalid_argument` on
+  extensible variants and exceptions. `name` now returns the constructor's
+  short name, and `id` distinguishes constructors that share a name.
+  This also fixes `Type.Id.uid` for freshly created type identifiers
+  ([#2454](https://github.com/melange-re/melange/pull/2454),
+  [#2455](https://github.com/melange-re/melange/pull/2455)).
+
 - stdlib: inline `Option.map`, `bind`, `join`, `value`, `fold` and `iter`
   when cross-module optimization is enabled
   ([#2133](https://github.com/melange-re/melange/pull/2133),
