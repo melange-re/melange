@@ -20,4 +20,3 @@ let same_rethrow () =
     (match exn, !saved_payload with
     | E payload, original :: _ when original == exn -> payload
     | _ -> 0)
-
