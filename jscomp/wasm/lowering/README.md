@@ -58,11 +58,25 @@ is `00` for absent or `01 + string(hex)` when present. After the four bytes
 10. `integer_representation` and a length-prefixed list of `unknowns`.
 
 Artifact content SHA256 belongs in D's separate trusted linker manifest. Do not
-introduce a self-referential digest field. No native host floor, public Dune
-syntax, complete stdlib/OCaml type semantics, or production backend is implied.
+introduce a self-referential digest field. `compiler_revision` is compared with
+the linker's own generated `Git_commit.version`; this is reproducible build-tree
+provenance, not trust inference, a content hash of uncommitted compiler source,
+or a semantic compatibility proof. No native host floor, public Dune syntax,
+complete stdlib/OCaml type semantics, or production backend is implied.
+
+Explicit `raise`/`try ... with`/`reraise` of the bounded constructor-identified
+exceptions use the canonical native Wasm EH tag. Native integer traps, traps
+from invalid nominal casts, and implementation bounds checks are not translated
+into OCaml exception constructors and do not become catchable by OCaml handlers.
+They remain host-visible failures. Runtime integer division/modulo and array
+bounds therefore do **not** have full OCaml runtime-error equivalence yet.
 
 The owned `entry/test/run.sh` is the compiler-derived smoke integration. It
-compiles two real ML units, byte-compares JS and CMJ with the feature disabled,
+covers compiler-boxed `ref` values captured by closures through their actual
+mutable objects; the lowerer also rejects a direct `Lmutlet` free-variable
+capture rather than capturing only its current contents. The raw-Lambda guard is
+defensive and is not claimed to be source coverage for a distinct frontend form.
+It compiles two real ML units, byte-compares JS and CMJ with the feature disabled,
 and uses explicit WebAssembly Global/function/tag imports in Node and Bun. Run
 it only after building `bin/melc.exe`. Its output is not interchangeably
 identical with the earlier hand-built writer's separate acceptance suite.

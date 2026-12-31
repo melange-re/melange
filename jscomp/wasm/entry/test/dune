@@ -9,6 +9,7 @@
   identity.mjs
   acceptance_single.mjs
   acceptance_init_failure.mjs
+  expect_bounded_trap.mjs
   (glob_files *.ml))
  (action
   (chdir %{workspace_root}

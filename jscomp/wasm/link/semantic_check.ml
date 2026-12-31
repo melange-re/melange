@@ -133,7 +133,8 @@ let validate_with_dependencies units roots =
   let table = validate_units units in
   let plan = Graph.plan units ~roots in
   List.iter (fun (consumer : Unit_info.t) ->
-    validate_tag_chain table consumer;
+    (* Validate the declared kind itself before the root obligation implied
+       by an independent native-tag chain masks a malformed declaration. *)
     List.iter (fun (required : required_global) ->
       let provider = try String_map.find required.module_name table with Not_found ->
         fail (Printf.sprintf "unit %s has missing %s provider %s" consumer.module_name
@@ -141,9 +142,11 @@ let validate_with_dependencies units roots =
       in
       match required.kind with
       | Module_root ->
+          require_equal provider "canonical root global export" provider.root_global_export required.export_name;
           let matching = List.filter (fun (registration : registration) ->
             registration.import_module = required.module_name &&
             registration.export_name = required.export_name &&
+            registration.import_name = required.module_name &&
             registration.function_name = registration_name provider && registration.arity = 1)
             consumer.registration_table
           in
@@ -158,7 +161,8 @@ let validate_with_dependencies units roots =
            | Some _, Some _ -> fail (Printf.sprintf "native tag payload/owner differs for %s.%s" required.module_name required.export_name)
            | None, _ -> fail (Printf.sprintf "unit %s lacks imported native tag signature %s" consumer.module_name required.export_name)
            | _, None -> fail (Printf.sprintf "provider %s lacks canonical tag %s" provider.module_name required.export_name)))
-      consumer.required_globals)
+      consumer.required_globals;
+    validate_tag_chain table consumer)
     plan.instantiation_order;
   plan
 

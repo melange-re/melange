@@ -1,29 +1,36 @@
-  $ bash run_source.sh > derived.log 2>&1 || { cat derived.log; exit 1; }
-  $ grep -F 'trusted-artifact-manifest units=2 root=A_wasm_main' derived.log
-trusted-artifact-manifest units=2 root=A_wasm_main
+  $ bash run_source.sh > derived.log 2>&1 || { cat derived.log compiler-driver.log; exit 1; }
+  $ grep -cF 'trusted-artifact-manifest units=2 root=A_wasm_main' derived.log
+  7
   $ grep -F 'JS_AND_CMJ_UNCHANGED' derived.log
-JS_AND_CMJ_UNCHANGED
+  JS_AND_CMJ_UNCHANGED
   $ grep -F 'SOURCE_CMW_AND_WASM_DETERMINISTIC' derived.log
-SOURCE_CMW_AND_WASM_DETERMINISTIC
-  $ grep -F 'METADATA_VALID source_acceptance=false' derived.log
-METADATA_VALID source_acceptance=false instantiation=[Z_wasm_shared;A_wasm_main] initialization=[Z_wasm_shared;A_wasm_main]
-  $ grep -oF 'COMPOSITION_GENERATED source_acceptance=false hashes_in_host_preflight=true' derived.log
-COMPOSITION_GENERATED source_acceptance=false hashes_in_host_preflight=true
+  SOURCE_CMW_AND_WASM_DETERMINISTIC
+  $ grep -cF 'METADATA_VALID source_acceptance=false' derived.log
+  3
+  $ grep -coF 'COMPOSITION_GENERATED source_acceptance=false hashes_in_host_preflight=true' derived.log
+  3
   $ grep -o '"status":"real-source-bounded-composition-observed"' derived.log | wc -l | tr -d ' '
-2
-  $ grep -F '"root_order":["Z_wasm_shared","A_wasm_main"]' derived.log
-"root_order":["Z_wasm_shared","A_wasm_main"]
-"root_order":["Z_wasm_shared","A_wasm_main"]
+  2
+  $ grep -F '{"status":"real-source-bounded-composition-observed","values":[5,1,7,9,5,1,6,11],"shared_cycle_identity":true,"shared_mutable_alias_identity":true,"idempotent":true,"root_order":["Z_wasm_shared","A_wasm_main"]}' derived.log
+  {"status":"real-source-bounded-composition-observed","values":[5,1,7,9,5,1,6,11],"shared_cycle_identity":true,"shared_mutable_alias_identity":true,"idempotent":true,"root_order":["Z_wasm_shared","A_wasm_main"]}
+  {"status":"real-source-bounded-composition-observed","values":[5,1,7,9,5,1,6,11],"shared_cycle_identity":true,"shared_mutable_alias_identity":true,"idempotent":true,"root_order":["Z_wasm_shared","A_wasm_main"]}
+  $ grep -F 'TARGETED-REJECTION: inconsistent canonical root global export' derived.log
+  TARGETED-REJECTION: inconsistent canonical root global export
+  $ grep -F 'TARGETED-REJECTION: unit A_wasm_main lacks imported native tag signature unit_root' derived.log
+  TARGETED-REJECTION: unit A_wasm_main lacks imported native tag signature unit_root
+  $ grep -F 'TARGETED-REJECTION: incompatible compiler revisions' derived.log
+  TARGETED-REJECTION: incompatible compiler revisions
   $ tail -1 derived.log
-DEDICATED_REAL_SOURCE_TESTS_DONE
+  DEDICATED_REAL_SOURCE_TESTS_DONE
   $ bash run_forward.sh > forward-derived.log 2>&1 || { cat forward-derived.log forward-compiler.log; exit 1; }
   $ grep -F 'trusted-artifact-manifest units=4 root=A_forward' forward-derived.log
-trusted-artifact-manifest units=4 root=A_forward
+  trusted-artifact-manifest units=4 root=A_forward
   $ grep -F 'METADATA_VALID source_acceptance=false' forward-derived.log
-METADATA_VALID source_acceptance=false instantiation=[Z_shared_root;B_reexport;C_reexport;A_forward] initialization=[Z_shared_root;B_reexport;C_reexport;A_forward]
+  METADATA_VALID source_acceptance=false instantiation=[Z_shared_root;B_reexport;C_reexport;A_forward] initialization=[Z_shared_root;B_reexport;C_reexport;A_forward]
   $ grep -o '"status":"forward-source-bounded-composition-observed"' forward-derived.log | wc -l | tr -d ' '
-2
-  $ grep -F '"dense":[301,401]' forward-derived.log
-"dense":[301,401]
+  2
+  $ grep -F '{"status":"forward-source-bounded-composition-observed","left":1,"right":1,"dense":[301,401],"shared_cell_identity":true,"forwarded_tag_identity":true,"initialization_order":["Z_shared_root","B_reexport","C_reexport","A_forward"]}' forward-derived.log
+  {"status":"forward-source-bounded-composition-observed","left":1,"right":1,"dense":[301,401],"shared_cell_identity":true,"forwarded_tag_identity":true,"initialization_order":["Z_shared_root","B_reexport","C_reexport","A_forward"]}
+  {"status":"forward-source-bounded-composition-observed","left":1,"right":1,"dense":[301,401],"shared_cell_identity":true,"forwarded_tag_identity":true,"initialization_order":["Z_shared_root","B_reexport","C_reexport","A_forward"]}
   $ tail -1 forward-derived.log
-FORWARD_SOURCE_TESTS_DONE
+  FORWARD_SOURCE_TESTS_DONE

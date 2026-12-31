@@ -264,7 +264,11 @@ module Compile = struct
         (if tail then Unreachable else Nop) ] @ (if tail then [] else [])
 
   and binding context frame = function
-    | Local index | Cell index -> [ Local_get index ]
+    | Local index -> [ Local_get index ]
+    | Cell index ->
+        [ Local_get index; Ref_as_non_null;
+          Ref_cast { nullable = false; heap = Type context.block_type };
+          Struct_get (context.block_type, 2) ]
     | Captured slot -> [ Local_get max_arity; Struct_get (context.closure_type, slot) ]
     | Global index -> [ Global_get index ]
     | Exception { value; _ } -> [ Local_get value ]
@@ -304,8 +308,15 @@ module Compile = struct
       @ List.concat (List.init (max_fields - (match tag_info with Lambda.Blk_extension_slot -> 0 | _ -> length)) (fun _ -> unit))
       @ [ Struct_new context.block_type ]
 
-  and primitive context frame location operation args =
-    let compile frame expression = compile context frame expression in
+  and primitive ?(tail = false) context frame location operation args =
+    let compile ?(tail = false) frame expression = compile ~tail context frame expression in
+    let branch_result instructions =
+      if tail then
+        (* Give the whole conditional a value on its non-recursive branch even
+           when the recursive branch returns directly to the function caller. *)
+        [ Block (Block_empty, instructions @ [ Return ]); Unreachable ]
+      else instructions
+    in
     match operation, args with
     | Lambda.Pgetglobal id, [] ->
         if Ident.same id context.module_ident then read context.root
@@ -354,7 +365,11 @@ module Compile = struct
     | Lambda.Porint, _ -> integer_binary context frame location args I32_or
     | Lambda.Pxorint, _ -> integer_binary context frame location args I32_xor
     | Lambda.Plslint, _ -> integer_binary context frame location args I32_shl
-    | Lambda.Plsrint, _ -> integer_binary context frame location args I32_shr_u
+    | Lambda.Plsrint, [ left; right ] ->
+        (* [unbox] sign-extends an i31. OCaml logical right shift instead
+           treats its bounded integer as an unsigned 31-bit value. *)
+        unbox (compile frame left) @ [ I32_const 0x7fffffff_l; I32_binary I32_and ]
+        @ unbox (compile frame right) @ [ I32_binary I32_shr_u; Ref_i31 ]
     | Lambda.Pasrint, _ -> integer_binary context frame location args I32_shr_s
     | Lambda.Pnegint, [ arg ] -> [ I32_const 0l ] @ unbox (compile frame arg) @ [ I32_binary I32_sub; Ref_i31 ]
     | Lambda.Pintcomp comparison, _ -> comparison_op context frame location args comparison
@@ -364,9 +379,9 @@ module Compile = struct
     | Lambda.Pphyscomp _, _ -> fail ~location "physical comparison expects two arguments"
     | Lambda.Pnot, [ arg ] -> unbox (compile frame arg) @ [ I32_unary I32_eqz; Ref_i31 ]
     | Lambda.Psequand, [ left; right ] ->
-        condition compile frame left @ [ If (Block_value eqref, compile frame right, unit) ]
+        condition compile frame left @ [ If (Block_value eqref, branch_result (compile ~tail frame right), unit) ]
     | Lambda.Psequor, [ left; right ] ->
-        condition compile frame left @ [ If (Block_value eqref, [ I32_const 1l; Ref_i31 ], compile frame right) ]
+        condition compile frame left @ [ If (Block_value eqref, [ I32_const 1l; Ref_i31 ], branch_result (compile ~tail frame right)) ]
     | Lambda.Poffsetint offset, [ arg ] ->
         (match const_int_value ~location offset with Ok _ -> () | Error error -> raise (Unsupported error));
         unbox (compile frame arg) @ [ I32_const (Int32.of_int offset); I32_binary I32_add; Ref_i31 ]
@@ -439,16 +454,19 @@ module Compile = struct
     | [ left; right ] -> unbox (compile frame left) @ unbox (compile frame right) @ [ I32_binary operation; Ref_i31 ]
     | _ -> assert false
 
-  and switch context frame expression (cases : Lambda.lambda_switch) =
-    let compile frame expression = compile context frame expression in
+  and switch ?(tail = false) context frame expression (cases : Lambda.lambda_switch) =
+    let compile ?(tail = false) frame expression = compile ~tail context frame expression in
     if cases.sw_numblocks <> 0 || Option.is_some cases.sw_names then
       fail "only constant-integer Lambda switches are supported";
     let value = fresh_value frame in
     let rec branches = function
-      | [] -> (match cases.sw_failaction with None -> [ Unreachable ] | Some fallback -> compile frame fallback)
+      | [] -> (match cases.sw_failaction with None -> [ Unreachable ] | Some fallback -> compile ~tail frame fallback)
       | (constant_value, body) :: rest ->
+          (match const_int_value constant_value with
+           | Ok _ -> ()
+           | Error error -> raise (Unsupported error));
           [ Local_get value; Ref_as_non_null; Ref_cast { nullable = false; heap = I31 }; I31_get true; I32_const (Int32.of_int constant_value); I32_binary I32_eq;
-            If (Block_value eqref, compile frame body, branches rest) ]
+            If (Block_value eqref, compile ~tail frame body, branches rest) ]
     in
     compile frame expression @ [ Local_set value ] @ branches cases.sw_consts
 
@@ -467,6 +485,9 @@ module Compile = struct
         @ List.concat_map
             (fun captured ->
               match Ident.Map.find_opt captured frame.bindings with
+              | Some (Cell _) ->
+                  (* A closure must capture the cell, not its current contents. *)
+                  fail ("closure capture of mutable local cell is unsupported: " ^ local_name captured)
               | Some bound -> binding context frame bound
               | None -> fail ("missing closure capture " ^ local_name captured))
             free
@@ -484,18 +505,18 @@ module Compile = struct
             (match value_kind with Lambda.Pintval -> `Integer | _ -> (match value with Lambda.Lfunction _ -> `Closure | _ -> `Block))
             context.metadata.kinds;
         compile frame value @ [ Local_set local ]
-        @ compile { frame with bindings = Ident.Map.add id (Local local) frame.bindings } body
+        @ compile ~tail { frame with bindings = Ident.Map.add id (Local local) frame.bindings } body
     | Lambda.Lmutlet (_, id, value, body) ->
         let cell = fresh_value frame in
         [ I32_const 0l; I32_const 1l ] @ compile frame value
         @ List.concat (List.init (max_fields - 1) (fun _ -> unit))
         @ [ Struct_new context.block_type; Local_set cell ]
-        @ compile { frame with bindings = Ident.Map.add id (Cell cell) frame.bindings } body
-    | Lambda.Lletrec (bindings, body) -> recursive_bindings context frame bindings body
+        @ compile ~tail { frame with bindings = Ident.Map.add id (Cell cell) frame.bindings } body
+    | Lambda.Lletrec (bindings, body) -> recursive_bindings ~tail context frame bindings body
     | Lambda.Lprim (operation, args, location) ->
-        primitive context frame (Debuginfo.Scoped_location.to_location location) operation args
+        primitive ~tail context frame (Debuginfo.Scoped_location.to_location location) operation args
     | Lambda.Lswitch (value, cases, location) ->
-        (try switch context frame value cases with Unsupported error -> raise (Unsupported { error with location = Debuginfo.Scoped_location.to_location location }))
+        (try switch ~tail context frame value cases with Unsupported error -> raise (Unsupported { error with location = Debuginfo.Scoped_location.to_location location }))
     | Lambda.Lsequence (left, right) -> compile frame left @ [ Drop ] @ compile ~tail frame right
     | Lambda.Lifthenelse (test, ifso, ifnot) ->
         condition compile frame test @ [ If (Block_value eqref, compile ~tail frame ifso, compile ~tail frame ifnot) ]
@@ -512,7 +533,15 @@ module Compile = struct
         @ [ Block (Block_empty,
               [ Loop (Block_empty,
                   [ Local_get index; Ref_as_non_null; Ref_cast { nullable = false; heap = I31 }; I31_get true; Local_get limit; Ref_as_non_null; Ref_cast { nullable = false; heap = I31 }; I31_get true; I32_binary comparison; Br_if 1 ]
-                  @ compile inner body @ [ Drop; Local_get index; Ref_as_non_null; Ref_cast { nullable = false; heap = I31 }; I31_get true; I32_const step; I32_binary I32_add; Ref_i31; Local_set index; Br 0 ]) ]) ]
+                  @ compile inner body
+                  @ [ Drop;
+                      (* An inclusive loop at an i31 endpoint must leave before
+                         incrementing/decrementing outside the value domain. *)
+                      Local_get index; Ref_as_non_null; Ref_cast { nullable = false; heap = I31 };
+                      Local_get limit; Ref_as_non_null; Ref_cast { nullable = false; heap = I31 };
+                      Ref_eq; Br_if 1;
+                      Local_get index; Ref_as_non_null; Ref_cast { nullable = false; heap = I31 }; I31_get true;
+                      I32_const step; I32_binary I32_add; Ref_i31; Local_set index; Br 0 ]) ]) ]
         @ unit
     | Lambda.Lassign (id, value) ->
         (match Ident.Map.find_opt id frame.bindings with
@@ -540,7 +569,7 @@ module Compile = struct
                     compile frame body @ [ Br 2 ]);
                   Unreachable ]);
               Local_set exnref; Local_set exception_value ]
-            @ compile handled_frame handler) ]
+            @ compile ~tail handled_frame handler) ]
     | Lambda.Lstaticcatch (body, (jump, parameters), handler) ->
         if List.length parameters > max_fields then fail "static exit exceeds 16 values";
         let slots = List.init max_fields (fun _ -> fresh_value frame) in
@@ -556,10 +585,12 @@ module Compile = struct
             [ Block (Block_type context.control_result_type,
                 [ Try_table (Block_empty,
                     [ { catch_tag = tag; catch_label = 0; catch_ref = false } ],
-                    compile body_frame body @ [ Br 2 ]);
+                    (* A normal body result leaves both the catch and this
+                       expression. Static exits still target the live tag. *)
+                    compile ~tail body_frame body @ [ Br 2 ]);
                   Unreachable ]) ]
             @ List.concat_map (fun slot -> [ Local_set slot ]) (List.rev slots)
-            @ compile handler_frame handler) ]
+            @ compile ~tail handler_frame handler) ]
     | Lambda.Lstaticraise (jump, args) ->
         if List.length args > max_fields then fail "static raise exceeds 16 values";
         (match List.assoc_opt jump frame.jumps with
@@ -575,7 +606,7 @@ module Compile = struct
     | Lambda.Lstringswitch (_, _, _, location) ->
         fail ~location:(Debuginfo.Scoped_location.to_location location) "string switches are unsupported"
 
-  and recursive_bindings context frame bindings body =
+  and recursive_bindings ?(tail = false) context frame bindings body =
     let compile ?(tail = false) frame expression = compile ~tail context frame expression in
     let locals =
       List.map
@@ -618,13 +649,16 @@ module Compile = struct
                 @ List.concat_map
                     (fun (index, captured) ->
                       [ Local_get local; Ref_as_non_null; Ref_cast { nullable = false; heap = Type context.closure_type } ]
-                      @ (match Ident.Map.find_opt captured rec_frame.bindings with Some bound -> binding context rec_frame bound | None -> fail "lost recursive capture")
+                      @ (match Ident.Map.find_opt captured rec_frame.bindings with
+                        | Some (Cell _) -> fail "recursive closure capture of mutable local cell is unsupported"
+                        | Some bound -> binding context rec_frame bound
+                        | None -> fail "lost recursive capture")
                       @ [ Struct_set (context.closure_type, index + 2) ])
                     (List.mapi (fun index captured -> index, captured) free)
             | _ -> assert false)
         bindings
     in
-    allocations @ initializers @ compile rec_frame body
+    allocations @ initializers @ compile ~tail rec_frame body
 end
 
 let validate_capture capture =

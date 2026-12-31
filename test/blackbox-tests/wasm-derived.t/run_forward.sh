@@ -14,11 +14,21 @@ else
   printf 'cannot resolve actual compiler and stdlib below %s\n' "$compiler_root" >&2
   exit 64
 fi
-d_source_root=${MELANGE_WASM_D_SOURCE_ROOT:-$INSIDE_DUNE}
+if [ -n "${MELANGE_WASM_D_SOURCE_ROOT:-}" ]; then
+  helper_root="$MELANGE_WASM_D_SOURCE_ROOT/jscomp/wasm/link"
+else
+  helper_root="${DUNE_SOURCEROOT:?set MELANGE_WASM_D_SOURCE_ROOT or run through Dune}/jscomp/wasm/link"
+fi
+if [ ! -f "$helper_root/make_artifact_manifest.mjs" ]; then
+  printf 'missing committed linker test helper: %s\n' "$helper_root/make_artifact_manifest.mjs" >&2
+  exit 64
+fi
 compiler="$compiler_root/bin/melc.exe"
 linker="$INSIDE_DUNE/jscomp/wasm/link/melange_wasm_link.exe"
 node_bin=/Users/anmonteiro/.nix-profile/bin/node
 bun_bin=/Users/anmonteiro/.nix-profile/bin/bun
+rm -rf forward-baseline forward-shared forward-units forward-linked forward-deterministic
+rm -f forward-units.mwlink forward-compiler.log
 mkdir -p forward-baseline forward-shared forward-units forward-linked forward-deterministic
 export MELANGELIB="$compiler_root/jscomp/stdlib/.stdlib.objs/melange"
 log="$source_dir/forward-compiler.log"
@@ -45,7 +55,7 @@ for module in Z_shared_root B_reexport C_reexport A_forward; do
   cmp "$source_dir/forward-deterministic/$module.cmw" "$source_dir/forward-units/$module.cmw"
   cmp "$source_dir/forward-deterministic/$module.wasm" "$source_dir/forward-units/$module.wasm"
 done
-"$node_bin" "$d_source_root/jscomp/wasm/link/make_artifact_manifest.mjs" "$source_dir/forward-units.mwlink" A_forward \
+"$node_bin" "$helper_root/make_artifact_manifest.mjs" "$source_dir/forward-units.mwlink" A_forward \
   A_forward "$source_dir/forward-units/A_forward.cmw" "$source_dir/forward-shared/A_forward.cmi" \
   B_reexport "$source_dir/forward-units/B_reexport.cmw" "$source_dir/forward-shared/B_reexport.cmi" \
   Z_shared_root "$source_dir/forward-units/Z_shared_root.cmw" "$source_dir/forward-shared/Z_shared_root.cmi" \

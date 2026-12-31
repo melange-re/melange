@@ -63,7 +63,7 @@ let info_of_cmi path =
   in
   { Unit_info.format = Unit_info.current_format; version = Unit_info.current_version;
     report_abi = "CMW.report-abi.v1"; compiler_syntax = Config.version;
-    compiler_revision = Known "trusted-test-revision"; module_name = cmi.cmi_name;
+    compiler_revision = Known Git_commit.version; module_name = cmi.cmi_name;
     cmi_digest; cmi_path = Known path;
     cmi_sign = Known (Format.asprintf "%a" Melange_compiler_libs.Printtyp.signature cmi.cmi_sign);
     cmi_all_cmi_crcs; source_filename = Known (drop_cmi_suffix path ^ ".ml");
@@ -97,6 +97,12 @@ let () =
   check "dense OCaml tuple retained" (match Cmi_check.find_value shared_checked "dense" with
     | Some { language_type; _ } -> contains language_type "tuple(" && contains language_type "predef:int"
     | None -> false);
+  check "CMI path identity is canonical hexadecimal ASCII"
+    (match Cmi_check.find_value shared_checked "shared", shared.cmi_digest with
+     | Some { language_type; _ }, Known digest ->
+         contains language_type ("cmi:Z_cmi_shared.box@" ^ digest ^ ")")
+         && String.for_all (fun character -> Char.code character < 128) language_type
+     | _ -> false);
   check "predefined int distinguished from ref box" (match Cmi_check.find_value shared_checked "shared" with
     | Some { language_type; _ } -> contains language_type "cmi:Z_cmi_shared.box@" && not (contains language_type "predef:int")
     | None -> false);
@@ -111,6 +117,8 @@ let () =
     (fun () -> Cmi_check.verify { main with compiler_syntax = "wrong-compiler" });
   expect_error "unknown compiler revision" "revision unavailable"
     (fun () -> Cmi_check.verify { main with compiler_revision = Unknown "unknown source revision" });
+  expect_error "wrong compiler revision" "incompatible compiler revisions"
+    (fun () -> Cmi_check.verify { main with compiler_revision = Known (String.make 40 '0') });
   expect_error "wrong own digest" "own CMI digest differs"
     (fun () -> Cmi_check.verify { main with cmi_digest = Known (String.make 32 '0') });
   expect_error "wrong signature rendering" "cmi_sign differs"

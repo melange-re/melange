@@ -28,7 +28,7 @@ melc using exactly these sources and commands.
   >   shift
   >   mkdir -p "$mode/work/out"
   >   cp corpus/capture_dep.ml corpus/capture_main.ml "$mode/work/"
-  >   (cd "$mode/work" && melc -o out/capture_dep.js capture_dep.ml && melc -I out "$@" -o out/capture_main.js capture_main.ml)
+  >   (cd "$mode/work" && melc -I out "$@" -o out/capture_dep.js capture_dep.ml && melc -I out "$@" -o out/capture_main.js capture_main.ml)
   >   mv "$mode/work/out" "$mode/out"
   > }
   $ compile disabled
@@ -36,7 +36,7 @@ melc using exactly these sources and commands.
   $ cat > baseline.sha256 <<'EOF'
   > 160be1e9be14a0468d3eea9096a334660c221d2bb0c3ae90adef51b579297c38  out/capture_dep.cmj
   > a7f579d792bc04b4c89abdd7b1bf1d3a56e4cda6a7f9e04c71bd633eabf214d5  out/capture_dep.js
-  > 5225bd4673be96868488e66cf23969f0a99e22a1d853a6a8ce6bd4e2a6db20f4  out/capture_main.cmj
+  > 54b8414db999006279ed9848e49c2aaf2325b326fb7d9dc323cf0eee77ab6047  out/capture_main.cmj
   > 1632d52192105884f01a002a9d73e88982d6d15bf652c06819d21b2cad7d9b69  out/capture_main.js
   > EOF
   $ (cd disabled && shasum -a 256 -c ../baseline.sha256)

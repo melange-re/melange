@@ -37,11 +37,12 @@ let verify (info : Unit_info.t) =
   in
   let fail message = raise (Error { source; message }) in
   if info.report_abi <> "CMW.report-abi.v1" then fail ("unsupported report ABI " ^ info.report_abi);
+  if Git_commit.version = "" then fail "running linker has no compiler source-revision provenance";
   if info.compiler_syntax <> Config.version then
     fail (Printf.sprintf "compiler syntax mismatch: CMW has %S, current compiler has %S" info.compiler_syntax Config.version);
   (match info.compiler_revision with
-   | Known revision when revision <> "" -> ()
-   | Known _ -> fail "empty compiler revision"
+   | Known revision when revision = Git_commit.version -> ()
+   | Known revision -> fail (Printf.sprintf "incompatible compiler revisions: CMW declares %S, running linker declares %S" revision Git_commit.version)
    | Unknown reason -> fail ("compiler revision unavailable: " ^ reason));
   let channel = open_in_bin source in
   (try
@@ -76,7 +77,8 @@ let verify (info : Unit_info.t) =
     match item with Types.Sig_type (id, _, _, _) -> Ident.Set.add id set | _ -> set)
     Ident.Set.empty cmi.cmi_sign
   in
-  let crc_table = List.fold_left (fun table (name, digest) -> String_map.add name digest table)
+  let crc_table = List.fold_left (fun table (name, digest) ->
+    String_map.add name (Option.map Digest.to_hex digest) table)
     String_map.empty cmi.cmi_crcs
   in
   let path_identity path =
@@ -103,7 +105,7 @@ let verify (info : Unit_info.t) =
         let suffix = Path.name path in
         let scoped = if local && not (String.starts_with ~prefix:(info.module_name ^ ".") suffix) then info.module_name ^ "." ^ suffix else suffix in
         (match String_map.find_opt root crc_table with
-         | Some (Some digest) -> "cmi:" ^ scoped ^ "@" ^ digest
+         | Some (Some digest) -> "cmi:" ^ scoped ^ "@" ^ digest (* Canonical ASCII BLAKE128, not raw digest bytes. *)
          | Some None -> fail ("type path has no BLAKE128 identity: " ^ scoped)
          | None -> fail ("type path lacks an actual CMI CRC relationship: " ^ scoped))
   in

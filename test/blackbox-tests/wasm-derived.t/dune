@@ -1,6 +1,6 @@
 (cram
  (deps
-  %{exe:../../../jscomp/wasm/link/melange_wasm_link.exe}
+  ../../../jscomp/wasm/link/melange_wasm_link.exe
   ../../../jscomp/wasm/link/make_artifact_manifest.mjs
   Init_failure.ml
   Other_tagged.ml

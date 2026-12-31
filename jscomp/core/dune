@@ -339,6 +339,4 @@
  (action
   (with-stdout-to
    %{targets}
-   (progn
-    (bash "echo let version = \\\"$(git rev-parse --verify HEAD)\\\"")
-    (bash "echo let short_version = \\\"$(git rev-parse --short HEAD)\\\"")))))
+   (bash "revision=$(git -C \"$DUNE_SOURCEROOT\" rev-parse --verify HEAD) && short_revision=$(git -C \"$DUNE_SOURCEROOT\" rev-parse --short HEAD) && test -n \"$revision\" && test -n \"$short_revision\" && printf 'let version = \"%s\"\nlet short_version = \"%s\"\n' \"$revision\" \"$short_revision\""))))

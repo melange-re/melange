@@ -1,5 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { __melange_wasm_composition as linked } from "./run.mjs";
+
+// Verify the actual bytes before Node's lossy UTF-8 replacement can hide a
+// non-JSON/raw-CMI digest identity in the generated artifact.
+const manifestText = new TextDecoder("utf-8", { fatal: true }).decode(
+  readFileSync(new URL("./link-manifest.json", import.meta.url)));
+assert.deepEqual(JSON.parse(manifestText), linked.manifest);
 
 const z = linked.instances.get("Z_wasm_shared");
 const main = linked.instances.get("A_wasm_main");

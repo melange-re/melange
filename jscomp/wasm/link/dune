@@ -1,6 +1,6 @@
 (library
  (name wasm_link)
- (modules unit_info graph cmi_check semantic_check artifact_manifest composer sha256)
+ (modules unit_info graph cmi_check semantic_check artifact_manifest composer sha256 git_commit)
  (libraries melange_compiler_libs)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
 
@@ -37,7 +37,7 @@
 (rule
  (targets source-observed.log)
  (deps
-  %{exe:melange_wasm_link.exe}
+  melange_wasm_link.exe
   ../../../bin/melc.exe
   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
   ../../runtime/.js.objs/melange/js.cmi
@@ -60,7 +60,7 @@
 (rule
  (targets forward-observed.log)
  (deps
-  %{exe:melange_wasm_link.exe}
+  melange_wasm_link.exe
   ../../../bin/melc.exe
   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
   ../../runtime/.js.objs/melange/js.cmi
@@ -76,11 +76,21 @@
     (with-stdout-to %{targets}
       (run bash run_forward.sh)))))
 
+(rule
+ (targets git_commit.ml)
+ (deps ../../core/git_commit.ml)
+ (action
+  (copy ../../core/git_commit.ml %{targets})))
+
 (test
  (name test_unit_info)
  (modules test_unit_info)
  (libraries wasm_link)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
+(alias
+ (name runtest)
+ (deps source-observed.log forward-observed.log))
 
 (test
  (name test_artifact_manifest)
