@@ -101,9 +101,9 @@ function caml_lex_array(s) {
  * @param lexbuf
  * @returns {any}
  *)
-let caml_lex_engine_aux : lex_tables -> int -> lexbuf -> exn -> int =
+let caml_lex_engine_aux : (lex_tables -> int -> lexbuf -> int option[@u]) =
   [%raw
-    {|function (tbl, start_state, lexbuf, exn){
+    {|function (tbl, start_state, lexbuf){
 
     if (!Array.isArray(tbl.lex_default)) {
         tbl.lex_base = caml_lex_array(tbl.lex_base);
@@ -159,7 +159,7 @@ let caml_lex_engine_aux : lex_tables -> int -> lexbuf -> exn -> int =
         if (state < 0) {
             lexbuf.lex_curr_pos = lexbuf.lex_last_pos;
             if (lexbuf.lex_last_action == -1)
-              throw exn;
+              return undefined;
             else
                 return lexbuf.lex_last_action;
         }
@@ -176,8 +176,10 @@ let caml_lex_engine_aux : lex_tables -> int -> lexbuf -> exn -> int =
 
 let empty_token_lit = "lexing: empty token"
 
-let caml_lex_engine : lex_tables -> int -> lexbuf -> int =
- fun tbls i buf -> caml_lex_engine_aux tbls i buf (Failure empty_token_lit)
+let caml_lex_engine tbls i buf =
+  match caml_lex_engine_aux tbls i buf [@u] with
+  | Some action -> action
+  | None -> raise (Failure empty_token_lit)
 
 [%%mel.raw
 {|
@@ -237,9 +239,9 @@ function caml_lex_run_tag(s, i, mem) {
  * @returns {any}
  *)
 
-let caml_new_lex_engine_aux : lex_tables -> int -> lexbuf -> exn -> int =
+let caml_new_lex_engine_aux : (lex_tables -> int -> lexbuf -> int option[@u]) =
   [%raw
-    {|function (tbl, start_state, lexbuf, exn) {
+    {|function (tbl, start_state, lexbuf) {
 
     if (!Array.isArray(tbl.lex_default)) {
         tbl.lex_base = caml_lex_array(tbl.lex_base);
@@ -305,7 +307,7 @@ let caml_new_lex_engine_aux : lex_tables -> int -> lexbuf -> exn -> int =
         if (state < 0) {
             lexbuf.lex_curr_pos = lexbuf.lex_last_pos;
             if (lexbuf.lex_last_action == -1)
-              throw exn;
+              return undefined;
             else
                 return lexbuf.lex_last_action;
         }
@@ -328,5 +330,7 @@ let caml_new_lex_engine_aux : lex_tables -> int -> lexbuf -> exn -> int =
     }
 |}]
 
-let caml_new_lex_engine : lex_tables -> int -> lexbuf -> int =
- fun tbl i buf -> caml_new_lex_engine_aux tbl i buf (Failure empty_token_lit)
+let caml_new_lex_engine tbl i buf =
+  match caml_new_lex_engine_aux tbl i buf [@u] with
+  | Some action -> action
+  | None -> raise (Failure empty_token_lit)

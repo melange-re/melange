@@ -589,9 +589,9 @@ let caml_hexstring_of_float : float -> int -> char -> string =
   return  (sign_str + '0x' + x_str + 'p' + exp_sign + exp.toString(10));
 }|}]
 
-let float_of_string : string -> exn -> float =
+let float_of_string : (string -> float option[@u]) =
   [%raw
-    {|function(s,exn) {
+    {|function(s) {
 
     var res = +s;
     if ((s.length > 0) && (res === res))
@@ -614,7 +614,7 @@ let float_of_string : string -> exn -> float =
         return Infinity;
     if (/^-inf(inity)?$/i.test(s))
         return -Infinity;
-    throw exn;
+    return undefined;
 }
 |}]
 
@@ -627,7 +627,9 @@ let float_of_string : string -> exn -> float =
    parseFloat('infinity') === Nan
 *)
 let caml_float_of_string (s : string) : float =
-  float_of_string s (Failure "float_of_string")
+  match float_of_string s [@u] with
+  | Some x -> x
+  | None -> failwith "float_of_string"
 
 let caml_nativeint_format = caml_format_int
 let caml_int32_format = caml_format_int
