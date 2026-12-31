@@ -3,15 +3,42 @@ module Config = Melange_compiler_libs.Config
 module Predef = Melange_compiler_libs.Predef
 module Printtyp = Melange_compiler_libs.Printtyp
 module Types = Melange_compiler_libs.Types
+module Env = Melange_compiler_libs.Env
+module Ctype = Melange_compiler_libs.Ctype
+module Cmi_type = Melange_wasm_lowering.Cmi_type
 
-module String_map = Map.Make (String)
+(** Canonical CMI types, full leading-arrow observation and the checked
+    source-stage prefix/residual relation. None of these observations proves
+    a call from a runtime block, tag or field count. *)
+type language_type = {
+  representation : string;
+  parameters : string list;
+  result : string option;
+  structure : structured_type option;
+}
+and structured_type =
+  | List of language_type
+  | Tuple of language_type list
+  | Record of record_type
+and record_type = {
+  path : string;
+  constructor_name : string;
+  fields : record_field list;
+}
+and record_field = {
+  label : string;
+  ordinal : int;
+  mutable_ : bool;
+  field_type : language_type;
+}
 
 type value = {
   source_name : string;
   language_type : string;
+  language_shape : language_type;
   arity : int option;
+  language_result : string option;
 }
-
 type t = {
   module_name : string;
   values : value list;
@@ -25,41 +52,53 @@ exception Error of error
 let pp_error ppf { source; message } = Format.fprintf ppf "%s: %s" source message
 let error_to_string error = Format.asprintf "%a" pp_error error
 
-type cmi_entry =
-  | Cmi_value of Types.type_expr
-  | Cmi_alias of Path.t
-  | Cmi_exception of Ident.t * Types.extension_constructor
-  | Cmi_module
+let call_convention =
+  "CMW.call.ml-closure.v2:16-eqref-arguments,closure-block,exact-runtime-arity"
 
 let verify (info : Unit_info.t) =
-  let source = match info.Unit_info.cmi_path with Known path -> path | Unknown reason ->
-    raise (Error { source = info.module_name; message = "CMI provenance unavailable: " ^ reason })
+  let source = match info.Unit_info.cmi_path with
+    | Known path -> path
+    | Unknown reason -> raise (Error {
+        source = info.module_name; message = "CMI provenance unavailable: " ^ reason })
   in
   let fail message = raise (Error { source; message }) in
-  if info.report_abi <> "CMW.report-abi.v1" then fail ("unsupported report ABI " ^ info.report_abi);
-  if Git_commit.version = "" then fail "running linker has no compiler source-revision provenance";
+  if info.report_abi <> "CMW.report-abi.v1" then
+    fail ("unsupported report ABI " ^ info.report_abi);
+  if Git_commit.version = "" then
+    fail "running linker has no compiler source-revision provenance";
   if info.compiler_syntax <> Config.version then
-    fail (Printf.sprintf "compiler syntax mismatch: CMW has %S, current compiler has %S" info.compiler_syntax Config.version);
+    fail (Printf.sprintf
+      "compiler syntax mismatch: CMW has %S, current compiler has %S"
+      info.compiler_syntax Config.version);
   (match info.compiler_revision with
    | Known revision when revision = Git_commit.version -> ()
-   | Known revision -> fail (Printf.sprintf "incompatible compiler revisions: CMW declares %S, running linker declares %S" revision Git_commit.version)
+   | Known revision -> fail (Printf.sprintf
+       "incompatible compiler revisions: CMW declares %S, running linker declares %S"
+       revision Git_commit.version)
    | Unknown reason -> fail ("compiler revision unavailable: " ^ reason));
+  if info.unknowns <> [] then
+    fail "CMW has unresolved compiler diagnostics; refusing uncertain CMI admission";
   let channel = open_in_bin source in
   (try
      let length = in_channel_length channel in
      close_in channel;
-     if length < 0 || length > 16 * 1024 * 1024 then fail "CMI exceeds the trusted 16 MiB bound"
+     if length < 0 || length > 16 * 1024 * 1024 then
+       fail "CMI exceeds the trusted 16 MiB bound"
    with exn -> close_in_noerr channel; raise exn);
-  let cmi =
-    try Cmi_format.read_cmi source with
-    | Cmi_format.Error error -> fail (Format.asprintf "trusted CMI read failed: %a" Cmi_format.report_error error)
+  let cmi = try Cmi_format.read_cmi source with
+    | Cmi_format.Error error ->
+        fail (Format.asprintf "trusted CMI read failed: %a" Cmi_format.report_error error)
     | Sys_error message -> fail ("trusted CMI read failed: " ^ message)
     | exn -> fail ("trusted CMI decode failed: " ^ Printexc.to_string exn)
   in
   if cmi.cmi_name <> info.module_name then
-    fail (Printf.sprintf "CMI module mismatch: metadata %s, actual %s" info.module_name cmi.cmi_name);
-  let actual_crcs = List.map (fun (name, digest) -> { Unit_info.unit_name = name; digest = Option.map Digest.to_hex digest }) cmi.cmi_crcs in
-  if actual_crcs <> info.cmi_all_cmi_crcs then fail "CMW cmi_all_cmi_crcs differs from the trusted CMI";
+    fail (Printf.sprintf "CMI module mismatch: metadata %s, actual %s"
+      info.module_name cmi.cmi_name);
+  let actual_crcs = List.map (fun (name, digest) ->
+    { Unit_info.unit_name = name; digest = Option.map Digest.to_hex digest }) cmi.cmi_crcs
+  in
+  if actual_crcs <> info.cmi_all_cmi_crcs then
+    fail "CMW cmi_all_cmi_crcs differs from the trusted CMI";
   let own_digest = match cmi.cmi_crcs with
     | (name, Some digest) :: _ when name = cmi.cmi_name -> Digest.to_hex digest
     | _ -> fail "trusted CMI lacks its own BLAKE128 identity"
@@ -73,170 +112,199 @@ let verify (info : Unit_info.t) =
    | Known signature when signature = rendered -> ()
    | Known _ -> fail "CMW cmi_sign differs from the trusted CMI signature"
    | Unknown reason -> fail ("CMI signature unavailable: " ^ reason));
-  let own_types = List.fold_left (fun set item ->
-    match item with Types.Sig_type (id, _, _, _) -> Ident.Set.add id set | _ -> set)
-    Ident.Set.empty cmi.cmi_sign
+  let canonical expression =
+    try Cmi_type.canonical cmi expression with
+    | Cmi_type.Error message -> fail message
   in
-  let crc_table = List.fold_left (fun table (name, digest) ->
-    String_map.add name (Option.map Digest.to_hex digest) table)
-    String_map.empty cmi.cmi_crcs
+  let opaque representation = { representation; parameters = []; result = None; structure = None } in
+  let local_types = List.filter_map (fun item -> match item with
+    | Types.Sig_type (id, declaration, _, _) -> Some (id, declaration)
+    | _ -> None) cmi.cmi_sign
   in
-  let path_identity path =
-    match Predef.find_type_constr path with
-    | Some kind ->
-        let name = match kind with
-          | `Int -> "int" | `Char -> "char" | `String -> "string" | `Bytes -> "bytes"
-          | `Float -> "float" | `Continuation -> "continuation" | `Array -> "array"
-          | `Nativeint -> "nativeint" | `Int32 -> "int32" | `Int64 -> "int64"
-          | `Lazy_t -> "lazy_t" | `Extension_constructor -> "extension_constructor"
-          | `Floatarray -> "floatarray" | `Iarray -> "iarray" | `Atomic_loc -> "atomic_loc"
-          | `Todo_info -> "todo_info" | `Bool -> "bool" | `Unit -> "unit" | `Exn -> "exn"
-          | `Eff -> "eff" | `List -> "list" | `Option -> "option"
-        in
-        "predef:" ^ name
-    | None ->
-        let root, local = match path with
-          | Path.Pident id when Ident.Set.mem id own_types -> info.module_name, true
-          | Path.Pident id -> Ident.name id, false
-          | Path.Pdot _ -> Ident.name (Path.head path), false
-          | Path.Papply _ -> fail ("functor-application type path is unsupported: " ^ Path.name path)
-          | Path.Pextra_ty _ -> fail ("extra constructor/type path is unsupported: " ^ Path.name path)
-        in
-        let suffix = Path.name path in
-        let scoped = if local && not (String.starts_with ~prefix:(info.module_name ^ ".") suffix) then info.module_name ^ "." ^ suffix else suffix in
-        (match String_map.find_opt root crc_table with
-         | Some (Some digest) -> "cmi:" ^ scoped ^ "@" ^ digest (* Canonical ASCII BLAKE128, not raw digest bytes. *)
-         | Some None -> fail ("type path has no BLAKE128 identity: " ^ scoped)
-         | None -> fail ("type path lacks an actual CMI CRC relationship: " ^ scoped))
+  let local_declaration path =
+    match path with
+    | Path.Pident id ->
+        Option.map snd
+          (List.find_opt (fun (candidate, _) -> Ident.same candidate id) local_types)
+    | Path.Pdot _ ->
+        let text = Path.name path in
+        let prefix = info.module_name ^ "." in
+        let length = String.length prefix in
+        if String.starts_with ~prefix text && String.length text > length then begin
+          let name = String.sub text length (String.length text - length) in
+          if String.contains name '.' then None
+          else match List.filter (fun (id, _) -> Ident.name id = name) local_types with
+            | [ (_, declaration) ] -> Some declaration
+            | [] | _ :: _ :: _ -> None (* Never guess through shadowed local declarations. *)
+        end else None
+    | Path.Papply _ | Path.Pextra_ty _ -> None
   in
-  let nodes = ref 0 in
-  let add_bounded output text =
-    if Buffer.length output + String.length text > 65_536 then fail "language type identity exceeds 64 KiB";
-    Buffer.add_string output text
-  in
-  let rec encode_type output depth expression =
-    incr nodes;
-    if !nodes > 16_384 then fail "language type node count exceeds 16384";
-    if depth > 128 then fail "language type nesting exceeds 128";
-    match Types.get_desc expression with
-    | Types.Tconstr (path, arguments, _) ->
-        add_bounded output "apply(";
-        List.iteri (fun index argument ->
-          if index > 0 then add_bounded output ",";
-          encode_type output (depth + 1) argument) arguments;
-        add_bounded output (path_identity path);
-        add_bounded output ")"
-    | Types.Tarrow (Asttypes.Nolabel, parameter, result, _) ->
-        add_bounded output "arrow(";
-        encode_type output (depth + 1) parameter;
-        add_bounded output ",";
-        encode_type output (depth + 1) result;
-        add_bounded output ")"
-    | Types.Tarrow _ -> fail "labelled/optional arrows are outside the typed Wasm call subset"
-    | Types.Ttuple elements ->
-        add_bounded output "tuple(";
-        List.iteri (fun index (label, expression) ->
-          (match label with None -> () | Some _ -> fail "labelled tuple elements are outside the typed subset");
-          if index > 0 then add_bounded output ",";
-          encode_type output (depth + 1) expression) elements;
-        add_bounded output ")"
-    | Types.Texpand (expanded, abbreviation) ->
-        add_bounded output "expand(";
-        add_bounded output (path_identity abbreviation.abbr_path);
-        List.iter (fun argument ->
-          add_bounded output ":";
-          encode_type output (depth + 1) argument) abbreviation.abbr_args;
-        add_bounded output ",";
-        encode_type output (depth + 1) expanded;
-        add_bounded output ")"
-    | Types.Tvar _ -> fail "polymorphic type variables must be explicitly instantiated before Wasm linking"
-    | Types.Tpoly (expression, []) ->
-        add_bounded output "poly0(";
-        encode_type output (depth + 1) expression;
-        add_bounded output ")"
-    | Types.Tpoly _ -> fail "polymorphic Tpoly relationships require explicit instantiation"
-    | Types.Tunivar _ -> fail "universal type variables must be explicitly instantiated before Wasm linking"
-    | Types.Tobject _ | Types.Tfield _ | Types.Tnil | Types.Tvariant _
-    | Types.Tpackage _ | Types.Tfunctor _ | Types.Tlink _ | Types.Tsubst _ ->
-        fail "unsupported Types.type_expr relationship; refusing untyped admission"
-  in
-  let canonical_type export_name expression =
-    try
-      nodes := 0;
-      let output = Buffer.create 128 in
-      encode_type output 0 expression;
-      Buffer.contents output
-    with Error ({ message; _ } : error) -> fail (export_name ^ ": " ^ message)
-  in
-  let cmi_entries = List.fold_left (fun table item ->
-    match item with
-    | Types.Sig_value (id, description, _) -> String_map.add (Ident.name id) (Cmi_value description.Types.val_type) table
-    | Types.Sig_module (id, Types.Mp_present, { Types.md_type = Types.Mty_alias path; _ }, _, _) ->
-        String_map.add (Ident.name id) (Cmi_alias path) table
-    | Types.Sig_module (id, _, _, _, _) -> String_map.add (Ident.name id) Cmi_module table
-    | Types.Sig_typext (id, extension, _, _) ->
-        String_map.add (Ident.name id) (Cmi_exception (id, extension)) table
-    | _ -> table) String_map.empty cmi.cmi_sign
-  in
-  let values = List.map (fun (export : Unit_info.export) ->
-    let entry = match String_map.find_opt export.source_name cmi_entries with
-      | Some entry -> entry
-      | None -> fail ("CMW export has no actual CMI value/module/exception: " ^ export.source_name)
+  let shape_steps = ref 0 in
+  let rec language_shape depth expression =
+    incr shape_steps;
+    if !shape_steps > 16384 then fail "structured CMI type walk exceeds 16384 nodes";
+    if depth > 128 then fail "structured CMI type nesting exceeds 128";
+    let representation = canonical expression in
+    let parameters, result = match Types.get_desc expression with
+      | Types.Tarrow (Asttypes.Nolabel, _, _, _) ->
+          (try Cmi_type.language cmi expression with
+           | Cmi_type.Error message -> fail message)
+          |> fun (parameters, result) ->
+              if List.length parameters < 1 || List.length parameters > 16 then
+                fail "CMI arrow arity exceeds the bounded 1..16 argument slice";
+              parameters, Some result
+      | Types.Tarrow _ -> fail "labelled/optional arrows are outside the typed call subset"
+      | _ -> [], None
     in
-    let language_type, arity = match entry with
-      | Cmi_value expression ->
-          let language_type = canonical_type export.source_name expression in
-          let rec arity count expression = match Types.get_desc expression with
-            | Types.Tarrow (Asttypes.Nolabel, _, result, _) -> arity (count + 1) result
-            | Types.Tarrow _ -> fail "labelled/optional function export is outside the typed call subset"
-            | _ -> count
-          in
-          let arity = match arity 0 expression with 0 -> None | count -> Some count in
-          language_type, arity
-      | Cmi_alias path -> "module-alias(" ^ path_identity path ^ ")", None
-      | Cmi_exception (id, extension) ->
-          if extension.ext_ret_type <> None then fail "GADT exception result types are outside the bounded source slice";
-          let arguments = match extension.ext_args with
-            | Types.Cstr_tuple expressions -> List.map (canonical_type export.source_name) expressions
-            | Types.Cstr_record _ -> fail "record exception payloads require an explicit record ABI"
-          in
-          Printf.sprintf "exception:cmi:%s.%s@%s(%s)" info.module_name (Ident.name id) own_digest
-            (String.concat "," arguments), None
-      | Cmi_module ->
-          Printf.sprintf "module-structure:cmi:%s.%s@%s;alias-relationship=unknown"
-            info.module_name export.source_name own_digest, None
+    let structure = match Types.get_desc expression with
+      | Types.Tarrow _ -> None
+      | Types.Ttuple elements -> Some (Tuple (List.map (fun (label, element) ->
+          match label with
+          | None -> language_shape (depth + 1) element
+          | Some _ -> fail "labelled tuple elements are outside the typed subset") elements))
+      | Types.Tconstr (path, [element], _) when path = Predef.path_list ->
+          Some (List (language_shape (depth + 1) element))
+      | Types.Tconstr (path, arguments, _) ->
+          (match local_declaration path with
+           | None -> None
+           | Some declaration ->
+               if declaration.Types.type_private = Asttypes.Private then
+                 fail "private record declarations are outside the structured-value subset";
+               (match declaration.Types.type_kind with
+                | Types.Type_record (labels, Types.Record_regular)
+                  when declaration.Types.type_manifest = None ->
+                    if List.length declaration.Types.type_params <> List.length arguments then
+                      fail "record declaration and CMI type arguments differ";
+                    let fields = List.mapi (fun ordinal (label : Types.label_declaration) ->
+                      let field_expression =
+                        if declaration.Types.type_params = [] then label.ld_type
+                        else try Ctype.apply Env.empty declaration.Types.type_params
+                            label.ld_type arguments with
+                          | Ctype.Cannot_apply | Invalid_argument _ ->
+                              fail "record declaration type arguments cannot be instantiated"
+                      in
+                      { label = Ident.name label.ld_id; ordinal;
+                        mutable_ = label.ld_mutable = Asttypes.Mutable;
+                        field_type = language_shape (depth + 1) field_expression }) labels
+                    in
+                    Some (Record { path = representation; constructor_name = Path.name path; fields })
+                | Types.Type_record _ ->
+                    fail "inline, unboxed or manifest records are outside the structured-value subset"
+                | Types.Type_abstract _ | Types.Type_open | Types.Type_variant _
+                | Types.Type_external _ -> None))
+      | Types.Texpand _ -> None (* Never turn an alias/opaque type into a callable value. *)
+      | Types.Tvar _ | Types.Tpoly _ | Types.Tunivar _ | Types.Tobject _
+      | Types.Tfield _ | Types.Tnil | Types.Tvariant _ | Types.Tpackage _
+      | Types.Tfunctor _ | Types.Tlink _ | Types.Tsubst _ -> None
     in
-    let signature = List.find_opt (fun (candidate : Unit_info.signature) ->
-      candidate.owner = info.module_name && candidate.export_name = export.source_name) info.signatures
-    in
-    (match arity, signature with
-     | None, None -> ()
-     | None, Some _ -> fail ("CMW invents a function signature for non-function CMI value " ^ export.source_name)
-     | Some _, None -> fail ("CMW function export lacks a typed signature: " ^ export.source_name)
-     | Some expected, Some signature ->
-         if signature.parameters <> List.init expected (fun _ -> "eqref") then
-           fail ("CMI/CMW closure parameter relation differs for " ^ export.source_name);
-         if signature.results <> [ "eqref" ] then
-           fail ("CMI/CMW closure result relation differs for " ^ export.source_name);
-         if List.length signature.parameters <> expected then
-           fail ("cross-unit closure arity differs for " ^ export.source_name));
-    let expected_identity = Printf.sprintf "%s/%d" export.source_name export.ordinal in
-    if not (List.exists (fun (identity : Unit_info.type_identity) ->
-      identity.scope = info.module_name && identity.identity = expected_identity && identity.representation <> "")
-      info.type_identities)
-    then fail ("CMW export lacks its ordered type identity: " ^ expected_identity);
-    { source_name = export.source_name; language_type; arity })
-    info.exports
+    { representation; parameters; result; structure }
   in
+  let value_shape name expression =
+    try language_shape 0 expression with
+    | Error ({ message; _ } : error) -> fail (name ^ ": " ^ message)
+    | Cmi_type.Error message -> fail (name ^ ": " ^ message)
+    | Invalid_argument message -> fail (name ^ ": " ^ message)
+    | Stack_overflow -> fail (name ^ ": CMI type exceeded the structured walk")
+  in
+  let entries = List.filter_map (fun item -> match item with
+    | Types.Sig_value (id, description, _) -> Some (Ident.name id, `Value description.Types.val_type)
+    | Types.Sig_module (id, _, { Types.md_type = Types.Mty_alias path; _ }, _, _) ->
+        Some (Ident.name id, `Alias path)
+    | Types.Sig_module (id, _, _, _, _) -> Some (Ident.name id, `Module)
+    | Types.Sig_typext (id, extension, _, _) -> Some (Ident.name id, `Exception (id, extension))
+    | _ -> None) cmi.cmi_sign
+  in
+  if List.map (fun (item : Unit_info.export) -> item.source_name) info.exports <> List.map fst entries then
+    fail "CMW export identities/order differ from the actual CMI signature";
+  let expected_identities = List.mapi (fun ordinal (name, _) ->
+    info.module_name, Printf.sprintf "%s/%d" name ordinal) entries
+  in
+  if List.map (fun (identity : Unit_info.type_identity) ->
+    identity.scope, identity.identity) info.type_identities <> expected_identities then
+    fail "CMW type identities differ from deterministic CMI export order";
   List.iter (fun (signature : Unit_info.signature) ->
     if signature.owner <> info.module_name then fail "CMW signature owner differs from the source unit";
-    if not (List.exists (fun (export : Unit_info.export) -> export.source_name = signature.export_name) info.exports)
+    if not (List.exists (fun (item : Unit_info.export) -> item.source_name = signature.export_name) info.exports)
     then fail ("CMW signature names a missing export: " ^ signature.export_name)) info.signatures;
-  if List.exists (fun (name, entry) ->
-    (match entry with Cmi_value _ | Cmi_exception _ -> true | Cmi_alias _ | Cmi_module -> false)
-    && not (List.exists (fun (export : Unit_info.export) -> export.source_name = name) info.exports))
-    (String_map.bindings cmi_entries)
-  then fail "CMI exports a value/exception omitted from the CMW whole-block export table";
+  let path_identity path =
+    let scope = match path with
+      | Path.Pident _ | Path.Pdot _ -> Ident.name (Path.head path)
+      | Path.Papply _ | Path.Pextra_ty _ -> fail "unsupported module alias path"
+    in
+    match List.assoc_opt scope cmi.cmi_crcs with
+    | Some (Some digest) -> "cmi:" ^ Path.name path ^ "@" ^ Digest.to_hex digest
+    | _ -> fail ("module alias path lacks a real CMI identity: " ^ Path.name path)
+  in
+  let values = List.map2 (fun (item : Unit_info.export) identity ->
+    let language, expression = match List.assoc item.source_name entries with
+      | `Value expression ->
+          value_shape item.source_name expression, Some expression
+      | `Alias path -> opaque ("module-alias(" ^ path_identity path ^ ")"), None
+      | `Exception (id, (extension : Types.extension_constructor)) ->
+          if extension.ext_ret_type <> None then
+            fail "GADT exception result types are outside the bounded source slice";
+          let arguments = match extension.ext_args with
+            | Types.Cstr_tuple expressions ->
+                List.map canonical expressions
+            | Types.Cstr_record _ -> fail "record exception payloads require an explicit record ABI"
+          in
+          opaque (Printf.sprintf "exception:cmi:%s.%s@%s(%s)" info.module_name (Ident.name id)
+            own_digest (String.concat "," arguments)), None
+      | `Module ->
+          opaque (Printf.sprintf "module-structure:cmi:%s.%s@%s;alias-relationship=unknown"
+            info.module_name item.source_name own_digest), None
+    in
+    let signature = List.find_opt (fun (candidate : Unit_info.signature) ->
+      candidate.owner = info.module_name && candidate.export_name = item.source_name) info.signatures
+    in
+    let stage = match item.value_kind, signature, language.result with
+     | `Eqref, None, None -> None
+     | _, Some _, None ->
+         fail ("CMW invents a function signature for non-function CMI value " ^ item.source_name)
+     | `Closure, None, None ->
+         fail ("CMW marks a non-function CMI value as Closure: " ^ item.source_name)
+     | `Eqref, _, Some _ ->
+         fail ("CMW function export lacks Closure value provenance: " ^ item.source_name)
+     | `Closure, None, Some _ ->
+         fail ("CMW function export lacks a typed signature: " ^ item.source_name)
+     | `Closure, Some signature, Some _ ->
+         let expression = match expression with
+          | Some expression -> expression
+          | None -> fail ("CMW invents a function signature for non-function CMI value " ^ item.source_name)
+         in
+         if signature.convention <> call_convention then fail "CMW closure call convention differs from typed CMW v2";
+         let runtime_arity = List.length signature.parameters in
+         if runtime_arity < 1 || runtime_arity > 16 ||
+            signature.parameters <> List.map (fun _ -> "eqref") signature.parameters then
+           fail ("CMI/CMW closure parameter relation differs for " ^ item.source_name);
+         if signature.results <> ["eqref"] then fail ("CMI/CMW closure result relation differs for " ^ item.source_name);
+         if signature.language_parameters <> language.parameters then
+           fail ("CMI/CMW canonical arrow parameter relation differs for " ^ item.source_name);
+         if runtime_arity > List.length language.parameters then
+           fail ("CMW source-stage arity exceeds the actual CMI arrow count: " ^ item.source_name);
+         let rec residual remaining expression =
+           if remaining = 0 then canonical expression
+           else match Types.get_desc expression with
+             | Types.Tarrow (Asttypes.Nolabel, _, result, _) -> residual (remaining - 1) result
+             | Types.Tarrow _ -> fail ("labelled/optional source stage: " ^ item.source_name)
+             | _ -> fail ("CMW source-stage arity exceeds the actual CMI arrow count: " ^ item.source_name)
+         in
+         let language_result = residual runtime_arity expression in
+         if not (String.equal signature.language_result language_result) then
+           fail ("CMI/CMW canonical arrow result relation differs for " ^ item.source_name);
+         Some (runtime_arity, language_result)
+    in
+    if identity.Unit_info.representation <> language.representation then
+      fail (Printf.sprintf "CMW canonical language type differs from the actual CMI: %s (CMW %S, CMI %S)"
+        item.source_name identity.representation language.representation);
+    let arity, language_result = match stage with
+      | None -> None, None
+      | Some (arity, language_result) -> Some arity, Some language_result
+    in
+    { source_name = item.source_name; language_type = language.representation;
+      language_shape = language; arity; language_result })
+    info.exports info.type_identities
+  in
   { module_name = info.module_name; values;
     local_cmi_checked = true;
     transitive_type_closure_checked = false;

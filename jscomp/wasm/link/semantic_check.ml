@@ -52,6 +52,21 @@ let validate_units units =
     | Unknown reason, _ | _, Unknown reason -> fail (Printf.sprintf "unit %s has unknown compiler revision: %s" info.module_name reason))
     units;
   List.iter (fun (info : Unit_info.t) ->
+    let noted_signatures = Hashtbl.create 17 in
+    List.iter (fun (signature : signature) ->
+      let key = signature.owner, signature.export_name in
+      if Hashtbl.mem noted_signatures key then
+        fail (Printf.sprintf "unit %s has duplicate signature %s.%s"
+          info.module_name signature.owner signature.export_name);
+      Hashtbl.add noted_signatures key ();
+      if signature.parameters = [] || signature.parameters <> List.map (fun _ -> "eqref") signature.parameters
+         || List.length signature.parameters > 16
+         || List.length signature.language_parameters < List.length signature.parameters
+         || List.length signature.language_parameters > 16
+         || signature.language_result = "" || signature.results <> ["eqref"]
+      then fail (Printf.sprintf "unit %s has inconsistent CMW v2 signature %s"
+        info.module_name signature.export_name))
+      info.signatures;
     let own = List.filter (fun (registration : registration) ->
       registration.import_module = info.module_name) info.registration_table
     in
@@ -84,6 +99,11 @@ let validate_units units =
             | None -> fail (Printf.sprintf "unit %s imports a non-function or untyped shared export %s from %s"
               info.module_name registration.export_name provider.module_name)
           in
+          if not (List.exists (fun (export : export) ->
+            export.source_name = registration.export_name && export.value_kind = `Closure)
+            provider.exports) then
+            fail (Printf.sprintf "unit %s imports a shared export without Closure value provenance: %s.%s"
+              info.module_name provider.module_name registration.export_name);
           if expected.parameters = [] || List.length expected.parameters <> registration.arity || expected.results <> [ "eqref" ] then
             fail (Printf.sprintf "cross-unit closure ABI/arity differs: %s imports %s.%s"
               info.module_name provider.module_name registration.export_name)

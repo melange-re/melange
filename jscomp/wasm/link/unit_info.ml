@@ -20,9 +20,11 @@ type signature = {
   parameters : string list;
   results : string list;
   convention : string;
+  language_parameters : string list;
+  language_result : string;
 }
 
-type export = { source_name : string; ordinal : int; value_kind : [ `Eqref ] }
+type export = { source_name : string; ordinal : int; value_kind : [ `Eqref | `Closure ] }
 
 type registration = {
   import_module : string;
@@ -78,7 +80,7 @@ let default_limits =
     max_identifier_bytes = 1024; max_items = 16_384; max_unknowns = 256 }
 
 let current_format = "melange-private-cmw"
-let current_version = 1
+let current_version = 2
 
 let pp_error ppf { source; offset; message } =
   Format.fprintf ppf "%s: CMW byte %d: %s" source offset message
@@ -258,6 +260,8 @@ let validate ~source (info : t) =
   let ordinals = List.sort Int.compare (List.map (fun (item : export) -> item.ordinal) info.exports) in
   if ordinals <> List.init info.main_module_block_size Fun.id || List.length info.exports <> info.main_module_block_size then
     raise (Error { source; offset = 0; message = "exports do not cover the exact whole Main/alias block" });
+  if List.map (fun (item : export) -> item.ordinal) info.exports <> ordinals then
+    raise (Error { source; offset = 0; message = "export ordinals are not in deterministic signature order" });
   ensure_unique ~source ~offset:0 ~label:"type identity"
     (List.map (fun (item : type_identity) -> item.scope ^ "\000" ^ item.identity) info.type_identities);
   List.iter (fun (item : type_identity) ->
@@ -270,7 +274,9 @@ let validate ~source (info : t) =
   List.iter (fun (item : signature) ->
     validate_module ~source item.owner;
     validate_value_name ~source ~offset:0 item.export_name;
-    if item.convention = "" || List.exists (( = ) "") (item.parameters @ item.results) then
+    if item.convention = ""
+       || List.exists (( = ) "") (item.parameters @ item.results)
+       || item.language_parameters = [] || item.language_result = "" then
       raise (Error { source; offset = 0; message = "incomplete typed signature" }))
     info.signatures;
   ensure_unique ~source ~offset:0 ~label:"tag signature"
@@ -339,7 +345,7 @@ let decode state =
     let source_name = string_with_bound state state.limits.max_identifier_bytes "source export" in
     validate_value_name ~source:state.source ~offset:state.offset source_name;
     let ordinal = bounded_count state ~limit:state.limits.max_items "export ordinal" in
-    let value_kind = match byte state with 0 -> `Eqref | tag -> fail state (Printf.sprintf "unknown export value kind %d" tag) in
+    let value_kind = match byte state with 0 -> `Eqref | 1 -> `Closure | tag -> fail state (Printf.sprintf "unknown export value kind %d" tag) in
     { source_name; ordinal; value_kind })
   in
   let type_identities = list state ~limit:state.limits.max_items (fun state ->
@@ -356,7 +362,13 @@ let decode state =
     let parameters = list state ~limit:255 (fun state -> string_with_bound state state.limits.max_string_bytes "signature parameter") in
     let results = list state ~limit:255 (fun state -> string_with_bound state state.limits.max_string_bytes "signature result") in
     let convention = string_with_bound state state.limits.max_string_bytes "call convention" in
-    { owner; export_name; parameters; results; convention })
+    let language_parameters = list state ~limit:16 (fun state ->
+      string_with_bound state state.limits.max_string_bytes "canonical CMI arrow parameter")
+    in
+    let language_result = string_with_bound state state.limits.max_string_bytes "canonical CMI arrow result" in
+    if (language_parameters = []) <> (language_result = "") then
+      fail state "partial canonical CMI arrow signature";
+    { owner; export_name; parameters; results; convention; language_parameters; language_result })
   in
   let tags = list state ~limit:state.limits.max_items (fun state ->
     let owner = string_with_bound state state.limits.max_identifier_bytes "tag owner" in

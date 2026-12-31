@@ -49,14 +49,24 @@ let root_registration module_name =
 let function_registration module_name name =
   { import_module = module_name; import_name = name; export_name = name;
     function_name = name; arity = 1 }
+let synthetic_language_type = function
+  | "read_clock" | "check" ->
+      "arrow(synthetic:unit,synthetic:int)", "synthetic:unit", "synthetic:int"
+  | _ -> "arrow(synthetic:int,synthetic:int)", "synthetic:int", "synthetic:int"
+
 let typed_signature owner name =
+  let _, parameter, result = synthetic_language_type name in
   { owner; export_name = name; parameters = [ "eqref" ]; results = [ "eqref" ];
-    convention = "synthetic typed one-argument closure; not a source ABI certificate" }
-let exports names = List.mapi (fun ordinal source_name -> { source_name; ordinal; value_kind = `Eqref }) names
+    convention = "synthetic typed one-argument closure; not a source ABI certificate";
+    language_parameters = [ parameter ]; language_result = result }
+let exports names =
+  List.mapi (fun ordinal source_name -> { source_name; ordinal; value_kind = `Closure }) names
 let type_identities module_name exports =
-  List.map (fun export -> { scope = module_name;
-    identity = Printf.sprintf "%s/%d" export.source_name export.ordinal;
-    representation = "eqref closure" }) exports
+  List.map (fun export ->
+    let representation, _, _ = synthetic_language_type export.source_name in
+    { scope = module_name;
+      identity = Printf.sprintf "%s/%d" export.source_name export.ordinal;
+      representation }) exports
 
 let info ~module_name ~exports ~signatures ~required_globals ~registration_table = {
   format = current_format; version = current_version;
@@ -255,10 +265,11 @@ let encode_cmw info =
   list (fun (item : required_global) -> string item.module_name; string item.export_name;
     byte (match item.kind with Module_root -> 0 | Exception_symbol -> 1)) info.required_globals;
   list (fun (item : export) -> string item.source_name; u32 item.ordinal;
-    byte (match item.value_kind with `Eqref -> 0)) info.exports;
+    byte (match item.value_kind with `Eqref -> 0 | `Closure -> 1)) info.exports;
   list (fun (item : type_identity) -> string item.scope; string item.identity; string item.representation) info.type_identities;
   list (fun (item : signature) -> string item.owner; string item.export_name;
-    list string item.parameters; list string item.results; string item.convention) info.signatures;
+    list string item.parameters; list string item.results; string item.convention;
+    list string item.language_parameters; string item.language_result) info.signatures;
   list (fun (item : tag_signature) -> string item.owner; string item.export_name; list string item.payload) info.tags;
   string info.canonical_root; string info.root_layout;
   list (fun (item : registration) -> string item.import_module; string item.import_name;

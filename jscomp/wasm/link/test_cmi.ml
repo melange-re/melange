@@ -3,6 +3,7 @@ open Wasm_link
 module Cmi_format = Melange_compiler_libs.Cmi_format
 module Config = Melange_compiler_libs.Config
 module Types = Melange_compiler_libs.Types
+module Cmi_type = Melange_wasm_lowering.Cmi_type
 
 let fail label = raise (Failure label)
 let check label condition = if not condition then fail label
@@ -25,34 +26,83 @@ let expect_error label fragment action =
 
 let drop_cmi_suffix path = Filename.chop_suffix path ".cmi"
 
-let arity expression =
-  let rec loop count expression = match Types.get_desc expression with
-    | Types.Tarrow (Asttypes.Nolabel, _, result, _) -> loop (count + 1) result
-    | _ -> count
-  in
-  loop 0 expression
+let canonical_type cmi label expression =
+  try Cmi_type.canonical cmi expression with
+  | Cmi_type.Error message -> fail (label ^ ": " ^ message)
 
 let info_of_cmi path =
   let cmi = Cmi_format.read_cmi path in
+  let own_digest = match List.assoc_opt cmi.cmi_name cmi.cmi_crcs with
+    | Some (Some digest) -> Digest.to_hex digest
+    | _ -> fail ("missing own CMI identity for " ^ path)
+  in
+  let dependency_crc unit_name = match List.assoc_opt unit_name cmi.cmi_crcs with
+    | Some (Some digest) -> Digest.to_hex digest
+    | _ -> fail ("missing dependency CMI identity for " ^ unit_name)
+  in
+  let plain representation = representation, [], None in
+  let expected_type name = match List.find_opt (fun item ->
+    match item with
+    | Types.Sig_value (id, _, _) | Types.Sig_module (id, _, _, _, _)
+    | Types.Sig_typext (id, _, _, _) -> Ident.name id = name
+    | _ -> false) cmi.cmi_sign with
+    | Some (Types.Sig_value (_, description, _)) ->
+        let expression = description.Types.val_type in
+        let representation = canonical_type cmi (path ^ ":" ^ name) expression in
+        (match Types.get_desc expression with
+         | Types.Tarrow (Asttypes.Nolabel, _, _, _) ->
+             let parameters, result =
+               try Cmi_type.language cmi expression with
+               | Cmi_type.Error message -> fail (path ^ ":" ^ name ^ ": " ^ message)
+             in
+             representation, parameters, Some result
+         | _ -> plain representation)
+    | Some (Types.Sig_typext (_, extension, _, _)) ->
+        if extension.Types.ext_ret_type <> None then
+          fail "unsupported GADT exception fixture";
+        let arguments = match extension.ext_args with
+          | Types.Cstr_tuple expressions ->
+              List.map (canonical_type cmi (path ^ ":" ^ name)) expressions
+          | Types.Cstr_record _ -> fail "unsupported record exception fixture"
+        in
+        plain (Printf.sprintf "exception:cmi:%s.%s@%s(%s)"
+          cmi.cmi_name name own_digest (String.concat "," arguments))
+    | Some (Types.Sig_module (_, _, { md_type = Types.Mty_alias path; _ }, _, _)) ->
+        let digest = match path with
+          | Path.Pident id -> dependency_crc (Ident.name id)
+          | _ -> fail "unsupported nested module-alias fixture"
+        in
+        plain (Printf.sprintf "module-alias(cmi:%s@%s)" (Path.name path) digest)
+    | Some (Types.Sig_module _) ->
+        plain (Printf.sprintf "module-structure:cmi:%s.%s@%s;alias-relationship=unknown"
+          cmi.cmi_name name own_digest)
+    | Some _ | None -> fail ("no explicit expected CMI entry for " ^ name)
+  in
   let names = List.filter_map (fun item -> match item with
     | Types.Sig_value (id, _, _) | Types.Sig_module (id, _, _, _, _) | Types.Sig_typext (id, _, _, _) ->
         Some (Ident.name id)
     | _ -> None) cmi.cmi_sign
   in
-  let exports = List.mapi (fun ordinal source_name -> { Unit_info.source_name; ordinal; value_kind = `Eqref }) names in
+  let signatures = List.filter_map (fun name ->
+    let representation, parameters, result = expected_type name in
+    match result with
+    | None -> None
+    | Some language_result ->
+        Some { Unit_info.owner = cmi.cmi_name; export_name = name;
+          parameters = List.init (List.length parameters) (fun _ -> "eqref"); results = [ "eqref" ];
+          convention = "CMW.call.ml-closure.v2:16-eqref-arguments,closure-block,exact-runtime-arity";
+          language_parameters = parameters; language_result }
+    | exception Invalid_argument _ -> fail ("invalid explicit arrow for " ^ name ^ ": " ^ representation)) names
+  in
+  let exports = List.mapi (fun ordinal source_name ->
+    let _, _, result = expected_type source_name in
+    { Unit_info.source_name; ordinal;
+      value_kind = match result with None -> `Eqref | Some _ -> `Closure }) names in
   let type_identities = List.map (fun (export : Unit_info.export) ->
+    let representation, _, _ = expected_type export.source_name in
     { Unit_info.scope = cmi.cmi_name;
       identity = Printf.sprintf "%s/%d" export.source_name export.ordinal;
-      representation = "eqref-or-closure" }) exports
-  in
-  let signatures = List.filter_map (fun item -> match item with
-    | Types.Sig_value (id, description, _) ->
-        let count = arity description.val_type in
-        if count = 0 then None
-        else Some { Unit_info.owner = cmi.cmi_name; export_name = Ident.name id;
-          parameters = List.init count (fun _ -> "eqref"); results = [ "eqref" ];
-          convention = "CMW.call.ml-closure.v1:16-eqref-arguments,closure-block,exact-runtime-arity" }
-    | _ -> None) cmi.cmi_sign
+      representation }) exports
   in
   let cmi_all_cmi_crcs = List.map (fun (name, digest) ->
     { Unit_info.unit_name = name; digest = Option.map Digest.to_hex digest }) cmi.cmi_crcs
@@ -82,7 +132,8 @@ let () =
   if Array.length Sys.argv <> 4 then fail "expected shared, main and alias CMIs";
   let verify_bounded label info =
     try Cmi_check.verify info with
-    | Cmi_check.Error error -> fail (label ^ ": " ^ Cmi_check.error_to_string error)
+    | Cmi_check.Error error ->
+        fail (label ^ ": " ^ Cmi_check.error_to_string error)
   in
   let shared = info_of_cmi Sys.argv.(1) in
   let main = info_of_cmi Sys.argv.(2) in
@@ -97,6 +148,80 @@ let () =
   check "dense OCaml tuple retained" (match Cmi_check.find_value shared_checked "dense" with
     | Some { language_type; _ } -> contains language_type "tuple(" && contains language_type "predef:int"
     | None -> false);
+  check "application result is explicit CMI arrow evidence" (match Cmi_check.find_value main_checked "add_via_closure" with
+    | Some { language_shape = { parameters = [ "predef:int"; "predef:int" ];
+          result = Some "predef:int"; structure = None; _ }; _ } -> true
+    | _ -> false);
+  check "partial application has only remaining CMI arrow" (match Cmi_check.find_value shared_checked "partial" with
+    | Some { arity = Some 1; language_type = "arrow(predef:int,predef:int)"; _ } -> true | _ -> false);
+  check "higher-order argument is canonical" (match Cmi_check.find_value shared_checked "higher_order" with
+    | Some { language_shape = { parameters = [ "arrow(predef:int,predef:int)"; "predef:int" ]; result = Some "predef:int"; _ }; _ } -> true
+    | _ -> false);
+  check "structured record keeps ordered typed fields" (match Cmi_check.find_value shared_checked "structured" with
+    | Some { arity = None; language_shape = { structure = Some (Cmi_check.Record record); _ }; _ } ->
+        record.constructor_name = "fn_box" &&
+        (match record.fields with
+         | [ callback; prefix ] ->
+             callback.label = "callback" && callback.ordinal = 0 &&
+             callback.field_type.parameters = [ "predef:int" ] &&
+             callback.field_type.result = Some "predef:int" && not callback.mutable_ &&
+             prefix.label = "prefix" && prefix.ordinal = 1 &&
+             prefix.field_type.representation = "predef:string" &&
+             prefix.field_type.structure = None
+         | _ -> false)
+    | _ -> false);
+  check "list contains a CMI-proven function, not an opaque block" (match Cmi_check.find_value shared_checked "list" with
+    | Some { arity = None; language_shape = { structure = Some (Cmi_check.List element); _ }; _ } ->
+        element.representation = "arrow(predef:int,predef:int)" && element.parameters = [ "predef:int" ]
+    | _ -> false);
+  check "tuple element arrows are explicit" (match Cmi_check.find_value shared_checked "pair" with
+    | Some { arity = None; language_shape = { structure = Some (Cmi_check.Tuple [ left; right ]); _ }; _ } ->
+        left.result = Some "predef:int" && right.result = Some "predef:int"
+    | _ -> false);
+  check "function type alias is not granted a call signature" (match Cmi_check.find_value shared_checked "alias" with
+    | Some { arity = None; language_shape = { result = None; structure = None; _ }; _ } -> true
+    | _ -> false);
+  check "record projection exposes its remaining CMI arrow" (match Cmi_check.find_value shared_checked "read_callback" with
+    | Some { arity = Some 1; language_shape = { result = Some "arrow(predef:int,predef:int)"; _ }; _ } -> true
+    | _ -> false);
+  let staged_shared =
+    { shared with signatures = List.map (fun (signature : Unit_info.signature) ->
+        if signature.export_name <> "return_add" then signature
+        else { signature with
+          parameters = [ "eqref" ];
+          language_result = match Cmi_format.read_cmi Sys.argv.(1) with
+            | cmi ->
+                let rec first_result = function
+                  | Types.Sig_value (id, description, _) :: rest ->
+                      if Ident.name id = "return_add" then
+                        (match Types.get_desc description.Types.val_type with
+                         | Types.Tarrow (Asttypes.Nolabel, _, result, _) ->
+                             canonical_type cmi "return_add source stage" result
+                         | _ -> fail "return_add lost its source-stage result")
+                      else first_result rest
+                  | _ :: rest -> first_result rest
+                  | [] -> fail "return_add is missing from its real CMI"
+                in
+                first_result cmi.cmi_sign }) shared.signatures }
+  in
+  let staged_checked = verify_bounded "one-source-stage nested closure" staged_shared in
+  check "source-stage arity and residual arrow remain separate from full CMI arrows"
+    (match Cmi_check.find_value staged_checked "return_add" with
+     | Some { arity = Some 1; language_result;
+              language_shape = { parameters = [ "predef:int"; "predef:int"; "predef:int" ];
+                                 result = Some "predef:int"; _ }; _ } ->
+         List.find (fun (signature : Unit_info.signature) ->
+           signature.export_name = "return_add") staged_shared.signatures
+         |> fun (signature : Unit_info.signature) ->
+            signature.language_result <> "predef:int" && language_result = Some signature.language_result
+     | _ -> false);
+  expect_error "source-stage result cannot flatten nested CMI arrows" "canonical arrow result relation differs"
+    (fun () -> Cmi_check.verify { staged_shared with signatures = List.map (fun (signature : Unit_info.signature) ->
+        if signature.export_name = "return_add" then { signature with language_result = "predef:int" }
+        else signature) staged_shared.signatures });
+  check "external function alias remains an unproven value path" (match Cmi_check.find_value main_checked "imported_alias" with
+    | Some { arity = None; language_shape = { result = None; structure = None; _ }; _ } -> true
+    | _ -> false);
   check "CMI path identity is canonical hexadecimal ASCII"
     (match Cmi_check.find_value shared_checked "shared", shared.cmi_digest with
      | Some { language_type; _ }, Known digest ->
@@ -106,10 +231,9 @@ let () =
   check "predefined int distinguished from ref box" (match Cmi_check.find_value shared_checked "shared" with
     | Some { language_type; _ } -> contains language_type "cmi:Z_cmi_shared.box@" && not (contains language_type "predef:int")
     | None -> false);
-  check "module structure retained without inventing alias identity" (match Cmi_check.find_value alias_checked "Main" with
-    | Some { language_type; _ } ->
-        contains language_type "module-structure:cmi:M_cmi_alias.Main@" && contains language_type "alias-relationship=unknown"
-    | None -> false);
+  check "module alias retains CMI-scoped path without inventing a value arrow" (match Cmi_check.find_value alias_checked "Main" with
+    | Some { arity = None; language_type; _ } -> contains language_type "module-alias(cmi:Z_cmi_shared@"
+    | _ -> false);
   check "bounded closure status is machine-readable and incomplete"
     (shared_checked.local_cmi_checked && not shared_checked.transitive_type_closure_checked
      && contains shared_checked.type_closure_unknown "external transitive signatures");
@@ -138,10 +262,73 @@ let () =
     (fun () ->
       let signatures = List.filter (fun (signature : Unit_info.signature) -> signature.export_name <> "add_via_closure") main.signatures in
       Cmi_check.verify { main with signatures });
-  expect_error "missing type identity" "ordered type identity"
+  expect_error "missing type identity" "type identities differ"
     (fun () -> Cmi_check.verify { main with type_identities = [] });
   let extra : Unit_info.export = { source_name = "invented"; ordinal = List.length main.exports; value_kind = `Eqref } in
-  expect_error "invented source export" "no actual CMI value"
+  expect_error "invented source export" "export identities/order differ"
     (fun () -> Cmi_check.verify { main with exports = main.exports @ [ extra ] });
+  let transform_function export_name transform (info : Unit_info.t) =
+    { info with signatures = List.map (fun (signature : Unit_info.signature) ->
+        if signature.export_name = export_name then transform signature else signature) info.signatures }
+  in
+  expect_error "missing arrow result provenance" "canonical arrow result relation differs"
+    (fun () -> Cmi_check.verify (transform_function "add_via_closure"
+      (fun signature -> { signature with language_result = "" }) main));
+  expect_error "wrong arrow result provenance" "canonical arrow result relation differs"
+    (fun () -> Cmi_check.verify (transform_function "add_via_closure"
+      (fun signature -> { signature with language_result = "predef:unit" }) main));
+  expect_error "wrong language arrow parameter" "canonical arrow parameter relation differs"
+    (fun () -> Cmi_check.verify (transform_function "add_via_closure"
+      (fun signature -> { signature with language_parameters = [ "predef:string"; "predef:int" ] }) main));
+  expect_error "structured value cannot acquire a function signature" "invents a function signature"
+    (fun () ->
+      let call = (Option.get (List.find_opt (fun (signature : Unit_info.signature) ->
+        signature.export_name = "partial") shared.signatures)) in
+      Cmi_check.verify { shared with signatures = { call with export_name = "structured" } :: shared.signatures });
+  expect_error "direct arrow requires Closure provenance" "lacks Closure value provenance"
+    (fun () ->
+      let exports = List.map (fun (export : Unit_info.export) ->
+        if export.source_name = "partial" then { export with value_kind = `Eqref } else export) shared.exports in
+      Cmi_check.verify { shared with exports });
+  expect_error "unsigned direct arrow cannot remain an Eqref value" "lacks Closure value provenance"
+    (fun () ->
+      let exports = List.map (fun (export : Unit_info.export) ->
+        if export.source_name = "partial" then { export with value_kind = `Eqref } else export) shared.exports in
+      let signatures = List.filter (fun (signature : Unit_info.signature) ->
+        signature.export_name <> "partial") shared.signatures in
+      Cmi_check.verify { shared with exports; signatures });
+  expect_error "non-arrow cannot masquerade as Closure" "marks a non-function CMI value as Closure"
+    (fun () ->
+      let exports = List.map (fun (export : Unit_info.export) ->
+        if export.source_name = "alias" then { export with value_kind = `Closure } else export) shared.exports in
+      Cmi_check.verify { shared with exports });
+  expect_error "external alias cannot borrow another CMI's arrow proof" "invents a function signature"
+    (fun () ->
+      let imported_call = (Option.get (List.find_opt (fun (signature : Unit_info.signature) ->
+        signature.export_name = "partial") shared.signatures)) in
+      let imported_call = { imported_call with owner = main.module_name; export_name = "imported_alias" } in
+      Cmi_check.verify { main with signatures = imported_call :: main.signatures });
+  expect_error "unproven function alias remains untyped for calls" "invents a function signature"
+    (fun () ->
+      let call = (Option.get (List.find_opt (fun (signature : Unit_info.signature) ->
+        signature.export_name = "partial") shared.signatures)) in
+      Cmi_check.verify { shared with signatures = { call with export_name = "alias" } :: shared.signatures });
+  expect_error "opaque record type is not an exact identity" "canonical language type differs"
+    (fun () ->
+      let ordinal = (List.find (fun (export : Unit_info.export) ->
+        export.source_name = "structured") shared.exports).ordinal in
+      let type_identities = List.map (fun (identity : Unit_info.type_identity) ->
+        if identity.identity = Printf.sprintf "structured/%d" ordinal then
+          { identity with representation = "eqref" } else identity)
+        shared.type_identities in
+      Cmi_check.verify { shared with type_identities });
+  expect_error "empty representation cannot inherit CMI proof" "canonical language type differs"
+    (fun () -> Cmi_check.verify { shared with type_identities = List.map (fun identity ->
+        { identity with Unit_info.representation = "" }) shared.type_identities });
+  expect_error "v1 call convention is not v2 provenance" "closure call convention differs"
+    (fun () -> Cmi_check.verify (transform_function "partial"
+      (fun signature -> { signature with convention = "CMW.call.ml-closure.v1:16-eqref-arguments,closure-block,exact-runtime-arity" }) shared));
+  expect_error "unresolved compiler diagnostics cannot become CMI success" "unresolved compiler diagnostics"
+    (fun () -> Cmi_check.verify { main with unknowns = [ "unsupported compiler record" ] });
   Printf.printf "PASS real melc CMI verification (%d/%d/%d exports; compiler/digest/sign/CRC/arity negatives)\n"
     (List.length shared.exports) (List.length main.exports) (List.length alias.exports)

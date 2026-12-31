@@ -20,9 +20,11 @@ type signature = {
   parameters : string list;
   results : string list;
   convention : string;
+  language_parameters : string list;
+  language_result : string;
 }
 
-type export = { source_name : string; ordinal : int; value_kind : [ `Eqref ] }
+type export = { source_name : string; ordinal : int; value_kind : [ `Eqref | `Closure ] }
 
 type registration = {
   import_module : string;

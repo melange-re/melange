@@ -107,12 +107,13 @@ module Fixture = struct
       byte (match item.kind with Module_root -> 0 | Exception_symbol -> 1)) info.required_globals;
     list (fun (item : Unit_info.export) ->
       string item.source_name; u32 item.ordinal;
-      byte (match item.value_kind with `Eqref -> 0)) info.exports;
+      byte (match item.value_kind with `Eqref -> 0 | `Closure -> 1)) info.exports;
     list (fun (item : Unit_info.type_identity) ->
       string item.scope; string item.identity; string item.representation) info.type_identities;
     list (fun (item : Unit_info.signature) ->
       string item.owner; string item.export_name; list string item.parameters;
-      list string item.results; string item.convention) info.signatures;
+      list string item.results; string item.convention;
+      list string item.language_parameters; string item.language_result) info.signatures;
     list (fun (item : Unit_info.tag_signature) ->
       string item.owner; string item.export_name; list string item.payload) info.tags;
     string info.canonical_root;
@@ -147,7 +148,11 @@ let () =
   let main = make ~required_globals:[ root "Z_wasm_shared" ]
     ~exports:[ export "check" 0 ] "A_wasm_main" in
   let restored = decode (encoded shared) in
-  check "valid CMW v1 roundtrip" (restored = shared);
+  check "valid CMW v2 roundtrip" (restored = shared);
+  check "v2 encoding is deterministic" (encoded shared = encoded shared);
+  let closure_fixture = make ~exports:[ export ~value_kind:`Closure "add" 0 ] "Z_wasm_shared" in
+  check "Closure/Eqref value-kind tags are distinct and stable"
+    (decode (encoded closure_fixture) = closure_fixture && (decode (encoded shared)).exports <> closure_fixture.exports);
   let complete = encoded main in
   for length = 0 to String.length complete - 1 do
     expect_unit_error "truncation" (fun message -> contains message "truncated" || contains message "exceeds")
@@ -155,7 +160,7 @@ let () =
   done;
   expect_unit_error "trailing data" (has "trailing") (fun () -> decode (complete ^ "\000"));
   expect_unit_error "magic" (has "wrong CMW magic") (fun () -> decode (mutate complete 0 88));
-  expect_unit_error "version" (has "unsupported CMW version") (fun () -> decode (mutate complete 4 2));
+  expect_unit_error "v1 version mismatch" (has "unsupported CMW version 1") (fun () -> decode (mutate complete 4 1));
   let module_offset = find_fragment "module" complete "A_wasm_main" in
   expect_unit_error "invalid UTF8" (fun message -> contains message "invalid UTF-8" || contains message "module identity")
     (fun () -> decode (mutate complete module_offset 0xff));
@@ -207,10 +212,11 @@ let () =
   let right = make ~required_globals:[ root "A_cycle" ] "B_cycle" in
   expect_graph_error "root cycle" (fun message -> contains message "A_cycle" && contains message "B_cycle" && contains message "unsupported recursive")
     (fun () -> Graph.plan [ left; right ] ~roots:[ "A_cycle" ]);
-  let typed_shared = make ~exports:[ export "add" 0 ] "Z_typed_shared" in
+  let typed_shared = make ~exports:[ export ~value_kind:`Closure "add" 0 ] "Z_typed_shared" in
   let typed_shared = { typed_shared with
     signatures = [ { owner = "Z_typed_shared"; export_name = "add";
-      parameters = [ "eqref"; "eqref" ]; results = [ "eqref" ]; convention = "typed-closure" } ] }
+      parameters = [ "eqref"; "eqref" ]; results = [ "eqref" ]; convention = "typed-closure";
+      language_parameters = [ "predef:int"; "predef:int" ]; language_result = "predef:int" } ] }
   in
   let typed_main = make ~required_globals:[ root "Z_typed_shared" ]
     ~exports:[ export "check" 0 ]
@@ -223,6 +229,30 @@ let () =
     | Semantic_check.Error error -> fail ("positive semantic root check: " ^ Semantic_check.error_to_string error)
   in
   check "semantic root registration graph" (names checked.initialization_order = [ "Z_typed_shared"; "A_typed_main" ]);
+  let typed_staged = { typed_shared with signatures = List.map (fun signature ->
+    { signature with
+      parameters = [ "eqref" ];
+      language_parameters = [ "predef:int"; "predef:int"; "predef:int" ];
+      language_result = "arrow(predef:int,arrow(predef:int,predef:int))" }) typed_shared.signatures }
+  in
+  expect_unit_error "empty canonical arrow evidence" (has "incomplete typed signature")
+    (fun () -> decode (encoded { typed_shared with signatures = List.map (fun signature ->
+      { signature with language_parameters = []; language_result = "" }) typed_shared.signatures }));
+  expect_unit_error "half-present canonical arrow evidence" (has "partial canonical CMI arrow signature")
+    (fun () -> decode (encoded { typed_shared with signatures = List.map (fun signature ->
+      { signature with language_result = "" }) typed_shared.signatures }));
+  (try ignore (Semantic_check.validate_with_dependencies [ typed_main; typed_staged ] [ "A_typed_main" ])
+   with Semantic_check.Error error -> fail ("source-stage semantic prefix: " ^ Semantic_check.error_to_string error));
+  expect_semantic_error "runtime stage cannot exceed complete CMI prefix" "inconsistent CMW v2 signature"
+    (fun () ->
+      let invalid = { typed_staged with signatures = List.map (fun signature ->
+        { signature with parameters = [ "eqref"; "eqref" ]; language_parameters = [ "predef:int" ] }) typed_staged.signatures }
+      in
+      Semantic_check.validate_with_dependencies [ invalid ] [ "Z_typed_shared" ]);
+  expect_semantic_error "duplicate typed signature" "duplicate signature"
+    (fun () ->
+      let invalid = { typed_shared with signatures = typed_shared.signatures @ typed_shared.signatures } in
+      Semantic_check.validate_with_dependencies [ invalid ] [ "Z_typed_shared" ]);
   let middle = make ~required_globals:[ root "Z_typed_shared" ]
     ~registration_table:[ self_registration "B_alias"; root_registration "Z_typed_shared" ] "B_alias" in
   let middle = { middle with tags = [ self_native_tag "Z_typed_shared" ] } in

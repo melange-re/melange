@@ -148,6 +148,41 @@ let string output = json_string output
 let namespace module_name = "melange.unit." ^ module_name
 let import_kind = function Function -> "function" | Global -> "global" | Tag -> "tag"
 
+(** Serialize only the result of CMI validation.  Nested arrows are never
+    turned into a call signature for a structured value. *)
+let rec language_shape_json output (shape : Cmi_check.language_type) =
+  Buffer.add_char output '{';
+  field output ~first:true "representation" (fun () -> string output shape.representation) ();
+  field output ~first:false "parameters" (fun () -> array string output shape.parameters) ();
+  field output ~first:false "result" (fun () -> match shape.result with
+    | None -> Buffer.add_string output "null"
+    | Some result -> string output result) ();
+  field output ~first:false "structure" (fun () -> match shape.structure with
+    | None -> Buffer.add_string output "null"
+    | Some structure ->
+        Buffer.add_char output '{';
+        (match structure with
+         | Cmi_check.List element ->
+             field output ~first:true "kind" (fun () -> string output "list") ();
+             field output ~first:false "element" (fun () -> language_shape_json output element) ()
+         | Cmi_check.Tuple elements ->
+             field output ~first:true "kind" (fun () -> string output "tuple") ();
+             field output ~first:false "elements" (fun () -> array language_shape_json output elements) ()
+         | Cmi_check.Record record ->
+             field output ~first:true "kind" (fun () -> string output "record") ();
+             field output ~first:false "path" (fun () -> string output record.path) ();
+             field output ~first:false "constructor_name" (fun () -> string output record.constructor_name) ();
+             field output ~first:false "fields" (fun () ->
+               array (fun output (record_field : Cmi_check.record_field) ->
+                 Buffer.add_char output '{';
+                 field output ~first:true "label" (fun () -> string output record_field.label) ();
+                 field output ~first:false "ordinal" (fun () -> int output record_field.ordinal) ();
+                 field output ~first:false "mutable" (fun () -> bool output record_field.mutable_) ();
+                 field output ~first:false "type" (fun () -> language_shape_json output record_field.field_type) ();
+                 Buffer.add_char output '}') output record.fields) ());
+        Buffer.add_char output '}') ();
+  Buffer.add_char output '}'
+
 let render_manifest t assurance =
   let output = Buffer.create 16384 in
   Buffer.add_char output '{';
@@ -215,6 +250,13 @@ let render_manifest t assurance =
             Buffer.add_char output '{';
             field output ~first:true "source_name" (fun () -> string output value.source_name) ();
             field output ~first:false "language_type" (fun () -> string output value.language_type) ();
+            field output ~first:false "language_parameters" (fun () ->
+              array string output value.language_shape.parameters) ();
+            field output ~first:false "language_result" (fun () ->
+              match value.language_result with
+              | None -> Buffer.add_string output "null"
+              | Some result -> string output result) ();
+            field output ~first:false "language_shape" (fun () -> language_shape_json output value.language_shape) ();
             field output ~first:false "arity" (fun () -> match value.arity with
               | None -> Buffer.add_string output "null"
               | Some arity -> int output arity) ();

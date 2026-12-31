@@ -9,6 +9,7 @@ let load path =
 
 let validate path =
   let pairs, roots = load path in
+  ignore (List.map (fun (info, _) -> Cmi_check.verify info) pairs);
   let composed = Composer.prepare pairs ~roots in
   Printf.printf "METADATA_VALID source_acceptance=false instantiation=[%s] initialization=[%s]\n"
     (String.concat ";" (Composer.instantiation_order composed))

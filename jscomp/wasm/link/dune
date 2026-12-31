@@ -1,7 +1,7 @@
 (library
  (name wasm_link)
  (modules unit_info graph cmi_check semantic_check artifact_manifest composer sha256 git_commit)
- (libraries melange_compiler_libs)
+ (libraries melange_compiler_libs melange_wasm_lowering)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
 
 (rule
@@ -33,6 +33,77 @@
   (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; export MELANGELIB=.:$MELANGELIB; \"$@\" %{dep:M_cmi_alias.mli} && exec \"$@\" %{dep:M_cmi_alias.ml}"
     _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
     %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot -I .)))
+
+(executable
+ (name test_cmi_reject)
+ (modules test_cmi_reject)
+ (libraries wasm_link melange_compiler_libs)
+ (modes byte exe)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
+(rule
+ (targets Z_cmi_labels.cmi)
+ (deps ../../../bin/melc.exe Z_cmi_labels.ml
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; exec \"$@\""
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot %{dep:Z_cmi_labels.ml})))
+
+(rule
+ (targets Z_cmi_optional.cmi)
+ (deps ../../../bin/melc.exe Z_cmi_optional.ml
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; exec \"$@\""
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot %{dep:Z_cmi_optional.ml})))
+
+(rule
+ (targets Z_cmi_polymorphic.cmi)
+ (deps ../../../bin/melc.exe Z_cmi_polymorphic.ml
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; exec \"$@\""
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot %{dep:Z_cmi_polymorphic.ml})))
+
+(rule
+ (targets Z_cmi_over_arity.cmi)
+ (deps ../../../bin/melc.exe Z_cmi_over_arity.ml
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; exec \"$@\""
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot %{dep:Z_cmi_over_arity.ml})))
+
+(rule
+ (targets A_cmi_over_arity_alias.cmi)
+ (deps ../../../bin/melc.exe A_cmi_over_arity_alias.ml Z_cmi_over_arity.cmi
+   ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+   ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (run bash -c "export MELANGELIB=$(cd \"$(dirname \"$1\")\" && pwd):$(cd \"$(dirname \"$2\")\" && pwd); shift 2; export MELANGELIB=.:$MELANGELIB; exec \"$@\""
+    _ %{dep:../../stdlib/.stdlib.objs/melange/stdlib.cmi} %{dep:../../runtime/.js.objs/melange/js.cmi}
+    %{exe:../../../bin/melc.exe} --mel-cmi-only --bs-no-bin-annot -I . %{dep:A_cmi_over_arity_alias.ml})))
+
+(rule
+ (targets source-cmw-observed.log)
+ (deps
+  test_source_cmi.sh
+  make_artifact_manifest.mjs
+  A_cmi_producer.ml Z_cmi_producer.ml
+  melange_wasm_link.exe
+  ../../../bin/melc.exe
+  ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+  ../../runtime/.js.objs/melange/js.cmi)
+ (action
+  (with-stdout-to %{targets}
+    (run bash test_source_cmi.sh %{workspace_root}/_build/default))))
 
 (rule
  (targets source-observed.log)
@@ -86,11 +157,12 @@
  (name test_unit_info)
  (modules test_unit_info)
  (libraries wasm_link)
+ (modes byte exe)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
 
 (alias
  (name runtest)
- (deps source-observed.log forward-observed.log))
+ (deps source-observed.log forward-observed.log source-cmw-observed.log))
 
 (test
  (name test_artifact_manifest)
@@ -102,12 +174,14 @@
  (name test_cmi)
  (modules test_cmi)
  (libraries wasm_link melange_compiler_libs)
+ (modes byte exe)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
 
 (executable
  (name melange_wasm_link)
  (modules melange_wasm_link)
  (libraries wasm_link)
+ (modes byte exe)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
 
 (executable
@@ -168,6 +242,13 @@
  (deps test_cmi.exe Z_cmi_shared.cmi A_cmi_main.cmi M_cmi_alias.cmi)
  (action
   (run %{dep:test_cmi.exe} %{dep:Z_cmi_shared.cmi} %{dep:A_cmi_main.cmi} %{dep:M_cmi_alias.cmi})))
+
+(rule
+ (alias runtest)
+ (deps test_cmi_reject.exe Z_cmi_labels.cmi Z_cmi_optional.cmi Z_cmi_polymorphic.cmi Z_cmi_over_arity.cmi A_cmi_over_arity_alias.cmi)
+ (action
+  (run %{dep:test_cmi_reject.exe} %{dep:Z_cmi_labels.cmi} %{dep:Z_cmi_optional.cmi}
+    %{dep:Z_cmi_polymorphic.cmi} %{dep:Z_cmi_over_arity.cmi} %{dep:A_cmi_over_arity_alias.cmi})))
 
 (rule
  (alias runtest)
