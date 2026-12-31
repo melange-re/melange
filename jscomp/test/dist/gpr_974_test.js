@@ -2,10 +2,9 @@
 'use strict';
 
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Caml_obj = require("melange.js/caml_obj.js");
 const Caml_option = require("melange.js/caml_option.js");
 
-if (!Caml_obj.caml_equal(Caml_option.nullable_to_opt(""), "")) {
+if (Caml_option.nullable_to_opt("") !== "") {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -16,7 +15,7 @@ if (!Caml_obj.caml_equal(Caml_option.nullable_to_opt(""), "")) {
     });
 }
 
-if (!Caml_obj.caml_equal(Caml_option.undefined_to_opt(""), "")) {
+if (Caml_option.undefined_to_opt("") !== "") {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -27,7 +26,7 @@ if (!Caml_obj.caml_equal(Caml_option.undefined_to_opt(""), "")) {
     });
 }
 
-if (!Caml_obj.caml_equal(Caml_option.null_to_opt(""), "")) {
+if (Caml_option.null_to_opt("") !== "") {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [

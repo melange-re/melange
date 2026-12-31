@@ -1443,7 +1443,7 @@ function find_opt(x, _param) {
 }
 
 function try_join(l, v, r) {
-  if ((Caml_obj.caml_equal(l, /* Empty */ 0) || Caml.caml_string_compare(max_elt(l), v) < 0) && (Caml_obj.caml_equal(r, /* Empty */ 0) || Caml.caml_string_compare(v, min_elt(r)) < 0)) {
+  if ((l === /* Empty */ 0 || Caml.caml_string_compare(max_elt(l), v) < 0) && (r === /* Empty */ 0 || Caml.caml_string_compare(v, min_elt(r)) < 0)) {
     return join(l, v, r);
   } else {
     return union(l, add(v, r));

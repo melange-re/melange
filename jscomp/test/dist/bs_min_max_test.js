@@ -79,7 +79,7 @@ b("File \"jscomp/test/bs_min_max_test.ml\", line 36, characters 4-11", Caml_obj.
 
 b("File \"jscomp/test/bs_min_max_test.ml\", line 37, characters 4-11", true);
 
-b("File \"jscomp/test/bs_min_max_test.ml\", line 38, characters 4-11", undefined !== 5);
+b("File \"jscomp/test/bs_min_max_test.ml\", line 38, characters 4-11", true);
 
 Mt.from_pair_suites("Bs_min_max_test", suites.contents);
 

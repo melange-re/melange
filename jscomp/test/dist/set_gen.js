@@ -3,7 +3,6 @@
 
 const Caml_exceptions = require("melange.js/caml_exceptions.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Caml_obj = require("melange.js/caml_obj.js");
 const Curry = require("melange.js/curry.js");
 const Stdlib = require("melange/stdlib.js");
 const Stdlib__List = require("melange/list.js");
@@ -670,7 +669,7 @@ function is_ordered(cmp, tree) {
       return "No";
     }
   };
-  return Caml_obj.caml_notequal(is_ordered_min_max(tree), "No");
+  return is_ordered_min_max(tree) !== "No";
 }
 
 function invariant(cmp, t) {

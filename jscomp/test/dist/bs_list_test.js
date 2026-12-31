@@ -1497,7 +1497,7 @@ eq("File \"jscomp/test/bs_list_test.ml\", line 210, characters 5-12", Belt__List
   }
 });
 
-b("File \"jscomp/test/bs_list_test.ml\", line 211, characters 4-11", Caml_obj.caml_equal(Belt__List.getAssoc({
+b("File \"jscomp/test/bs_list_test.ml\", line 211, characters 4-11", Belt__List.getAssoc({
   hd: [
     1,
     "a"
@@ -1517,7 +1517,7 @@ b("File \"jscomp/test/bs_list_test.ml\", line 211, characters 4-11", Caml_obj.ca
   }
 }, 2, (function (prim0, prim1) {
   return prim0 === prim1;
-})), "b"));
+})) === "b");
 
 b("File \"jscomp/test/bs_list_test.ml\", line 212, characters 4-11", Belt__List.getAssoc({
   hd: [
@@ -2491,7 +2491,7 @@ b("File \"jscomp/test/bs_list_test.ml\", line 345, characters 4-11", Caml_obj.ca
   }
 }));
 
-b("File \"jscomp/test/bs_list_test.ml\", line 349, characters 4-11", Caml_obj.caml_equal(Belt__List.keepMap({
+b("File \"jscomp/test/bs_list_test.ml\", line 349, characters 4-11", Belt__List.keepMap({
   hd: 1,
   tl: {
     hd: 2,
@@ -2508,7 +2508,7 @@ b("File \"jscomp/test/bs_list_test.ml\", line 349, characters 4-11", Caml_obj.ca
     return x;
   }
   
-})), /* [] */ 0));
+})) === /* [] */ 0);
 
 Mt.from_pair_suites("Bs_list_test", suites.contents);
 

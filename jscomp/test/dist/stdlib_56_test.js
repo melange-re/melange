@@ -2370,7 +2370,7 @@ function find_opt$1(x, _param) {
 }
 
 function try_join(l, v, r) {
-  if ((Caml_obj.caml_equal(l, /* Empty */ 0) || max_elt(l) < v) && (Caml_obj.caml_equal(r, /* Empty */ 0) || v < min_elt(r))) {
+  if ((l === /* Empty */ 0 || max_elt(l) < v) && (r === /* Empty */ 0 || v < min_elt(r))) {
     return join$1(l, v, r);
   } else {
     return union$1(l, add$1(v, r));
