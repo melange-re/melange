@@ -3,7 +3,7 @@ and simplification path. It preserves the complete Lambda.program without
 changing existing JS/CMJ output. Capture_main depends on Capture_dep and both
 units contain actual exported functions and values.
 
-  $ . ./setup.sh
+  $ . ../setup.sh
   $ mkdir corpus
   $ cat > corpus/capture_dep.ml <<'EOF'
   > let increment x = x + 1
