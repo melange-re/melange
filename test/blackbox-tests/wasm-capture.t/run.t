@@ -129,6 +129,26 @@ in required_globals and the export list is read before Lam_compile_main resets i
 
 Invalid experimental setup reports a concrete diagnostic, never a Wasm claim.
 
+The unchanged JavaScript backend measures target/argument/body effects.
+Capture-only and ordinary JS/CMJ outputs and source hashes are compared exactly.
+
+  $ bash eval_order.sh "$INSIDE_DUNE/bin/melc.exe" "$PWD/eval-order"
+  a6a2afc9feb52af1a4f5e06ab5009233ed960dfe88c67be7dd1a6a63eee83f6c  eval_order.ml
+  d3a0f2a71b67b798e8b34d3df5ecfa124187bb89f580c01c69452cdf8dce63da  out/eval_order.js
+  1f84f800d579612e19094a8c26738e2ed9d4626962fbc7c7af3aa8169d928d68  out/eval_order.cmj
+  a6a2afc9feb52af1a4f5e06ab5009233ed960dfe88c67be7dd1a6a63eee83f6c  eval_order.ml
+  d3a0f2a71b67b798e8b34d3df5ecfa124187bb89f580c01c69452cdf8dce63da  out/eval_order.js
+  1f84f800d579612e19094a8c26738e2ed9d4626962fbc7c7af3aa8169d928d68  out/eval_order.cmj
+  EVAL-ORDER-DEFAULT-AND-CAPTURED-JS/CMJ-IDENTICAL
+           unit_target/308 =
+             (function param/310[int] : int
+  --
+           unit_result/311 =[int] (apply unit_target/308 0)
+           zero_concept_is_a_constant/312 =[int] 0
+           initial_unit_events/313 =
+  {"backend":"unchanged-standard-JS","runtime":"node","report":[{"name":"direct-one","events":[21,10,90],"target":1,"argument":1,"body":1},{"name":"direct-two","events":[21,22,10,90],"target":1,"argument":2,"body":1},{"name":"nested","events":[41,42,10,90,32,10,90],"target":2,"argument":3,"body":2},{"name":"zero conceptual constant","events":[],"target":0,"argument":0,"body":0},{"name":"sixteen","events":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,10,90],"target":1,"argument":16,"body":1},{"phase":"prefixes","observed":15,"values":[136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136]},{"phase":"overapplication","groupings":4,"values":[1020304,1020304,1020304,1020304],"order":[1,2,3,4,10,90],"targets":1,"args":4,"bodies":1},{"phase":"arity-two-overapplication","result":10,"order":[1,2,3,4,10,90],"targets":1,"args":4,"bodies":1}]}
+  {"backend":"unchanged-standard-JS","runtime":"bun","report":[{"name":"direct-one","events":[21,10,90],"target":1,"argument":1,"body":1},{"name":"direct-two","events":[21,22,10,90],"target":1,"argument":2,"body":1},{"name":"nested","events":[41,42,10,90,32,10,90],"target":2,"argument":3,"body":2},{"name":"zero conceptual constant","events":[],"target":0,"argument":0,"body":0},{"name":"sixteen","events":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,10,90],"target":1,"argument":16,"body":1},{"phase":"prefixes","observed":15,"values":[136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136]},{"phase":"overapplication","groupings":4,"values":[1020304,1020304,1020304,1020304],"order":[1,2,3,4,10,90],"targets":1,"args":4,"bodies":1},{"phase":"arity-two-overapplication","result":10,"order":[1,2,3,4,10,90],"targets":1,"args":4,"bodies":1}]}
+
   $ melc --experimental-wasm-lambda-capture does-not-exist -o out/capture_dep.js corpus/capture_dep.ml 2>&1
   melc: experimental Lambda capture: capture directory does not exist or is not
         a directory: does-not-exist

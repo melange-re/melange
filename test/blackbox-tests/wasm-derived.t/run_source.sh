@@ -178,4 +178,8 @@ cat "$source_dir/negative/root-kind/failure.log"
 bash "$source_dir/expect_source_failure.sh" "incompatible compiler revisions" "$source_dir/negative/revision/failure.log" \
   "$linker" compose "$source_dir/negative/revision/units.mwlink" "$source_dir/negative/revision"
 
+# Independent higher-order fixtures. These are intentionally not green until
+# the integrated source producer supports the source-generated closure calls.
+bash "$source_dir/run_functions.sh" "$CONTRACTS_CC" "${DUNE_SOURCEROOT:-$source_dir}"
+
 printf '%s\n' 'DEDICATED_REAL_SOURCE_TESTS_DONE'

@@ -1,0 +1,50 @@
+import { readFileSync } from "node:fs";
+
+function expect(condition, message) { if (!condition) throw new Error(message); }
+async function runCase(path, name, first, expected) {
+  let unit, graph;
+  if (path.endsWith(".mjs")) {
+    const adapter = await import(path);
+    graph = adapter.__melange_wasm_composition;
+    expect(graph && graph.manifest && graph.manifest.initialization_order.join() === name, "trusted linked unit/order " + name);
+    unit = graph.instances.get(name);
+  }
+  let bytes;
+  if (!unit) {
+    bytes = new Uint8Array(readFileSync(path));
+    let compiled;
+    try { compiled = await WebAssembly.compile(bytes); }
+    catch (error) {
+      expect(error instanceof WebAssembly.CompileError, "compiler failure was not CompileError: " + error);
+      throw error;
+    }
+    const root = new WebAssembly.Global({value:"externref", mutable:true}, null);
+    unit = await WebAssembly.instantiate(compiled, {"melange.internal":{root}});
+  }
+  expect(unit && unit.compiled instanceof WebAssembly.Module, "real compiled module " + name);
+  if (bytes) expect(bytes[0] === 0 && bytes[1] === 0x61 && bytes[2] === 0x73 && bytes[3] === 1, "Wasm magic " + name);
+  const root = unit.exports.main();
+  expect(root !== null && root !== undefined && unit.exports.main() === root, "idempotent GC root " + name);
+  if (graph) {
+    expect(root === graph.roots.get(name), "registered root " + name);
+  }
+  const values = expected.map((value,index) => {
+    const actual = unit.exports.get_export(first + index);
+    expect(actual === value, `${name} export ${first+index}: expected ${value}, got ${String(actual)}`);
+    return actual;
+  });
+  return {name, values, linked:Boolean(graph), root_idempotent:true, unit};
+}
+const paths = process.argv.slice(2);
+expect(paths.length === 3, "three actual function Wasm files or linker run.mjs inputs");
+const effects = await runCase(paths[0], "Function_effects", 0, [21,2122,136,2122,212223,6,42]);
+const prefixes = await runCase(paths[1], "Function_prefix", 1, Array(16).fill(136));
+const over = await runCase(paths[2], "Function_over", 1, [1020304,1020304,1020304,1020304,1,1000004,1000004]);
+const over_unit = over.unit;
+delete over.unit;
+const pending = over_unit.exports.get_export(7);
+expect(typeof pending === "object" && pending !== null && pending === over_unit.exports.get_export(8),
+  "genuine arity-two pending closure must preserve typed alias identity");
+delete effects.unit;
+delete prefixes.unit;
+console.log(JSON.stringify({effects, prefixes, over, over_pending_alias_identity:true}));

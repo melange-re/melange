@@ -173,3 +173,10 @@ if (cd "$work" && "$compiler" --experimental-wasm-lambda-capture capture-mode \
 fi
 tr -s '[:space:]' ' ' < "$work/conflict.stderr" | grep -F 'separate invocations'
 printf 'PRIVATE-WASM-SOURCE-VALIDATION-OK\n'
+
+# Independent real-source higher-order/curried tests.  Initially this stops at
+# the first unsupported full application; it must not treat that trap as pass.
+export MELANGELIB="$build_root/jscomp/stdlib/.stdlib.objs/melange"
+bash "$source_root/jscomp/wasm/entry/test/run_function_rejections.sh" "$work/rejections" "$compiler" "$source_root"
+INTEGRATION_OUTPUT_DIR="$work" bash "$source_root/jscomp/wasm/entry/test/run_function_acceptance.sh" \
+  "$compiler" "$source_root" "$build_root"

@@ -8,6 +8,10 @@
   forwarding.mjs
   identity.mjs
   acceptance_single.mjs
+  function_acceptance.mjs
+  unsupported_function_js.cjs
+  run_function_acceptance.sh
+  run_function_rejections.sh
   acceptance_init_failure.mjs
   expect_bounded_trap.mjs
   (glob_files *.ml))
