@@ -196,24 +196,10 @@ let bswap32 (x : int32) =
   |~ (x &~ 0x00FF0000l >>~ 8)
   |~ (x &~ 0xFF000000l >>~ 24)
 
-let { and_ = ( &&~ ); or_ = ( ||~ ); lsl_ = ( <<<~ ); lsr_ = ( >>>~ ) } =
-  (module Caml_int64)
-
-let bswap64 (x : int64) =
-  let x = Caml_int64.unsafe_of_int64 x in
-  let r =
-    x
-    &&~ Caml_int64.unsafe_of_int64 0x00000000000000FFL
-    <<<~ 56
-    ||~ (x &&~ Caml_int64.unsafe_of_int64 0x000000000000FF00L <<<~ 40)
-    ||~ (x &&~ Caml_int64.unsafe_of_int64 0x0000000000FF0000L <<<~ 24)
-    ||~ (x &&~ Caml_int64.unsafe_of_int64 0x00000000FF000000L <<<~ 8)
-    ||~ (x &&~ Caml_int64.unsafe_of_int64 0x000000FF00000000L >>>~ 8)
-    ||~ (x &&~ Caml_int64.unsafe_of_int64 0x0000FF0000000000L >>>~ 24)
-    ||~ (x &&~ Caml_int64.unsafe_of_int64 0x00FF000000000000L >>>~ 40)
-    ||~ (x &&~ Caml_int64.unsafe_of_int64 0xFF00000000000000L >>>~ 56)
-  in
-  Caml_int64.unsafe_to_int64 r
+let bswap64 x =
+  let { Caml_int64_extern.hi; lo } = Caml_int64_extern.unsafe_of_int64 x in
+  let swap i = Caml_int32_extern.(to_int (bswap32 (of_int i))) in
+  Caml_int64.unsafe_to_int64 (Caml_int64.mk ~lo:(swap hi) ~hi:(swap lo))
 
 external unsafe_code : int -> char = "%identity"
 external unsafe_chr : char -> int = "%identity"
@@ -228,18 +214,18 @@ let get16 str idx =
     raise (Invalid_argument "index out of bounds");
   get16u str idx
 
+let[@inline] pack32 b1 b2 b3 b4 =
+  (unsafe_chr b4 lsl 24)
+  lor (unsafe_chr b3 lsl 16)
+  lor (unsafe_chr b2 lsl 8)
+  lor unsafe_chr b1
+
 let get32u str idx =
   let b1 = str.![idx] in
   let b2 = str.![idx + 1] in
   let b3 = str.![idx + 2] in
   let b4 = str.![idx + 3] in
-  let res =
-    (unsafe_chr b4 lsl 24)
-    lor (unsafe_chr b3 lsl 16)
-    lor (unsafe_chr b2 lsl 8)
-    lor unsafe_chr b1
-  in
-  Caml_int32_extern.of_int res
+  Caml_int32_extern.of_int (pack32 b1 b2 b3 b4)
 
 let get32 str idx =
   if idx < 0 || idx > length str - 4 then
@@ -251,22 +237,13 @@ let get64u str idx =
   let b2 = str.![idx + 1] in
   let b3 = str.![idx + 2] in
   let b4 = str.![idx + 3] in
-  let b5 = str.![idx + 4] in
-  let b6 = str.![idx + 5] in
-  let b7 = str.![idx + 6] in
-  let b8 = str.![idx + 7] in
-  let res =
-    Caml_int64.of_int32 (unsafe_chr b8)
-    <<<~ 56
-    ||~ (Caml_int64.of_int32 (unsafe_chr b7) <<<~ 48)
-    ||~ (Caml_int64.of_int32 (unsafe_chr b6) <<<~ 40)
-    ||~ (Caml_int64.of_int32 (unsafe_chr b5) <<<~ 32)
-    ||~ (Caml_int64.of_int32 (unsafe_chr b4) <<<~ 24)
-    ||~ (Caml_int64.of_int32 (unsafe_chr b3) <<<~ 16)
-    ||~ (Caml_int64.of_int32 (unsafe_chr b2) <<<~ 8)
-    ||~ Caml_int64.of_int32 (unsafe_chr b1)
+  let lo = pack32 b1 b2 b3 b4 in
+  (* Bytes.of_string may contain UTF-16 code units. Preserve the bits
+     of the fourth code unit that cross the word boundary. *)
+  let hi =
+    Caml_int32_extern.to_int (get32u str (idx + 4)) lor (unsafe_chr b4 lsr 8)
   in
-  Caml_int64.unsafe_to_int64 res
+  Caml_int64.unsafe_to_int64 (Caml_int64.mk ~lo ~hi)
 
 let get64 str idx =
   if idx < 0 || idx > length str - 8 then
@@ -301,23 +278,9 @@ let set32 str idx newval =
   set32u str idx newval
 
 let set64u str idx newval =
-  let newval = Caml_int64.unsafe_of_int64 newval in
-  let b8 = 0xFF land Caml_int64.to_int32 (newval >>>~ 56) in
-  let b7 = 0xFF land Caml_int64.to_int32 (newval >>>~ 48) in
-  let b6 = 0xFF land Caml_int64.to_int32 (newval >>>~ 40) in
-  let b5 = 0xFF land Caml_int64.to_int32 (newval >>>~ 32) in
-  let b4 = 0xFF land Caml_int64.to_int32 (newval >>>~ 24) in
-  let b3 = 0xFF land Caml_int64.to_int32 (newval >>>~ 16) in
-  let b2 = 0xFF land Caml_int64.to_int32 (newval >>>~ 8) in
-  let b1 = 0xFF land Caml_int64.to_int32 newval in
-  str.![idx] <- unsafe_code b1;
-  str.![idx + 1] <- unsafe_code b2;
-  str.![idx + 2] <- unsafe_code b3;
-  str.![idx + 3] <- unsafe_code b4;
-  str.![idx + 4] <- unsafe_code b5;
-  str.![idx + 5] <- unsafe_code b6;
-  str.![idx + 6] <- unsafe_code b7;
-  str.![idx + 7] <- unsafe_code b8
+  let { Caml_int64_extern.hi; lo } = Caml_int64_extern.unsafe_of_int64 newval in
+  set32u str idx (Caml_int32_extern.of_int lo);
+  set32u str (idx + 4) (Caml_int32_extern.of_int hi)
 
 let set64 str idx newval =
   if idx < 0 || idx > length str - 8 then
