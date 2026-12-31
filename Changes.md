@@ -241,6 +241,10 @@ Unreleased
   ([#2042](https://github.com/melange-re/melange/pull/2042),
   [#2043](https://github.com/melange-re/melange/pull/2043)).
 
+- runtime: reduce the size of `Curry` by omitting duplicate cases for
+  calls with exactly the expected number of arguments
+  ([#2449](https://github.com/melange-re/melange/pull/2449)).
+
 - compiler: capture mutable function values before creating arity wrappers
   ([#2282](https://github.com/melange-re/melange/pull/2282),
   [#2283](https://github.com/melange-re/melange/pull/2283)).
