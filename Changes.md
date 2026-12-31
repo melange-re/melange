@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- compiler: emit `===` and `!==` for equality checks against constant
+  constructors and option literals such as `[]`, `Red` and `Some "ruby"`
+  ([#2203](https://github.com/melange-re/melange/issues/2203)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),
