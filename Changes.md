@@ -382,6 +382,10 @@ Unreleased
   [#2198](https://github.com/melange-re/melange/pull/2198),
   [#2200](https://github.com/melange-re/melange/pull/2200))
 
+- runtime: reuse a single buffer for `Int32` and `Int64` conversions
+  between floats and their bit representations
+  ([#2446](https://github.com/melange-re/melange/pull/2446)).
+
 - runtime: avoid copying the entire source in `String.sub`, fixing quadratic
   `String.split_on_char` performance on strings with many fields
   ([#2177](https://github.com/melange-re/melange/pull/2177))
