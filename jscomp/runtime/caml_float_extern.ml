@@ -36,3 +36,27 @@ external toFixedWithPrecision : float -> digits:int -> string = "toFixed"
 [@@mel.send]
 
 external fromString : string -> float = "Number"
+
+type buffer
+type view
+
+external make_buffer : int -> buffer = "ArrayBuffer" [@@mel.new]
+external make_view : buffer -> view = "DataView" [@@mel.new]
+external setInt32 : view -> int -> int -> unit = "setInt32" [@@mel.send]
+external getInt32 : view -> int -> int = "getInt32" [@@mel.send]
+external setFloat32 : view -> int -> float -> unit = "setFloat32" [@@mel.send]
+external getFloat32 : view -> int -> float = "getFloat32" [@@mel.send]
+external setFloat64 : view -> int -> float -> unit = "setFloat64" [@@mel.send]
+external getFloat64 : view -> int -> float = "getFloat64" [@@mel.send]
+
+(* Each conversion writes and reads the same bytes without calling user code.
+   Allocate the view on first use so the module stays pure. *)
+let%private scratch = ref Caml_undefined_extern.empty
+
+let bit_view () =
+  match Caml_undefined_extern.toOption scratch.contents with
+  | Some v -> v
+  | None ->
+      let v = make_view (make_buffer 8) in
+      scratch.contents <- Caml_undefined_extern.return v;
+      v

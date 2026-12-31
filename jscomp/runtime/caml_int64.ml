@@ -373,39 +373,16 @@ let discard_sign (x : int64) : int64 =
   let v = unsafe_of_int64 x in
   unsafe_to_int64 (match v with v -> { v with hi = 0x7fff_ffff land v.hi })
 
-(* >>> 0 does not change its bit representation
-      it simply makes sure it is an unsigned integer
-      -1 >>> 0 -> 4294967295
-      Which is still (-1) if you interpret it as a signed integer
-      When we do the call (new Int32Array(x[1], x[0]), it will
-      convert x[0] from an unsigned integer to signed integer
-   {[
-     new Int32Array([-1 >>> 0])
-       Int32Array(1)[-1]
-   ]}
-*)
+(* DataView defaults to big-endian byte order on every host. *)
+let float_of_bits { hi; lo } =
+  let open Caml_float_extern in
+  let v = bit_view () in
+  setInt32 v 0 hi;
+  setInt32 v 4 lo;
+  getFloat64 v 0
 
-let float_of_bits (x : t) : float =
-  ([%raw
-     {|function(lo,hi){ return (new Float64Array(new Int32Array([lo,hi]).buffer))[0]}|}]
-    : _ -> _ -> _)
-    x.lo x.hi
-
-(* let to_int32 (x : nativeint) = x |> Caml_nativeint_extern.to_int32
-   in
-   (*TODO:
-   This should get inlined, we should apply a simple inliner in the js layer,
-   the thing is its lambda representation is complex but after js layer,
-   it's qutie simple
- *)
-   let int32 = Int32_array.make  [| to_int32 x.lo; to_int32 x.hi |] in
-   Float64_array.unsafe_get (Float64_array.fromBuffer (Int32_array.buffer int32)) 0 *)
-
-let bits_of_float : float -> t =
- fun x ->
-  let lo, hi =
-    ([%raw {|function(x){return new Int32Array(new Float64Array([x]).buffer)}|}]
-      : _ -> _)
-      x
-  in
-  mk ~lo ~hi
+let bits_of_float x =
+  let open Caml_float_extern in
+  let v = bit_view () in
+  setFloat64 v 0 x;
+  mk ~hi:(getInt32 v 0) ~lo:(getInt32 v 4)

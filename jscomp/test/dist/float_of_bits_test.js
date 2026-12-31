@@ -108,7 +108,68 @@ const suites = Stdlib.$at({
         };
       })
     ],
-    tl: /* [] */ 0
+    tl: {
+      hd: [
+        "alternate widths",
+        (function (param) {
+          const pi = Caml_int64.float_of_bits([
+            1074340347,
+            1413754136
+          ]);
+          const neg_zero = Caml_float.caml_int32_float_of_bits(-2147483648);
+          const pi_bits = Caml_int64.bits_of_float(pi);
+          const zero_bits = Caml_float.caml_int32_bits_of_float(neg_zero);
+          return {
+            TAG: /* Eq */ 0,
+            _0: [
+              pi_bits,
+              zero_bits
+            ],
+            _1: [
+              [
+                1074340347,
+                1413754136
+              ],
+              -2147483648
+            ]
+          };
+        })
+      ],
+      tl: {
+        hd: [
+          "smallest subnormal",
+          (function (param) {
+            return {
+              TAG: /* Eq */ 0,
+              _0: Caml_int64.bits_of_float(Caml_int64.float_of_bits(Caml_int64.one)),
+              _1: Caml_int64.one
+            };
+          })
+        ],
+        tl: {
+          hd: [
+            "infinities",
+            (function (param) {
+              return {
+                TAG: /* Eq */ 0,
+                _0: [
+                  Caml_float.caml_int32_bits_of_float(Stdlib.neg_infinity),
+                  Caml_int64.bits_of_float(Stdlib.infinity)
+                ],
+                _1: [
+                  -8388608,
+                  [
+                    2146435072,
+                    0
+                  ]
+                ]
+              };
+            })
+          ],
+          tl: /* [] */ 0
+        }
+      }
+    }
   }
 }, from_pairs(int32_pairs));
 
