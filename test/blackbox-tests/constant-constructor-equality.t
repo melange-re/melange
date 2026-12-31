@@ -2,7 +2,7 @@ Equality with constant constructors and unboxed option literals (#2203).
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
-  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange))' > dune
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange) (preprocess (pps melange.ppx)))' > dune
   $ cat > equal.ml <<'ML'
   > type color = Red | Green | Blue of int
   > let check xs c o tag =
@@ -14,8 +14,13 @@ Equality with constant constructors and unboxed option literals (#2203).
   > let is_blue c = c = Blue 1
   > let is_nested o = o = Some None
   > let differs o = o <> Some [1]
-  > let raises f =
-  >   match f (Obj.repr Fun.id) with
+  > module Packed = struct
+  >   type t = None | Some : 'a -> t
+  >   let eq (x : t) = x = Some 1
+  >   let neq (x : t) = x <> Some "ruby"
+  > end
+  > let raises f x =
+  >   match f x with
   >   | exception Invalid_argument _ -> true
   >   | _ -> false
   > let () =
@@ -26,9 +31,14 @@ Equality with constant constructors and unboxed option literals (#2203).
   >   assert (is_blue (Blue 1));
   >   assert (is_nested (Some None));
   >   assert (not (differs (Some [1])));
-  >   assert (raises (fun x -> x = Obj.repr 0));
-  >   assert (raises (fun x -> x <> Obj.repr []));
-  >   assert (raises (fun x -> x = Obj.repr (Some "ruby")))
+  >   let fn = Obj.repr Fun.id in
+  >   assert (raises (fun x -> x = Obj.repr 0) fn);
+  >   assert (raises (fun x -> x <> Obj.repr []) fn);
+  >   assert (raises (fun x -> x = Obj.repr (Some "ruby")) fn);
+  >   assert (raises Packed.eq (Packed.Some Fun.id));
+  >   assert (raises Packed.neq (Packed.Some Fun.id));
+  >   assert (Some {js|\u0061|js} = Some {js|a|js});
+  >   assert (not (Some {js|\u0061|js} <> Some {js|a|js}))
   > ML
   $ dune build @melange
   $ sed '/^$/d' _build/default/out/equal.js
