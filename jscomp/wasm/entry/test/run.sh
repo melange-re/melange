@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source_root=$(pwd)
+source_root="${DUNE_SOURCEROOT:-$(pwd -P)}"
 test -d "$source_root/jscomp/wasm/entry/test"
-if [ -x "$source_root/bin/melc.exe" ]; then
-  build_root="$source_root"
-else
-  build_root="$source_root/_build/default"
+build_root="${MELANGE_WASM_BUILD_ROOT:-${INSIDE_DUNE:-}}"
+if [ -z "$build_root" ]; then
+  if [ -x "$source_root/bin/melc.exe" ]; then
+    build_root="$source_root"
+  else
+    build_root="$source_root/_build/default"
+  fi
 fi
+build_root="$(cd "$build_root" && pwd -P)"
 compiler="$build_root/bin/melc.exe"
-runtime_package="$source_root/node_modules/melange.js"
+runtime_package="$build_root/runtime-export/x/node_modules/melange.js"
+if [ ! -r "$runtime_package/curry.js" ]; then
+  runtime_package="$source_root/node_modules/melange.js"
+fi
+test -r "$runtime_package/curry.js"
 work=$(mktemp -d)
 mkdir -p "$work/baseline" "$work/units" "$work/shared"
 export MELANGELIB="$build_root/jscomp/stdlib/.stdlib.objs/melange"

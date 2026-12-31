@@ -122,7 +122,21 @@
   ../../../test/blackbox-tests/wasm-derived.t/mutate_source_composition.mjs
   ../../../test/blackbox-tests/wasm-derived.t/expect_source_failure.sh
   ../../../test/blackbox-tests/wasm-derived.t/source_assert.mjs
-  ../../../test/blackbox-tests/wasm-derived.t/run_source.sh
+  ../../../test/blackbox-tests/wasm-derived.t/run_source.sh)
+ (action
+  (chdir ../../../test/blackbox-tests/wasm-derived.t
+    (with-stdout-to %{targets}
+      (run bash run_source.sh)))))
+
+(rule
+ (targets functions-observed.log)
+ (deps
+  melange_wasm_link.exe
+  ../../../bin/melc.exe
+  ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+  ../../runtime/.js.objs/melange/js.cmi
+  make_artifact_manifest.mjs
+  (glob_files ../../../runtime-export/x/node_modules/melange.js/*.js)
   ../../../test/blackbox-tests/wasm-derived.t/run_functions.sh
   ../../../test/blackbox-tests/wasm-derived.t/Z_structured_provider.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_structured_consumer.ml
@@ -134,9 +148,10 @@
   ../../../test/blackbox-tests/wasm-derived.t/stage_join_semantic_checks.mjs
   ../../../test/blackbox-tests/wasm-derived.t/function_source_assert.mjs)
  (action
-  (chdir ../../../test/blackbox-tests/wasm-derived.t
-    (with-stdout-to %{targets}
-      (run bash run_source.sh)))))
+  (with-stdout-to %{targets}
+    (run bash ../../../test/blackbox-tests/wasm-derived.t/run_functions.sh
+      %{exe:../../../bin/melc.exe} "" functions-observed-work
+      %{exe:melange_wasm_link.exe}))))
 
 (rule
  (targets forward-observed.log)
@@ -172,7 +187,7 @@
 
 (alias
  (name runtest)
- (deps source-observed.log forward-observed.log source-cmw-observed.log))
+ (deps source-observed.log functions-observed.log forward-observed.log source-cmw-observed.log))
 
 (test
  (name test_artifact_manifest)

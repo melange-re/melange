@@ -318,6 +318,17 @@ let expected_function expected parameters body body_stages =
             { expected_value with stages = Some (arity :: Option.value body_stages ~default:[]) }
         | _ -> error "source function arity disagrees with actual CMI type")
 
+let rec does_not_return expression =
+  match expression with
+  | Lambda.Lstaticraise _ | Lambda.Lprim (Lambda.Praise _, _, _) -> true
+  | Lambda.Lsequence (_, body) -> does_not_return body
+  | Lambda.Llet (_, _, _, _, body) | Lambda.Lmutlet (_, _, _, body) -> does_not_return body
+  | Lambda.Lifused (_, body) -> does_not_return body
+  | Lambda.Lifthenelse (_, ifso, ifnot) -> does_not_return ifso && does_not_return ifnot
+  | Lambda.Lstaticcatch (body, _, handler) | Lambda.Ltrywith (body, _, handler) ->
+      does_not_return body && does_not_return handler
+  | _ -> false
+
 let rec infer_expression t expected expression =
   match expression with
   | Lambda.Lvar id | Lmutvar id -> (
@@ -336,8 +347,12 @@ let rec infer_expression t expected expression =
         | None -> definition_value
         | Some expected_value ->
             (match expected_value.shape, definition_value.shape with
+            | Arrow _, (Arrow _ | Variable _) -> ()
+            | Arrow _, _ when does_not_return definition -> ()
             | Arrow _, Non_function ->
                 error ("opaque non-function source cannot establish a callable value: " ^ Ident.name id)
+            | Arrow _, _ ->
+                error ("unknown or non-callable source cannot establish a callable value: " ^ Ident.name id)
             | _ -> ());
             { expected_value with
               stages =
@@ -371,9 +386,7 @@ let rec infer_expression t expected expression =
       ignore (infer_expression t None first);
       infer_expression t expected second
   | Lifused (_, body) -> infer_expression t expected body
-  | Lstaticcatch (body, _, handler) ->
-      ignore (infer_expression t expected body);
-      infer_expression t expected handler
+  | Lstaticcatch (body, _, handler) -> infer_branches t expected [ body; handler ]
   | Lprim (primitive, arguments, _) -> infer_primitive t expected primitive arguments
   | Lswitch (argument, cases, _) ->
       ignore (infer_expression t None argument);
@@ -400,21 +413,39 @@ let rec infer_expression t expected expression =
       bind t id definition_value;
       infer_expression t expected body
 
-and infer_branches t expected = function
+and infer_branches t expected branches =
+  (* Inference can bind local identifiers and validate applications, so no
+     alternative may be skipped by a short-circuiting stage comparison. *)
+  let values = List.map (infer_expression t expected) branches in
+  match values with
   | [] -> unknown_value
-  | [ branch ] -> infer_expression t expected branch
-  | branch :: branches ->
-      let first = infer_expression t expected branch in
-      let stages_agree =
-        List.for_all
-          (fun other ->
-            let other = infer_expression t expected other in
-            other.stages = first.stages)
-          branches
+  | first :: rest ->
+      let has_arrow = List.exists (fun value -> arrow_count value > 0) values in
+      let expected_arrow =
+        match expected with Some { shape = Arrow _; _ } -> true | Some _ | None -> false
+      in
+      if has_arrow || expected_arrow then
+        List.iter2
+          (fun branch (value : value) ->
+            match deref t.substitutions value.shape with
+            | Arrow _ | Variable _ -> ()
+            | _ when does_not_return branch -> ()
+            | _ -> error "control-flow alternatives disagree on callable provenance")
+          branches values;
+      let first =
+        match List.find_opt
+                (fun (value : value) ->
+                  match deref t.substitutions value.shape with Arrow _ | Variable _ -> true | _ -> false)
+                values with
+        | Some callable -> callable
+        | None when expected_arrow && List.for_all does_not_return branches ->
+            { shape = (Option.get expected).shape; stages = None }
+        | None -> first
       in
       (* Different source implementations of one type can expose different
-         staging.  Keep the first branch's callable shape, but never invent a
-         shared stage count: dynamic dispatch must inspect the chosen callee. *)
+         staging.  Keep their common callable shape, but never invent a shared
+         stage count: dynamic dispatch must inspect the chosen callee. *)
+      let stages_agree = List.for_all (fun other -> other.stages = first.stages) rest in
       { first with stages = if stages_agree then first.stages else None }
 
 and bind t id value = t.shapes := (id, value) :: !(t.shapes)
@@ -547,7 +578,8 @@ and infer_primitive t _expected primitive arguments =
       { shape = Record (List.map2 (fun name (field : value) -> name, field.shape)
                           (Array.to_list names) fields);
         stages = None }
-  | Pmakeblock _, _ | Psetglobal _, _ | Psetfield _, _ | Pfield _, _ | Psetfield_computed _, _ ->
+  | Pmakeblock _, _ | Psetglobal _, _ | Psetfield _, _ | Pfield _, _ | Psetfield_computed _, _
+  | Pfloatfield _, _ ->
       List.iter (fun argument -> ignore (infer_expression t None argument)) arguments;
       { shape = Non_function; stages = None }
   | _ ->
