@@ -362,6 +362,9 @@ Unreleased
 - runtime: implement unchecked 32-bit and 64-bit integer reads from bytes
   ([#2443](https://github.com/melange-re/melange/pull/2443)).
 
+- runtime: read, write and byte-swap 64-bit integers as two 32-bit words
+  ([#2444](https://github.com/melange-re/melange/pull/2444)).
+
 - runtime: decode native-endian string integers directly from character codes,
   without copying the source, and provide the unchecked string integer primitives
   ([#2178](https://github.com/melange-re/melange/pull/2178)).

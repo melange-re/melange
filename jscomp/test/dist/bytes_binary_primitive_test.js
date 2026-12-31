@@ -32,7 +32,49 @@ Mt.from_pair_suites("Bytes_binary_primitive_test", {
         };
       })
     ],
-    tl: /* [] */ 0
+    tl: {
+      hd: [
+        "64-bit write and byte swap at an unaligned offset",
+        (function (param) {
+          const b = Stdlib__Bytes.make(10, /* 'x' */120);
+          Stdlib__Bytes.set_int64_be(b, 1, [
+            -19088744,
+            4132712976
+          ]);
+          return {
+            TAG: /* Eq */ 0,
+            _0: [
+              Stdlib__Bytes.to_string(b),
+              Stdlib__Bytes.get_int64_le(b, 1)
+            ],
+            _1: [
+              "x\xfe\xdc\xba\x98\xf6T2\x10x",
+              [
+                271734006,
+                2562383102
+              ]
+            ]
+          };
+        })
+      ],
+      tl: {
+        hd: [
+          "fourth code unit crosses the 32-bit boundary",
+          (function (param) {
+            const b = Stdlib__Bytes.of_string("abc\u0100\x00\x00\x00\x00");
+            return {
+              TAG: /* Eq */ 0,
+              _0: Stdlib__Bytes.get_int64_le(b, 0),
+              _1: [
+                1,
+                6513249
+              ]
+            };
+          })
+        ],
+        tl: /* [] */ 0
+      }
+    }
   }
 });
 /*  Not a pure module */
