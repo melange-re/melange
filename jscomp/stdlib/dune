@@ -293,6 +293,18 @@
   (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
 
 (rule
+ (deps obj.cppo.ml)
+ (target obj.ml)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
+ (deps obj.cppo.mli)
+ (target obj.mli)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
  (deps out_channel.cppo.ml)
  (target out_channel.ml)
  (action

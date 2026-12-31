@@ -33,7 +33,7 @@ have a different ID.
 
   $ dune build @melange
   $ node _build/default/out/repro.js
-  Invalid_argument Obj.extension_constructor
+  Heading
 
 Predefined exceptions are extension constructors. Passing a plain string
 with the same name should still raise `Invalid_argument`.
@@ -50,7 +50,7 @@ with the same name should still raise `Invalid_argument`.
 
   $ dune build @melange
   $ node _build/default/out/exceptions.js
-  Invalid_argument Obj.extension_constructor
+  Not_found
   Invalid_argument Obj.extension_constructor
 
 `Type.Id.uid` uses `[%extension_constructor]` directly. Each call to
@@ -66,4 +66,4 @@ is always `Id`.
 
   $ dune build @melange
   $ node _build/default/out/uid.js
-  false
+  true
