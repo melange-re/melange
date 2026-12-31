@@ -38,6 +38,9 @@
  (targets source-observed.log)
  (deps
   %{exe:melange_wasm_link.exe}
+  ../../../bin/melc.exe
+  ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+  ../../runtime/.js.objs/melange/js.cmi
   make_artifact_manifest.mjs expect_link_failure.mjs
   ../../../test/blackbox-tests/wasm-derived.t/Z_wasm_shared.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_wasm_main.ml
@@ -58,6 +61,9 @@
  (targets forward-observed.log)
  (deps
   %{exe:melange_wasm_link.exe}
+  ../../../bin/melc.exe
+  ../../stdlib/.stdlib.objs/melange/stdlib.cmi
+  ../../runtime/.js.objs/melange/js.cmi
   make_artifact_manifest.mjs
   ../../../test/blackbox-tests/wasm-derived.t/Z_shared_root.ml
   ../../../test/blackbox-tests/wasm-derived.t/B_reexport.ml
