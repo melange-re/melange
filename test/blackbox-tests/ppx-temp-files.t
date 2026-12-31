@@ -8,8 +8,8 @@ command failure or invalid output.
   >   TMPDIR="$PWD/$ppx" melc -o input.js -ppx "$ppx" -ppx cp input.ml 2>/dev/null || echo rejected
   >   node -p "require('fs').readdirSync('$ppx').length"
   > done
-  2
+  0
   rejected
-  3
+  0
   rejected
-  3
+  0
