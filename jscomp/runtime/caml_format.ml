@@ -283,14 +283,9 @@ let finish_formatting (config : fmt) rawbuffer =
     else if base = Hex then len.contents <- len.contents + 2
     else ();
   let buffer = ref "" in
-  (* let (+=) buffer s = buffer .contents<- buffer.contents ^ s in
-     FIXME: should get inlined
-  *)
-  (* let (+:) s = buffer .contents<- buffer.contents ^ s in *)
-  if justify = "+" && filter = " " then
-    for _ = len.contents to width - 1 do
-      buffer.contents <- buffer.contents ^ filter
-    done;
+  let padding = if width > len.contents then width - len.contents else 0 in
+  if justify = "+" && filter = " " && padding > 0 then
+    buffer.contents <- Caml_string_extern.repeat filter padding;
   if signedconv then
     if sign < 0 then buffer.contents <- buffer.contents ^ "-"
     else if signstyle <> "-" then buffer.contents <- buffer.contents ^ signstyle
@@ -298,18 +293,15 @@ let finish_formatting (config : fmt) rawbuffer =
   if alternate && base = Oct then buffer.contents <- buffer.contents ^ "0";
   if alternate && base == Hex then buffer.contents <- buffer.contents ^ "0x";
 
-  if justify = "+" && filter = "0" then
-    for _ = len.contents to width - 1 do
-      buffer.contents <- buffer.contents ^ filter
-    done;
+  if justify = "+" && filter = "0" && padding > 0 then
+    buffer.contents <-
+      buffer.contents ^ Caml_string_extern.repeat filter padding;
   if uppercase then
     buffer.contents <-
       buffer.contents ^ Caml_string_extern.toUpperCase rawbuffer
   else buffer.contents <- buffer.contents ^ rawbuffer;
-  if justify = "-" then
-    for _ = len.contents to width - 1 do
-      buffer.contents <- buffer.contents ^ " "
-    done;
+  if justify = "-" && padding > 0 then
+    buffer.contents <- buffer.contents ^ Caml_string_extern.repeat " " padding;
   buffer.contents
 
 let aux f (i : int) : string =
@@ -364,65 +356,17 @@ let dec_of_pos_int64 x =
     ^ Caml_string_extern.get_string_unsafe cvtbl (Caml_int64_extern.to_int f)
   else Caml_int64.to_string x
 
+(* Split at 30 bits, or 10 octal digits. The upper 34 bits fit in a JS number. *)
 let oct_of_int64 x =
-  let s = ref "" in
-  let wbase = 8L in
-  let cvtbl = "01234567" in
-  (if x < 0L then (
-     let y = Caml_int64.discard_sign x in
-     (* 2 ^  63 + y `div_mod` 8 *)
-     let quotient_l =
-       1152921504606846976L
-       (* {lo =   0n; hi =  268435456n } *)
-       (* 2 ^ 31 / 8 *)
-     in
+  let { Caml_int64_extern.hi; lo } = Caml_int64_extern.unsafe_of_int64 x in
+  let top = ((hi >>> 0) *~ 4) +~ (lo >>> 30) in
+  let digits = Caml_string_extern.of_int (lo land 0x3fffffff) ~base:8 in
+  if top = 0 then digits
+  else
+    Caml_string_extern.of_int top ~base:8
+    ^ Caml_string_extern.repeat "0" (10 - Caml_string_extern.length digits)
+    ^ digits
 
-     (* let c, d = Caml_int64.div_mod (Caml_int64.add y modulus_l) wbase in
-        we can not do the code above, it can overflow when y is really large
-     *)
-     let c, d = Caml_int64.div_mod y wbase in
-
-     let quotient = ref (Caml_int64_extern.add quotient_l c) in
-     let modulus = ref d in
-     s.contents <-
-       Caml_string_extern.get_string_unsafe cvtbl
-         (Caml_int64_extern.to_int modulus.contents)
-       ^ s.contents;
-
-     while quotient.contents <> 0L do
-       let a, b = Caml_int64.div_mod quotient.contents wbase in
-       quotient.contents <- a;
-       modulus.contents <- b;
-       s.contents <-
-         Caml_string_extern.get_string_unsafe cvtbl
-           (Caml_int64_extern.to_int modulus.contents)
-         ^ s.contents
-     done)
-   else
-     let a, b = Caml_int64.div_mod x wbase in
-     let quotient = ref a in
-     let modulus = ref b in
-     s.contents <-
-       Caml_string_extern.get_string_unsafe cvtbl
-         (Caml_int64_extern.to_int modulus.contents)
-       ^ s.contents;
-
-     while quotient.contents <> 0L do
-       let a, b = Caml_int64.div_mod quotient.contents wbase in
-       quotient.contents <- a;
-       modulus.contents <- b;
-       s.contents <-
-         Caml_string_extern.get_string_unsafe cvtbl
-           (Caml_int64_extern.to_int modulus.contents)
-         ^ s.contents
-     done);
-  s.contents
-
-(* FIXME: improve codegen for such cases
-   let div_mod (x : int64) (y : int64) : int64 * int64 =
-   let a, b = Caml_int64.(div_mod (unsafe_of_int64 x) (unsafe_of_int64 y)) in
-   Caml_int64.unsafe_to_int64 a , Caml_int64.unsafe_to_int64 b
-*)
 let caml_int64_format fmt x =
   if fmt = "%d" then Caml_int64.to_string x
   else

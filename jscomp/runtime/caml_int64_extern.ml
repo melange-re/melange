@@ -32,3 +32,5 @@ external neg : int64 -> int64 = "%int64_neg"
 external to_int : int64 -> int = "%int64_to_int"
 
 type t = { hi : int; [@mel.as "0"] lo : int [@mel.as "1"] }
+
+external unsafe_of_int64 : int64 -> t = "%identity"
