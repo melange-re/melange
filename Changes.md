@@ -181,6 +181,12 @@ Unreleased
   ([#2091](https://github.com/melange-re/melange/pull/2091),
   [#2093](https://github.com/melange-re/melange/pull/2093)).
 
+- runtime: make hash-table lookups independent of object field insertion
+  order. Hash values can change for objects, dates and arrays with extra
+  fields
+  ([#2398](https://github.com/melange-re/melange/pull/2398),
+  [#2403](https://github.com/melange-re/melange/pull/2403)).
+
 - runtime: respect the total traversal limit in `Hashtbl.hash_param` so
   hashing cyclic values terminates. Hashes can change for keys that
   exceed the limit

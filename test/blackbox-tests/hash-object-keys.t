@@ -22,10 +22,10 @@
   > hash({get b() { reads += 'b'; return 2; }, get a() { reads += 'a'; return 1; }});
   > console.log('getters', reads);
   > JS
-  fields true false undefined
-  nested true false undefined
-  array true false undefined
-  date true false undefined
-  length false
-  wide true false undefined
+  fields true true 7
+  nested true true 7
+  array true true 7
+  date true true 7
+  length true
+  wide true true 7
   getters ba

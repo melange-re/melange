@@ -26,6 +26,48 @@ let caml_hash_mix_int = Caml_hash_primitive.caml_hash_mix_int
 let caml_hash_final_mix = Caml_hash_primitive.caml_hash_final_mix
 let caml_hash_mix_string = Caml_hash_primitive.caml_hash_mix_string
 
+let is_date : (Obj.t -> bool[@u]) =
+  [%raw {|function(x) { return x instanceof Date }|}]
+
+let enqueue_fields : (Obj.t -> Obj.t array -> int -> int[@u]) =
+  [%raw
+    {|function(obj, queue, limit) {
+  if (Array.isArray(obj)) return 0
+  const keys = Object.keys(obj)
+  const n = Math.min(keys.length, limit - queue.length)
+  if (n <= 0) return keys.length
+
+  // Already in key order, as for many fixed-layout records.
+  let sorted = 1
+  while (sorted < keys.length && keys[sorted - 1] < keys[sorted]) ++sorted
+  if (sorted === keys.length) {
+    for (let j = 0; j < n; ++j) queue.push(obj[keys[j]])
+    return keys.length
+  }
+
+  // Keep indices of the n smallest keys, bounded by the traversal limit.
+  const order = []
+  for (let i = 0; i < keys.length; ++i) {
+    let lo = 0, hi = order.length
+    if (hi === n && keys[i] > keys[order[n - 1]]) continue
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1
+      if (keys[order[mid]] < keys[i]) lo = mid + 1
+      else hi = mid
+    }
+    for (let j = Math.min(i, n - 1); j > lo; --j) order[j] = order[j - 1]
+    order[lo] = i
+  }
+
+  // Read selected properties once in enumeration order, then hash in key order.
+  const last = keys[order[n - 1]]
+  for (let i = 0; i < keys.length; ++i) {
+    if (keys[i] <= last) keys[i] = obj[keys[i]]
+  }
+  for (let i = 0; i < n; ++i) queue.push(keys[order[i]])
+  return keys.length
+}|}]
+
 let caml_hash (count : int) (limit : int) (seed : int) (obj : Obj.t) : int =
   let hash = ref seed in
   match Js.typeof obj with
@@ -62,7 +104,7 @@ let caml_hash (count : int) (limit : int) (seed : int) (obj : Obj.t) : int =
             hash.contents <- caml_hash_mix_int hash.contents (u + u + 1);
             num.contents <- num.contents - 1
         | "undefined" | "symbol" | "function" -> ()
-        | _ when obj == Obj.repr Js.null ->
+        | _ when obj == Obj.repr Js.null || (is_date obj [@u]) ->
             hash.contents <- caml_hash_mix_int hash.contents 0;
             num.contents <- num.contents - 1
         | _ ->
@@ -85,18 +127,7 @@ let caml_hash (count : int) (limit : int) (seed : int) (obj : Obj.t) : int =
                   i.contents <- i.contents + 1
                 done)
             else
-              let size : int =
-                ([%raw
-                   {|function(obj,queue,limit){
-            var size = 0
-            for(var k in obj){
-              if (queue.length < limit) queue.push(obj[k])
-              ++size
-            }
-            return size
-          }|}]
-                   obj queue limit [@u])
-              in
+              let size = (enqueue_fields obj queue limit [@u]) in
               hash.contents <- caml_hash_mix_int hash.contents (size lsl 10)
       done;
       caml_hash_final_mix hash.contents
