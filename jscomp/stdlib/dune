@@ -173,6 +173,12 @@
   (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
 
 (rule
+ (deps gc.cppo.ml)
+ (target gc.ml)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
  (deps hashtbl.cppo.ml)
  (target hashtbl.ml)
  (action
@@ -319,6 +325,12 @@
 (rule
  (deps random.cppo.mli)
  (target random.mli)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
+ (deps scanf.cppo.ml)
+ (target scanf.ml)
  (action
   (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
 
