@@ -1,0 +1,21 @@
+(cram
+ (deps
+  %{exe:../../../jscomp/wasm/link/melange_wasm_link.exe}
+  ../../../jscomp/wasm/link/make_artifact_manifest.mjs
+  Init_failure.ml
+  Other_tagged.ml
+  init_failure_assert.mjs
+  mutate_source_artifact.mjs
+  mutate_source_composition.mjs
+  expect_source_failure.sh
+  ../../../jscomp/wasm/link/expect_link_failure.mjs
+  Z_wasm_shared.ml
+  A_wasm_main.ml
+  Z_shared_root.ml
+  B_reexport.ml
+  C_reexport.ml
+  A_forward.ml
+  forward_assert.mjs
+  run_forward.sh
+  source_assert.mjs
+  run_source.sh))
