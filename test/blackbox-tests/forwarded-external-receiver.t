@@ -8,6 +8,8 @@ own export. Inlining the forwarder should not change the result.
   > let forward x = has x
   > ML
   $ melc -ppx melppx --mel-cross-module-opt -o lib.js lib.ml
+  $ sed -n '/Object.prototype.hasOwnProperty/p' lib.js
+  const forward = Curry.__1(Object.prototype.hasOwnProperty);
   $ cat > run.ml <<'ML'
   > let[@inline never] through f x = f x
   > let direct () = try Lib.forward "forward" with _ -> false
