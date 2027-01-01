@@ -3,6 +3,10 @@ and distinguishes a null receiver from an undefined one. Recompiling only
 the client should not change the receiver.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ cat > lib.ml <<'ML'
   > type callback = int -> string
   > let[@inline always] call (k : callback) x = k x
