@@ -11,6 +11,16 @@ type declaration = {
 }
 type records = declaration list
 
+type variant_declaration = {
+  owner : string;
+  owner_crc : Digest.t;
+  identity : Ident.t;
+  uid : Types.Uid.t;
+  declaration : Types.type_declaration;
+}
+
+type variants = variant_declaration list
+
 (* This is the compiler's qualified standard-library identity, not a match on
    the last type-constructor name.  The concrete Stdlib CMI declaration is
    [type 'a ref = { mutable contents : 'a }].  Local and provider-defined types
@@ -52,6 +62,34 @@ let declarations_of_cmi cmi =
 let records_of_cmi = declarations_of_cmi
 let records_of_cmis cmis = List.concat_map declarations_of_cmi cmis
 
+let variant_declarations_of_cmi cmi =
+  let owner_crc =
+    match List.assoc_opt cmi.Cmi_format.cmi_name cmi.Cmi_format.cmi_crcs with
+    | Some (Some digest) -> digest
+    | Some None -> fail ("missing own CMI digest for " ^ cmi.Cmi_format.cmi_name)
+    | None -> fail ("missing own CMI CRC for " ^ cmi.Cmi_format.cmi_name)
+  in
+  List.filter_map
+    (function
+      | Types.Sig_type (identity, declaration, _, _) ->
+          (match declaration.Types.type_kind with
+           | Types.Type_variant _ ->
+               Some {
+                 owner = cmi.Cmi_format.cmi_name;
+                 owner_crc;
+                 identity;
+                 uid = declaration.Types.type_uid;
+                 declaration;
+               }
+           | Types.Type_record _ | Types.Type_abstract _ | Types.Type_open
+           | Types.Type_external _ -> None)
+      | Types.Sig_value _ | Types.Sig_module _ | Types.Sig_modtype _
+      | Types.Sig_class _ | Types.Sig_class_type _ | Types.Sig_typext _ -> None)
+    cmi.Cmi_format.cmi_sign
+
+let variants_of_cmi cmi = variant_declarations_of_cmi cmi
+let variants_of_cmis cmis = List.concat_map variant_declarations_of_cmi cmis
+
 let rec contains_callable (shape : Shape.t) =
   match shape with
   | Shape.Arrow _ -> true
@@ -70,7 +108,7 @@ let rec contains_value (value : Shape.value) =
 
 let unique = function [declaration] -> Some declaration | [] | _ :: _ :: _ -> None
 
-let lookup ~owner ?local_annotations records path =
+let lookup_with ~owner_of ~identity_of ~uid_of ~owner ?local_annotations declarations path =
   let local identity =
     (* CMI saving can renumber a source-local [Ident.t]. Only a path supplied
        by the Typedtree capture and only in that same owning CMI may instead
@@ -92,8 +130,9 @@ let lookup ~owner ?local_annotations records path =
         | [ uid ] ->
             List.filter
               (fun declaration ->
-                String.equal declaration.owner owner && Types.Uid.equal declaration.uid uid)
-              records
+                String.equal (owner_of declaration) owner
+                && Types.Uid.equal (uid_of declaration) uid)
+              declarations
         | [] -> []
         | _ :: _ :: _ -> [])
     | None | Some _ -> []
@@ -107,8 +146,9 @@ let lookup ~owner ?local_annotations records path =
         let exact =
           List.filter
             (fun declaration ->
-              String.equal declaration.owner owner && Ident.same declaration.identity identity)
-            records
+              String.equal (owner_of declaration) owner
+              && Ident.same (identity_of declaration) identity)
+            declarations
         in
         (match exact with [] -> local identity | _ :: _ -> exact)
     | Path.Pdot (Path.Pident identity, name) when Ident.persistent identity ->
@@ -116,13 +156,41 @@ let lookup ~owner ?local_annotations records path =
            same-named local declaration happened to precede it in a table. *)
         List.filter
           (fun declaration ->
-            String.equal declaration.owner (Ident.name identity)
-            && String.equal (Ident.name declaration.identity) name)
-          records
+            String.equal (owner_of declaration) (Ident.name identity)
+            && String.equal (Ident.name (identity_of declaration)) name)
+          declarations
     | Path.Pident _ | Path.Pdot _ | Path.Papply _ | Path.Pextra_ty _ -> []
   in
   unique candidates
 
+let lookup =
+  lookup_with
+    ~owner_of:(fun (declaration : declaration) -> declaration.owner)
+    ~identity_of:(fun declaration -> declaration.identity)
+    ~uid_of:(fun declaration -> declaration.uid)
+
+let variant_of_path ~owner ~variants ?local_annotations path =
+  lookup_with
+    ~owner_of:(fun (declaration : variant_declaration) -> declaration.owner)
+    ~identity_of:(fun declaration -> declaration.identity)
+    ~uid_of:(fun declaration -> declaration.uid)
+    ~owner ?local_annotations variants path
+
+let constructors declaration =
+  match declaration.declaration.Types.type_kind with
+  | Types.Type_variant (constructors, _) -> constructors
+  | Types.Type_record _ | Types.Type_abstract _ | Types.Type_open
+  | Types.Type_external _ -> []
+
+let constructors_of_uid variants uid =
+  List.concat_map
+    (fun declaration ->
+      List.filter_map
+        (fun (constructor : Types.constructor_declaration) ->
+          if Types.Uid.equal constructor.cd_uid uid then Some (declaration, constructor)
+          else None)
+        (constructors declaration))
+    variants
 let shape_of_type ~owner ~records ?local_annotations variables ty =
   let rec from_type owner variables ty =
     match Types.get_desc ty with
