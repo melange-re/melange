@@ -73,10 +73,10 @@ let arrow_count ({ shape; _ } : value) =
   in
   visit 0 shape
 
-let shape_of_type records variables cmi ty =
+let shape_of_type records ?local_annotations variables cmi ty =
   try
     Wasm_shape.Cmi_provenance.shape_of_type
-      ~owner:cmi.Cmi_format.cmi_name ~records variables ty
+      ~owner:cmi.Cmi_format.cmi_name ~records ?local_annotations variables ty
   with Wasm_shape.Cmi_provenance.Error message -> invalid message
 
 let type_description records cmi ty =
@@ -1288,8 +1288,11 @@ let analyze_program ?artifact_directory ~(cmjs : Wasm_shape.Cmj_info.decoder)
         records
   in
   let local_types =
+    let local_annotations =
+      (current.cmi.Cmi_format.cmi_name, capture.Melange_wasm_capture.local_declaration_uids)
+    in
     List.map
-      (fun (id, ty) -> id, shape_of_type records [] current.cmi ty)
+      (fun (id, ty) -> id, shape_of_type records ~local_annotations [] current.cmi ty)
       capture.Melange_wasm_capture.local_types
   in
   let t =

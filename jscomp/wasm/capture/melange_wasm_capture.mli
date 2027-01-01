@@ -14,6 +14,10 @@ type t = {
   module_name : string evidence;
   export_identifiers : Ident.t list;
   local_types : (Ident.t * Types.type_expr) list;
+  local_declaration_uids : (Ident.t * Types.Uid.t) list;
+  (** Source-local declaration paths paired with their stable UIDs from the
+      final Typedtree environment. Only current-unit annotations use these;
+      serialized CMI paths continue to use exact declaration identities. *)
   program : Lambda.program;
 }
 

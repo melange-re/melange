@@ -13,8 +13,14 @@ val records_of_cmi : Cmi_format.cmi_infos -> records
 val records_of_cmis : Cmi_format.cmi_infos list -> records
 
 val shape_of_type :
-  owner:string -> records:records -> (int * Shape.t) list -> Types.type_expr -> Shape.t
+  owner:string -> records:records -> ?local_annotations:(string * (Ident.t * Types.Uid.t) list) ->
+  (int * Shape.t) list -> Types.type_expr -> Shape.t
 (** Resolve [Types.Tconstr] against the declaration identity of [owner].
+    [local_annotations] is only for pre-serialization Typedtree annotations:
+    its first component is the sole owning CMI, and the second pairs the
+    source-local identifiers with their declaration UIDs. This repairs CMI
+    saving renumbering by exact UID, never by a bare name or another CMI.
+    Within serialized CMIs, [Ident.same] remains the local lookup rule.
     Descending into an external record switches the owner to that record's
     declaring CMI.  Only the exact qualified [Stdlib.ref] path receives the
     standard library's concrete one-field representation. *)

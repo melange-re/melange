@@ -11,6 +11,7 @@ type t = {
   module_name : string evidence;
   export_identifiers : Ident.t list;
   local_types : (Ident.t * Types.type_expr) list;
+  local_declaration_uids : (Ident.t * Types.Uid.t) list;
   program : Lambda.program;
 }
 
@@ -40,12 +41,41 @@ let local_types typedtree =
 
 let snapshot ~source_filename ~output_prefix ~module_name ~export_identifiers
     ~typedtree program =
+  let local_types = local_types typedtree in
+  (* [Env.save_signature] can renumber local declaration identifiers. The
+     compiler's declaration UID survives that saving substitution, whereas the
+     source-local [Ident.t] stamp does not. Resolve every path in the actual
+     Typedtree environment before serialization; lowering will compare this
+     provenance with the checked CMI's declaration UID, never with a bare
+     source name. Preserve nested paths in annotated function arguments too. *)
+  let local_declaration_uids =
+    let rec paths ty =
+      match Types.get_desc ty with
+      | Types.Tconstr (path, arguments, _) ->
+          let own_declaration =
+            match path with
+            | Path.Pident id when not (Ident.persistent id) ->
+                (try [id, (Env.find_type path typedtree.str_final_env).type_uid]
+                 with Not_found -> [])
+            | Path.Pident _ | Path.Pdot _ | Path.Papply _ | Path.Pextra_ty _ -> []
+          in
+          own_declaration @ List.concat_map paths arguments
+      | Types.Tarrow (_, parameter, result, _) -> paths parameter @ paths result
+      | Types.Ttuple elements -> List.concat_map (fun (_, element) -> paths element) elements
+      | Types.Tpoly (body, _) | Types.Tsubst (body, _) -> paths body
+      | Types.Tvar _ | Types.Tunivar _ | Types.Tobject _ | Types.Tfield _
+      | Types.Tnil | Types.Tvariant _ | Types.Tpackage _ | Types.Tfunctor _
+      | Types.Tlink _ | Types.Texpand _ -> []
+    in
+    List.concat_map (fun (_, ty) -> paths ty) local_types
+  in
   {
     source_filename = Known source_filename;
     output_prefix = Known output_prefix;
     module_name = Known module_name;
     export_identifiers;
-    local_types = local_types typedtree;
+    local_types;
+    local_declaration_uids;
     program;
   }
 

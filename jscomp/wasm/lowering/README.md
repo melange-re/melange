@@ -75,7 +75,12 @@ the JavaScript backend's own typed decoder. The CMJ framing check and that
 callback do not duplicate the backend's `Marshal` record layout. Ordinary CMI
 record declarations needed only by source annotations are read from the real
 resolution directories, recursively checked against their requester's CRCs,
-and never added as runtime imports.
+and never added as runtime imports. Typedtree annotations exist before CMI
+saving. When CMI saving renumbers their source-local declaration identifiers,
+the capture also retains the declaration's stable [Types.Uid.t] from the final
+Typedtree environment. Lowering uses that exact UID only within the checked
+current-unit declaration table; serialized CMI paths retain exact [Ident.same]
+matching. No UID hint or record lookup is keyed by a bare type name.
 
 Wholly-integer mutable records, arrays and refs are valid structured controls.
 Every import with a CMI value declaration, and every CMI-checked link unit,

@@ -5,6 +5,7 @@ module Shape = Struct_shape
 type declaration = {
   owner : string;
   identity : Ident.t;
+  uid : Types.Uid.t;
   parameters : Types.type_expr list;
   fields : (string * Types.type_expr) list;
 }
@@ -38,6 +39,7 @@ let declarations_of_cmi cmi =
               Some {
                 owner = cmi.Cmi_format.cmi_name;
                 identity;
+                uid = declaration.Types.type_uid;
                 parameters = declaration.Types.type_params;
                 fields;
               }
@@ -68,17 +70,47 @@ let rec contains_value (value : Shape.value) =
 
 let unique = function [declaration] -> Some declaration | [] | _ :: _ :: _ -> None
 
-let lookup ~owner records path =
+let lookup ~owner ?local_annotations records path =
+  let local identity =
+    (* CMI saving can renumber a source-local [Ident.t]. Only a path supplied
+       by the Typedtree capture and only in that same owning CMI may instead
+       use its declaration UID. The exact signature identity remains the
+       ordinary lookup. Neither case uses names, nor searches another CMI. *)
+    match local_annotations with
+    | Some (annotation_owner, annotations) when String.equal owner annotation_owner ->
+        (* Repeated binders may observe the same declaration more than once.
+           Deduplicate identical UIDs; genuinely different UIDs for one source
+           path stay unresolved rather than choosing an annotation by order. *)
+        (match
+           List.fold_left
+             (fun uids (candidate, uid) ->
+               if not (Ident.same candidate identity) then uids
+               else if List.exists (Types.Uid.equal uid) uids then uids
+               else uid :: uids)
+             [] annotations
+         with
+        | [ uid ] ->
+            List.filter
+              (fun declaration ->
+                String.equal declaration.owner owner && Types.Uid.equal declaration.uid uid)
+              records
+        | [] -> []
+        | _ :: _ :: _ -> [])
+    | None | Some _ -> []
+  in
   let candidates =
     match path with
     | Path.Pident identity when not (Ident.persistent identity) ->
         (* A local CMI path retains its declaration's exact identity.  It may
            be resolved only in the CMI which owns the containing declaration;
            an importer-local name or stamp-prefix match is not provenance. *)
-        List.filter
-          (fun declaration ->
-            String.equal declaration.owner owner && Ident.same declaration.identity identity)
-          records
+        let exact =
+          List.filter
+            (fun declaration ->
+              String.equal declaration.owner owner && Ident.same declaration.identity identity)
+            records
+        in
+        (match exact with [] -> local identity | _ :: _ -> exact)
     | Path.Pdot (Path.Pident identity, name) when Ident.persistent identity ->
         (* Export-qualified paths name the actual provider CMI, never whichever
            same-named local declaration happened to precede it in a table. *)
@@ -91,7 +123,7 @@ let lookup ~owner records path =
   in
   unique candidates
 
-let shape_of_type ~owner ~records variables ty =
+let shape_of_type ~owner ~records ?local_annotations variables ty =
   let rec from_type owner variables ty =
     match Types.get_desc ty with
     | Types.Tarrow (Asttypes.Nolabel, parameter, result, _) ->
@@ -116,7 +148,7 @@ let shape_of_type ~owner ~records variables ty =
     | Types.Tconstr (path, [argument], _) when is_stdlib_ref path ->
         Record ["contents", from_type owner variables argument]
     | Types.Tconstr (path, arguments, _) ->
-        (match lookup ~owner records path with
+        (match lookup ~owner ?local_annotations records path with
         | Some declaration when List.compare_lengths declaration.parameters arguments = 0 ->
             let variables =
               List.map2
