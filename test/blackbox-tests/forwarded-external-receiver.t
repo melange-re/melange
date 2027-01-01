@@ -2,6 +2,10 @@ A detached hasOwnProperty throws. A method call on Lib instead finds its
 own export. Inlining the forwarder should not change the result.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ cat > lib.ml <<'ML'
   > type test = string -> bool
   > external has : test = "Object.prototype.hasOwnProperty"
