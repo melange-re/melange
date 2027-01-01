@@ -2,6 +2,10 @@ A unary OCaml function can observe whether the caller passed undefined or
 omitted the argument. Compare local and imported calls with a callback.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ cat > lib.ml <<'ML'
   > let[@inline never] f () = [%mel.raw {|arguments.length|}]
   > ML
