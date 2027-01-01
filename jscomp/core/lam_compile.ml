@@ -1705,6 +1705,24 @@ and compile_prim (prim_info : Lam.prim_info)
   } ->
       assert false
   | { primitive = Pfull_apply | Pvoid_run; args; loc } -> (
+      (* [Pvoid_run] identifies a thunk. A unary [Pfull_apply] needs one
+         argument even when simplification has exposed a unit constant.
+         Keep it explicit through both the FFI and callback paths. *)
+      let args =
+        match (prim_info.primitive, args) with
+        | Pfull_apply, [ fn; arg ] ->
+            let rec explicit_unit (arg : Lam.t) =
+              match arg with
+              | Lconst (Const_js_undefined { is_unit = true }) ->
+                  Lam.const (Const_js_undefined { is_unit = false })
+              | Lprim { primitive = Popaque; args = [ arg ]; loc } ->
+                  Lam.prim ~primitive:Popaque ~args:[ explicit_unit arg ] ~loc
+              | Lsequence (first, last) -> Lam.seq first (explicit_unit last)
+              | _ -> arg
+            in
+            [ fn; explicit_unit arg ]
+        | _ -> args
+      in
       (* 1. uncurried call should not do eta-conversion
             since `fn.length` will broken
          2. invariant: `external` declaration will guarantee

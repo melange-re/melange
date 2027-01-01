@@ -13,13 +13,13 @@ these applications use the same unary callback.
   $ melc -ppx melppx -o run.js run.ml
   $ sed -n '/^function local(/,/^}/p; /^function opaque(/,/^}/p' run.js
   function local(param) {
-    return Array.of();
+    return Array.of(undefined);
   }
   function opaque(param) {
-    return Array.of();
+    return Array.of(undefined);
   }
   $ node <<'JS'
   > const m = require("./run.js");
   > console.log(m.variable(undefined), m.local(), m.annotated(), m.opaque());
   > JS
-  [ undefined ] [] [] []
+  [ undefined ] [ undefined ] [ undefined ] [ undefined ]

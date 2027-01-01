@@ -76,6 +76,12 @@ Unreleased
   [#2383](https://github.com/melange-re/melange/pull/2383),
   [#2385](https://github.com/melange-re/melange/pull/2385)).
 
+- Preserve a unit argument in unary uncurried calls while keeping calls
+  to thunks argument-free
+  ([#2479](https://github.com/melange-re/melange/pull/2479),
+  [#2480](https://github.com/melange-re/melange/pull/2480),
+  [#2489](https://github.com/melange-re/melange/pull/2489)).
+
 - compiler: evaluate polymorphic variant arguments and optional getters
   once in JavaScript calls and object construction
   ([#2170](https://github.com/melange-re/melange/pull/2170),
