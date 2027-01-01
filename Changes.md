@@ -3,9 +3,10 @@ Unreleased
 
 - compiler: emit `===` and `!==` for equality checks against constant
   constructors and unboxed option literals such as `[]`, `Red`, `Some "ruby"`
-  and `Some true`
+  and `Some true`, including partially applied predicates such as `( = ) Red`
   ([#2203](https://github.com/melange-re/melange/issues/2203),
-  [#2470](https://github.com/melange-re/melange/pull/2470)).
+  [#2470](https://github.com/melange-re/melange/pull/2470),
+  [#2472](https://github.com/melange-re/melange/pull/2472)).
 
 - Fold boolean comparisons with known results and emit direct comparisons
   for expressions such as `compare x y < 0` on booleans
