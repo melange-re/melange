@@ -9,6 +9,10 @@ Unreleased
   for expressions such as `compare x y < 0` on booleans
   ([#2463](https://github.com/melange-re/melange/pull/2463)).
 
+- Emit direct boolean and integer comparisons when zero is on the left
+  of `compare`, as in `0 > compare x y`
+  ([#2468](https://github.com/melange-re/melange/pull/2468)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),

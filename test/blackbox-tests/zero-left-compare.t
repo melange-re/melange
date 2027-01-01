@@ -13,10 +13,10 @@ operands. Floats and generic values still need compare's ordering of NaN.
   > EOF
   $ melc -o reversed.js reversed.ml
   $ grep 'return' reversed.js
-    return 0 > Caml.caml_bool_compare(x, y);
-    return 0 === Caml.caml_bool_compare(x, y);
-    return 0 <= Caml.caml_int_compare(x, y);
-    return 0 !== Caml.caml_int_compare(x, y);
-    return 0 >= Caml.caml_int_compare(Curry._1(x, undefined), Curry._1(y, undefined));
+    return x < y;
+    return x === y;
+    return x >= y;
+    return x !== y;
+    return Curry._1(x, undefined) <= Curry._1(y, undefined);
     return 0 > Caml.caml_float_compare(x, y);
     return 0 > Caml_obj.caml_compare(x, y);
