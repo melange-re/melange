@@ -1,0 +1,2 @@
+NOT RUN: this standalone probe invokes no JavaScript or Wasm backend/oracle.
+Native results are observations of native OCaml only, not JS/Wasm agreement.

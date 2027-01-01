@@ -1,0 +1,142 @@
+(let
+  (evaluate/286 =
+     (function witness/289
+       (switch* witness/289
+        case tag 0: (field_imm 0 (global Stdlib__Fun!))
+        case tag 1:
+         (let
+           (view/292 =a (field_imm 1 witness/289)
+            value/291 =a (field_imm 0 witness/289))
+           (function param/306[int] : int (apply view/292 value/291)))
+        case tag 2:
+         (let
+           (view/295 =a (field_imm 1 witness/289)
+            value/294 =a (field_imm 0 witness/289))
+           (function param/307[int] : int (apply view/295 value/294)))))
+   or_alias_guard/310 =
+     (function value/312 : int
+       (catch
+         (switch* value/312
+          case int 0: (exit 8)
+          case tag 0:
+           (let (also/316 =a (field_int 0 value/312))
+             (if (isout 1 also/316)
+               (if (> also/316 2)
+                 (let (local/318 =mut[int] (+ also/316 also/316))
+                   (seq (assign local/318 (+ *local/318 1)) *local/318))
+                 -1)
+               (exit 8)))
+          case tag 1: (field_int 0 value/312))
+        with (8) (if (isint_variant value/312) 0 1)))
+   labelled/319 =
+     (function *opt*/326 x/322[int] y/323[int] param/325[int]
+       (let
+         (offset/321 =[int]
+            (if (isint_variant *opt*/326) 3 (field_imm 0 *opt*/326)))
+         (function z/324[int] : int (+ (+ (+ offset/321 x/322) y/323) z/324))))
+   full_label/327 =[int] (apply labelled/319 0 1 2 0 4)
+   omitted_label/328 =[int] (apply labelled/319 0 1 2 0 4)
+   location_labeled/329 =
+     (function loc/331[int] x/332[int] : int (+ loc/331 x/332))
+   reordered/333 =[int] (apply location_labeled/329 3 2)
+   multi_stage/334 =
+     (function x/336[int]
+       (function y/337[int] z/338[int] : int (+ (+ x/336 y/337) z/338)))
+   overapplied/339 =[int] (apply multi_stage/334 1 2 3)
+   split/340 =[int]
+     (let (p/341 = (apply multi_stage/334 1)) (apply p/341 2 3))
+   large_value/342 = [0: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17]
+   ordinary_dispatch/343 =
+     (function value/345 : int
+       (switch* value/345
+        case int 0: -7
+        case tag 0: (field_int 0 value/345)
+        case tag 1: (+ (field_int 0 value/345) (field_int 1 value/345))))
+   gadt_dispatch/349 =
+     (function witness/351 : int
+       (catch
+         (switch* witness/351
+          case tag 0: (+ (field_int 0 witness/351) 1)
+          case tag 1: (exit 25)
+          case tag 2: (exit 25))
+        with (25)
+         (+ (apply (field_imm 1 witness/351) (field_imm 0 witness/351)) 1)))
+   separate_or_aliases/361 =
+     (function value/363 : int
+       (catch
+         (switch* value/363
+          case int 0: (exit 30)
+          case tag 0:
+           (let (second_alias/367 =a (field_int 0 value/363))
+             (if (isout 1 second_alias/367)
+               (if (> second_alias/367 2)
+                 (if (== second_alias/367 second_alias/367) second_alias/367
+                   (~ second_alias/367))
+                 -1)
+               (exit 30)))
+          case tag 1:
+           (let (head/368 =a (field_int 0 value/363))
+             (catch
+               (if (!= head/368 0) (exit 34)
+                 (if (!= (field_int 1 value/363) 0) (exit 34) (exit 30)))
+              with (34) (- head/368 (field_int 1 value/363)))))
+        with (30) (if (isint_variant value/363) 0 1)))
+   exit_two_values/370 =
+     (function left/372[int] right/373[int] : int
+       (catch
+         (try (exit 37 left/372 right/373) with exn/443
+           (if (== exn/443 (field_imm 2 (global Stdlib!))) -1
+             (reraise exn/443)))
+        with (37 val/441[int] val/442[int]) (+ left/372 right/373)))
+   exit_sixteen_values/374 =
+     (function left/376[int] right/377[int] : int
+       (catch
+         (try (exit 42 left/376 right/377 1 2 3 4 5 6 7 8 9 10 11 12 13 14)
+          with exn/460
+           (if (== exn/460 (field_imm 2 (global Stdlib!))) -1
+             (reraise exn/460)))
+        with (42 val/444[int] val/445[int] val/446[int] val/447[int] val/448[int] val/449[int] val/450[int] val/451[int] val/452[int] val/453[int] val/454[int] val/455[int] val/456[int] val/457[int] val/458[int] val/459[int])
+         (+ left/376 right/377)))
+   exit_seventeen_values/378 =
+     (function left/380[int] right/381[int] : int
+       (catch
+         (try
+           (exit 47 left/380 right/381 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15)
+          with exn/478
+           (if (== exn/478 (field_imm 2 (global Stdlib!))) -1
+             (reraise exn/478)))
+        with (47 val/461[int] val/462[int] val/463[int] val/464[int] val/465[int] val/466[int] val/467[int] val/468[int] val/469[int] val/470[int] val/471[int] val/472[int] val/473[int] val/474[int] val/475[int] val/476[int] val/477[int])
+         (+ left/380 right/381)))
+   optional_default/382 =
+     (function *opt*/387 x/385[int] y/386[int] : int
+       (let
+         (offset/384 =[int]
+            (if (isint_variant *opt*/387) 3 (field_imm 0 *opt*/387)))
+         (+ (+ offset/384 x/385) y/386)))
+   optional_filled/388 =[int] (apply optional_default/382 [0: 5] 2 1)
+   optional_omitted/389 =[int] (apply optional_default/382 0 2 1)
+   sixteen_array/390 =
+     (duparray[int] [0: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16])
+   seventeen_array/391 =
+     (duparray[int] [0: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17])
+   polymorphic/392 =
+     (function param/395 : int
+       (catch
+         (if (isint_variant param/395) (exit 54)
+           (let (n/394 =a (field_imm 1 param/395))
+             (if (!= n/394 0) n/394 (exit 54))))
+        with (54) 0))
+   lazy_value/396 = (makelazyblock (function param/479 (+ 1 2)))
+   Root/398 = (let (root/397 =[int] 17) (makeblock 0 root/397))
+   Make/402 =
+     (function Arg/480 is_a_functor
+       (let
+         (value/401 =[int] (+ (field_imm 0 Arg/480) (field_imm 0 Root/398)))
+         (makeblock 0 value/401))))
+  (makeblock 0 evaluate/286 or_alias_guard/310 labelled/319 full_label/327
+    omitted_label/328 location_labeled/329 reordered/333 multi_stage/334
+    overapplied/339 split/340 large_value/342 ordinary_dispatch/343
+    gadt_dispatch/349 separate_or_aliases/361 exit_two_values/370
+    exit_sixteen_values/374 exit_seventeen_values/378 optional_default/382
+    optional_filled/388 optional_omitted/389 sixteen_array/390
+    seventeen_array/391 polymorphic/392 lazy_value/396 Root/398 Make/402))

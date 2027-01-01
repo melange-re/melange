@@ -1,0 +1,100 @@
+{
+  "record": "standalone-value-call-evidence",
+  "schema_version": 1,
+  "status": "for-captain-review",
+  "accepted": false,
+  "unilateral_contract_freeze": false,
+  "base": {
+    "parent": "dbdb2cbfdd72766e734a46c3bbdaaee9a3a6b912",
+    "compiler_libs": "c5a808411bd933bf42c0c0a804563452f2c193ad"
+  },
+  "execution": {
+    "host_model_assertions": 87,
+    "typedtree_translmod_observer": "executed twice",
+    "capture_stage_observer": "Tmc.rewrite executed twice; JS passes not run",
+    "native_semantic_cases": 15,
+    "javascript_semantics": "not-run",
+    "wasm_emission": "not-run",
+    "backend_acceptance_claimed": false,
+    "evidence_hashes": "evidence/SHA256SUMS"
+  },
+  "observed_compiler_fixture": {
+    "source_binders": 75,
+    "lambda_binders": 125,
+    "shared_source_lambda_identities_raw": 73,
+    "shared_source_lambda_identities_after_tmc": 73,
+    "source_binders_not_bound_in_lambda": 2,
+    "raw_only_lambda_binders": 0,
+    "capture_only_lambda_binders": 0,
+    "ordinary_dispatch_immediate_tags": [0],
+    "ordinary_dispatch_block_tags": [0, 1],
+    "gadt_dispatch_block_tags": [0, 1, 2],
+    "paired_static_argument_widths": [0, 2, 16, 17],
+    "multi_stage_lambda_arities": [1, 2],
+    "raw_and_after_tmc_observations_are_universal": false
+  },
+  "existing_private_limits": [
+    {"axis": "ordinary Lambda function parameters", "maximum": 16},
+    {"axis": "closure captures", "maximum": 16},
+    {"axis": "constant and runtime block fields", "maximum": 16},
+    {"axis": "supported current Pmakearray element count", "maximum": 16},
+    {"axis": "Lstaticcatch parameters", "maximum": 16},
+    {"axis": "Lstaticraise arguments", "maximum": 16},
+    {"axis": "CMW main module root fields", "maximum": 16},
+    {"axis": "Shape depth", "maximum": 32},
+    {"axis": "Shape fields per shaped container", "maximum": 16},
+    {"axis": "Shape stage count and individual stage width", "maximum": 16}
+  ],
+  "model_boundaries": {
+    "value_layouts": "host-only checked blocks, mutable blocks, arrays, cells and opaque handles",
+    "array_access": "full descriptor identity including version/actual extent, then dynamic bounds",
+    "callable_authority": "prevalidated typed observation only; raw tags, names and CMI identities are insufficient",
+    "unknown_or_unsupported_version": "explicit refusal",
+    "stages": "immutable saved arguments, exact next-callable layout, checked zero-stage and overapplication behavior",
+    "labels_and_defaults": "metadata only; execution is positional after an external validated adapter",
+    "production_representation_or_abi": "not specified or certified",
+    "numeric_semantics": "host integers; no target overflow emulation"
+  },
+  "captain_review_seams": [
+    {
+      "name": "typed_observation_adapter",
+      "scope": "exact Typedtree source/runtime identities, labels, defaults, grouping, source/fresh status and Lambda phase",
+      "unresolved_information_must": "refuse for new lowering",
+      "accepted_here": false
+    },
+    {
+      "name": "value_operations",
+      "scope": "independent block field, array extent/bounds, mutation and exact descriptor-version checks",
+      "raw_tag_is_layout_proof": false,
+      "accepted_here": false
+    },
+    {
+      "name": "callable_authority",
+      "scope": "sealed locally validated stage/result authority; no generic block-to-closure cast",
+      "host_model_success_is_production_authority": false,
+      "accepted_here": false
+    },
+    {
+      "name": "logical_vectors_and_roots",
+      "scope": "keep call, capture, module-root, static-value and exception-control limits independent",
+      "cmw_max_items_is_generic_value_cap": false,
+      "extension_requires": "descriptor, root/GC, CMW, emitter and validation review",
+      "accepted_here": false
+    },
+    {
+      "name": "backend_semantics",
+      "scope": "native, JavaScript and Wasm observations independently executed and retained",
+      "native_result_implies_javascript_agreement": false,
+      "accepted_here": false
+    }
+  ],
+  "non_claims": [
+    "no 64-slot GC-block limit or emitted descriptor was established",
+    "no reversed-label algorithm or optional/default production support is proposed",
+    "no universal Ident stamp retention follows from this fixture",
+    "ordinary Lapply nodes are not static transfers",
+    "a CMI CRC/UID is not independent value-layout or call authority",
+    "no native/JS/Wasm semantic agreement was tested",
+    "no public ABI or production implementation was added"
+  ]
+}

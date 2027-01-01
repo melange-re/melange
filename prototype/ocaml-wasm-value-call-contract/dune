@@ -1,0 +1,13 @@
+(library
+ (name value_call_contract)
+ (modules value_call_contract))
+
+(executable
+ (name test_value_call_contract)
+ (libraries value_call_contract)
+ (modules test_value_call_contract))
+
+(executable
+ (name compiler_correspondence)
+ (libraries melange_compiler_libs value_call_contract)
+ (modules compiler_correspondence))

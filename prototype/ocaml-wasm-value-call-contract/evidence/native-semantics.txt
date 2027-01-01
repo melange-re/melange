@@ -1,0 +1,15 @@
+numeric:native-int-overflow=-4611686018427387904
+numeric:division=-3
+numeric:remainder=-1
+string:float-format=1.33333333333
+numeric:boxed-float-equal=true
+numeric:boxed-float-physical=true
+string:different-string-structural=true
+string:nul-and-byte=\000\255
+lazy:memoization-count=1:1.5
+lazy:shared-identity=true
+lazy:distinct-values-structural=<exception:Invalid_argument("compare: functional value")>
+lazy:force-count-int=1
+equality:array-shared-identity=false
+equality:array-structural=true
+equality:aliased-mutation=true
