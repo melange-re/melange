@@ -54,8 +54,8 @@ external ( @@ ) : ('a -> 'b) -> 'a -> 'b = "%apply"
 (* Debugging *)
 
 external __LOC__ : string = "%loc_LOC"
-external _\_FILE__ : string = "%loc_FILE"
-external _\_LINE__ : int = "%loc_LINE"
+external CONCAT(__,FILE__) : string = "%loc_FILE"
+external CONCAT(__,LINE__) : int = "%loc_LINE"
 external __MODULE__ : string = "%loc_MODULE"
 external __POS__ : string * int * int * int = "%loc_POS"
 external __FUNCTION__ : string = "%loc_FUNCTION"

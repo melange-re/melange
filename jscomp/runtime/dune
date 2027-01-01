@@ -11,19 +11,17 @@
  (deps js.pre.ml)
  (target js.ml)
  (action
-  (progn
-   (with-stdout-to
-    %{target}
-    (run awk -f %{dep:expand_module_aliases.awk} %{deps})))))
+  (with-stdout-to
+   %{target}
+   (run ../gen/expand_module_aliases.exe Js %{deps}))))
 
 (rule
  (deps js.pre.mli)
  (target js.mli)
  (action
-  (progn
-   (with-stdout-to
-    %{target}
-    (run awk -f %{dep:expand_module_aliases.awk} %{deps})))))
+  (with-stdout-to
+   %{target}
+   (run ../gen/expand_module_aliases.exe Js %{deps}))))
 
 (library
  (public_name melange.js)

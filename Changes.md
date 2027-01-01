@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- Build Melange without requiring `awk` or `sed`
+  ([#2163](https://github.com/melange-re/melange/issues/2163)).
+
 - compiler: emit `===` and `!==` for equality checks against constant
   constructors and option literals such as `[]`, `Red` and `Some "ruby"`
   ([#2203](https://github.com/melange-re/melange/issues/2203)).
