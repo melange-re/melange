@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- Call uncurried record fields without passing the record as the
+  JavaScript receiver, including hash callbacks in Belt collections
+  ([#2475](https://github.com/melange-re/melange/pull/2475)).
+
 - Build Melange without requiring `awk` or `sed`
   ([#2163](https://github.com/melange-re/melange/issues/2163)).
 

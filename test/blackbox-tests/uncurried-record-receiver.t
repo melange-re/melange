@@ -11,7 +11,7 @@ and call the record field directly on lookup. Both calls should be unbound.
   $ melc -ppx melppx -o run.js run.ml
   $ sed -n '/^function direct(/,/^}/p' run.js
   function direct(h, key) {
-    return h.hash(key);
+    return (0, h.hash)(key);
   }
   $ node <<'JS'
   > 'use strict';
@@ -19,4 +19,4 @@ and call the record field directly on lookup. Both calls should be unbound.
   > const h = { hash(x) { return this === undefined ? x : x + 1; } };
   > console.log(m.direct(h, 7), m.indirect(h, 7));
   > JS
-  8 7
+  7 7
