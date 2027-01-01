@@ -5,7 +5,9 @@ command failure or invalid output.
   $ echo 'let n = 42' > input.ml
   $ for ppx in cp false true; do
   >   mkdir "$ppx"
-  >   TMPDIR="$PWD/$ppx" melc -o input.js -ppx "$ppx" -ppx cp input.ml 2>/dev/null || echo rejected
+  >   tmp="$PWD/$ppx"
+  >   TMPDIR="$tmp" TMP="$tmp" TEMP="$tmp" \
+  >     melc -o input.js -ppx "$ppx" -ppx cp input.ml 2>/dev/null || echo rejected
   >   node -p "require('fs').readdirSync('$ppx').length"
   > done
   0
