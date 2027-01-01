@@ -1,0 +1,22 @@
+An exported OCaml function should see the same JavaScript receiver when
+called directly and when passed as a value.
+
+  $ . ./setup.sh
+  $ cat > lib.ml <<'ML'
+  > let[@inline never] f x = x + [%mel.raw {|(this === undefined ? 0 : 100)|}]
+  > ML
+  $ melc -ppx melppx -o lib.js lib.ml
+  $ cat > run.ml <<'ML'
+  > let[@inline never] through f x = f x
+  > let run x = Lib.f x, through Lib.f x
+  > ML
+  $ melc -ppx melppx -I . -o run.js run.ml
+  $ sed -n '/^function run(/,/^}/p' run.js
+  function run(x) {
+    return [
+      Lib.f(x),
+      through(Lib.f, x)
+    ];
+  }
+  $ node -e 'console.log(require("./run.js").run(42))'
+  [ 142, 42 ]
