@@ -7,7 +7,7 @@ const React = {
 };
 
 function Gpr_3519_jsx_test$Foo(Props) {
-  
+  Props.htmlAttributes;
 }
 
 const Foo = {

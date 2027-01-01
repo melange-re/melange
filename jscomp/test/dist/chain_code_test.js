@@ -45,7 +45,8 @@ function f4(h, x, y) {
     x,
     y
   ];
-  h.paint.draw = [
+  const tmp = h.paint;
+  tmp.draw = [
     x,
     y
   ];

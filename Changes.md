@@ -43,6 +43,11 @@ Unreleased
   ([#2208](https://github.com/melange-re/melange/pull/2208),
   [#2210](https://github.com/melange-re/melange/pull/2210)).
 
+- Evaluate JavaScript getters exactly once in boolean operations, including
+  `Bool.logand`, `Bool.logor`, `min` and `max`
+  ([#2391](https://github.com/melange-re/melange/pull/2391),
+  [#2464](https://github.com/melange-re/melange/pull/2464)).
+
 - compiler: preserve eager argument evaluation during inlining and keep
   each operand's effects and result together when generating JavaScript
   statements

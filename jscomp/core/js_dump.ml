@@ -200,10 +200,15 @@ let raw_snippet_exp_simple_enough (s : string) =
 *)
 
 (* e = function(x){...}(x);  is good *)
-let exp_need_paren (e : J.expression) =
+let rec exp_need_paren (e : J.expression) =
   match e.expression_desc with
   (* | Caml_uninitialized_obj _  *)
   | Call { expr = { expression_desc = Fun _ | Raw_js_code _; _ }; _ } -> true
+  | Ffi_get { expr; _ }
+  | Ffi_get_index { expr; _ }
+  | Static_index { expr; _ }
+  | Array_index { expr; _ } ->
+      exp_need_paren expr
   | Raw_js_code { code_info = Exp _; _ }
   | Fun _
   | Caml_block
@@ -216,11 +221,11 @@ let exp_need_paren (e : J.expression) =
   | Object _ ->
       true
   | Raw_js_code { code_info = Stmt _; _ }
-  | Length _ | Call _ | Caml_block_tag _ | Seq _ | Static_index _ | Cond _
-  | Bin _ | Is_null_or_undefined _ | String_index _ | Array_index _
-  | String_append _ | Char_of_int _ | Char_to_int _ | Var _ | Undefined _ | Null
-  | Str _ | Unicode _ | Module _ | Array _ | Optional_block _ | Caml_block _
-  | Spread _ | FlatCall _ | Typeof _ | Number _ | Js_not _ | Bool _ | New _ ->
+  | Length _ | Call _ | Caml_block_tag _ | Seq _ | Cond _ | Bin _
+  | Is_null_or_undefined _ | String_index _ | String_append _ | Char_of_int _
+  | Char_to_int _ | Var _ | Undefined _ | Null | Str _ | Unicode _ | Module _
+  | Array _ | Optional_block _ | Caml_block _ | Spread _ | FlatCall _ | Typeof _
+  | Number _ | Js_not _ | Bool _ | New _ ->
       false
 
 (* Print as underscore for unused vars, may not be
@@ -880,13 +885,14 @@ and expression_desc cxt ~(level : int) x : cxt =
           string cxt L.dot;
           string cxt name;
           cxt)
-  | Array_index { expr = e; index = p } | String_index { expr = e; index = p }
-    ->
+  | Ffi_get_index { expr = e; index = p }
+  | Array_index { expr = e; index = p }
+  | String_index { expr = e; index = p } ->
       cond_paren_group cxt (level > 15) (fun () ->
           group cxt 0 (fun () ->
               let cxt = expression ~level:15 cxt e in
               bracket_group cxt 1 (fun () -> expression ~level:0 cxt p)))
-  | Static_index { expr = e; field = s; _ } ->
+  | Ffi_get { expr = e; field = s } | Static_index { expr = e; field = s; _ } ->
       cond_paren_group cxt (level > 15) (fun () ->
           let cxt = expression ~level:15 cxt e in
           Js_dump_property.property_access cxt.pp s;

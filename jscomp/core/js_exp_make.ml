@@ -180,6 +180,9 @@ let dot ?loc ?comment (e0 : t) (e1 : string) : t =
   make_expression ?loc ?comment
     (Static_index { expr = e0; field = e1; pos = None })
 
+let ffi_get expr field = make_expression (Ffi_get { expr; field })
+let ffi_get_index expr index = make_expression (Ffi_get_index { expr; index })
+
 let module_access (e : t) (name : string) (pos : int32) =
   let name = Ident.convert name in
   match e.expression_desc with
