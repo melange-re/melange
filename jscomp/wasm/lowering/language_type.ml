@@ -48,7 +48,7 @@ type t = {
   local_types : (Ident.t * shape) list;
   imported : (string, Cmw_info.t) Hashtbl.t;
   cmjs : Cmj_info.decoder;
-  records : (string * (Types.type_expr list * (string * Types.type_expr) list)) list;
+  records : Wasm_shape.Cmi_provenance.records;
   shapes : (Ident.t * value) list ref;
   mutable applications : (Lambda.lambda_apply * value) list;
   substitutions : substitution;
@@ -73,55 +73,11 @@ let arrow_count ({ shape; _ } : value) =
   in
   visit 0 shape
 
-let shape_of_type records variables ty =
-  let rec from_type variables ty =
-    match Types.get_desc ty with
-    | Types.Tarrow (label, parameter, result, _) ->
-        if label <> Asttypes.Nolabel then invalid "optional or labelled arrow";
-        Arrow (from_type variables parameter, from_type variables result)
-    | Types.Tvar _ -> (
-        match List.assoc_opt (Types.get_id ty) variables with
-        | Some replacement -> replacement
-        | None -> Variable (Types.get_id ty))
-    | Types.Ttuple elements -> Tuple (List.map (fun (_, element) -> from_type variables element) elements)
-    | Types.Tconstr (path, [], _) when Path.same path Predef.path_int ->
-        Non_function
-    | Types.Tconstr (path, [], _)
-      when Path.same path Predef.path_bool
-           || Path.same path Predef.path_char
-           || Path.same path Predef.path_exn
-           || Path.same path Predef.path_string
-           || Path.same path Predef.path_bytes
-           || Path.same path Predef.path_unit ->
-        (* These built-in representations are not functions, including the
-           fixed exception block.  Function payloads inside an exception do
-           not turn the exception value itself into callable provenance. *)
-        Non_function
-    | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_list ->
-        List (from_type variables argument)
-    | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_array ->
-        Array [from_type variables argument]
-    | Types.Tconstr (path, [argument], _)
-      when String.equal (Path.name path) "ref" || String.equal (Path.name path) "Stdlib.ref" ->
-        (* The standard ref has one physical [contents] field.  Recover that
-           concrete non-callable shape so legitimate imported refs do not get
-           confused with an unknown raw block. *)
-        Record [("contents", from_type variables argument)]
-    | Types.Tconstr (path, arguments, _) -> (
-        match List.assoc_opt (Path.name path) records with
-        | None -> Unknown
-        | Some (parameters, fields) when List.compare_lengths parameters arguments = 0 ->
-            let variables =
-              List.map2 (fun parameter argument -> (Types.get_id parameter, from_type variables argument)) parameters arguments
-              @ variables
-            in
-            Record (List.map (fun (name, field) -> (name, from_type variables field)) fields)
-        | Some _ -> Unknown)
-    | Types.Tpoly (body, []) -> from_type variables body
-    | Types.Tsubst (expanded, _) -> from_type variables expanded
-    | _ -> Unknown
-  in
-  from_type variables ty
+let shape_of_type records variables cmi ty =
+  try
+    Wasm_shape.Cmi_provenance.shape_of_type
+      ~owner:cmi.Cmi_format.cmi_name ~records variables ty
+  with Wasm_shape.Cmi_provenance.Error message -> invalid message
 
 let type_description records cmi ty =
   let representation = canonical cmi ty in
@@ -141,7 +97,7 @@ let type_description records cmi ty =
     remaining ty
   in
   { parameters; language_parameters = parameters; result; representation; residuals;
-    shape = shape_of_type !records [] ty }
+    shape = shape_of_type !records [] cmi ty }
 
 let declared_labels declaration =
   match declaration.Types.type_kind with
@@ -628,7 +584,7 @@ let imported_metadata t (unit : unit_cmi) =
             error "invalid CMW import shape/staging evidence";
           match List.assoc_opt found.source_name declared_values with
           | Some description ->
-              (match Wasm_shape.Cmi_provenance.validate ~records:t.records description.Types.val_type
+              (match Wasm_shape.Cmi_provenance.validate ~owner:module_name ~records:t.records description.Types.val_type
                        ({ shape = found.shape; stages = found.stages; nested = found.nested } : Shape.value) with
               | None -> ()
               | Some message ->
@@ -676,7 +632,7 @@ let imported_value t (unit : unit_cmi) field_name (description : type_descriptio
             error "invalid CMW import shape/staging evidence";
           (match List.assoc_opt field_name (own_values unit.cmi) with
           | Some description ->
-              (match Wasm_shape.Cmi_provenance.validate ~records:t.records description.Types.val_type
+              (match Wasm_shape.Cmi_provenance.validate ~owner:unit.cmi.cmi_name ~records:t.records description.Types.val_type
                        ({ shape = found.shape; stages = found.stages; nested = found.nested } : Shape.value) with
               | None -> ()
               | Some message ->
@@ -1155,31 +1111,9 @@ let load_cmi directories file =
   { cmi; path = file; values = [] }
 
 let records_of units =
-  List.concat_map
-    (fun (unit : unit_cmi) ->
-      List.concat_map
-        (fun item ->
-          match item with
-          | Types.Sig_type (id, declaration, _, _) -> (
-              match declared_labels declaration with
-              | None -> []
-              | Some fields ->
-                  (* A local declaration is printed as the unqualified [flat]
-                     in one CMI, while its importers use [Module.flat].  Preserve
-                     both identities of declarations from this exact, CRC-checked
-                     CMI; do not guess a same-named record from another unit. *)
-                  let local_name = Ident.name id in
-                  let full_name = unit.cmi.cmi_name ^ "." ^ local_name in
-                  let record = declaration.Types.type_params, fields in
-                  [full_name, record; local_name, record])
-          | _ -> [])
-        unit.cmi.cmi_sign)
-    units
+  Wasm_shape.Cmi_provenance.records_of_cmis (List.map (fun (unit : unit_cmi) -> unit.cmi) units)
 
 let populate records (unit : unit_cmi) =
-  (* Prefer declarations belonging to this CMI for its own local paths.
-     Qualified paths remain unambiguous in the complete, CRC-checked set. *)
-  let records = records_of [unit] @ records in
   { unit with
     values = List.map (fun (name, description) -> (name, type_description (ref records) unit.cmi description.Types.val_type)) (own_values unit.cmi) }
 
@@ -1225,6 +1159,7 @@ let annotation_unit_dependencies (unit : unit_cmi) =
       (List.map
          (fun item ->
            match item with
+           | Types.Sig_value (id, description, _) -> [id, description.Types.val_type]
            | Types.Sig_type (id, declaration, _, _) ->
                let manifest =
                  match declaration.Types.type_manifest with
@@ -1292,10 +1227,14 @@ let analyze_program ?artifact_directory ~(cmjs : Wasm_shape.Cmj_info.decoder)
             error ("dependency " ^ unit_name ^ " exports closure language arity exceeding 16"))
         unit.values)
     dependencies;
+  let annotation_roots =
+    (current, annotation_dependencies capture.local_types current.cmi.cmi_name)
+    :: List.map (fun unit -> unit, annotation_unit_dependencies unit) units
+  in
   let current, dependencies, records =
-    match annotation_dependencies capture.local_types current.cmi.cmi_name with
-    | [] -> current, dependencies, records
-    | type_dependencies ->
+    match List.for_all (fun (_, names) -> names = []) annotation_roots with
+    | true -> current, dependencies, records
+    | false ->
         add_directory directories (Filename.dirname output_prefix);
         let available = ref ((current.cmi.cmi_name, current) :: dependencies) in
         let additional = ref [] in
@@ -1334,7 +1273,10 @@ let analyze_program ?artifact_directory ~(cmjs : Wasm_shape.Cmj_info.decoder)
               (annotation_unit_dependencies unit)
           end
         in
-        List.iter (visit current) type_dependencies;
+        List.iter
+          (fun (requester, type_dependencies) ->
+            List.iter (visit requester) type_dependencies)
+          annotation_roots;
         let additional = !additional in
         let records = records_of (current :: (List.map snd dependencies @ additional)) in
         (* Annotation-only dependencies have no runtime root, but their local
@@ -1347,7 +1289,7 @@ let analyze_program ?artifact_directory ~(cmjs : Wasm_shape.Cmj_info.decoder)
   in
   let local_types =
     List.map
-      (fun (id, ty) -> id, shape_of_type records [] ty)
+      (fun (id, ty) -> id, shape_of_type records [] current.cmi ty)
       capture.Melange_wasm_capture.local_types
   in
   let t =

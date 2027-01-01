@@ -4,7 +4,6 @@ module Cmi_format = Melange_compiler_libs.Cmi_format
 module Config = Melange_compiler_libs.Config
 module Types = Melange_compiler_libs.Types
 module Cmi_type = Melange_wasm_lowering.Cmi_type
-module Predef = Melange_compiler_libs.Predef
 module Shape = Wasm_shape.Shape
 
 let fail label = raise (Failure label)
@@ -43,33 +42,11 @@ let info_of_cmi path =
     | _ -> fail ("missing dependency CMI identity for " ^ unit_name)
   in
   let records = Wasm_shape.Cmi_provenance.records_of_cmi cmi in
-  let rec checked_shape expression : Shape.t =
-    match Types.get_desc expression with
-    | Types.Tarrow (Asttypes.Nolabel, parameter, result, _) ->
-        Shape.Arrow (checked_shape parameter, checked_shape result)
-    | Types.Tarrow _ -> fail (path ^ ": unsupported labelled arrow fixture")
-    | Types.Ttuple elements -> Shape.Tuple (List.map (fun (_, item) -> checked_shape item) elements)
-    | Types.Tconstr (constructor, [], _)
-      when Path.same constructor Predef.path_int || Path.same constructor Predef.path_bool
-           || Path.same constructor Predef.path_char || Path.same constructor Predef.path_exn
-           || Path.same constructor Predef.path_string || Path.same constructor Predef.path_bytes
-           || Path.same constructor Predef.path_unit -> Shape.Non_function
-    | Types.Tconstr (constructor, [element], _) when Path.same constructor Predef.path_list ->
-        Shape.List (checked_shape element)
-    | Types.Tconstr (constructor, [element], _) when Path.same constructor Predef.path_array ->
-        Shape.Array [checked_shape element]
-    | Types.Tconstr (constructor, [element], _)
-      when String.equal (Path.name constructor) "ref" || String.equal (Path.name constructor) "Stdlib.ref" ->
-        Shape.Record ["contents", checked_shape element]
-    | Types.Tconstr (constructor, arguments, _) ->
-        (match List.assoc_opt (Path.name constructor) records with
-        | Some ([], fields) when arguments = [] ->
-            Shape.Record (List.map (fun (name, field) -> name, checked_shape field) fields)
-        | Some _ | None -> Shape.Unknown)
-    | Types.Tpoly (body, []) | Types.Tsubst (body, _) -> checked_shape body
-    | Types.Tvar _ | Types.Texpand _ | Types.Tpoly _ | Types.Tunivar _ | Types.Tobject _
-    | Types.Tfield _ | Types.Tnil | Types.Tvariant _ | Types.Tpackage _ | Types.Tfunctor _
-    | Types.Tlink _ -> Shape.Unknown
+  let checked_shape expression : Shape.t =
+    try
+      Wasm_shape.Cmi_provenance.shape_of_type
+        ~owner:cmi.Cmi_format.cmi_name ~records [] expression
+    with Wasm_shape.Cmi_provenance.Error message -> fail (path ^ ": " ^ message)
   in
   let plain representation = representation, [], None in
   let expected_type name = match List.find_opt (fun item ->
@@ -293,7 +270,7 @@ let () =
     (alias_checked.values = [] && alias.exports = [] && alias.signatures = []);
   check "bounded closure status is machine-readable and incomplete"
     (shared_checked.local_cmi_checked && not shared_checked.transitive_type_closure_checked
-     && contains shared_checked.type_closure_unknown "external transitive signatures");
+     && contains shared_checked.type_closure_unknown "transitive signatures remain unresolved");
   expect_error "wrong compiler, unchanged CMI digest" "compiler syntax mismatch"
     (fun () -> Cmi_check.verify { main with compiler_syntax = "wrong-compiler" });
   expect_error "unknown compiler revision" "revision unavailable"

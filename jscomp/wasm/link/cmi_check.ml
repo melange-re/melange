@@ -56,6 +56,76 @@ let error_to_string error = Format.asprintf "%a" pp_error error
 let call_convention =
   "CMW.call.ml-closure.v2:16-eqref-arguments,closure-block,exact-runtime-arity"
 
+(* A declaring CMI may be an annotation-only dependency rather than a runtime
+   import.  Extend the locally checked signature with only those dependency
+   CMIs whose own identities match the CRCs recorded by their requester.
+   Missing or inconsistent dependencies stay unresolved; the shared validator
+   then cannot use them to manufacture callable provenance.  The source unit's
+   directory precedes the standard search path, and the walk is both
+   cycle-safe and bounded. *)
+let cmi_declaration_closure source cmi =
+  let directories =
+    let primary = Filename.dirname source in
+    let standard =
+      match Sys.getenv_opt "MELANGELIB" with
+      | None | Some "" -> []
+      | Some paths -> String.split_on_char ':' paths
+    in
+    primary :: List.filter (fun directory -> not (String.equal directory primary)) standard
+  in
+  let read_dependency path =
+    try
+      let channel = open_in_bin path in
+      let bounded =
+        try
+          let length = in_channel_length channel in
+          close_in channel;
+          length >= 0 && length <= 16 * 1024 * 1024
+        with exn -> close_in_noerr channel; raise exn
+      in
+      if not bounded then None
+      else Some (Cmi_format.read_cmi path)
+    with
+    | Cmi_format.Error _ | Sys_error _ | End_of_file | Failure _
+    | Invalid_argument _ -> None
+  in
+  let own_digest name candidate =
+    match List.assoc_opt name candidate.Cmi_format.cmi_crcs with
+    | Some (Some digest) -> Some digest
+    | Some None | None -> None
+  in
+  let visited = Hashtbl.create 17 in
+  let rec dependency name expected =
+    let filename = String.uncapitalize_ascii name ^ ".cmi" in
+    List.find_map
+      (fun directory ->
+        match read_dependency (Filename.concat directory filename) with
+        | None -> None
+        | Some candidate
+          when String.equal candidate.Cmi_format.cmi_name name
+               && own_digest name candidate = expected -> Some candidate
+        | Some _ -> None)
+      directories
+    |> fun found ->
+        match found with
+        | Some candidate -> collect candidate
+        | None -> []
+  and collect candidate =
+    let name = candidate.Cmi_format.cmi_name in
+    if Hashtbl.mem visited name || Hashtbl.length visited >= 256 then []
+    else begin
+      Hashtbl.add visited name ();
+      candidate
+      :: List.concat_map
+           (fun (dependency_name, expected) ->
+             if Hashtbl.mem visited dependency_name then []
+             else dependency dependency_name expected)
+           candidate.Cmi_format.cmi_crcs
+    end
+  in
+  let cmis = collect cmi in
+  Wasm_shape.Cmi_provenance.records_of_cmis cmis
+
 let verify (info : Unit_info.t) =
   let source = match info.Unit_info.cmi_path with
     | Known path -> path
@@ -117,7 +187,7 @@ let verify (info : Unit_info.t) =
     try Cmi_type.canonical cmi expression with
     | Cmi_type.Error message -> fail message
   in
-  let records = Wasm_shape.Cmi_provenance.records_of_cmi cmi in
+  let records = cmi_declaration_closure source cmi in
   let opaque representation = { representation; parameters = []; result = None; structure = None } in
   let local_types = List.filter_map (fun item -> match item with
     | Types.Sig_type (id, declaration, _, _) -> Some (id, declaration)
@@ -301,7 +371,7 @@ let verify (info : Unit_info.t) =
     | `Value expression ->
         let shape = List.find (fun (shape : Unit_info.export_shape) ->
           shape.source_name = item.source_name) info.export_shapes in
-        (match Wasm_shape.Cmi_provenance.validate ~records expression
+        (match Wasm_shape.Cmi_provenance.validate ~owner:info.module_name ~records expression
                  ({ Shape.shape = shape.shape; stages = shape.stages; nested = shape.nested } : Shape.value) with
         | None -> ()
         | Some message -> fail ("CMW callable provenance disagrees with actual CMI for " ^ item.source_name ^ ": " ^ message))
@@ -313,6 +383,6 @@ let verify (info : Unit_info.t) =
   { module_name = info.module_name; values;
     local_cmi_checked = true;
     transitive_type_closure_checked = false;
-    type_closure_unknown = "bounded direct CMI walk: external transitive signatures were not decoded" }
+    type_closure_unknown = "bounded CMI closure: missing, inconsistent, or over-limit transitive signatures remain unresolved" }
 
 let find_value checked name = List.find_opt (fun value -> value.source_name = name) checked.values

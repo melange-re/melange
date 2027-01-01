@@ -353,12 +353,13 @@ let compose ?(forwarding = false) directory =
   let path = Filename.concat directory "synthetic.mwlink" in
   let manifest = Artifact_manifest.read_file path in
   let pairs = Artifact_manifest.resolve_unit_paths ~manifest_path:path manifest in
+  let composed = Composer.prepare pairs ~roots:manifest.roots in
   List.iter
     (fun ((info : Unit_info.t), (artifact : Artifact_manifest.artifact_unit)) ->
+      ignore info;
       Wasm_shape.Cmw_wasm.verify_unit ~cmw_path:artifact.cmw_path
         ~wasm_path:(Artifact_manifest.wasm_path artifact) ())
     pairs;
-  let composed = Composer.prepare pairs ~roots:manifest.roots in
   let expected_order = if forwarding then [ "Z_wasm_shared"; "B_reexport"; "C_reexport"; "A_forward" ]
     else [ "Z_wasm_shared"; "A_wasm_main" ]
   in

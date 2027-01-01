@@ -140,7 +140,7 @@ while read -r export_name path kind diagnostic consumer_diagnostic; do
   printf 'AUGMENTED_REJECTED export=%s path=%s kind=%s link_rc=%s consumer_rc=%s artifact_free=true\n' "$export_name" "$path" "$kind" "$link_rc" "$consumer_rc"
 done <<'CASES'
 make_flat root original-result-attack actual actual
-make_flat result callable resolvable erases
+make_flat result callable erases erases
 record field1 non-function erases erases
 record field1.result callable activation activation
 via_first result.result callable activation activation
