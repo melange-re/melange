@@ -2,6 +2,10 @@ Passing hasOwnProperty as a function value should not give it
 Object.prototype as its receiver when the helper is inlined.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ cat > run.ml <<'ML'
   > type test = string -> bool
   > external has : test = "Object.prototype.hasOwnProperty"
