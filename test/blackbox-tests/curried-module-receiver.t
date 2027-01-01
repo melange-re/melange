@@ -2,6 +2,10 @@ An exported OCaml function should see the same JavaScript receiver when
 called directly and when passed as a value.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ cat > lib.ml <<'ML'
   > let[@inline never] f x = x + [%mel.raw {|(this === undefined ? 0 : 100)|}]
   > ML
