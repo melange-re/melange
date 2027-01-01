@@ -1,0 +1,758 @@
+VAR binding=evaluate/286
+PARAM_SOURCE runtime=witness_289 label=Nolabel pattern=witness/289
+VAR binding=witness/289
+CASE guard=false
+CONSTRUCTOR path=Integer uid=Correspondence_source.5 res=gadt args=1 constants=0 blocks=3 local-types=0
+CASE guard=false
+CONSTRUCTOR path=Exists uid=Correspondence_source.6 res=gadt args=2 constants=0 blocks=3 local-types=0
+VAR binding=value/291
+VAR binding=view/292
+PARAM_SOURCE runtime=param_306 label=Nolabel pattern=wildcard
+APPLY_ARG label=Nolabel
+CASE guard=false
+CONSTRUCTOR path=Witness uid=Correspondence_source.9 res=gadt args=1 constants=0 blocks=3 local-types=0
+VAR binding=value/294
+VAR binding=view/295
+PARAM_SOURCE runtime=param_307 label=Nolabel pattern=wildcard
+APPLY_ARG label=Nolabel
+VAR binding=or_alias_guard/310
+PARAM_SOURCE runtime=value_312 label=Nolabel pattern=value/312
+VAR binding=value/312
+CASE guard=false
+ALIAS binding=same/313
+OR_BINDERS left= right= exact-sets-equal=true
+CONSTRUCTOR path=Zero uid=Correspondence_source.1 res=ordinary args=0 constants=1 blocks=2 local-types=0
+CONSTRUCTOR path=One uid=Correspondence_source.2 res=ordinary args=1 constants=1 blocks=2 local-types=0
+OR_BINDERS left= right= exact-sets-equal=true
+CASE guard=false
+CONSTRUCTOR path=Zero uid=Correspondence_source.1 res=ordinary args=0 constants=1 blocks=2 local-types=0
+CASE guard=false
+CASE guard=true
+CONSTRUCTOR path=One uid=Correspondence_source.2 res=ordinary args=1 constants=1 blocks=2 local-types=0
+ALIAS binding=also/316
+ALIAS binding=alias/315
+VAR binding=n/314
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=local/318
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+CASE guard=false
+CONSTRUCTOR path=Two uid=Correspondence_source.3 res=ordinary args=2 constants=1 blocks=2 local-types=0
+VAR binding=n/317
+CASE guard=false
+VAR binding=labelled/319
+PARAM_SOURCE runtime=*opt*_326 label=Optional(offset) optional-pattern=offset/321;default-type=int
+PARAM_SOURCE runtime=x_322 label=Labelled(x) pattern=x/322
+PARAM_SOURCE runtime=y_323 label=Nolabel pattern=y/323
+PARAM_SOURCE runtime=param_325 label=Nolabel pattern=()
+VAR binding=offset/321
+VAR binding=x/322
+VAR binding=y/323
+CONSTRUCTOR path=() uid=<predef:()> res=unit args=0 constants=1 blocks=0 local-types=0
+PARAM_SOURCE runtime=z_324 label=Nolabel pattern=z/324
+VAR binding=z/324
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=full_label/327
+APPLY_ARG label=Optional(offset)
+APPLY_ARG label=Labelled(x)
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=omitted_label/328
+APPLY_ARG label=Optional(offset)
+APPLY_ARG label=Labelled(x)
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=location_labeled/329
+PARAM_SOURCE runtime=loc_331 label=Labelled(loc) pattern=loc/331
+PARAM_SOURCE runtime=x_332 label=Labelled(x) pattern=x/332
+VAR binding=loc/331
+VAR binding=x/332
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=reordered/333
+APPLY_ARG label=Labelled(loc)
+APPLY_ARG label=Labelled(x)
+VAR binding=multi_stage/334
+PARAM_SOURCE runtime=x_336 label=Nolabel pattern=x/336
+VAR binding=x/336
+PARAM_SOURCE runtime=y_337 label=Nolabel pattern=y/337
+PARAM_SOURCE runtime=z_338 label=Nolabel pattern=z/338
+VAR binding=y/337
+VAR binding=z/338
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=overapplied/339
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=split/340
+VAR binding=p/341
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=large_value/342
+VAR binding=ordinary_dispatch/343
+PARAM_SOURCE runtime=value_345 label=Nolabel pattern=value/345
+VAR binding=value/345
+CASE guard=false
+CONSTRUCTOR path=Zero uid=Correspondence_source.1 res=ordinary args=0 constants=1 blocks=2 local-types=0
+CASE guard=false
+CONSTRUCTOR path=One uid=Correspondence_source.2 res=ordinary args=1 constants=1 blocks=2 local-types=0
+VAR binding=n/346
+CASE guard=false
+CONSTRUCTOR path=Two uid=Correspondence_source.3 res=ordinary args=2 constants=1 blocks=2 local-types=0
+VAR binding=a/347
+VAR binding=b/348
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=gadt_dispatch/349
+PARAM_SOURCE runtime=witness_351 label=Nolabel pattern=witness/351
+VAR binding=witness/351
+CASE guard=false
+CONSTRUCTOR path=Integer uid=Correspondence_source.5 res=gadt args=1 constants=0 blocks=3 local-types=0
+VAR binding=n/352
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+CASE guard=false
+CONSTRUCTOR path=Exists uid=Correspondence_source.6 res=gadt args=2 constants=0 blocks=3 local-types=0
+VAR binding=contents/354
+VAR binding=view/355
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+CASE guard=false
+CONSTRUCTOR path=Witness uid=Correspondence_source.9 res=gadt args=1 constants=0 blocks=3 local-types=0
+VAR binding=value/357
+VAR binding=view/358
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=separate_or_aliases/361
+PARAM_SOURCE runtime=value_363 label=Nolabel pattern=value/363
+VAR binding=value/363
+CASE guard=false
+ALIAS binding=shared/364
+OR_BINDERS left= right= exact-sets-equal=true
+OR_BINDERS left= right= exact-sets-equal=true
+CONSTRUCTOR path=Zero uid=Correspondence_source.1 res=ordinary args=0 constants=1 blocks=2 local-types=0
+CONSTRUCTOR path=One uid=Correspondence_source.2 res=ordinary args=1 constants=1 blocks=2 local-types=0
+OR_BINDERS left= right= exact-sets-equal=true
+CONSTRUCTOR path=Two uid=Correspondence_source.3 res=ordinary args=2 constants=1 blocks=2 local-types=0
+CASE guard=false
+CONSTRUCTOR path=Zero uid=Correspondence_source.1 res=ordinary args=0 constants=1 blocks=2 local-types=0
+CASE guard=false
+CASE guard=true
+CONSTRUCTOR path=One uid=Correspondence_source.2 res=ordinary args=1 constants=1 blocks=2 local-types=0
+ALIAS binding=second_alias/367
+ALIAS binding=first_alias/366
+VAR binding=n/365
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+CASE guard=false
+CONSTRUCTOR path=Two uid=Correspondence_source.3 res=ordinary args=2 constants=1 blocks=2 local-types=0
+VAR binding=head/368
+VAR binding=tail/369
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+CASE guard=false
+VAR binding=exit_two_values/370
+PARAM_SOURCE runtime=left_372 label=Nolabel pattern=left/372
+PARAM_SOURCE runtime=right_373 label=Nolabel pattern=right/373
+VAR binding=left/372
+VAR binding=right/373
+CASE guard=false
+CONSTRUCTOR path=Exit uid=[intf]Stdlib.4 res=exn args=0 constants=-1 blocks=-1 local-types=0
+CASE guard=false
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=exit_sixteen_values/374
+PARAM_SOURCE runtime=left_376 label=Nolabel pattern=left/376
+PARAM_SOURCE runtime=right_377 label=Nolabel pattern=right/377
+VAR binding=left/376
+VAR binding=right/377
+CASE guard=false
+CONSTRUCTOR path=Exit uid=[intf]Stdlib.4 res=exn args=0 constants=-1 blocks=-1 local-types=0
+CASE guard=false
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=exit_seventeen_values/378
+PARAM_SOURCE runtime=left_380 label=Nolabel pattern=left/380
+PARAM_SOURCE runtime=right_381 label=Nolabel pattern=right/381
+VAR binding=left/380
+VAR binding=right/381
+CASE guard=false
+CONSTRUCTOR path=Exit uid=[intf]Stdlib.4 res=exn args=0 constants=-1 blocks=-1 local-types=0
+CASE guard=false
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=optional_default/382
+PARAM_SOURCE runtime=*opt*_387 label=Optional(offset) optional-pattern=offset/384;default-type=int
+PARAM_SOURCE runtime=x_385 label=Labelled(x) pattern=x/385
+PARAM_SOURCE runtime=y_386 label=Nolabel pattern=y/386
+VAR binding=offset/384
+VAR binding=x/385
+VAR binding=y/386
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=optional_filled/388
+APPLY_ARG label=Optional(offset)
+APPLY_ARG label=Labelled(x)
+APPLY_ARG label=Nolabel
+VAR binding=optional_omitted/389
+APPLY_ARG label=Optional(offset)
+APPLY_ARG label=Labelled(x)
+APPLY_ARG label=Nolabel
+VAR binding=sixteen_array/390
+VAR binding=seventeen_array/391
+VAR binding=polymorphic/392
+CASE guard=false
+OR_BINDERS left= right= exact-sets-equal=true
+POLY_VARIANT label=Plain payload=false row-reference=present
+POLY_VARIANT label=Payload payload=true row-reference=present
+CASE guard=false
+POLY_VARIANT label=Payload payload=true row-reference=present
+VAR binding=n/394
+VAR binding=lazy_value/396
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+VAR binding=root/397
+VAR binding=value/401
+APPLY_ARG label=Nolabel
+APPLY_ARG label=Nolabel
+PIPELINE source-Typedtree -> Translmod.transl_implementation -> Lambda_simplif.simplify_lambda (Tmc.rewrite with warnings off)
+LAMBDA_BEFORE_TMC
+LLET evaluate/286
+LFUNCTION parameters [witness/289]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=witness_289 name=witness/289 source=a gadt
+LSWITCH constants=0 blocks=3 declared-constant-count=0 declared-block-count=3
+LSWITCH immediate-tags=[] block-tags=[0;1;2]
+LLET *match*/404
+LLET view/292
+LLET value/291
+LFUNCTION parameters [param/306]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_306 name=param/306 source=COMPILER-FRESH
+LAPPLY arguments=1 tail=default
+LLET view/295
+LLET value/294
+LFUNCTION parameters [param/307]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_307 name=param/307 source=COMPILER-FRESH
+LAPPLY arguments=1 tail=default
+LLET or_alias_guard/310
+LFUNCTION parameters [value/312]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=value_312 name=value/312 source=ordinary
+LSTATICCATCH label=8 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=9 binder-count=0
+LSTATICCATCH binders []
+LSWITCH constants=1 blocks=2 declared-constant-count=1 declared-block-count=2
+LSWITCH immediate-tags=[0] block-tags=[0;1]
+LSTATICRAISE label=8 argument-count=0
+LLET also/316
+LSTATICCATCH label=10 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=11 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=11 argument-count=0
+LSTATICRAISE label=10 argument-count=0
+LLET n/314
+LLET alias/315
+LLET local/318
+LSTATICRAISE label=9 argument-count=0
+LSTATICRAISE label=8 argument-count=0
+LLET *match*/405
+LLET n/317
+LLET same/313
+LSTATICCATCH label=6 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=6 argument-count=0
+LLET labelled/319
+LFUNCTION parameters [*opt*/326; x/322; y/323; param/325]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=*opt*_326 name=*opt*/326 source=COMPILER-FRESH
+LAMBDA_PARAM stamp=x_322 name=x/322 source=int
+LAMBDA_PARAM stamp=y_323 name=y/323 source=int
+LAMBDA_PARAM stamp=param_325 name=param/325 source=COMPILER-FRESH
+LLET offset/321
+LFUNCTION parameters [z/324]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=z_324 name=z/324 source=int
+LLET full_label/327
+LAPPLY arguments=5 tail=default
+LLET omitted_label/328
+LAPPLY arguments=5 tail=default
+LLET location_labeled/329
+LFUNCTION parameters [loc/331; x/332]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=loc_331 name=loc/331 source=int
+LAMBDA_PARAM stamp=x_332 name=x/332 source=int
+LLET reordered/333
+LAPPLY arguments=2 tail=default
+LLET multi_stage/334
+LFUNCTION parameters [x/336]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=x_336 name=x/336 source=int
+LFUNCTION parameters [y/337; z/338]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=y_337 name=y/337 source=int
+LAMBDA_PARAM stamp=z_338 name=z/338 source=int
+LLET overapplied/339
+LAPPLY arguments=3 tail=default
+LLET split/340
+LLET p/341
+LAPPLY arguments=1 tail=default
+LAPPLY arguments=2 tail=default
+LLET large_value/342
+LLET ordinary_dispatch/343
+LFUNCTION parameters [value/345]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=value_345 name=value/345 source=ordinary
+LSWITCH constants=1 blocks=2 declared-constant-count=1 declared-block-count=2
+LSWITCH immediate-tags=[0] block-tags=[0;1]
+LLET n/346
+LLET b/348
+LLET a/347
+LLET gadt_dispatch/349
+LFUNCTION parameters [witness/351]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=witness_351 name=witness/351 source=int gadt
+LSTATICCATCH label=25 binder-count=0
+LSTATICCATCH binders []
+LSWITCH constants=0 blocks=3 declared-constant-count=0 declared-block-count=3
+LSWITCH immediate-tags=[] block-tags=[0;1;2]
+LLET n/352
+LSTATICRAISE label=25 argument-count=0
+LSTATICRAISE label=25 argument-count=0
+LLET view/355
+LLET contents/354
+LAPPLY arguments=1 tail=default
+LLET separate_or_aliases/361
+LFUNCTION parameters [value/363]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=value_363 name=value/363 source=ordinary
+LSTATICCATCH label=30 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=31 binder-count=0
+LSTATICCATCH binders []
+LSWITCH constants=1 blocks=2 declared-constant-count=1 declared-block-count=2
+LSWITCH immediate-tags=[0] block-tags=[0;1]
+LSTATICRAISE label=30 argument-count=0
+LLET second_alias/367
+LSTATICCATCH label=32 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=33 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=33 argument-count=0
+LSTATICRAISE label=32 argument-count=0
+LLET n/365
+LLET first_alias/366
+LSTATICRAISE label=31 argument-count=0
+LSTATICRAISE label=30 argument-count=0
+LLET head/368
+LSTATICCATCH label=34 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=34 argument-count=0
+LLET *match*/406
+LSTATICRAISE label=34 argument-count=0
+LSTATICRAISE label=30 argument-count=0
+LLET tail/369
+LLET shared/364
+LSTATICCATCH label=28 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=28 argument-count=0
+LLET exit_two_values/370
+LFUNCTION parameters [left/372; right/373]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=left_372 name=left/372 source=int
+LAMBDA_PARAM stamp=right_373 name=right/373 source=int
+LSTATICCATCH label=37 binder-count=2
+LSTATICCATCH binders [val/407; val/408]
+LSTATICRAISE label=37 argument-count=2
+LSTATICCATCH label=38 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=38 argument-count=0
+LLET exit_sixteen_values/374
+LFUNCTION parameters [left/376; right/377]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=left_376 name=left/376 source=int
+LAMBDA_PARAM stamp=right_377 name=right/377 source=int
+LSTATICCATCH label=42 binder-count=16
+LSTATICCATCH binders [val/410; val/411; val/412; val/413; val/414; val/415; val/416; val/417; val/418; val/419; val/420; val/421; val/422; val/423; val/424; val/425]
+LSTATICRAISE label=42 argument-count=16
+LSTATICCATCH label=43 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=43 argument-count=0
+LLET exit_seventeen_values/378
+LFUNCTION parameters [left/380; right/381]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=left_380 name=left/380 source=int
+LAMBDA_PARAM stamp=right_381 name=right/381 source=int
+LSTATICCATCH label=47 binder-count=17
+LSTATICCATCH binders [val/427; val/428; val/429; val/430; val/431; val/432; val/433; val/434; val/435; val/436; val/437; val/438; val/439; val/440; val/441; val/442; val/443]
+LSTATICRAISE label=47 argument-count=17
+LSTATICCATCH label=48 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=48 argument-count=0
+LLET optional_default/382
+LFUNCTION parameters [*opt*/387; x/385; y/386]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=*opt*_387 name=*opt*/387 source=COMPILER-FRESH
+LAMBDA_PARAM stamp=x_385 name=x/385 source=int
+LAMBDA_PARAM stamp=y_386 name=y/386 source=int
+LLET offset/384
+LLET optional_filled/388
+LAPPLY arguments=3 tail=default
+LLET optional_omitted/389
+LAPPLY arguments=3 tail=default
+LLET sixteen_array/390
+LLET seventeen_array/391
+LLET polymorphic/392
+LFUNCTION parameters [param/395]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_395 name=param/395 source=COMPILER-FRESH
+LSTATICCATCH label=54 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=54 argument-count=0
+LLET n/394
+LSTATICCATCH label=55 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=55 argument-count=0
+LSTATICRAISE label=54 argument-count=0
+LLET lazy_value/396
+LFUNCTION parameters [param/445]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_445 name=param/445 source=COMPILER-FRESH
+LLET Root/398
+LLET root/397
+LLET Make/402
+LFUNCTION parameters [Arg/446]
+LFUNCTION kind=Curried functor=true fuse=true
+LAMBDA_PARAM stamp=Arg_446 name=Arg/446 source=COMPILER-FRESH
+LLET Arg/400
+LLET value/401
+IDENTITY phase=after-Translmod-before-Tmc source=75 lambda=125 shared=73 source-missing=2
+IDENTITY source-not-bound-in-Lambda phase=after-Translmod-before-Tmc [value/357; view/358]
+IDENTITY source-binders-preserved phase=after-Translmod-before-Tmc [evaluate/286; witness/289; value/291; view/292; value/294; view/295; or_alias_guard/310; value/312; same/313; n/314; alias/315; also/316; n/317; local/318; labelled/319; offset/321; x/322; y/323; z/324; full_label/327; omitted_label/328; location_labeled/329; loc/331; x/332; reordered/333; multi_stage/334; x/336; y/337; z/338; overapplied/339; split/340; p/341; large_value/342; ordinary_dispatch/343; value/345; n/346; a/347; b/348; gadt_dispatch/349; witness/351; n/352; contents/354; view/355; separate_or_aliases/361; value/363; shared/364; n/365; first_alias/366; second_alias/367; head/368; tail/369; exit_two_values/370; left/372; right/373; exit_sixteen_values/374; left/376; right/377; exit_seventeen_values/378; left/380; right/381; optional_default/382; offset/384; x/385; y/386; optional_filled/388; optional_omitted/389; sixteen_array/390; seventeen_array/391; polymorphic/392; n/394; lazy_value/396; root/397; value/401]
+IDENTITY compiler-fresh-binders phase=after-Translmod-before-Tmc [Root/398; Arg/400; Make/402; param/306; param/307; param/325; *opt*/326; *opt*/387; param/395; *match*/404; *match*/405; *match*/406; val/407; val/408; exn/409; val/410; val/411; val/412; val/413; val/414; val/415; val/416; val/417; val/418; val/419; val/420; val/421; val/422; val/423; val/424; val/425; exn/426; val/427; val/428; val/429; val/430; val/431; val/432; val/433; val/434; val/435; val/436; val/437; val/438; val/439; val/440; val/441; val/442; val/443; exn/444; param/445; Arg/446]
+PARAM_TABLES phase=after-Translmod-before-Tmc functions=19
+CALL phase=after-Translmod-before-Tmc arity=1 count=4
+CALL phase=after-Translmod-before-Tmc arity=2 count=2
+CALL phase=after-Translmod-before-Tmc arity=3 count=3
+CALL phase=after-Translmod-before-Tmc arity=5 count=2
+FORMS phase=after-Translmod-before-Tmc functions=19 functors=1 switches=5 static-handlers=20
+SOURCE_CASE function=ordinary_dispatch phase=after-Translmod-before-Tmc constructor=Zero uid=Correspondence_source.1 result=ordinary constants=1 blocks=2 local-types=0
+SOURCE_CASE function=ordinary_dispatch phase=after-Translmod-before-Tmc constructor=One uid=Correspondence_source.2 result=ordinary constants=1 blocks=2 local-types=0
+SOURCE_CASE function=ordinary_dispatch phase=after-Translmod-before-Tmc constructor=Two uid=Correspondence_source.3 result=ordinary constants=1 blocks=2 local-types=0
+CHECK phase=after-Translmod-before-Tmc constructor-switch function=ordinary_dispatch source-tags=3 lambda-tags=3 equal=true
+SOURCE_CASE function=gadt_dispatch phase=after-Translmod-before-Tmc constructor=Integer uid=Correspondence_source.5 result=gadt constants=0 blocks=3 local-types=0
+SOURCE_CASE function=gadt_dispatch phase=after-Translmod-before-Tmc constructor=Exists uid=Correspondence_source.6 result=gadt constants=0 blocks=3 local-types=0
+SOURCE_CASE function=gadt_dispatch phase=after-Translmod-before-Tmc constructor=Witness uid=Correspondence_source.9 result=gadt constants=0 blocks=3 local-types=0
+CHECK phase=after-Translmod-before-Tmc constructor-switch function=gadt_dispatch source-tags=3 lambda-tags=3 equal=true
+CHECK phase=after-Translmod-before-Tmc source-alias=shared/364
+CHECK phase=after-Translmod-before-Tmc OR-arm-binders left=[] right=[] exact-identities=true
+CHECK phase=after-Translmod-before-Tmc OR-arm-binders left=[] right=[] exact-identities=true
+CHECK phase=after-Translmod-before-Tmc OR-arm-binders left=[] right=[] exact-identities=true
+CHECK phase=after-Translmod-before-Tmc source-alias=second_alias/367
+CHECK phase=after-Translmod-before-Tmc source-alias=first_alias/366
+CHECK phase=after-Translmod-before-Tmc or-alias-guard static-handlers=6 ordinary-length-check=no-production-claim
+SOURCE_DEFAULT function=labelled phase=after-Translmod-before-Tmc runtime=*opt*/326 variable=offset/321 literal=3
+CHECK phase=after-Translmod-before-Tmc optional-erasure runtime=*opt*/326 source=offset/321 literal-default=3
+SOURCE_DEFAULT function=optional_default phase=after-Translmod-before-Tmc runtime=*opt*/387 variable=offset/384 literal=3
+CHECK phase=after-Translmod-before-Tmc optional-erasure runtime=*opt*/387 source=offset/384 literal-default=3
+CHECK phase=after-Translmod-before-Tmc static-values function=or_alias_guard handler-count=5 raise-count=6 paired-count=5 width=0 current-backend-guard-16=true
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=or_alias_guard label=8 binders=[]
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=or_alias_guard label=9 binders=[]
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=or_alias_guard label=10 binders=[]
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=or_alias_guard label=11 binders=[]
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=or_alias_guard label=6 binders=[]
+CHECK phase=after-Translmod-before-Tmc static-values function=exit_two_values handler-count=1 raise-count=1 paired-count=1 width=2 current-backend-guard-16=true
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=exit_two_values label=37 binders=[val/407;val/408]
+CHECK phase=after-Translmod-before-Tmc static-values function=exit_sixteen_values handler-count=1 raise-count=1 paired-count=1 width=16 current-backend-guard-16=true
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=exit_sixteen_values label=42 binders=[val/410;val/411;val/412;val/413;val/414;val/415;val/416;val/417;val/418;val/419;val/420;val/421;val/422;val/423;val/424;val/425]
+CHECK phase=after-Translmod-before-Tmc static-values function=exit_seventeen_values handler-count=1 raise-count=1 paired-count=1 width=17 current-backend-guard-16=false
+STATIC_ARGUMENTS phase=after-Translmod-before-Tmc function=exit_seventeen_values label=47 binders=[val/427;val/428;val/429;val/430;val/431;val/432;val/433;val/434;val/435;val/436;val/437;val/438;val/439;val/440;val/441;val/442;val/443]
+CHECK phase=after-Translmod-before-Tmc stages function=multi_stage arities=[1;2] raw-nested-Lambda
+PASS focused Typedtree-Lambda correspondence: after-Translmod-before-Tmc; no Wasm emitted
+LAMBDA_CURRENT_CAPTURE
+LLET evaluate/286
+LFUNCTION parameters [witness/289]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=witness_289 name=witness/289 source=a gadt
+LSWITCH constants=0 blocks=3 declared-constant-count=0 declared-block-count=3
+LSWITCH immediate-tags=[] block-tags=[0;1;2]
+LLET *match*/404
+LLET view/292
+LLET value/291
+LFUNCTION parameters [param/306]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_306 name=param/306 source=COMPILER-FRESH
+LAPPLY arguments=1 tail=default
+LLET view/295
+LLET value/294
+LFUNCTION parameters [param/307]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_307 name=param/307 source=COMPILER-FRESH
+LAPPLY arguments=1 tail=default
+LLET or_alias_guard/310
+LFUNCTION parameters [value/312]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=value_312 name=value/312 source=ordinary
+LSTATICCATCH label=8 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=9 binder-count=0
+LSTATICCATCH binders []
+LSWITCH constants=1 blocks=2 declared-constant-count=1 declared-block-count=2
+LSWITCH immediate-tags=[0] block-tags=[0;1]
+LSTATICRAISE label=8 argument-count=0
+LLET also/316
+LSTATICCATCH label=10 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=11 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=11 argument-count=0
+LSTATICRAISE label=10 argument-count=0
+LLET n/314
+LLET alias/315
+LLET local/318
+LSTATICRAISE label=9 argument-count=0
+LSTATICRAISE label=8 argument-count=0
+LLET *match*/405
+LLET n/317
+LLET same/313
+LSTATICCATCH label=6 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=6 argument-count=0
+LLET labelled/319
+LFUNCTION parameters [*opt*/326; x/322; y/323; param/325]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=*opt*_326 name=*opt*/326 source=COMPILER-FRESH
+LAMBDA_PARAM stamp=x_322 name=x/322 source=int
+LAMBDA_PARAM stamp=y_323 name=y/323 source=int
+LAMBDA_PARAM stamp=param_325 name=param/325 source=COMPILER-FRESH
+LLET offset/321
+LFUNCTION parameters [z/324]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=z_324 name=z/324 source=int
+LLET full_label/327
+LAPPLY arguments=5 tail=default
+LLET omitted_label/328
+LAPPLY arguments=5 tail=default
+LLET location_labeled/329
+LFUNCTION parameters [loc/331; x/332]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=loc_331 name=loc/331 source=int
+LAMBDA_PARAM stamp=x_332 name=x/332 source=int
+LLET reordered/333
+LAPPLY arguments=2 tail=default
+LLET multi_stage/334
+LFUNCTION parameters [x/336]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=x_336 name=x/336 source=int
+LFUNCTION parameters [y/337; z/338]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=y_337 name=y/337 source=int
+LAMBDA_PARAM stamp=z_338 name=z/338 source=int
+LLET overapplied/339
+LAPPLY arguments=3 tail=default
+LLET split/340
+LLET p/341
+LAPPLY arguments=1 tail=default
+LAPPLY arguments=2 tail=default
+LLET large_value/342
+LLET ordinary_dispatch/343
+LFUNCTION parameters [value/345]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=value_345 name=value/345 source=ordinary
+LSWITCH constants=1 blocks=2 declared-constant-count=1 declared-block-count=2
+LSWITCH immediate-tags=[0] block-tags=[0;1]
+LLET n/346
+LLET b/348
+LLET a/347
+LLET gadt_dispatch/349
+LFUNCTION parameters [witness/351]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=witness_351 name=witness/351 source=int gadt
+LSTATICCATCH label=25 binder-count=0
+LSTATICCATCH binders []
+LSWITCH constants=0 blocks=3 declared-constant-count=0 declared-block-count=3
+LSWITCH immediate-tags=[] block-tags=[0;1;2]
+LLET n/352
+LSTATICRAISE label=25 argument-count=0
+LSTATICRAISE label=25 argument-count=0
+LLET view/355
+LLET contents/354
+LAPPLY arguments=1 tail=default
+LLET separate_or_aliases/361
+LFUNCTION parameters [value/363]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=value_363 name=value/363 source=ordinary
+LSTATICCATCH label=30 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=31 binder-count=0
+LSTATICCATCH binders []
+LSWITCH constants=1 blocks=2 declared-constant-count=1 declared-block-count=2
+LSWITCH immediate-tags=[0] block-tags=[0;1]
+LSTATICRAISE label=30 argument-count=0
+LLET second_alias/367
+LSTATICCATCH label=32 binder-count=0
+LSTATICCATCH binders []
+LSTATICCATCH label=33 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=33 argument-count=0
+LSTATICRAISE label=32 argument-count=0
+LLET n/365
+LLET first_alias/366
+LSTATICRAISE label=31 argument-count=0
+LSTATICRAISE label=30 argument-count=0
+LLET head/368
+LSTATICCATCH label=34 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=34 argument-count=0
+LLET *match*/406
+LSTATICRAISE label=34 argument-count=0
+LSTATICRAISE label=30 argument-count=0
+LLET tail/369
+LLET shared/364
+LSTATICCATCH label=28 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=28 argument-count=0
+LLET exit_two_values/370
+LFUNCTION parameters [left/372; right/373]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=left_372 name=left/372 source=int
+LAMBDA_PARAM stamp=right_373 name=right/373 source=int
+LSTATICCATCH label=37 binder-count=2
+LSTATICCATCH binders [val/407; val/408]
+LSTATICRAISE label=37 argument-count=2
+LSTATICCATCH label=38 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=38 argument-count=0
+LLET exit_sixteen_values/374
+LFUNCTION parameters [left/376; right/377]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=left_376 name=left/376 source=int
+LAMBDA_PARAM stamp=right_377 name=right/377 source=int
+LSTATICCATCH label=42 binder-count=16
+LSTATICCATCH binders [val/410; val/411; val/412; val/413; val/414; val/415; val/416; val/417; val/418; val/419; val/420; val/421; val/422; val/423; val/424; val/425]
+LSTATICRAISE label=42 argument-count=16
+LSTATICCATCH label=43 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=43 argument-count=0
+LLET exit_seventeen_values/378
+LFUNCTION parameters [left/380; right/381]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=left_380 name=left/380 source=int
+LAMBDA_PARAM stamp=right_381 name=right/381 source=int
+LSTATICCATCH label=47 binder-count=17
+LSTATICCATCH binders [val/427; val/428; val/429; val/430; val/431; val/432; val/433; val/434; val/435; val/436; val/437; val/438; val/439; val/440; val/441; val/442; val/443]
+LSTATICRAISE label=47 argument-count=17
+LSTATICCATCH label=48 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=48 argument-count=0
+LLET optional_default/382
+LFUNCTION parameters [*opt*/387; x/385; y/386]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=*opt*_387 name=*opt*/387 source=COMPILER-FRESH
+LAMBDA_PARAM stamp=x_385 name=x/385 source=int
+LAMBDA_PARAM stamp=y_386 name=y/386 source=int
+LLET offset/384
+LLET optional_filled/388
+LAPPLY arguments=3 tail=default
+LLET optional_omitted/389
+LAPPLY arguments=3 tail=default
+LLET sixteen_array/390
+LLET seventeen_array/391
+LLET polymorphic/392
+LFUNCTION parameters [param/395]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_395 name=param/395 source=COMPILER-FRESH
+LSTATICCATCH label=54 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=54 argument-count=0
+LLET n/394
+LSTATICCATCH label=55 binder-count=0
+LSTATICCATCH binders []
+LSTATICRAISE label=55 argument-count=0
+LSTATICRAISE label=54 argument-count=0
+LLET lazy_value/396
+LFUNCTION parameters [param/445]
+LFUNCTION kind=Curried functor=false fuse=false
+LAMBDA_PARAM stamp=param_445 name=param/445 source=COMPILER-FRESH
+LLET Root/398
+LLET root/397
+LLET Make/402
+LFUNCTION parameters [Arg/446]
+LFUNCTION kind=Curried functor=true fuse=true
+LAMBDA_PARAM stamp=Arg_446 name=Arg/446 source=COMPILER-FRESH
+LLET Arg/400
+LLET value/401
+IDENTITY phase=capture-after-Tmc source=75 lambda=125 shared=73 source-missing=2
+IDENTITY source-not-bound-in-Lambda phase=capture-after-Tmc [value/357; view/358]
+IDENTITY source-binders-preserved phase=capture-after-Tmc [evaluate/286; witness/289; value/291; view/292; value/294; view/295; or_alias_guard/310; value/312; same/313; n/314; alias/315; also/316; n/317; local/318; labelled/319; offset/321; x/322; y/323; z/324; full_label/327; omitted_label/328; location_labeled/329; loc/331; x/332; reordered/333; multi_stage/334; x/336; y/337; z/338; overapplied/339; split/340; p/341; large_value/342; ordinary_dispatch/343; value/345; n/346; a/347; b/348; gadt_dispatch/349; witness/351; n/352; contents/354; view/355; separate_or_aliases/361; value/363; shared/364; n/365; first_alias/366; second_alias/367; head/368; tail/369; exit_two_values/370; left/372; right/373; exit_sixteen_values/374; left/376; right/377; exit_seventeen_values/378; left/380; right/381; optional_default/382; offset/384; x/385; y/386; optional_filled/388; optional_omitted/389; sixteen_array/390; seventeen_array/391; polymorphic/392; n/394; lazy_value/396; root/397; value/401]
+IDENTITY compiler-fresh-binders phase=capture-after-Tmc [Root/398; Arg/400; Make/402; param/306; param/307; param/325; *opt*/326; *opt*/387; param/395; *match*/404; *match*/405; *match*/406; val/407; val/408; exn/409; val/410; val/411; val/412; val/413; val/414; val/415; val/416; val/417; val/418; val/419; val/420; val/421; val/422; val/423; val/424; val/425; exn/426; val/427; val/428; val/429; val/430; val/431; val/432; val/433; val/434; val/435; val/436; val/437; val/438; val/439; val/440; val/441; val/442; val/443; exn/444; param/445; Arg/446]
+PARAM_TABLES phase=capture-after-Tmc functions=19
+CALL phase=capture-after-Tmc arity=1 count=4
+CALL phase=capture-after-Tmc arity=2 count=2
+CALL phase=capture-after-Tmc arity=3 count=3
+CALL phase=capture-after-Tmc arity=5 count=2
+FORMS phase=capture-after-Tmc functions=19 functors=1 switches=5 static-handlers=20
+SOURCE_CASE function=ordinary_dispatch phase=capture-after-Tmc constructor=Zero uid=Correspondence_source.1 result=ordinary constants=1 blocks=2 local-types=0
+SOURCE_CASE function=ordinary_dispatch phase=capture-after-Tmc constructor=One uid=Correspondence_source.2 result=ordinary constants=1 blocks=2 local-types=0
+SOURCE_CASE function=ordinary_dispatch phase=capture-after-Tmc constructor=Two uid=Correspondence_source.3 result=ordinary constants=1 blocks=2 local-types=0
+CHECK phase=capture-after-Tmc constructor-switch function=ordinary_dispatch source-tags=3 lambda-tags=3 equal=true
+SOURCE_CASE function=gadt_dispatch phase=capture-after-Tmc constructor=Integer uid=Correspondence_source.5 result=gadt constants=0 blocks=3 local-types=0
+SOURCE_CASE function=gadt_dispatch phase=capture-after-Tmc constructor=Exists uid=Correspondence_source.6 result=gadt constants=0 blocks=3 local-types=0
+SOURCE_CASE function=gadt_dispatch phase=capture-after-Tmc constructor=Witness uid=Correspondence_source.9 result=gadt constants=0 blocks=3 local-types=0
+CHECK phase=capture-after-Tmc constructor-switch function=gadt_dispatch source-tags=3 lambda-tags=3 equal=true
+CHECK phase=capture-after-Tmc source-alias=shared/364
+CHECK phase=capture-after-Tmc OR-arm-binders left=[] right=[] exact-identities=true
+CHECK phase=capture-after-Tmc OR-arm-binders left=[] right=[] exact-identities=true
+CHECK phase=capture-after-Tmc OR-arm-binders left=[] right=[] exact-identities=true
+CHECK phase=capture-after-Tmc source-alias=second_alias/367
+CHECK phase=capture-after-Tmc source-alias=first_alias/366
+CHECK phase=capture-after-Tmc or-alias-guard static-handlers=6 ordinary-length-check=no-production-claim
+SOURCE_DEFAULT function=labelled phase=capture-after-Tmc runtime=*opt*/326 variable=offset/321 literal=3
+CHECK phase=capture-after-Tmc optional-erasure runtime=*opt*/326 source=offset/321 literal-default=3
+SOURCE_DEFAULT function=optional_default phase=capture-after-Tmc runtime=*opt*/387 variable=offset/384 literal=3
+CHECK phase=capture-after-Tmc optional-erasure runtime=*opt*/387 source=offset/384 literal-default=3
+CHECK phase=capture-after-Tmc static-values function=or_alias_guard handler-count=5 raise-count=6 paired-count=5 width=0 current-backend-guard-16=true
+STATIC_ARGUMENTS phase=capture-after-Tmc function=or_alias_guard label=8 binders=[]
+STATIC_ARGUMENTS phase=capture-after-Tmc function=or_alias_guard label=9 binders=[]
+STATIC_ARGUMENTS phase=capture-after-Tmc function=or_alias_guard label=10 binders=[]
+STATIC_ARGUMENTS phase=capture-after-Tmc function=or_alias_guard label=11 binders=[]
+STATIC_ARGUMENTS phase=capture-after-Tmc function=or_alias_guard label=6 binders=[]
+CHECK phase=capture-after-Tmc static-values function=exit_two_values handler-count=1 raise-count=1 paired-count=1 width=2 current-backend-guard-16=true
+STATIC_ARGUMENTS phase=capture-after-Tmc function=exit_two_values label=37 binders=[val/407;val/408]
+CHECK phase=capture-after-Tmc static-values function=exit_sixteen_values handler-count=1 raise-count=1 paired-count=1 width=16 current-backend-guard-16=true
+STATIC_ARGUMENTS phase=capture-after-Tmc function=exit_sixteen_values label=42 binders=[val/410;val/411;val/412;val/413;val/414;val/415;val/416;val/417;val/418;val/419;val/420;val/421;val/422;val/423;val/424;val/425]
+CHECK phase=capture-after-Tmc static-values function=exit_seventeen_values handler-count=1 raise-count=1 paired-count=1 width=17 current-backend-guard-16=false
+STATIC_ARGUMENTS phase=capture-after-Tmc function=exit_seventeen_values label=47 binders=[val/427;val/428;val/429;val/430;val/431;val/432;val/433;val/434;val/435;val/436;val/437;val/438;val/439;val/440;val/441;val/442;val/443]
+CHECK phase=capture-after-Tmc stages function=multi_stage arities=[1;2] raw-nested-Lambda
+PASS focused Typedtree-Lambda correspondence: capture-after-Tmc; no Wasm emitted
+IDENTITY raw-to-capture-common=125 raw-only=0 capture-only=0
+IDENTITY source-binders-used-in-raw-or-capture-Lambda [evaluate/286; witness/289; value/291; view/292; value/294; view/295; or_alias_guard/310; value/312; same/313; n/314; alias/315; also/316; n/317; local/318; labelled/319; offset/321; x/322; y/323; z/324; full_label/327; omitted_label/328; location_labeled/329; loc/331; x/332; reordered/333; multi_stage/334; x/336; y/337; z/338; overapplied/339; split/340; p/341; large_value/342; ordinary_dispatch/343; value/345; n/346; a/347; b/348; gadt_dispatch/349; witness/351; n/352; contents/354; view/355; separate_or_aliases/361; value/363; shared/364; n/365; first_alias/366; second_alias/367; head/368; tail/369; exit_two_values/370; left/372; right/373; exit_sixteen_values/374; left/376; right/377; exit_seventeen_values/378; left/380; right/381; optional_default/382; offset/384; x/385; y/386; optional_filled/388; optional_omitted/389; sixteen_array/390; seventeen_array/391; polymorphic/392; n/394; lazy_value/396; root/397; value/401]

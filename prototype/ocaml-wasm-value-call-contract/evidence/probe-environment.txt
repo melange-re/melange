@@ -1,0 +1,5 @@
+base=dbdb2cbfdd72766e734a46c3bbdaaee9a3a6b912
+head=dbdb2cbfdd72766e734a46c3bbdaaee9a3a6b912
+melange_compiler_libs=c5a808411bd933bf42c0c0a804563452f2c193ad
+native_compiler=5.6.0~alpha1
+model=host-only;compiler_observer=Typedtree/Translmod/Tmc;javascript=not-run;wasm=not-run
