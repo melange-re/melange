@@ -88,4 +88,4 @@ Runtime locations should still agree with native OCaml.
   $ node locations.js > javascript.txt
   $ ocamlc -o locations.exe locations.ml
   $ ./locations.exe > native.txt
-  $ diff -u native.txt javascript.txt
+  $ diff -u --strip-trailing-cr native.txt javascript.txt

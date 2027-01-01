@@ -34,8 +34,10 @@ conversions %f, %e, %E, %g, %G, %F, %h, and %H.
   > EOF
 
 Native OCaml preserves the sign in decimal and hexadecimal formats.
+The Windows runtime can pad the exponent to three digits.
 
-  $ ocaml input.ml
+  $ ocaml input.ml > native.output
+  $ sed 's/\([eE]\)+000/\1+00/g' native.output
   literal: -0.|-0.|-0.000000|-0.000000e+00|-0.000000E+00|-0|-0|-0.|-0x0p+0|-0X0P+0
   parsed: -0.|-0.|-0.000000|-0.000000e+00|-0.000000E+00|-0|-0|-0.|-0x0p+0|-0X0P+0
   arithmetic: -0.|-0.|-0.000000|-0.000000e+00|-0.000000E+00|-0|-0|-0.|-0x0p+0|-0X0P+0

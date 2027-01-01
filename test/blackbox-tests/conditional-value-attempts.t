@@ -13,7 +13,7 @@ cost less than 4x the allocated words, even with a wrapped closure.
   >   echo "let run c x = $call, $fn" > run.ml
   >   echo 'let () = Js.log (run true 1, run false 1)' >> run.ml
   >   OCAMLRUNPARAM=v=0x400 melc -ppx melppx -o run.js run.ml 2>stats || return 1
-  >   awk '/^allocated_words:/ {n=$2} END {print n}' stats
+  >   awk -F '[[:space:]]+' '/^allocated_words:/ {n=$2} END {print n}' stats
   > }
   $ small=$(allocations 7)
   $ large=$(allocations 14)
