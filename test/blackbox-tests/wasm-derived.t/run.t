@@ -23,8 +23,8 @@
   $ tail -1 derived.log
   DEDICATED_REAL_SOURCE_TESTS_DONE
   $ bash run_functions.sh > functions-derived.log 2>&1 || { cat functions-derived.log; exit 1; }
-  $ grep -F 'stage_join_javascript_reference [16,6,26,16,16,26]' functions-derived.log
-  stage_join_javascript_reference [16,6,26,16,16,26]
+  $ grep -F '{"observed":[16,6,26,16,16,26],"stage_join_javascript_reference":true}' functions-derived.log
+  {"observed":[16,6,26,16,16,26],"stage_join_javascript_reference":true}
   $ grep -F 'FUNCTION_STRUCTURED_AND_STAGE_JOIN_REPEATED_IDENTITY_OK' functions-derived.log
   FUNCTION_STRUCTURED_AND_STAGE_JOIN_REPEATED_IDENTITY_OK
   $ grep -F 'FUNCTION_STRUCTURED_AND_STAGE_JOIN_NODE_BUN_DONE' functions-derived.log
