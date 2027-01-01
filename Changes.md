@@ -5,6 +5,10 @@ Unreleased
   constructors and option literals such as `[]`, `Red` and `Some "ruby"`
   ([#2203](https://github.com/melange-re/melange/issues/2203)).
 
+- Fold boolean comparisons with known results and emit direct comparisons
+  for expressions such as `compare x y < 0` on booleans
+  ([#2463](https://github.com/melange-re/melange/pull/2463)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),

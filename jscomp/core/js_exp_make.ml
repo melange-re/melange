@@ -1093,7 +1093,10 @@ let rec int_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
           expr =
             {
               expression_desc =
-                Var (Qualified ({ kind = Runtime; _ }, Some "caml_int_compare"));
+                Var
+                  (Qualified
+                     ( { kind = Runtime; _ },
+                       Some ("caml_int_compare" | "caml_bool_compare") ));
               _;
             };
           args = [ l; r ];
