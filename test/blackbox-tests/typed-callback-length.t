@@ -2,6 +2,10 @@ A callback can observe the arity check. Compare the same JavaScript
 function passed through a typed helper and a polymorphic one.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ cat > run.ml <<'ML'
   > let typed (k : int -> int) x = k x
   > let poly k x = k x
