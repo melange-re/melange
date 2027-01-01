@@ -1,10 +1,6 @@
 Unreleased
 ----------
 
-- Keep forwarding wrappers around JavaScript function values so direct
-  calls to the exported function use the same receiver after inlining
-  ([#2477](https://github.com/melange-re/melange/pull/2477)).
-
 - Build Melange without requiring `awk` or `sed`
   ([#2163](https://github.com/melange-re/melange/issues/2163)).
 
@@ -15,6 +11,11 @@ Unreleased
 - Fold boolean comparisons with known results and emit direct comparisons
   for expressions such as `compare x y < 0` on booleans
   ([#2463](https://github.com/melange-re/melange/pull/2463)).
+
+- Keep the receiver of a forwarded JavaScript function independent of
+  whether its caller inlines the forwarder
+  ([#2477](https://github.com/melange-re/melange/pull/2477),
+  [#2490](https://github.com/melange-re/melange/pull/2490)).
 
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
