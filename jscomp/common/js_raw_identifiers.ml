@@ -43,6 +43,31 @@ let collect code =
      scan 0);
   !names
 
+(* A regular JS function introduces its own receiver and arguments. An
+   arrow inherits both from the enclosing OCaml function. *)
+let observes_call code =
+  let open Js_parser in
+  let exception Observed in
+  let mapper =
+    object
+      inherit [Loc.t] Flow_ast_mapper.mapper as super
+      method! function_declaration _ fn = fn
+
+      method! expression ((_, expr) as node) =
+        match expr with
+        | Flow_ast.Expression.Function _ -> node
+        | This _ | Identifier (_, { name = "arguments" | "eval"; _ }) ->
+            raise Observed
+        | _ -> super#expression node
+    end
+  in
+  let env = Parser_env.init_env None code in
+  let ast, errors = Parser_flow.do_parse env Parser_flow.Parse.program false in
+  try
+    ignore (mapper#program ast);
+    errors <> []
+  with Observed -> true
+
 (* Only var escapes a block. Bindings in functions and classes stay local. *)
 let iter_bindings statements ~f =
   let open Js_parser in

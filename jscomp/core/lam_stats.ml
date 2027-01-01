@@ -42,6 +42,7 @@ open Import
 
 type t = {
   assigned : unit Ident.Hashtbl.t;
+  raw_calls : bool String.Hashtbl.t;
   export_idents : Ident.Set.t;
   exports : Ident.t list; (* It is kept since order matters? *)
   ident_tbl : Lam_id_kind.t Ident.Hashtbl.t;
@@ -89,6 +90,7 @@ let print (v : t) =
 let make ~export_idents ~export_ident_sets : t =
   {
     assigned = Ident.Hashtbl.create 17;
+    raw_calls = String.Hashtbl.create 1;
     ident_tbl = Ident.Hashtbl.create 31;
     exports = export_idents;
     export_idents = export_ident_sets;

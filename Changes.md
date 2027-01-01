@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- Keep calls consistent when embedded JavaScript can read `this` or
+  `arguments` in an OCaml function
+  ([#2476](https://github.com/melange-re/melange/pull/2476)).
+
 - Build Melange without requiring `awk` or `sed`
   ([#2163](https://github.com/melange-re/melange/issues/2163)).
 
