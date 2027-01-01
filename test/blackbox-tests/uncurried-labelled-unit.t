@@ -11,7 +11,7 @@ a literal.
   $ melc -ppx melppx -o run.js run.ml
   $ sed -n '/^function literal(/,/^}/p' run.js
   function literal(param) {
-    return Array.of();
+    return Array.of(undefined);
   }
   $ node -e 'const m = require("./run.js"); console.log(m.variable(undefined), m.literal())'
-  [ undefined ] []
+  [ undefined ] [ undefined ]

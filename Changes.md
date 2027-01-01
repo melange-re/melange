@@ -1,6 +1,9 @@
 Unreleased
 ----------
 
+- Preserve unit as one JavaScript argument in unary uncurried calls
+  ([#2479](https://github.com/melange-re/melange/pull/2479)).
+
 - Build Melange without requiring `awk` or `sed`
   ([#2163](https://github.com/melange-re/melange/issues/2163)).
 
