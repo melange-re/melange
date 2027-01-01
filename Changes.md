@@ -1,10 +1,6 @@
 Unreleased
 ----------
 
-- Keep calls consistent when embedded JavaScript can read `this` or
-  `arguments` in an OCaml function
-  ([#2476](https://github.com/melange-re/melange/pull/2476)).
-
 - Build Melange without requiring `awk` or `sed`
   ([#2163](https://github.com/melange-re/melange/issues/2163)).
 
@@ -61,6 +57,12 @@ Unreleased
   literals and their negations
   ([#2405](https://github.com/melange-re/melange/pull/2405),
   [#2406](https://github.com/melange-re/melange/pull/2406)).
+
+- Preserve the receiver and argument count when embedded JavaScript
+  reads `this` or `arguments` in an OCaml function
+  ([#2476](https://github.com/melange-re/melange/pull/2476),
+  [#2478](https://github.com/melange-re/melange/pull/2478),
+  [#2491](https://github.com/melange-re/melange/pull/2491)).
 
 - compiler: preserve JavaScript `this` when one branch calls a method
   directly and another calls it as a standalone function
