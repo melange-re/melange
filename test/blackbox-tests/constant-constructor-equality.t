@@ -95,7 +95,6 @@ equality, and comparing a function through Obj.repr must still raise.
 
   $ dune build @melange
   $ grep -E 'require|return' _build/default/out/equal.js
-  const Caml_obj = require("melange.js/caml_obj.js");
     return xs === /* [] */ 0;
     return xs !== /* [] */ 0;
     return c === /* Red */ 0;
@@ -109,9 +108,9 @@ equality, and comparing a function through Obj.repr must still raise.
     return x === /* [] */ 0;
     return x === /* Red */ 0;
     return "Ready" === x;
-    return Caml_obj.caml_equal(/* Red */ 0, param);
-    return Caml_obj.caml_notequal(/* [] */ 0, param);
-    return Caml_obj.caml_equal(partial_arg, param);
-    return Caml_obj.caml_equal("Ready", param);
-    return Caml_obj.caml_equal(partial_arg$1, param);
+    return /* Red */ 0 === param;
+    return /* [] */ 0 !== param;
+    return partial_arg === param;
+    return "Ready" === param;
+    return partial_arg$1 === param;
   $ node _build/default/out/run.js
