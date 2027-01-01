@@ -25,14 +25,14 @@ while a regular JavaScript function has its own.
   $ sed -n '/^function run(/,/^}/p' run.js
   function run(param) {
     return [
-      local(),
+      Curry._1(local, undefined),
       through(local),
-      Lib.f(),
+      Curry._1(Lib.f, undefined),
       through(Lib.f),
-      nested(),
+      Curry._1(nested, undefined),
       through(nested),
       own()
     ];
   }
   $ node -e 'console.log(...require("./run.js").run())'
-  0 1 0 1 0 1 0
+  1 1 1 1 1 1 0

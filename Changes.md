@@ -58,6 +58,12 @@ Unreleased
   ([#2405](https://github.com/melange-re/melange/pull/2405),
   [#2406](https://github.com/melange-re/melange/pull/2406)).
 
+- Preserve the receiver and argument count when embedded JavaScript
+  reads `this` or `arguments` in an OCaml function
+  ([#2476](https://github.com/melange-re/melange/pull/2476),
+  [#2478](https://github.com/melange-re/melange/pull/2478),
+  [#2491](https://github.com/melange-re/melange/pull/2491)).
+
 - compiler: preserve JavaScript `this` when one branch calls a method
   directly and another calls it as a standalone function
   ([#2388](https://github.com/melange-re/melange/pull/2388),

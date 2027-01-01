@@ -57,7 +57,29 @@ let annotate (meta : Lam_stats.t) rec_flag (k : Ident.t) (arity : Lam_arity.t)
     function definition,
     alias propgation - and toplevel identifiers, this needs to be exported
 *)
-let collect_info =
+let collect_info (meta : Lam_stats.t) (lam : Lam.t) =
+  (* A direct ML call can bind a module as [this] or omit a unit argument.
+     Count raw uses during the existing walk, including local helpers that
+     may be inlined into the containing function after collection. *)
+  let observations = ref 0 in
+  let observe (raw : Melange_ffi.Js_raw_info.t) =
+    match raw.code_info with
+    | Exp (Js_literal _ | Js_function { arrow = false; _ })
+    | Stmt Js_stmt_comment ->
+        ()
+    | Exp (Js_exp_unknown | Js_function _) | Stmt Js_stmt_unknown ->
+        let observed =
+          match String.Hashtbl.find_opt meta.raw_calls raw.code with
+          | Some observed -> observed
+          | None ->
+              let observed =
+                Melange_ffi.Js_raw_identifiers.observes_call raw.code
+              in
+              String.Hashtbl.replace meta.raw_calls ~key:raw.code ~data:observed;
+              observed
+        in
+        if observed then incr observations
+  in
   let find_ident (meta : Lam_stats.t) ident =
     match Ident.Hashtbl.find meta.ident_tbl ident with
     | FunctionId { call_summary; _ } -> call_summary
@@ -118,10 +140,12 @@ let collect_info =
     | Lprim
         {
           primitive =
-            Praw_js_code { code_info = Exp (Js_function { arity; _ }); _ };
+            Praw_js_code
+              ({ code_info = Exp (Js_function { arity; _ }); _ } as raw);
           args = _;
           _;
         } ->
+        observe raw;
         Ident.Hashtbl.replace meta.ident_tbl ~key:ident
           ~data:
             (FunctionId
@@ -183,8 +207,12 @@ let collect_info =
         *)
         add_params meta params;
         let arity = Lam_arity_analysis.get_arity meta lam in
-        annotate meta rec_flag ident arity lam (summarize meta lam);
-        collect meta body
+        let summary = summarize meta lam in
+        annotate meta rec_flag ident arity lam summary;
+        let before = !observations in
+        collect meta body;
+        if !observations <> before then
+          annotate meta rec_flag ident Lam_arity.na lam summary
     | x -> (
         collect meta x;
         let is_export_id = Ident.Set.mem ident meta.export_idents in
@@ -212,9 +240,12 @@ let collect_info =
         collect meta l1;
         List.iter ~f:(collect meta) ll
     | Lfunction { params; body = l; _ } ->
-        (* functor ? *)
+        (* A callback passed as a function expression has its own scope.
+           Its receiver does not belong to the enclosing function. *)
+        let outer = !observations in
         add_params meta params;
-        collect meta l
+        collect meta l;
+        observations := outer
     | Llet (_, ident, arg, body) ->
         collect_bind meta Lam_non_rec Immutable ident arg;
         collect meta body
@@ -233,6 +264,7 @@ let collect_info =
                 collect_bind meta Lam_rec Immutable ident arg)
               bindings);
         collect meta body
+    | Lprim { primitive = Praw_js_code raw; _ } -> observe raw
     | Lglobal_module _ -> ()
     | Lprim { args; _ } -> List.iter ~f:(collect meta) args
     | Lswitch (l, { sw_failaction; sw_consts; sw_blocks; _ }) ->
@@ -275,4 +307,4 @@ let collect_info =
         List.iter ~f:(collect meta) ll
     | Lifused (_v, e) -> collect meta e
   in
-  fun (meta : Lam_stats.t) (lam : Lam.t) -> collect meta lam
+  collect meta lam

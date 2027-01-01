@@ -18,9 +18,9 @@ called directly and when passed as a value.
   $ sed -n '/^function run(/,/^}/p' run.js
   function run(x) {
     return [
-      Lib.f(x),
+      Curry._1(Lib.f, x),
       through(Lib.f, x)
     ];
   }
   $ node -e 'console.log(require("./run.js").run(42))'
-  [ 142, 42 ]
+  [ 42, 42 ]
