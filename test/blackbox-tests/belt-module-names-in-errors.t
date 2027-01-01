@@ -1,5 +1,5 @@
   $ . ./setup.sh
-  $ export MELANGELIB="$MELANGELIB:$INSIDE_DUNE/../install/default/lib/melange/belt/melange"
+  $ export MELANGELIB="$MELANGELIB${melange_path_sep}$INSIDE_DUNE/../install/default/lib/melange/belt/melange"
 
   $ cat > x.ml <<EOF
   > let _ : int = Belt.MutableStack.make ()
