@@ -1,5 +1,6 @@
 A unary OCaml function can observe whether the caller passed undefined or
-omitted the argument. Compare local and imported calls with a callback.
+omitted the argument. An arrow in a local helper inherits its arguments,
+while a regular JavaScript function has its own.
 
   $ . ./setup.sh
   $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
@@ -12,8 +13,13 @@ omitted the argument. Compare local and imported calls with a callback.
   $ melc -ppx melppx -o lib.js lib.ml
   $ cat > run.ml <<'ML'
   > let[@inline never] local () = [%mel.raw {|arguments.length|}]
+  > let[@inline never] nested () =
+  >   let[@inline never] f () = [%mel.raw {|(() => arguments.length)()|}] in
+  >   f ()
+  > let[@inline never] own () = [%mel.raw {|(function () { return arguments.length })()|}]
   > let[@inline never] through f = f ()
-  > let run () = local (), through local, Lib.f (), through Lib.f
+  > let run () = local (), through local, Lib.f (), through Lib.f,
+  >   nested (), through nested, own ()
   > ML
   $ melc -ppx melppx -I . -o run.js run.ml
   $ sed -n '/^function run(/,/^}/p' run.js
@@ -22,8 +28,11 @@ omitted the argument. Compare local and imported calls with a callback.
       local(),
       through(local),
       Lib.f(),
-      through(Lib.f)
+      through(Lib.f),
+      nested(),
+      through(nested),
+      own()
     ];
   }
-  $ node -e 'console.log(require("./run.js").run())'
-  [ 0, 1, 0, 1 ]
+  $ node -e 'console.log(...require("./run.js").run())'
+  0 1 0 1 0 1 0
