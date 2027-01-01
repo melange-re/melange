@@ -34,6 +34,37 @@ let mutate kind (value : Shape.value) =
   | "deep-callable" -> function_value `Staged
   | "non-function" -> Shape.{ shape = Non_function; stages = None; nested = None }
   | "erase-stages" -> Shape.{ value with stages = Some [] }
+  | "split-residual-stages" ->
+      (* Independent review's production-codec attack: the CMI and provider
+         Wasm remain valid, but one two-argument residual is represented as
+         two unary activations. Shape/total arrow count alone cannot reject it. *)
+      (match value.Shape.stages, value.nested with
+      | Some [1; 2], Some (Result body) ->
+          (match body.shape, body.stages, body.nested with
+          | Arrow (parameter, Arrow (_, result)), Some [2], Some (Result terminal) ->
+              let returned = Shape.{ shape = Arrow (parameter, result); stages = Some [1];
+                                     nested = Some (Result terminal) } in
+              let body = { body with Shape.stages = Some [1]; nested = Some (Result returned) } in
+              Shape.{ shape = value.shape; stages = Some [1; 1; 1]; nested = Some (Result body) }
+          | _ -> die "review split-stage mutation requires an exact residual [2]")
+      | _ -> die "review split-stage mutation requires root stages [1;2]")
+  | "invent-result" ->
+      (match value.Shape.shape, value.stages, value.nested with
+      | Arrow _, None, None -> Shape.{ value with stages = Some [1] }
+      | _ -> die "invented activation requires an unstaged dynamic result")
+  | "erase-result" ->
+      (match value.Shape.stages with Some (_ :: _) -> Shape.{ value with nested = None }
+      | _ -> die "root must have a known physical activation")
+  | "erase-residual-stage" ->
+      (match value.Shape.stages with
+      | Some stages when List.length stages > 1 ->
+          let remaining = List.rev (List.tl (List.rev stages)) in
+          Shape.{ value with stages = Some remaining }
+      | _ -> die "erasing a residual activation requires at least two result stages")
+  | "shorten-child-result" ->
+      (match value.stages, value.nested with
+      | Some [_], Some (Result body) -> Shape.{ value with nested = Some (Result { body with Shape.stages = Some [1] }) }
+      | _ -> die "root must have one retained dynamic result")
   | "erase-container" -> Shape.{ shape = Unknown; stages = None; nested = None }
   | _ -> die ("unknown mutation " ^ kind)
 

@@ -178,34 +178,20 @@ let validate ~records declared (actual : Shape.value) =
         fail "invalid physical activation arity"
     | None | Some _ -> ());
     match actual.nested with
-    | None -> ()
-    | Some (Shape.Result body) ->
-        let remaining =
-          match actual.stages with
-          | None | Some [] -> ty
-          | Some stages ->
-              let rec skip_zero = function [] -> [] | 0 :: rest -> skip_zero rest | rest -> rest in
-              (match skip_zero stages with
-              | [] -> ty
-              | arity :: _ when stages <> skip_zero stages ->
-                  (* An administrative Lfunction[] retains its source residual;
-                     its following positive activation is validated recursively. *)
-                  ignore arity;
-                  ty
-              | arity :: _ -> drop_arrows arity ty)
-        in
-              (match shape_of_type records [] remaining with
-              | Shape.Unknown | Shape.Variable _ ->
-                  if contains_callable body.Shape.shape then
-                    fail "CMW creates a callable result without a resolvable CMI residual"
-              | Shape.Non_function ->
-                  if Option.is_some body.Shape.stages then
-                    fail "CMW creates activation for a non-callable CMI residual"
-              | Shape.Arrow _ -> ()
-              | Shape.Tuple _ | Shape.List _ | Shape.Array _ | Shape.Record _ -> ()
-              );
-              value (depth + 1) remaining body
+    | None ->
+        (match actual.stages with
+        | Some stages when List.exists (fun arity -> arity > 0) stages ->
+            fail
+              ("CMW activation does not agree with CMI residual staging: " ^
+               "CMW physical stages lack their callable result boundary")
+        | None | Some _ -> ())
     | Some (Shape.Fields fields) ->
+        (match actual.stages with
+        | Some stages when List.exists (fun arity -> arity > 0) stages ->
+            fail
+              ("CMW activation does not agree with CMI residual staging: " ^
+               "CMW physical stages lack their callable result boundary")
+        | None | Some _ -> ());
         (match field_types records ~count:(List.length fields) ty with
         | Some types when List.compare_lengths types fields = 0 ->
             List.iter2 (value (depth + 1)) types fields
@@ -213,6 +199,44 @@ let validate ~records declared (actual : Shape.value) =
         | None ->
             if List.exists contains_value fields then
               fail "CMW creates callable fields without a resolvable actual CMI structure")
+    | Some (Shape.Result body) ->
+        let activation, remaining_stages =
+          match actual.stages with
+          | Some (activation :: remaining) -> activation, remaining
+          | None | Some [] ->
+              fail
+                ("CMW activation does not agree with CMI residual staging: " ^
+                 "CMW result activation has no physical source stage")
+        in
+        let remaining =
+          if activation = 0 then ty
+          else drop_arrows activation ty
+        in
+        (match shape_of_type records [] remaining with
+        | Shape.Unknown | Shape.Variable _ ->
+            if contains_callable body.Shape.shape then
+              fail "CMW creates a callable result without a resolvable CMI residual"
+        | Shape.Non_function ->
+            if Option.is_some body.Shape.stages then
+              fail "CMW creates activation for a non-callable CMI residual"
+        | Shape.Arrow _ -> ()
+        | Shape.Tuple _ | Shape.List _ | Shape.Array _ | Shape.Record _ -> ());
+        value (depth + 1) remaining body;
+        (* The queue is redundant physical evidence and must agree exactly
+           with the recursive activation chain.  CMI proves the residual arrow
+           type, but it cannot distinguish one two-argument closure from two
+           unary closures.  Validate the complete queue at every retained
+           result boundary; [None] and [Some []] both mean no residual stage.
+           Check the CMI residual first so existing type/shape diagnostics are
+           not hidden by a secondary queue inconsistency. *)
+        let body_stages = Option.value body.Shape.stages ~default:[] in
+        if remaining_stages <> body_stages then
+          fail
+            ("CMW activation does not agree with CMI residual staging: " ^
+             if remaining_stages = [] then
+               "CMW continues physical staging beyond its retained result boundary"
+             else
+               "CMW residual staging differs from its physical result boundary")
   in
   try
     value 0 declared actual;

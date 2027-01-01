@@ -57,3 +57,16 @@
   stage_join_semantic_checks.mjs
   function_source_assert.mjs
   run_functions.sh))
+
+(rule
+ (alias runtest)
+ (deps
+  ../../../bin/melc.exe
+  ../../../jscomp/stdlib/.stdlib.objs/melange/stdlib.cmi
+  ../../../jscomp/runtime/.js.objs/melange/js.cmi
+  ../../../jscomp/wasm/link/melange_wasm_link.exe
+  ../../../jscomp/wasm/link/make_artifact_manifest.mjs
+  ../../../jscomp/wasm/link/cmw_augment_test.exe
+  ../../../jscomp/wasm/link/cmw_original_attack_test.exe
+  test_augmented_provenance.sh)
+ (action (run bash test_augmented_provenance.sh)))
