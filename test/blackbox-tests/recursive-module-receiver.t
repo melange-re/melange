@@ -2,6 +2,10 @@ Calling the initialized field should not pass M as the receiver. The
 callback saved during initialization calls the same function unbound.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.13)' '(using melange 0.1)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
+  $ dune build @melange
+  $ cd _build/default/out
   $ cat > run.ml <<'ML'
   > module rec M : sig
   >   val f : int -> int
