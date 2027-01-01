@@ -5,6 +5,15 @@ type 'a evidence =
   | Unknown of { reason : string }
   | Error of { message : string }
 
+type pattern_annotation = {
+  identity : Ident.t;
+  uid : Types.Uid.t;
+  constructor : Types.Uid.t;
+  component : int;
+  typ : Types.type_expr;
+  value_kind : Lambda.value_kind;
+}
+
 type t = {
   source_filename : string evidence;
   output_prefix : string evidence;
@@ -12,6 +21,8 @@ type t = {
   export_identifiers : Ident.t list;
   local_types : (Ident.t * Types.type_expr) list;
   local_declaration_uids : (Ident.t * Types.Uid.t) list;
+  typedtree : Typedtree.structure option;
+  local_pattern_annotations : pattern_annotation list;
   program : Lambda.program;
 }
 
@@ -34,6 +45,41 @@ let local_types typedtree =
           add id ty;
           Tast_iterator.default_iterator.pat iterator pattern
       | _ -> Tast_iterator.default_iterator.pat iterator pattern
+  in
+  let iterator = { Tast_iterator.default_iterator with pat } in
+  iterator.Tast_iterator.structure iterator typedtree;
+  List.rev !bindings
+
+let local_pattern_annotations typedtree =
+  let bindings = ref [] in
+  let rec component constructor index (pattern : Typedtree.pattern) =
+    let annotation identity uid =
+      bindings :=
+        { identity; uid; constructor; component = index;
+          typ = pattern.Typedtree.pat_type;
+          (* This is the same source pattern computation as
+             [Matching.bind_alias]. It is deliberately independent of both the
+             substituted CMI field and [Pfield]'s immediate/pointer kind. *)
+          value_kind =
+            Typeopt.value_kind pattern.Typedtree.pat_env pattern.Typedtree.pat_type }
+        :: !bindings
+    in
+    match pattern.Typedtree.pat_desc with
+    | Typedtree.Tpat_var (identity, _, uid) -> annotation identity uid
+    | Typedtree.Tpat_alias (inner, identity, _, uid, _) ->
+        annotation identity uid;
+        component constructor index inner
+    | _ -> ()
+  in
+  let pat : type k. Tast_iterator.iterator -> k Typedtree.general_pattern -> unit =
+    fun iterator pattern ->
+      (match pattern.pat_desc with
+       | Typedtree.Tpat_construct (_, { cstr_uid; _ }, arguments, _) ->
+           List.iteri (fun index argument ->
+               component cstr_uid index argument)
+             arguments
+       | _ -> ());
+      Tast_iterator.default_iterator.pat iterator pattern
   in
   let iterator = { Tast_iterator.default_iterator with pat } in
   iterator.Tast_iterator.structure iterator typedtree;
@@ -76,6 +122,8 @@ let snapshot ~source_filename ~output_prefix ~module_name ~export_identifiers
     export_identifiers;
     local_types;
     local_declaration_uids;
+    typedtree = Some typedtree;
+    local_pattern_annotations = local_pattern_annotations typedtree;
     program;
   }
 

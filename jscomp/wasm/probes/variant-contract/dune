@@ -1,0 +1,25 @@
+(copy_files ../../lowering/variant_contract.{ml,mli})
+
+(library
+ (name variant_contract_standalone_probe)
+ (modules variant_contract)
+ (libraries melange_compiler_libs wasm_shape melange_wasm_capture)
+ (flags (:standard -w +a-4-9-27-32-37-40-42-44-45-48-58-69-70 -warn-error +a)))
+
+(executable
+ (name probe)
+ (modules probe)
+ (libraries variant_contract_standalone_probe melange_compiler_libs melange_wasm_capture)
+ (flags (:standard -w +a-4-9-27-32-37-40-42-44-45-48-58-69-70 -warn-error +a)))
+
+(executable
+ (name lambda_probe)
+ (modules lambda_probe)
+ (libraries variant_contract_standalone_probe melange_compiler_libs melangelib)
+ (flags (:standard -w +a-4-9-27-32-37-40-42-44-45-48-58-69-70 -warn-error +a)))
+
+(executable
+ (name negative_probe)
+ (modules negative_probe)
+ (libraries variant_contract_standalone_probe melange_compiler_libs melange_wasm_capture)
+ (flags (:standard -w +a-4-9-27-32-37-40-42-44-45-48-58-69-70 -warn-error +a)))

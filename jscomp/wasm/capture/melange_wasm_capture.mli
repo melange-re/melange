@@ -8,6 +8,15 @@ type 'a evidence =
   | Unknown of { reason : string }
   | Error of { message : string }
 
+type pattern_annotation = {
+  identity : Ident.t;
+  uid : Types.Uid.t;
+  constructor : Types.Uid.t;
+  component : int;
+  typ : Types.type_expr;
+  value_kind : Lambda.value_kind;
+}
+
 type t = {
   source_filename : string evidence;
   output_prefix : string evidence;
@@ -15,11 +24,21 @@ type t = {
   export_identifiers : Ident.t list;
   local_types : (Ident.t * Types.type_expr) list;
   local_declaration_uids : (Ident.t * Types.Uid.t) list;
-  (** Source-local declaration paths paired with their stable UIDs from the
-      final Typedtree environment. Only current-unit annotations use these;
-      serialized CMI paths continue to use exact declaration identities. *)
+  (* Source-local declaration paths paired with their stable UIDs from the
+     final Typedtree environment. Only current-unit annotations use these;
+     serialized CMI paths continue to use exact declaration identities. *)
+  typedtree : Typedtree.structure option;
+  local_pattern_annotations : pattern_annotation list;
+  (* Exact Typedtree binder identity and UID paired with its constructor UID,
+     tuple-component index, and the binder's source type. These annotations do
+     not assign any simplified-Lambda branch by source order or location. *)
   program : Lambda.program;
 }
+
+val local_pattern_annotations : Typedtree.structure -> pattern_annotation list
+(** Collect exact Typedtree component binders without assigning them to
+    simplified Lambda branches. This read-only view is also useful to CMT-based
+    contract probes. *)
 
 val snapshot :
   source_filename:string ->

@@ -12,6 +12,34 @@ exception Error of string
 val records_of_cmi : Cmi_format.cmi_infos -> records
 val records_of_cmis : Cmi_format.cmi_infos list -> records
 
+type variants
+
+type variant_declaration = {
+  owner : string;
+  owner_crc : Digest.t;
+  identity : Ident.t;
+  uid : Types.Uid.t;
+  declaration : Types.type_declaration;
+}
+(** A CMI-owned variant candidate. Representation eligibility, constant/block
+    partitions and component instantiation are checked separately by the typed
+    variant contract; this table does not invent a CMW representation. *)
+
+val variants_of_cmi : Cmi_format.cmi_infos -> variants
+val variants_of_cmis : Cmi_format.cmi_infos list -> variants
+
+val variant_of_path :
+  owner:string -> variants:variants ->
+  ?local_annotations:(string * (Ident.t * Types.Uid.t) list) ->
+  Path.t -> variant_declaration option
+(** The same owner-scoped identity/UID resolution used by [shape_of_type]. *)
+
+val constructors_of_uid :
+  variants -> Types.Uid.t ->
+  (variant_declaration * Types.constructor_declaration) list
+(** Resolve only an exact compiler constructor UID. The caller must reject both
+    absence and multiple candidates and still validate the declaration. *)
+
 val shape_of_type :
   owner:string -> records:records -> ?local_annotations:(string * (Ident.t * Types.Uid.t) list) ->
   (int * Shape.t) list -> Types.type_expr -> Shape.t
