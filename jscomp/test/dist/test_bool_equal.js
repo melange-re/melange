@@ -2,7 +2,6 @@
 'use strict';
 
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Caml_obj = require("melange.js/caml_obj.js");
 
 function bool_equal(x, y) {
   if (x) {
@@ -111,7 +110,7 @@ function f5(x) {
 }
 
 function f6(x) {
-  if (Caml_obj.caml_equal(x, /* [] */ 0)) {
+  if (x === /* [] */ 0) {
     return 1;
   } else {
     return 2;

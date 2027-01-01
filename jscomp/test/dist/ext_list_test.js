@@ -2,7 +2,6 @@
 'use strict';
 
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Caml_obj = require("melange.js/caml_obj.js");
 const Caml_option = require("melange.js/caml_option.js");
 const Curry = require("melange.js/curry.js");
 const Ext_string_test = require("./ext_string_test.js");
@@ -482,7 +481,7 @@ function length_larger_than_n(n, _xs, _ys) {
     const ys = _ys;
     const xs = _xs;
     if (!ys) {
-      return Caml_obj.caml_equal(length_compare(xs, n), "Eq");
+      return length_compare(xs, n) === "Eq";
     }
     if (!xs) {
       return false;
@@ -574,7 +573,7 @@ function drop(_n, _h) {
     if (n === 0) {
       return h;
     }
-    if (Caml_obj.caml_equal(h, /* [] */ 0)) {
+    if (h === /* [] */ 0) {
       throw new Caml_js_exceptions.MelangeError("Invalid_argument", {
           MEL_EXN_ID: "Invalid_argument",
           _1: "Ext_list_test.drop"

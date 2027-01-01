@@ -2135,7 +2135,7 @@ function scan_elems$2(ib, accu) {
         if (c < 94) {
           switch (c) {
             case 91 :
-              if (Caml_obj.caml_equal(accu, /* [] */ 0)) {
+              if (accu === /* [] */ 0) {
                 return scan_elems$2(ib, {
                   hd: i,
                   tl: accu
@@ -2424,7 +2424,7 @@ function scan_elems$4(ib, accu) {
           _1: "scan_elems"
         });
     }
-    if (Caml_obj.caml_equal(accu, /* [] */ 0)) {
+    if (accu === /* [] */ 0) {
       const apply_arg$1 = function (param) {
         if (param === "]") {
           return accu;
@@ -2495,11 +2495,11 @@ function scan_int_list$3(ib) {
 
 function test18(param) {
   const ib = Stdlib__Scanf.Scanning.from_string("[]");
-  if (!Caml_obj.caml_equal(Stdlib__List.rev(scan_elems$4(ib, /* [] */ 0)), /* [] */ 0)) {
+  if (Stdlib__List.rev(scan_elems$4(ib, /* [] */ 0)) !== /* [] */ 0) {
     return false;
   }
   const ib$1 = Stdlib__Scanf.Scanning.from_string("[ ]");
-  if (!Caml_obj.caml_equal(Stdlib__List.rev(scan_elems$4(ib$1, /* [] */ 0)), /* [] */ 0)) {
+  if (Stdlib__List.rev(scan_elems$4(ib$1, /* [] */ 0)) !== /* [] */ 0) {
     return false;
   }
   const ib$2 = Stdlib__Scanf.Scanning.from_string("[1;2;3;4]");
@@ -2644,7 +2644,7 @@ function scan_int_list$4(ib) {
 }
 
 function test22(param) {
-  if (Caml_obj.caml_equal(scan_int_list$4(Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_int_list$4(Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_int_list$4(Stdlib__Scanf.Scanning.from_string("[1]")), {
+  if (scan_int_list$4(Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_int_list$4(Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_int_list$4(Stdlib__Scanf.Scanning.from_string("[1]")), {
       hd: 1,
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_int_list$4(Stdlib__Scanf.Scanning.from_string("[1;2;3;4]")), {
@@ -2759,7 +2759,7 @@ function scan_int_list$5(param) {
 }
 
 function test23(param) {
-  if (Caml_obj.caml_equal(scan_list(scan_int_elem, Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_list(scan_int_elem, Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_list(scan_int_elem, Stdlib__Scanf.Scanning.from_string("[1]")), {
+  if (scan_list(scan_int_elem, Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_list(scan_int_elem, Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_list(scan_int_elem, Stdlib__Scanf.Scanning.from_string("[1]")), {
       hd: 1,
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_list(scan_int_elem, Stdlib__Scanf.Scanning.from_string("[1;2;3;4]")), {
@@ -2875,7 +2875,7 @@ function scan_String_list(param) {
 }
 
 function test28(param) {
-  if (Caml_obj.caml_equal(scan_list(scan_string_elem, Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_list(scan_string_elem, Stdlib__Scanf.Scanning.from_string("[\"Le\"]")), {
+  if (scan_list(scan_string_elem, Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_list(scan_string_elem, Stdlib__Scanf.Scanning.from_string("[\"Le\"]")), {
       hd: "Le",
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_list(scan_string_elem, Stdlib__Scanf.Scanning.from_string("[\"Le\";\"langage\";\"Objective\";\"Caml\"]")), {
@@ -2902,7 +2902,7 @@ function test28(param) {
           }
         }
       }
-    }) && Caml_obj.caml_equal(scan_String_list(Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_String_list(Stdlib__Scanf.Scanning.from_string("[\"Le\"]")), {
+    }) && scan_String_list(Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_String_list(Stdlib__Scanf.Scanning.from_string("[\"Le\"]")), {
       hd: "Le",
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_String_list(Stdlib__Scanf.Scanning.from_string("[\"Le\";\"langage\";\"Objective\";\"Caml\"]")), {
@@ -3005,7 +3005,7 @@ function scan_int_elem$1(ib, f, ek) {
 }
 
 function test29(param) {
-  if (Caml_obj.caml_equal(scan_list$1(scan_int_elem$1, Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_list$1(scan_int_elem$1, Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_list$1(scan_int_elem$1, Stdlib__Scanf.Scanning.from_string("[1]")), {
+  if (scan_list$1(scan_int_elem$1, Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_list$1(scan_int_elem$1, Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_list$1(scan_int_elem$1, Stdlib__Scanf.Scanning.from_string("[1]")), {
       hd: 1,
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_list$1(scan_int_elem$1, Stdlib__Scanf.Scanning.from_string("[1;2;3;4]")), {
@@ -3067,7 +3067,7 @@ function scan_string_elem$1(ib, f, ek) {
 }
 
 function test30(param) {
-  if (Caml_obj.caml_equal(scan_list$1(scan_string_elem$1, Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_list$1(scan_string_elem$1, Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_list$1(scan_string_elem$1, Stdlib__Scanf.Scanning.from_string("[ \"1\" ]")), {
+  if (scan_list$1(scan_string_elem$1, Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_list$1(scan_string_elem$1, Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_list$1(scan_string_elem$1, Stdlib__Scanf.Scanning.from_string("[ \"1\" ]")), {
       hd: "1",
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_list$1(scan_string_elem$1, Stdlib__Scanf.Scanning.from_string("[\"1\"; \"2\"; \"3\"; \"4\"]")), {
@@ -3212,7 +3212,7 @@ function scan_string_list(param) {
 }
 
 function test31(param) {
-  if (Caml_obj.caml_equal(scan_int_list$6(Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_int_list$6(Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_int_list$6(Stdlib__Scanf.Scanning.from_string("[1]")), {
+  if (scan_int_list$6(Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_int_list$6(Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_int_list$6(Stdlib__Scanf.Scanning.from_string("[1]")), {
       hd: 1,
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_int_list$6(Stdlib__Scanf.Scanning.from_string("[1;2;3;4]")), {
@@ -3249,7 +3249,7 @@ function test31(param) {
 test("File \"jscomp/test/tscanf_test.ml\", line 714, characters 5-12", test31());
 
 function test32(param) {
-  if (Caml_obj.caml_equal(scan_string_list(Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_string_list(Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_string_list(Stdlib__Scanf.Scanning.from_string("[ \"1\" ]")), {
+  if (scan_string_list(Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_string_list(Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_string_list(Stdlib__Scanf.Scanning.from_string("[ \"1\" ]")), {
       hd: "1",
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_string_list(Stdlib__Scanf.Scanning.from_string("[\"1\"; \"2\"; \"3\"; \"4\"]")), {
@@ -3377,7 +3377,7 @@ function scan_string_list$1(param) {
 }
 
 function test33(param) {
-  if (Caml_obj.caml_equal(scan_int_list$7(Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_int_list$7(Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_int_list$7(Stdlib__Scanf.Scanning.from_string("[ 1 ]")), {
+  if (scan_int_list$7(Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_int_list$7(Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_int_list$7(Stdlib__Scanf.Scanning.from_string("[ 1 ]")), {
       hd: 1,
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_int_list$7(Stdlib__Scanf.Scanning.from_string("[ 1; 2; 3; 4 ]")), {
@@ -3414,7 +3414,7 @@ function test33(param) {
 test("File \"jscomp/test/tscanf_test.ml\", line 773, characters 5-12", test33());
 
 function test34(param) {
-  if (Caml_obj.caml_equal(scan_string_list$1(Stdlib__Scanf.Scanning.from_string("[]")), /* [] */ 0) && Caml_obj.caml_equal(scan_string_list$1(Stdlib__Scanf.Scanning.from_string("[ ]")), /* [] */ 0) && Caml_obj.caml_equal(scan_string_list$1(Stdlib__Scanf.Scanning.from_string("[ \"1\" ]")), {
+  if (scan_string_list$1(Stdlib__Scanf.Scanning.from_string("[]")) === /* [] */ 0 && scan_string_list$1(Stdlib__Scanf.Scanning.from_string("[ ]")) === /* [] */ 0 && Caml_obj.caml_equal(scan_string_list$1(Stdlib__Scanf.Scanning.from_string("[ \"1\" ]")), {
       hd: "1",
       tl: /* [] */ 0
     }) && Caml_obj.caml_equal(scan_string_list$1(Stdlib__Scanf.Scanning.from_string("[\"1\"; \"2\"; \"3\"; \"4\"]")), {

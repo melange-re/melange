@@ -2306,7 +2306,7 @@ function float_of_string(str) {
     if (Stdlib__Sys.win32) {
       try {
         let f = parse_body(parse_hex_symbol(parse_sign(start(str))));
-        if (!Caml_obj.caml_equal(f.todo, /* [] */ 0)) {
+        if (f.todo !== /* [] */ 0) {
           throw new Caml_js_exceptions.MelangeError("Assert_failure", {
               MEL_EXN_ID: "Assert_failure",
               _1: [
@@ -6032,7 +6032,7 @@ function is_implicit_semicolon(env) {
 
 function semicolon_loc(iOpt, env) {
   const i = iOpt !== undefined ? iOpt : 0;
-  if (Caml_obj.caml_equal(token$2(i, env), /* T_SEMICOLON */ 7)) {
+  if (token$2(i, env) === /* T_SEMICOLON */ 7) {
     return loc(i, env);
   }
   
@@ -6064,10 +6064,10 @@ function is_identifier(iOpt, env) {
 
 function is_function(iOpt, env) {
   const i = iOpt !== undefined ? iOpt : 0;
-  if (Caml_obj.caml_equal(token$2(i, env), /* T_FUNCTION */ 13)) {
+  if (token$2(i, env) === /* T_FUNCTION */ 13) {
     return true;
-  } else if (Caml_obj.caml_equal(token$2(i, env), /* T_ASYNC */ 61)) {
-    return Caml_obj.caml_equal(token$2(i + 1 | 0, env), /* T_FUNCTION */ 13);
+  } else if (token$2(i, env) === /* T_ASYNC */ 61) {
+    return token$2(i + 1 | 0, env) === /* T_FUNCTION */ 13;
   } else {
     return false;
   }
@@ -6241,7 +6241,7 @@ function double_pop_lex_mode(env) {
 
 function semicolon(env) {
   if (!is_implicit_semicolon(env)) {
-    if (Caml_obj.caml_equal(token$2(undefined, env), /* T_SEMICOLON */ 7)) {
+    if (token$2(undefined, env) === /* T_SEMICOLON */ 7) {
       return token$3(env);
     } else {
       return error_unexpected(env);
@@ -7230,7 +7230,7 @@ function primary(env) {
     case 2 :
       const raw$2 = Parser_env_Peek.value(undefined, env);
       token$4(env, token$5);
-      const value$2 = Caml_obj.caml_equal(token$5, /* T_TRUE */ 29);
+      const value$2 = token$5 === /* T_TRUE */ 29;
       return [
         loc,
         {
@@ -7336,7 +7336,7 @@ function param_list_or_type(env) {
         const optional = maybe(env, /* T_PLING */ 76);
         token$4(env, /* T_COLON */ 77);
         const typeAnnotation = union(env);
-        if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RPAREN */ 4)) {
+        if (Parser_env_Peek.token(undefined, env) !== /* T_RPAREN */ 4) {
           token$4(env, /* T_COMMA */ 8);
         }
         const param_0 = btwn(name[0], typeAnnotation[0]);
@@ -7422,7 +7422,7 @@ function identifier(env, _param) {
     const param = _param;
     const qualification = param[1];
     const q_loc = param[0];
-    if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_PERIOD */ 9)) {
+    if (Parser_env_Peek.token(undefined, env) !== /* T_PERIOD */ 9) {
       return [
         q_loc,
         qualification
@@ -7488,7 +7488,7 @@ function params(env, _acc) {
       hd: acc_0,
       tl: acc
     };
-    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_GREATER_THAN */ 90)) {
+    if (Parser_env_Peek.token(undefined, env) !== /* T_GREATER_THAN */ 90) {
       token$4(env, /* T_COMMA */ 8);
     }
     _acc = acc$1;
@@ -7498,7 +7498,7 @@ function params(env, _acc) {
 
 function type_parameter_instantiation(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
+  if (Parser_env_Peek.token(undefined, env) !== /* T_LESS_THAN */ 89) {
     return;
   }
   token$4(env, /* T_LESS_THAN */ 89);
@@ -7846,7 +7846,7 @@ function params$1(env, allow_default, _require_default, _acc) {
       }
     }
     token$4(env, /* T_COMMA */ 8);
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_GREATER_THAN */ 90)) {
+    if (Parser_env_Peek.token(undefined, env) === /* T_GREATER_THAN */ 90) {
       return Stdlib__List.rev(acc$1);
     }
     _acc = acc$1;
@@ -7857,7 +7857,7 @@ function params$1(env, allow_default, _require_default, _acc) {
 
 function type_parameter_declaration(allow_default, env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89)) {
+  if (Parser_env_Peek.token(undefined, env) !== /* T_LESS_THAN */ 89) {
     return;
   }
   if (!env.parse_options.types) {
@@ -7907,13 +7907,13 @@ function function_param_list_without_parens(env) {
             hd: acc_0,
             tl: acc
           };
-          if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RPAREN */ 4)) {
+          if (Parser_env_Peek.token(undefined, env) !== /* T_RPAREN */ 4) {
             token$4(env, /* T_COMMA */ 8);
           }
           _acc = acc$1;
           continue;
         case 2 :
-          const rest = Caml_obj.caml_equal(t, /* T_ELLIPSIS */ 11) ? (token$4(env, /* T_ELLIPSIS */ 11), param(env)) : undefined;
+          const rest = t === /* T_ELLIPSIS */ 11 ? (token$4(env, /* T_ELLIPSIS */ 11), param(env)) : undefined;
           return [
             rest,
             Stdlib__List.rev(acc)
@@ -7924,7 +7924,7 @@ function function_param_list_without_parens(env) {
 }
 
 function union_with(env, left) {
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_BIT_OR */ 80)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_BIT_OR */ 80) {
     let _acc = {
       hd: left,
       tl: /* [] */ 0
@@ -7955,7 +7955,7 @@ function union_with(env, left) {
 }
 
 function intersection_with(env, left) {
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_BIT_AND */ 82)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_BIT_AND */ 82) {
     let _acc = {
       hd: left,
       tl: /* [] */ 0
@@ -8001,7 +8001,7 @@ function types(env, _acc) {
       hd: acc_0,
       tl: acc
     };
-    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RBRACKET */ 6)) {
+    if (Parser_env_Peek.token(undefined, env) !== /* T_RBRACKET */ 6) {
       token$4(env, /* T_COMMA */ 8);
     }
     _acc = acc$1;
@@ -8205,7 +8205,7 @@ function strict_post_check(env, strict, simple, id, params) {
 
 function param$1(env) {
   const id = Curry._2(Parse.pattern, env, /* StrictParamName */ 28);
-  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75)) {
+  if (Parser_env_Peek.token(undefined, env) !== /* T_ASSIGN */ 75) {
     return [
       id,
       undefined
@@ -8245,7 +8245,7 @@ function param_list(env, _param) {
         const match = param$1(env);
         const $$default = match[1];
         const has_default$1 = has_default || $$default !== undefined;
-        if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RPAREN */ 4)) {
+        if (Parser_env_Peek.token(undefined, env) !== /* T_RPAREN */ 4) {
           token$4(env, /* T_COMMA */ 8);
         }
         _param = [
@@ -8261,8 +8261,8 @@ function param_list(env, _param) {
         ];
         continue;
       case 2 :
-        const rest = Caml_obj.caml_equal(t, /* T_ELLIPSIS */ 11) ? (token$4(env, /* T_ELLIPSIS */ 11), Curry._2(Parse.identifier_with_type, env, /* StrictParamName */ 28)) : undefined;
-        if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RPAREN */ 4)) {
+        const rest = t === /* T_ELLIPSIS */ 11 ? (token$4(env, /* T_ELLIPSIS */ 11), Curry._2(Parse.identifier_with_type, env, /* StrictParamName */ 28)) : undefined;
+        if (Parser_env_Peek.token(undefined, env) !== /* T_RPAREN */ 4) {
           error$1(env, /* ParameterAfterRestParameter */ 47);
         }
         return [
@@ -8321,7 +8321,7 @@ function is_simple_param(param) {
 }
 
 function is_simple_function_params(params, defaults, rest) {
-  if (Caml_obj.caml_equal(defaults, /* [] */ 0) && rest === undefined) {
+  if (defaults === /* [] */ 0 && rest === undefined) {
     return Stdlib__List.for_all(is_simple_param, params);
   } else {
     return false;
@@ -8347,7 +8347,7 @@ function _function(env) {
         break;
       case /* T_LESS_THAN */ 89 :
         const typeParams = type_parameter_declaration$1(env);
-        const id = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3) ? undefined : Curry._2(Parse.identifier, /* StrictFunctionName */ 30, env);
+        const id = Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3 ? undefined : Curry._2(Parse.identifier, /* StrictFunctionName */ 30, env);
         match$2 = [
           typeParams,
           id
@@ -8408,7 +8408,7 @@ function _function(env) {
 
 function variable_declaration(env) {
   const id = Curry._2(Parse.pattern, env, /* StrictVarName */ 27);
-  const match = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) ? (token$4(env, /* T_ASSIGN */ 75), [
+  const match = Parser_env_Peek.token(undefined, env) === /* T_ASSIGN */ 75 ? (token$4(env, /* T_ASSIGN */ 75), [
       Curry._1(Parse.assignment, env),
       /* [] */ 0
     ]) : (
@@ -8451,7 +8451,7 @@ function helper(env, _decls, _errs) {
       tl: decls
     };
     const errs$1 = Stdlib.$at(match[1], errs);
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COMMA */ 8)) {
+    if (Parser_env_Peek.token(undefined, env) === /* T_COMMA */ 8) {
       token$4(env, /* T_COMMA */ 8);
       _errs = errs$1;
       _decls = decls$1;
@@ -8606,7 +8606,7 @@ function _function$1(env) {
   token$4(env, /* T_FUNCTION */ 13);
   const generator$1 = generator(env, async);
   let match;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3) {
     match = [
       undefined,
       undefined
@@ -9036,7 +9036,7 @@ function error_callback(param, param$1) {
 function try_arrow_function(env) {
   const env$1 = with_error_callback(error_callback, env);
   const start_loc = Parser_env_Peek.loc(undefined, env$1);
-  const async = Caml_obj.caml_notequal(Parser_env_Peek.token(1, env$1), /* T_ARROW */ 10) && maybe(env$1, /* T_ASYNC */ 61);
+  const async = Parser_env_Peek.token(1, env$1) !== /* T_ARROW */ 10 && maybe(env$1, /* T_ASYNC */ 61);
   const typeParameters = type_parameter_declaration$1(env$1);
   let match;
   if (Parser_env_Peek.is_identifier(undefined, env$1) && typeParameters === undefined) {
@@ -9072,8 +9072,8 @@ function try_arrow_function(env) {
   const defaults = match[1];
   const params = match[0];
   const predicate = Curry._1(Parse.predicate, env$1);
-  const env$2 = Caml_obj.caml_equal(params, /* [] */ 0) || rest !== undefined ? without_error_callback(env$1) : env$1;
-  if (Parser_env_Peek.is_line_terminator(env$2) && Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env$2), /* T_ARROW */ 10)) {
+  const env$2 = params === /* [] */ 0 || rest !== undefined ? without_error_callback(env$1) : env$1;
+  if (Parser_env_Peek.is_line_terminator(env$2) && Parser_env_Peek.token(undefined, env$2) === /* T_ARROW */ 10) {
     error$1(env$2, /* NewlineBeforeArrow */ 44);
   }
   token$4(env$2, /* T_ARROW */ 10);
@@ -9130,7 +9130,7 @@ function try_arrow_function(env) {
 function conditional(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   const expr = logical(env);
-  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_PLING */ 76)) {
+  if (Parser_env_Peek.token(undefined, env) !== /* T_PLING */ 76) {
     return expr;
   }
   token$4(env, /* T_PLING */ 76);
@@ -9613,7 +9613,7 @@ function primary$1(env) {
         ];
       }
       error_unexpected(env);
-      if (Caml_obj.caml_equal(number_type, /* T_ERROR */ 104)) {
+      if (number_type === /* T_ERROR */ 104) {
         token$3(env);
       }
       return [
@@ -9631,7 +9631,7 @@ function primary$1(env) {
       token$4(env, number_type);
       const value$4 = {
         TAG: /* Boolean */ 1,
-        _0: Caml_obj.caml_equal(number_type, /* T_TRUE */ 29)
+        _0: number_type === /* T_TRUE */ 29
       };
       return [
         loc,
@@ -9892,7 +9892,7 @@ function assignment(env) {
             error$1(env, /* IllegalYield */ 24);
           }
           const delegate = maybe(env, /* T_MULT */ 97);
-          const has_argument = !(Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7) || Parser_env_Peek.is_implicit_semicolon(env));
+          const has_argument = !(Parser_env_Peek.token(undefined, env) === /* T_SEMICOLON */ 7 || Parser_env_Peek.is_implicit_semicolon(env));
           const argument = delegate || has_argument ? assignment(env) : undefined;
           let end_loc;
           if (argument !== undefined) {
@@ -10291,7 +10291,7 @@ function binary(env) {
     const loc = env.last_loc.contents;
     const end_loc = loc !== undefined ? loc : right[0];
     const right_loc = btwn(start_loc, end_loc);
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LESS_THAN */ 89) && right[1].TAG === /* JSXElement */ 22) {
+    if (Parser_env_Peek.token(undefined, env) === /* T_LESS_THAN */ 89 && right[1].TAG === /* JSXElement */ 22) {
       error$1(env, /* AdjacentJSXElements */ 46);
     }
     const match = binary_op(env);
@@ -10370,7 +10370,7 @@ function elements(env, _acc) {
       TAG: /* Expression */ 0,
       _0: assignment(env)
     };
-    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RBRACKET */ 6)) {
+    if (Parser_env_Peek.token(undefined, env) !== /* T_RBRACKET */ 6) {
       token$4(env, /* T_COMMA */ 8);
     }
     _acc = {
@@ -10440,7 +10440,7 @@ function arguments$p(env, _acc) {
       hd: acc_0,
       tl: acc
     };
-    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RPAREN */ 4)) {
+    if (Parser_env_Peek.token(undefined, env) !== /* T_RPAREN */ 4) {
       token$4(env, /* T_COMMA */ 8);
     }
     _acc = acc$1;
@@ -10828,7 +10828,7 @@ function set(env, start_loc) {
 
 function property$1(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELLIPSIS */ 11)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_ELLIPSIS */ 11) {
     token$4(env, /* T_ELLIPSIS */ 11);
     const argument = Curry._1(Parse.assignment, env);
     return {
@@ -11049,7 +11049,7 @@ function properties$1(env, _param) {
     }
     const prop = property$1(env);
     const prop_map = check_property(env, param[0], prop);
-    if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RCURLY */ 2)) {
+    if (Parser_env_Peek.token(undefined, env) !== /* T_RCURLY */ 2) {
       token$4(env, /* T_COMMA */ 8);
     }
     _param = [
@@ -11162,7 +11162,7 @@ function init$1(env, start_loc, decorators, key, async, generator, $$static) {
   if (exit === 2 && !async && !generator) {
     const typeAnnotation = wrap(annotation_opt, env);
     const options = env.parse_options;
-    const value = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75) && ($$static && options.esproposal_class_static_fields || !$$static && options.esproposal_class_instance_fields) ? (token$4(env, /* T_ASSIGN */ 75), Curry._1(Parse.expression, env)) : undefined;
+    const value = Parser_env_Peek.token(undefined, env) === /* T_ASSIGN */ 75 && ($$static && options.esproposal_class_static_fields || !$$static && options.esproposal_class_instance_fields) ? (token$4(env, /* T_ASSIGN */ 75), Curry._1(Parse.expression, env)) : undefined;
     const end_loc = Parser_env_Peek.loc(undefined, env);
     if (!maybe(env, /* T_SEMICOLON */ 7) && (Parser_env_Peek.token(undefined, env) === /* T_LBRACKET */ 5 || Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3)) {
       error_unexpected(env);
@@ -11250,7 +11250,7 @@ function class_element(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   const decorators = decorator_list(env);
   const $$static = maybe(env, /* T_STATIC */ 40);
-  const async = Caml_obj.caml_notequal(Parser_env_Peek.token(1, env), /* T_LPAREN */ 3) && Caml_obj.caml_notequal(Parser_env_Peek.token(1, env), /* T_COLON */ 77) && maybe(env, /* T_ASYNC */ 61);
+  const async = Parser_env_Peek.token(1, env) !== /* T_LPAREN */ 3 && Parser_env_Peek.token(1, env) !== /* T_COLON */ 77 && maybe(env, /* T_ASYNC */ 61);
   const generator$1 = generator(env, async);
   const match = key(env);
   if (!async && !generator$1) {
@@ -11356,7 +11356,7 @@ function class_body(env) {
 
 function _class(env) {
   let match;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_EXTENDS */ 39)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_EXTENDS */ 39) {
     token$4(env, /* T_EXTENDS */ 39);
     const superClass = left_hand_side(with_allow_yield(false, env));
     const superTypeParameters = wrap(type_parameter_instantiation, env);
@@ -11371,7 +11371,7 @@ function _class(env) {
     ];
   }
   let $$implements;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_IMPLEMENTS */ 50)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_IMPLEMENTS */ 50) {
     if (!env.parse_options.types) {
       error$1(env, /* UnexpectedTypeInterface */ 10);
     }
@@ -11511,7 +11511,7 @@ function _if(env) {
   token$4(env, /* T_RPAREN */ 4);
   Parser_env_Peek.token(undefined, env);
   const consequent = Parser_env_Peek.is_function(undefined, env) ? (strict_error(env, /* StrictFunctionStatement */ 45), _function(env)) : Curry._1(Parse.statement, env);
-  const alternate = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ELSE */ 41) ? (token$4(env, /* T_ELSE */ 41), Curry._1(Parse.statement, env)) : undefined;
+  const alternate = Parser_env_Peek.token(undefined, env) === /* T_ELSE */ 41 ? (token$4(env, /* T_ELSE */ 41), Curry._1(Parse.statement, env)) : undefined;
   const end_loc = alternate !== undefined ? alternate[0] : consequent[0];
   return [
     btwn(start_loc, end_loc),
@@ -11690,7 +11690,7 @@ function interface_helper(env) {
   token$4(env, /* T_INTERFACE */ 51);
   const id = Curry._2(Parse.identifier, undefined, env);
   const typeParameters = type_parameter_declaration_with_defaults(env);
-  const $$extends = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_EXTENDS */ 39) ? (token$4(env, /* T_EXTENDS */ 39), supers(env, /* [] */ 0)) : /* [] */ 0;
+  const $$extends = Parser_env_Peek.token(undefined, env) === /* T_EXTENDS */ 39 ? (token$4(env, /* T_EXTENDS */ 39), supers(env, /* [] */ 0)) : /* [] */ 0;
   const body = _object$1(true, env);
   const loc = btwn(start_loc, body[0]);
   return [
@@ -11745,7 +11745,7 @@ function declare_class(env, start_loc) {
   token$4(env$1, /* T_CLASS */ 38);
   const id = Curry._2(Parse.identifier, undefined, env$1);
   const typeParameters = type_parameter_declaration_with_defaults(env$1);
-  const $$extends = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env$1), /* T_EXTENDS */ 39) ? (token$4(env$1, /* T_EXTENDS */ 39), supers$1(env$1, /* [] */ 0)) : /* [] */ 0;
+  const $$extends = Parser_env_Peek.token(undefined, env$1) === /* T_EXTENDS */ 39 ? (token$4(env$1, /* T_EXTENDS */ 39), supers$1(env$1, /* [] */ 0)) : /* [] */ 0;
   const mixins = Parser_env_Peek.value(undefined, env$1) === "mixins" ? (contextual(env$1, "mixins"), supers$1(env$1, /* [] */ 0)) : /* [] */ 0;
   const body = _object$1(true, env$1);
   const loc = btwn(start_loc, body[0]);
@@ -11958,7 +11958,7 @@ function export_specifiers_and_errs(env, _specifiers, _errs) {
       loc$1,
       specifier_1
     ];
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COMMA */ 8)) {
+    if (Parser_env_Peek.token(undefined, env) === /* T_COMMA */ 8) {
       token$4(env, /* T_COMMA */ 8);
     }
     const errs$1 = err !== undefined ? ({
@@ -12277,7 +12277,7 @@ function declare(in_moduleOpt, env) {
         if (Parser_env_Peek.value(1, env) === "module") {
           token$4(env, /* T_DECLARE */ 58);
           contextual(env, "module");
-          if (in_module || Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_PERIOD */ 9)) {
+          if (in_module || Parser_env_Peek.token(undefined, env) === /* T_PERIOD */ 9) {
             token$4(env, /* T_PERIOD */ 9);
             contextual(env, "exports");
             const type_annot = wrap(annotation, env);
@@ -12638,7 +12638,7 @@ function specifier_list(env, _acc) {
         }
       };
     }
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COMMA */ 8)) {
+    if (Parser_env_Peek.token(undefined, env) === /* T_COMMA */ 8) {
       token$4(env, /* T_COMMA */ 8);
     }
     _acc = {
@@ -12951,7 +12951,7 @@ function _object$2(restricted_error) {
       }
       const prop = property(env);
       if (prop !== undefined) {
-        if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RCURLY */ 2)) {
+        if (Parser_env_Peek.token(undefined, env) !== /* T_RCURLY */ 2) {
           token$4(env, /* T_COMMA */ 8);
         }
         _acc = {
@@ -12970,7 +12970,7 @@ function _object$2(restricted_error) {
     const end_loc = Parser_env_Peek.loc(undefined, env);
     token$4(env, /* T_RCURLY */ 2);
     let match;
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COLON */ 77)) {
+    if (Parser_env_Peek.token(undefined, env) === /* T_COLON */ 77) {
       const typeAnnotation = wrap(annotation, env);
       match = [
         typeAnnotation[0],
@@ -13057,7 +13057,7 @@ function _array(restricted_error) {
         TAG: /* Element */ 0,
         _0: pattern$3
       };
-      if (Caml_obj.caml_notequal(Parser_env_Peek.token(undefined, env), /* T_RBRACKET */ 6)) {
+      if (Parser_env_Peek.token(undefined, env) !== /* T_RBRACKET */ 6) {
         token$4(env, /* T_COMMA */ 8);
       }
       _acc = {
@@ -13074,7 +13074,7 @@ function _array(restricted_error) {
     const end_loc = Parser_env_Peek.loc(undefined, env);
     token$4(env, /* T_RBRACKET */ 6);
     let match;
-    if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COLON */ 77)) {
+    if (Parser_env_Peek.token(undefined, env) === /* T_COLON */ 77) {
       const typeAnnotation = wrap(annotation, env);
       match = [
         typeAnnotation[0],
@@ -13141,7 +13141,7 @@ function expression_container(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_LCURLY */ 1);
   let expression;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_RCURLY */ 2)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_RCURLY */ 2) {
     const empty_loc = btwn_exclusive(start_loc, Parser_env_Peek.loc(undefined, env));
     expression = {
       TAG: /* EmptyExpression */ 1,
@@ -13262,7 +13262,7 @@ function attribute(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   const name = identifier$1(env);
   let match;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COLON */ 77)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_COLON */ 77) {
     token$4(env, /* T_COLON */ 77);
     const name$1 = identifier$1(env);
     const loc = btwn(name[0], name$1[0]);
@@ -13289,7 +13289,7 @@ function attribute(env) {
     ];
   }
   let match$1;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_ASSIGN */ 75)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_ASSIGN */ 75) {
     token$4(env, /* T_ASSIGN */ 75);
     const token$5 = Parser_env_Peek.token(undefined, env);
     let exit = 0;
@@ -13406,7 +13406,7 @@ function attributes(env, _acc) {
 function opening_element_without_lt(env, start_loc) {
   const name$1 = name(env);
   const attributes$1 = attributes(env, /* [] */ 0);
-  const selfClosing = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_DIV */ 96);
+  const selfClosing = Parser_env_Peek.token(undefined, env) === /* T_DIV */ 96;
   if (selfClosing) {
     token$4(env, /* T_DIV */ 96);
   }
@@ -13746,7 +13746,7 @@ function statement(env) {
           }
           const start_loc = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_RETURN */ 17);
-          const argument = Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7) || Parser_env_Peek.is_implicit_semicolon(env) ? undefined : Curry._1(Parse.expression, env);
+          const argument = Parser_env_Peek.token(undefined, env) === /* T_SEMICOLON */ 7 || Parser_env_Peek.is_implicit_semicolon(env) ? undefined : Curry._1(Parse.expression, env);
           const loc$1 = Parser_env_Peek.semicolon_loc(undefined, env);
           const end_loc = loc$1 !== undefined ? loc$1 : (
               argument !== undefined ? argument[0] : start_loc
@@ -13912,7 +13912,7 @@ function statement(env) {
           const start_loc$7 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_BREAK */ 30);
           let label;
-          if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7) || Parser_env_Peek.is_implicit_semicolon(env)) {
+          if (Parser_env_Peek.token(undefined, env) === /* T_SEMICOLON */ 7 || Parser_env_Peek.is_implicit_semicolon(env)) {
             label = undefined;
           } else {
             const label$1 = Curry._2(Parse.identifier, undefined, env);
@@ -13950,7 +13950,7 @@ function statement(env) {
           const start_loc$8 = Parser_env_Peek.loc(undefined, env);
           token$4(env, /* T_CONTINUE */ 33);
           let label$2;
-          if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7) || Parser_env_Peek.is_implicit_semicolon(env)) {
+          if (Parser_env_Peek.token(undefined, env) === /* T_SEMICOLON */ 7 || Parser_env_Peek.is_implicit_semicolon(env)) {
             label$2 = undefined;
           } else {
             const label$3 = Curry._2(Parse.identifier, undefined, env);
@@ -13995,7 +13995,7 @@ function statement(env) {
           token$4(env, /* T_RPAREN */ 4);
           const loc$9 = Parser_env_Peek.semicolon_loc(undefined, env);
           const end_loc$7 = loc$9 !== undefined ? loc$9 : end_loc$6;
-          if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_SEMICOLON */ 7)) {
+          if (Parser_env_Peek.token(undefined, env) === /* T_SEMICOLON */ 7) {
             semicolon(env);
           }
           return [
@@ -14290,7 +14290,7 @@ function statement_list_item(decoratorsOpt, env) {
       case /* T_LET */ 26 :
         const start_loc = Parser_env_Peek.loc(undefined, env);
         token$4(env, /* T_LET */ 26);
-        if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_LPAREN */ 3)) {
+        if (Parser_env_Peek.token(undefined, env) === /* T_LPAREN */ 3) {
           token$4(env, /* T_LPAREN */ 3);
           const match$1 = helper(with_no_let(true, env), /* [] */ 0, /* [] */ 0);
           const head = Stdlib__List.map((function (param) {
@@ -14471,7 +14471,7 @@ function module_item(env) {
               }
             ];
           case /* T_TYPE */ 59 :
-            if (Caml_obj.caml_notequal(Parser_env_Peek.token(1, env$1), /* T_LCURLY */ 1)) {
+            if (Parser_env_Peek.token(1, env$1) !== /* T_LCURLY */ 1) {
               if (!env$1.parse_options.types) {
                 error$1(env$1, /* UnexpectedTypeExport */ 9);
               }
@@ -14856,7 +14856,7 @@ function module_item(env) {
         ];
       }
       case /* T_DECLARE */ 58 :
-      if (Caml_obj.caml_equal(Parser_env_Peek.token(1, env), /* T_EXPORT */ 47)) {
+      if (Parser_env_Peek.token(1, env) === /* T_EXPORT */ 47) {
         error_on_decorators(env)(decorators);
         return declare_export_declaration(undefined, env);
       } else {
@@ -15027,7 +15027,7 @@ function identifier_with_type(env, restricted_error) {
   const id = match[1];
   const loc = match[0];
   let match$1;
-  if (Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_PLING */ 76)) {
+  if (Parser_env_Peek.token(undefined, env) === /* T_PLING */ 76) {
     if (!env.parse_options.types) {
       error$1(env, /* UnexpectedTypeAnnotation */ 6);
     }
@@ -15049,7 +15049,7 @@ function identifier_with_type(env, restricted_error) {
   }
   const id$1 = match$1[1];
   const loc$2 = match$1[0];
-  if (!Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_COLON */ 77)) {
+  if (Parser_env_Peek.token(undefined, env) !== /* T_COLON */ 77) {
     return [
       loc$2,
       id$1
@@ -15072,7 +15072,7 @@ function block_body(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_LCURLY */ 1);
   const term_fn = function (t) {
-    return Caml_obj.caml_equal(t, /* T_RCURLY */ 2);
+    return t === /* T_RCURLY */ 2;
   };
   const body = statements(env, term_fn, /* [] */ 0);
   const end_loc = Parser_env_Peek.loc(undefined, env);
@@ -15089,7 +15089,7 @@ function function_block_body(env) {
   const start_loc = Parser_env_Peek.loc(undefined, env);
   token$4(env, /* T_LCURLY */ 1);
   const term_fn = function (t) {
-    return Caml_obj.caml_equal(t, /* T_RCURLY */ 2);
+    return t === /* T_RCURLY */ 2;
   };
   const match = statement_list_with_directives(term_fn, env);
   const end_loc = Parser_env_Peek.loc(undefined, env);
@@ -15105,7 +15105,7 @@ function function_block_body(env) {
 
 function predicate(env) {
   const checks_loc = Parser_env_Peek.loc(undefined, env);
-  if (!(Caml_obj.caml_equal(Parser_env_Peek.token(undefined, env), /* T_IDENTIFIER */ 0) && Parser_env_Peek.value(undefined, env) === "checks")) {
+  if (Parser_env_Peek.token(undefined, env) !== /* T_IDENTIFIER */ 0 || Parser_env_Peek.value(undefined, env) !== "checks") {
     return;
   }
   token$4(env, /* T_IDENTIFIER */ 0);
@@ -15263,7 +15263,7 @@ function program$1(failOpt, token_sinkOpt, parse_optionsOpt, content) {
   let parser = Parse.program;
   const ast = Curry._1(parser, env);
   const error_list = filter_duplicate_errors(env.errors.contents);
-  if (fail && Caml_obj.caml_notequal(error_list, /* [] */ 0)) {
+  if (fail && error_list !== /* [] */ 0) {
     throw new Caml_js_exceptions.MelangeError($$Error, {
         MEL_EXN_ID: $$Error,
         _1: error_list
