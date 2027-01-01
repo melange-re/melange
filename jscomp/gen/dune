@@ -1,6 +1,2 @@
 (executable
  (name expand_module_aliases))
-
-(cram
- (package melange)
- (deps expand_module_aliases.exe))
