@@ -115,7 +115,7 @@ for name in Z_unsupported_structured_provider A_unsupported_structured_consumer;
 done
 printf 'FUNCTION_STRUCTURED_PROVIDER_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'
 
-for name in A_unsupported_structured_mutation A_unsupported_structured_raw_nested_mutation A_unsupported_structured_raw_import_mutation A_unsupported_structured_raw_record_mutation A_unsupported_structured_raw_computed_local_mutation A_unsupported_structured_raw_computed_import_mutation; do
+for name in A_unsupported_structured_mutation A_unsupported_structured_raw_nested_mutation A_unsupported_structured_raw_import_mutation A_unsupported_structured_raw_record_mutation A_unsupported_structured_raw_computed_local_mutation A_unsupported_structured_raw_computed_import_mutation A_unsupported_structured_raw_branch_import_mutation; do
   mutation_work="$work/$name-rejection"
   mkdir -p "$mutation_work/js" "$mutation_work/units"
   mutation_source="$runtime_root/test/blackbox-tests/wasm-derived.t/$name.ml"
@@ -139,3 +139,4 @@ for name in A_unsupported_structured_mutation A_unsupported_structured_raw_neste
   cmp "$mutation_work/$name.before.cmj" "$mutation_work/js/$name.cmj"
   printf 'FUNCTION_STRUCTURED_MUTATION_REJECTION_AND_UNCHANGED_CAPTURE module=%s\n' "$name"
 done
+printf 'FUNCTION-RAW-BRANCH-IMPORT-REJECTED\n'

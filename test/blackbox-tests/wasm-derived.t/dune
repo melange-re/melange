@@ -37,6 +37,7 @@
   A_unsupported_structured_raw_record_mutation.ml
   A_unsupported_structured_raw_computed_local_mutation.ml
   A_unsupported_structured_raw_computed_import_mutation.ml
+  A_unsupported_structured_raw_branch_import_mutation.ml
   structured_js_assert.cjs
   stage_join_js_assert.cjs
   function_js_assert.mjs

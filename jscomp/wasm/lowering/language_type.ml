@@ -70,10 +70,27 @@ let shape_of_type records variables ty =
     | Types.Ttuple elements -> Tuple (List.map (fun (_, element) -> from_type variables element) elements)
     | Types.Tconstr (path, [], _) when Path.same path Predef.path_int ->
         Non_function
+    | Types.Tconstr (path, [], _)
+      when Path.same path Predef.path_bool
+           || Path.same path Predef.path_char
+           || Path.same path Predef.path_exn
+           || Path.same path Predef.path_string
+           || Path.same path Predef.path_bytes
+           || Path.same path Predef.path_unit ->
+        (* These built-in representations are not functions, including the
+           fixed exception block.  Function payloads inside an exception do
+           not turn the exception value itself into callable provenance. *)
+        Non_function
     | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_list ->
         List (from_type variables argument)
     | Types.Tconstr (path, [argument], _) when Path.same path Predef.path_array ->
         Array [from_type variables argument]
+    | Types.Tconstr (path, [argument], _)
+      when String.equal (Path.name path) "ref" || String.equal (Path.name path) "Stdlib.ref" ->
+        (* The standard ref has one physical [contents] field.  Recover that
+           concrete non-callable shape so legitimate imported refs do not get
+           confused with an unknown raw block. *)
+        Record [("contents", from_type variables argument)]
     | Types.Tconstr (path, arguments, _) -> (
         match List.assoc_opt (Path.name path) records with
         | None -> Unknown
@@ -405,6 +422,132 @@ let rec require_compatible t diagnostic expected actual =
         expected_fields actual_fields
   | _ -> error diagnostic
 
+(* A concrete annotation is not evidence that an unsafe cast changed the
+   runtime value.  Preserve source provenance wherever the source contains a
+   callable or an unresolved shape; recurse through compatible containers so
+   this also holds inside otherwise non-callable records and arrays.  Known
+   non-callable CMI shapes still describe ordinary projected/imported data. *)
+let rec retain_provenance t expected actual =
+  let expected = deref t.substitutions expected in
+  let actual = deref t.substitutions actual in
+  match expected, actual with
+  | Unknown, _ -> actual
+  | _, Unknown -> if shape_has_callable t expected then expected else actual
+  | Variable _, _ -> actual
+  | _, Variable _ -> if shape_has_callable t expected then expected else actual
+  | Arrow (expected_parameter, expected_result), Arrow (actual_parameter, actual_result) ->
+      Arrow
+        ( retain_provenance t expected_parameter actual_parameter,
+          retain_provenance t expected_result actual_result )
+  | Tuple expected_fields, Tuple actual_fields
+    when List.compare_lengths expected_fields actual_fields = 0 ->
+      Tuple (List.map2 (retain_provenance t) expected_fields actual_fields)
+  | List expected_element, List actual_element ->
+      List (retain_provenance t expected_element actual_element)
+  | Array [expected_element], Array actual_elements ->
+      Array (List.map (retain_provenance t expected_element) actual_elements)
+  | Array expected_elements, Array [actual_element] ->
+      Array (List.map (fun expected -> retain_provenance t expected actual_element) expected_elements)
+  | Array expected_elements, Array actual_elements
+    when List.compare_lengths expected_elements actual_elements = 0 ->
+      Array (List.map2 (retain_provenance t) expected_elements actual_elements)
+  | Record expected_fields, Record actual_fields
+    when List.compare_lengths expected_fields actual_fields = 0
+         && List.for_all2
+              (fun (expected_name, _) (actual_name, _) -> String.equal expected_name actual_name)
+              expected_fields actual_fields ->
+      Record
+        (List.map2
+           (fun (name, expected_field) (_, actual_field) ->
+             name, retain_provenance t expected_field actual_field)
+           expected_fields actual_fields)
+  | _ when mutation_shape_unsafe t actual -> actual
+  | _ -> expected
+
+(* A bare unknown alternative may contain a different physical container.
+   Preserve established callable structure, but never turn a raw alternative
+   into non-callable evidence merely because another branch is ordinary data.
+   Compatible containers retain their nested callable and raw provenance. *)
+let rec join_shapes t left right =
+  let left = deref t.substitutions left in
+  let right = deref t.substitutions right in
+  let unresolved other =
+    if shape_has_callable t other then other else Unknown
+  in
+  match left, right with
+  | Unknown, other | Variable _, other -> unresolved other
+  | other, Unknown | other, Variable _ -> unresolved other
+  | Arrow (left_parameter, left_result), Arrow (right_parameter, right_result) ->
+      Arrow
+        ( join_shapes t left_parameter right_parameter,
+          join_shapes t left_result right_result )
+  | Tuple left, Tuple right when List.compare_lengths left right = 0 ->
+      Tuple (List.map2 (join_shapes t) left right)
+  | List left, List right -> List (join_shapes t left right)
+  | Array [left], Array right -> Array (List.map (join_shapes t left) right)
+  | Array left, Array [right] ->
+      Array (List.map (fun element -> join_shapes t element right) left)
+  | Array left, Array right when List.compare_lengths left right = 0 ->
+      Array (List.map2 (join_shapes t) left right)
+  | Record left, Record right
+    when List.compare_lengths left right = 0
+         && List.for_all2
+              (fun (left_name, _) (right_name, _) -> String.equal left_name right_name)
+              left right ->
+      Record
+        (List.map2
+           (fun (name, left) (_, right) -> name, join_shapes t left right)
+           left right)
+  | Non_function, Non_function -> Non_function
+  | _ when shape_has_callable t left -> left
+  | _ when shape_has_callable t right -> right
+  | _ -> Unknown
+
+let common_stage_inclusive_join t values =
+  let returning =
+    List.filter_map
+      (fun (branch, (value : value)) ->
+        if does_not_return branch then None else (Some value : value option))
+      values
+  in
+  let stages =
+    match returning with
+    | [] -> None
+    | first :: rest ->
+        if List.for_all (fun (value : value) -> value.stages = first.stages) rest
+        then first.stages
+        else None
+  in
+  let shape =
+    match returning with
+    | [] -> Unknown
+    | first :: rest ->
+        List.fold_left
+          (fun shape (value : value) -> join_shapes t shape value.shape)
+          first.shape rest
+  in
+  { shape; stages }
+
+let stage_compatible_return (expected : value) (actual : value) =
+  if expected.stages = actual.stages then expected.stages else None
+
+let common_shape_if_compatible t diagnostic expected values =
+  let joined = common_stage_inclusive_join t values in
+  match expected with
+  | Some ({ shape = Unknown | Variable _; _ } : value) -> joined
+  | Some (expected_value : value) ->
+      List.iter
+        (fun (branch, (value : value)) ->
+          if not (does_not_return branch) then
+            require_compatible t diagnostic expected_value.shape value.shape)
+        values;
+      if joined.shape = Unknown then
+        { expected_value with stages = None }
+      else
+        { shape = deref t.substitutions joined.shape;
+          stages = stage_compatible_return expected_value joined }
+  | None -> joined
+
 let rec infer_expression t expected expression =
   match expression with
   | Lambda.Lvar id | Lmutvar id -> (
@@ -429,7 +572,6 @@ let rec infer_expression t expected expression =
       | None -> ()
       | Some expected_value when does_not_return definition -> ()
       | Some expected_value ->
-          unify t.substitutions expected_value.shape definition_value.shape;
           let diagnostic =
             match expected_value.shape with
             | Arrow _ -> (
@@ -438,6 +580,7 @@ let rec infer_expression t expected expression =
                 | _ -> "unknown or non-callable source cannot establish a callable value: " ^ Ident.name id)
             | _ -> "structured binding does not establish its callable provenance: " ^ Ident.name id
           in
+          unify t.substitutions expected_value.shape definition_value.shape;
           require_compatible t diagnostic expected_value.shape definition_value.shape);
       let bound_value =
         match expected_definition with
@@ -448,16 +591,10 @@ let rec infer_expression t expected expression =
               | Some _ as stages -> stages
               | None -> expected_value.stages
             in
-            match deref t.substitutions expected_value.shape with
-            | Unknown ->
-                (* Obj.t and other erased declarations must not replace the
-                   source provenance they just validated: doing so would make
-                   a raw callable-container alias appear safely mutable. *)
-                { definition_value with stages }
-            | _ ->
-                (* Concrete CMI structure remains authoritative once the
-                   definition has passed the compatibility check above. *)
-                { expected_value with stages })
+            let shape =
+              retain_provenance t expected_value.shape definition_value.shape
+            in
+            { shape; stages })
       in
       bind t id bound_value;
       infer_expression t expected body
@@ -517,53 +654,28 @@ let rec infer_expression t expected expression =
       infer_expression t expected body
 
 and infer_branches t expected branches =
-  (* Inference can bind local identifiers and validate applications, so no
-     alternative may be skipped by a short-circuiting stage comparison. *)
-  let values : value list = List.map (infer_expression t expected) branches in
-  match values with
-  | [] -> unknown_value
-  | first :: rest ->
-      let diagnostic = "control-flow alternatives disagree on callable provenance" in
-      (match expected with
-      | Some expected_value ->
-          List.iter2
-            (fun branch (value : value) ->
-              if not (does_not_return branch) then
-                require_compatible t diagnostic expected_value.shape value.shape)
-            branches values
-      | None ->
-          List.iter2
-            (fun branch (value : value) ->
-              if not (does_not_return branch) then
-                require_compatible t diagnostic first.shape value.shape)
-            (List.tl branches) rest);
-      let has_arrow = List.exists (fun value -> arrow_count value > 0) values in
-      let expected_arrow =
-        match expected with Some { shape = Arrow _; _ } -> true | Some _ | None -> false
-      in
-      if has_arrow || expected_arrow then
-        List.iter2
-          (fun branch (value : value) ->
-            match deref t.substitutions value.shape with
-            | Arrow _ -> ()
-            | _ when does_not_return branch -> ()
-            | _ -> error "control-flow alternatives disagree on callable provenance")
-          branches values;
-      let first =
-        match List.find_opt
-                (fun (value : value) ->
-                  match deref t.substitutions value.shape with Arrow _ -> true | _ -> false)
-                values with
-        | Some callable -> callable
-        | None when expected_arrow && List.for_all does_not_return branches ->
-            { shape = (Option.get expected).shape; stages = None }
-        | None -> first
-      in
-      (* Different source implementations of one type can expose different
-         staging.  Keep their common callable shape, but never invent a shared
-         stage count: dynamic dispatch must inspect the chosen callee. *)
-      let stages_agree = List.for_all (fun other -> other.stages = first.stages) rest in
-      { first with stages = if stages_agree then first.stages else None }
+  (* Every alternative is inferred before joining.  The annotation diagnostics
+     retain their earlier control-flow wording; raw alternatives need not have
+     identical physical containers, while callable alternatives remain strict. *)
+  let values = List.map (infer_expression t expected) branches in
+  let combined = List.combine branches values in
+  let diagnostic = "control-flow alternatives disagree on callable provenance" in
+  let joined = common_shape_if_compatible t diagnostic expected combined in
+  let has_arrow = List.exists (fun value -> arrow_count value > 0) values in
+  let expected_arrow =
+    match expected with Some { shape = Arrow _; _ } -> true | Some _ | None -> false
+  in
+  if has_arrow || expected_arrow then
+    List.iter2
+      (fun branch (value : value) ->
+        match deref t.substitutions value.shape with
+        | Arrow _ -> ()
+        | _ when does_not_return branch -> ()
+        | _ -> error diagnostic)
+      branches values;
+  (* Different source implementations of one type can expose different staging.
+     Preserve stage counts only when every returning alternative agrees. *)
+  joined
 
 and bind t id value = t.shapes := (id, value) :: !(t.shapes)
 
@@ -680,6 +792,10 @@ and infer_primitive t expected primitive arguments =
           (match description with
           | Some description -> cmi_value description
           | None -> { shape = Non_function; stages = None }))
+  | Pfield (_, _, _, Fld_record { name = "contents"; _ }), [ Lambda.Lvar _ | Lambda.Lmutvar _ ] ->
+      (* Local ref contents are scalar storage, not callable provenance.
+         Imported module fields above still retain their actual CMI. *)
+      { shape = Non_function; stages = None }
   | Pfield (index, _, _, field_info), [ record ] -> (
       let record_value = infer_expression t None record in
       match (deref t.substitutions record_value.shape, field_info) with
@@ -727,8 +843,17 @@ and infer_primitive t expected primitive arguments =
       { shape = Record (List.map2 (fun name (field : value) -> name, field.shape)
                           (Array.to_list names) fields);
         stages = None }
-  | Lambda.Pmakearray
-      ((Lambda.Pgenarray | Lambda.Paddrarray | Lambda.Pintarray), _), _ ->
+  | Pmakeblock (0, Lambda.Blk_record labels, Asttypes.Mutable, _), _
+    when Array.length labels = 1
+         && Array.length labels = List.length arguments
+         && String.equal labels.(0) "contents" ->
+      (* A mutable [contents] cell whose value does not establish a callable
+         record remains a scalar storage block, including the float-cell
+         projection below.  Never give mutable blocks general callable
+         provenance from an expected CMI arrow. *)
+      List.iter (fun argument -> ignore (infer_expression t None argument)) arguments;
+      { shape = Non_function; stages = None }
+  | Pmakearray ((Lambda.Pgenarray | Lambda.Paddrarray | Lambda.Pintarray), _), _ ->
       let elements = List.map (infer_expression t None) arguments in
       { shape = Array (List.map (fun (element : value) -> element.shape) elements);
         stages = None }
@@ -736,12 +861,7 @@ and infer_primitive t expected primitive arguments =
      | Lambda.Parraysetu _ | Lambda.Parraysets _), target :: remaining) ->
       let target_value = infer_expression t None target in
       List.iter (fun argument -> ignore (infer_expression t None argument)) remaining;
-      let unsafe =
-        match primitive with
-        | Lambda.Parraysetu _ | Lambda.Parraysets _ -> mutation_shape_unsafe t target_value.shape
-        | _ -> shape_has_callable t target_value.shape
-      in
-      if unsafe then
+      if mutation_shape_unsafe t target_value.shape then
         error "mutation of a callable-containing container is outside the typed call subset";
       { shape = Non_function; stages = None }
   | Pmakeblock _, _ | Psetglobal _, _ | Pfield _, _ | Pfloatfield _, _ ->

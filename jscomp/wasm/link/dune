@@ -150,6 +150,7 @@
   ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_record_mutation.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_computed_local_mutation.ml
   ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_computed_import_mutation.ml
+  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_branch_import_mutation.ml
   ../../../test/blackbox-tests/wasm-derived.t/structured_js_assert.cjs
   ../../../test/blackbox-tests/wasm-derived.t/stage_join_js_assert.cjs
   ../../../test/blackbox-tests/wasm-derived.t/function_semantic_checks.mjs
