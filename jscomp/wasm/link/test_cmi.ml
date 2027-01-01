@@ -4,6 +4,8 @@ module Cmi_format = Melange_compiler_libs.Cmi_format
 module Config = Melange_compiler_libs.Config
 module Types = Melange_compiler_libs.Types
 module Cmi_type = Melange_wasm_lowering.Cmi_type
+module Predef = Melange_compiler_libs.Predef
+module Shape = Wasm_shape.Shape
 
 let fail label = raise (Failure label)
 let check label condition = if not condition then fail label
@@ -39,6 +41,35 @@ let info_of_cmi path =
   let dependency_crc unit_name = match List.assoc_opt unit_name cmi.cmi_crcs with
     | Some (Some digest) -> Digest.to_hex digest
     | _ -> fail ("missing dependency CMI identity for " ^ unit_name)
+  in
+  let records = Wasm_shape.Cmi_provenance.records_of_cmi cmi in
+  let rec checked_shape expression : Shape.t =
+    match Types.get_desc expression with
+    | Types.Tarrow (Asttypes.Nolabel, parameter, result, _) ->
+        Shape.Arrow (checked_shape parameter, checked_shape result)
+    | Types.Tarrow _ -> fail (path ^ ": unsupported labelled arrow fixture")
+    | Types.Ttuple elements -> Shape.Tuple (List.map (fun (_, item) -> checked_shape item) elements)
+    | Types.Tconstr (constructor, [], _)
+      when Path.same constructor Predef.path_int || Path.same constructor Predef.path_bool
+           || Path.same constructor Predef.path_char || Path.same constructor Predef.path_exn
+           || Path.same constructor Predef.path_string || Path.same constructor Predef.path_bytes
+           || Path.same constructor Predef.path_unit -> Shape.Non_function
+    | Types.Tconstr (constructor, [element], _) when Path.same constructor Predef.path_list ->
+        Shape.List (checked_shape element)
+    | Types.Tconstr (constructor, [element], _) when Path.same constructor Predef.path_array ->
+        Shape.Array [checked_shape element]
+    | Types.Tconstr (constructor, [element], _)
+      when String.equal (Path.name constructor) "ref" || String.equal (Path.name constructor) "Stdlib.ref" ->
+        Shape.Record ["contents", checked_shape element]
+    | Types.Tconstr (constructor, arguments, _) ->
+        (match List.assoc_opt (Path.name constructor) records with
+        | Some ([], fields) when arguments = [] ->
+            Shape.Record (List.map (fun (name, field) -> name, checked_shape field) fields)
+        | Some _ | None -> Shape.Unknown)
+    | Types.Tpoly (body, []) | Types.Tsubst (body, _) -> checked_shape body
+    | Types.Tvar _ | Types.Texpand _ | Types.Tpoly _ | Types.Tunivar _ | Types.Tobject _
+    | Types.Tfield _ | Types.Tnil | Types.Tvariant _ | Types.Tpackage _ | Types.Tfunctor _
+    | Types.Tlink _ -> Shape.Unknown
   in
   let plain representation = representation, [], None in
   let expected_type name = match List.find_opt (fun item ->
@@ -122,8 +153,13 @@ let info_of_cmi path =
     cmi_all_cmi_crcs; source_filename = Known (drop_cmi_suffix path ^ ".ml");
     output_prefix = Known (drop_cmi_suffix path);
     main_module_block_size = List.length exports; required_globals = []; exports;
-    export_shapes = List.map (fun (export : Unit_info.export) ->
-      { Unit_info.source_name = export.source_name; shape = Wasm_shape.Shape.Unknown; stages = None; nested = None }) exports;
+    export_shapes = List.filter_map (fun item ->
+      match item with
+      | Types.Sig_value (id, description, _) ->
+          Some { Unit_info.source_name = Ident.name id; shape = checked_shape description.Types.val_type;
+                 stages = None; nested = None }
+      | Types.Sig_module _ | Types.Sig_type _ | Types.Sig_modtype _ | Types.Sig_typext _
+      | Types.Sig_class _ | Types.Sig_class_type _ -> None) cmi.cmi_sign;
     type_identities; signatures; tags = [];
     canonical_root = cmi.cmi_name ^ "!";
     root_layout = "CMW.root.ml-block.v1:tag+i32,length+i32,fields[16]:eqref;tag248=generative-constructor";

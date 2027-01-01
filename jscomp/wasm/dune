@@ -1,6 +1,6 @@
 (library
  (name wasm_shape)
- (modules shape cmw_info cmj_info)
+ (modules shape cmi_provenance cmw_info cmj_info)
  (libraries melange_compiler_libs)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
 

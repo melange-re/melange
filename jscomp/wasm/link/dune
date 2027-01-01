@@ -1,3 +1,9 @@
+(executables
+ (names cmw_augment_test cmw_original_attack_test)
+ (modules cmw_augment_test cmw_original_attack_test)
+ (libraries wasm_link)
+ (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
+
 (library
  (name wasm_link)
  (modules unit_info graph cmi_check semantic_check artifact_manifest composer sha256 git_commit)

@@ -263,7 +263,7 @@ for name in A_unsupported_boundary_return A_unsupported_boundary_return_ref A_un
     printf 'real-CMW callable result laundering unexpectedly emitted Wasm/CMW: %s\n' "$name" >&2
     exit 1
   fi
-  grep -F 'mutation of a callable-containing container is outside the typed call subset' "$boundary_work/consumer-$name.stderr"
+  grep -F 'CMW import callable provenance disagrees with actual CMI' "$boundary_work/consumer-$name.stderr"
   cmp "$boundary_work/$name.before.js" "$boundary_work/js/$name.js"
   cmp "$boundary_work/$name.before.cmj" "$boundary_work/js/$name.cmj"
   test "$(find "$boundary_work/units" -name "$name.cmw" -o -name "$name.wasm" | wc -l | tr -d ' ')" -eq 0

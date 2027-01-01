@@ -613,6 +613,14 @@ let imported_metadata t (unit : unit_cmi) =
       Hashtbl.replace t.imported module_name info;
       Some info
 
+let own_values cmi =
+  List.filter_map
+    (fun item ->
+      match item with
+      | Types.Sig_value (id, description, _) -> Some (Ident.name id, description)
+      | _ -> None)
+    cmi.Cmi_format.cmi_sign
+
 let imported_value t (unit : unit_cmi) field_name (description : type_description option) =
   let description =
     match description with
@@ -640,6 +648,16 @@ let imported_value t (unit : unit_cmi) field_name (description : type_descriptio
       | Some found ->
           if not (Shape.valid_value ({ shape = found.shape; stages = found.stages; nested = found.nested } : Shape.value)) then
             error "invalid CMW import shape/staging evidence";
+          (match List.assoc_opt field_name (own_values unit.cmi) with
+          | Some description ->
+              (match Wasm_shape.Cmi_provenance.validate ~records:t.records description.Types.val_type
+                       ({ shape = found.shape; stages = found.stages; nested = found.nested } : Shape.value) with
+              | None -> ()
+              | Some message ->
+                  error (Printf.sprintf
+                    "CMW import callable provenance disagrees with actual CMI for %s: %s"
+                    field_name message))
+          | None -> ());
           let staged =
             match found.stages with Some (_ :: _) -> true | None | Some [] -> false
           in
@@ -1102,14 +1120,6 @@ let load file =
 
 let add_directory directories directory =
   if List.mem directory !directories then () else directories := directory :: !directories
-
-let own_values cmi =
-  List.filter_map
-    (fun item ->
-      match item with
-      | Types.Sig_value (id, description, _) -> Some (Ident.name id, description)
-      | _ -> None)
-    cmi.Cmi_format.cmi_sign
 
 let add_dtype directories file _name = add_directory directories (Filename.dirname file)
 

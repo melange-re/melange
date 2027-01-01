@@ -78,6 +78,25 @@ resolution directories, recursively checked against their requester's CRCs,
 and never added as runtime imports.
 
 Wholly-integer mutable records, arrays and refs are valid structured controls.
+Every import with a CMI value declaration, and every CMI-checked link unit,
+also undergoes the shared bounded [Wasm_shape.Cmi_provenance.validate]
+comparison. It recursively reconciles actual CMI arrows, concrete/tuple/array/
+record shapes, immediate fields, activation stages and nested residuals with
+the canonical CMW evidence keyed by source name and export signature. Known
+record identities and every required callable arrow must agree recursively;
+CMW cannot add callable evidence to an opaque/non-callable CMI result or erase
+one that the CMI requires. Unknown or abstract structure permits only
+non-callable physical fallback; it never proves a callable projection.
+Exceptions and module-only runtime exports do not require value declarations.
+Non-callable structural erasure remains compatible. A mismatch rejects
+lowering, link validation and composition before host execution, without
+rewriting JavaScript/CMJ or emitting rejected-unit CMW/Wasm.
+[test_augmented_provenance.sh](../../../test/blackbox-tests/wasm-derived.t/test_augmented_provenance.sh)
+exercises the original whole-root result forgery byte-for-byte plus callable
+fields, nested results, deeper residuals and stage corruptions through the
+production CMW codec. Its real-CMI positive controls compose and run on Node
+and Bun.
+
 Opaque function parameters and results, unresolved/raw aliases, and mutations
 of callable-containing containers are not justified by a non-callable CMI
 annotation: the actual retained provider shape governs rejection. Call and

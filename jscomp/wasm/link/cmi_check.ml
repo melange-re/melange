@@ -6,6 +6,7 @@ module Types = Melange_compiler_libs.Types
 module Env = Melange_compiler_libs.Env
 module Ctype = Melange_compiler_libs.Ctype
 module Cmi_type = Melange_wasm_lowering.Cmi_type
+module Shape = Wasm_shape.Shape
 
 (** Canonical CMI types, full leading-arrow observation and the checked
     source-stage prefix/residual relation. None of these observations proves
@@ -116,6 +117,7 @@ let verify (info : Unit_info.t) =
     try Cmi_type.canonical cmi expression with
     | Cmi_type.Error message -> fail message
   in
+  let records = Wasm_shape.Cmi_provenance.records_of_cmi cmi in
   let opaque representation = { representation; parameters = []; result = None; structure = None } in
   let local_types = List.filter_map (fun item -> match item with
     | Types.Sig_type (id, declaration, _, _) -> Some (id, declaration)
@@ -295,6 +297,15 @@ let verify (info : Unit_info.t) =
       | None -> None, None
       | Some (arity, language_result) -> Some arity, Some language_result
     in
+    (match List.assoc item.source_name entries with
+    | `Value expression ->
+        let shape = List.find (fun (shape : Unit_info.export_shape) ->
+          shape.source_name = item.source_name) info.export_shapes in
+        (match Wasm_shape.Cmi_provenance.validate ~records expression
+                 ({ Shape.shape = shape.shape; stages = shape.stages; nested = shape.nested } : Shape.value) with
+        | None -> ()
+        | Some message -> fail ("CMW callable provenance disagrees with actual CMI for " ^ item.source_name ^ ": " ^ message))
+    | `Module | `Exception _ -> ());
     { source_name = item.source_name; language_type = language.representation;
       language_shape = language; arity; language_result })
     info.exports info.type_identities
