@@ -1521,6 +1521,23 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
       let[@ocaml.warning "-partial-match"] args_code, fn_code :: args =
         compile_args ~kind:`Apply lambda_cxt (ap_func :: appinfo.ap_args)
       in
+      let rec is_record_field (fn : Lam.t) =
+        match fn with
+        | Lprim { primitive = Popaque; args = [ fn ]; _ } -> is_record_field fn
+        | Lprim
+            { primitive = Pfield (_, (Fld_record _ | Fld_record_inline _)); _ }
+          ->
+            true
+        | _ -> false
+      in
+      let fn_code =
+        match (appinfo.ap_info.ap_status, fn_code.expression_desc) with
+        | App_uncurry, (Static_index _ | Array_index _)
+          when is_record_field ap_func ->
+            (* Read the callback as a value so the record is never its [this]. *)
+            { fn_code with expression_desc = Seq (E.zero_int_literal, fn_code) }
+        | _ -> fn_code
+      in
       match (ap_func, lambda_cxt.continuation) with
       | ( Lvar fn_id,
           ( EffectCall
@@ -1577,29 +1594,6 @@ and compile_apply (appinfo : Lam.apply) (lambda_cxt : Lam_compile_context.t) =
           (* Note true and continue needed to be handled together*)
           Js_output.make ~output_finished:True (List.append args_code block)
       | _ ->
-          let rec is_record_field (fn : Lam.t) =
-            match fn with
-            | Lprim { primitive = Popaque; args = [ fn ]; _ } ->
-                is_record_field fn
-            | Lprim
-                {
-                  primitive = Pfield (_, (Fld_record _ | Fld_record_inline _));
-                  _;
-                } ->
-                true
-            | _ -> false
-          in
-          let fn_code =
-            match (appinfo.ap_info.ap_status, fn_code.expression_desc) with
-            | App_uncurry, (Static_index _ | Array_index _)
-              when is_record_field ap_func ->
-                (* Read the callback as a value so the record is never its [this]. *)
-                {
-                  fn_code with
-                  expression_desc = Seq (E.zero_int_literal, fn_code);
-                }
-            | _ -> fn_code
-          in
           Js_output.output_of_block_and_expression lambda_cxt.continuation
             args_code
             (E.call
