@@ -61,7 +61,12 @@ let observes_call code =
         | _ -> super#expression node
     end
   in
+  (* The fragment runs inside a function, where [new.target] is legal. *)
   let env = Parser_env.init_env None code in
+  let env =
+    Parser_env.enter_function env ~async:false ~generator:false
+      ~simple_params:true
+  in
   let ast, errors = Parser_flow.do_parse env Parser_flow.Parse.program false in
   try
     ignore (mapper#program ast);
