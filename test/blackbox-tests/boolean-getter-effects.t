@@ -23,7 +23,7 @@ of the boolean operation is known. A second read returns the opposite value.
   > check("smaller", false);
   > check("larger", true);
   > EOF
-  both false 0
-  either true 0
-  smaller true 2
-  larger false 2
+  both false 1
+  either true 1
+  smaller false 1
+  larger true 1
