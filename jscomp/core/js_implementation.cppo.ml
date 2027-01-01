@@ -238,8 +238,18 @@ let after_parsing_impl ppf fname (ast : Parsetree.structure) =
               ~export_identifiers:(Translmod.get_export_identifiers ())
               ~typedtree { program with code }
           in
+          let decode_cmj ~source ~body =
+            let cmj = Js_cmj_format.from_string ~source body in
+            (* [values] is a sparse cross-module optimization map: unknown pure
+             values are deliberately absent. The delayed JS program's [exports]
+             retains every source identifier in source order, without filtering
+             or duplicate elimination. *)
+            Array.of_list
+              (List.map ~f:Ident.name cmj.delayed_program.program.exports)
+          in
           if Melange_wasm_entry.enabled () then
-            Melange_wasm_entry.emit ~compiler_revision:Git_commit.version snapshot;
+            Melange_wasm_entry.emit ~compiler_revision:Git_commit.version
+              ~cmjs:decode_cmj snapshot;
           if Melange_wasm_capture.enabled () then
             Melange_wasm_capture.capture snapshot);
         Lam_compile_main.compile ~inline_constants ~package_info outputprefix code

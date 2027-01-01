@@ -122,6 +122,8 @@ let info_of_cmi path =
     cmi_all_cmi_crcs; source_filename = Known (drop_cmi_suffix path ^ ".ml");
     output_prefix = Known (drop_cmi_suffix path);
     main_module_block_size = List.length exports; required_globals = []; exports;
+    export_shapes = List.map (fun (export : Unit_info.export) ->
+      { Unit_info.source_name = export.source_name; shape = Wasm_shape.Shape.Unknown; stages = None; nested = None }) exports;
     type_identities; signatures; tags = [];
     canonical_root = cmi.cmi_name ^ "!";
     root_layout = "CMW.root.ml-block.v1:tag+i32,length+i32,fields[16]:eqref;tag248=generative-constructor";

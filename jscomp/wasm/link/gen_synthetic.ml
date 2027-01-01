@@ -2,6 +2,7 @@ open Wasm_emit
 open Ast
 open Wasm_link
 open Unit_info
+module Shape = Wasm_shape.Shape
 
 type core = {
   unary : type_index;
@@ -62,20 +63,36 @@ let typed_signature owner name =
 let exports names =
   List.mapi (fun ordinal source_name -> { source_name; ordinal; value_kind = `Closure }) names
 let type_identities module_name exports =
-  List.map (fun export ->
+  List.map (fun (export : export) ->
     let representation, _, _ = synthetic_language_type export.source_name in
     { scope = module_name;
       identity = Printf.sprintf "%s/%d" export.source_name export.ordinal;
       representation }) exports
 
-let info ~module_name ~exports ~signatures ~required_globals ~registration_table = {
+let info ~module_name ~exports ~signatures ~required_globals ~registration_table =
+  let export_shapes =
+    List.map
+      (fun (item : export) ->
+        let arity =
+          match List.find_opt (fun (signature : signature) -> signature.export_name = item.source_name) signatures with
+          | Some signature -> List.length signature.parameters
+          | None -> 1
+        in
+        let rec arrow arity =
+          if arity = 0 then Shape.Non_function
+          else Shape.Arrow (Shape.Non_function, arrow (pred arity))
+        in
+        { source_name = item.source_name; shape = arrow arity; stages = Some [ arity ]; nested = None })
+      exports
+  in
+  {
   format = current_format; version = current_version;
   report_abi = "CMW.report-abi.v1"; compiler_syntax = "synthetic-not-a-compiler";
   compiler_revision = Known "synthetic-not-a-source-revision"; module_name;
   cmi_digest = Unknown "synthetic fixture has no CMI"; cmi_path = Unknown "synthetic fixture has no CMI";
   cmi_sign = Unknown "synthetic fixture has no CMI"; cmi_all_cmi_crcs = [];
   source_filename = Unknown "synthetic fixture has no source filename"; output_prefix = Known module_name;
-  main_module_block_size = List.length exports; required_globals; exports;
+  main_module_block_size = List.length exports; required_globals; exports; export_shapes;
   type_identities = type_identities module_name exports; signatures; tags = [ tag_signature ];
   canonical_root = module_name ^ "!";
   root_layout = "CMW.root.ml-block.v1:tag+i32,length+i32,fields[16]:eqref;tag248=generative-constructor";
@@ -249,34 +266,7 @@ let populate_main ?(module_name = "A_wasm_main") ?(parent = "Z_wasm_shared") ?(o
   Builder.export_tag builder "ocaml_exception" packet;
   builder
 
-let encode_cmw info =
-  let buffer = Buffer.create 512 in
-  let byte value = Buffer.add_char buffer (Char.chr value) in
-  let u32 value = List.iter (fun shift -> Buffer.add_char buffer (Char.chr ((value lsr shift) land 0xff))) [ 0; 8; 16; 24 ] in
-  let string value = u32 (String.length value); Buffer.add_string buffer value in
-  let list encode values = u32 (List.length values); List.iter encode values in
-  let evidence = function Known value -> byte 1; string value | Unknown reason -> byte 0; string reason in
-  Buffer.add_string buffer "MCMW"; u32 info.version; string info.format;
-  string info.report_abi; string info.compiler_syntax; evidence info.compiler_revision; string info.module_name;
-  evidence info.cmi_digest; evidence info.cmi_path; evidence info.cmi_sign;
-  list (fun (item : cmi_crc) -> string item.unit_name;
-    match item.digest with None -> byte 0 | Some digest -> byte 1; string digest) info.cmi_all_cmi_crcs;
-  evidence info.source_filename; evidence info.output_prefix; u32 info.main_module_block_size;
-  list (fun (item : required_global) -> string item.module_name; string item.export_name;
-    byte (match item.kind with Module_root -> 0 | Exception_symbol -> 1)) info.required_globals;
-  list (fun (item : export) -> string item.source_name; u32 item.ordinal;
-    byte (match item.value_kind with `Eqref -> 0 | `Closure -> 1)) info.exports;
-  list (fun (item : type_identity) -> string item.scope; string item.identity; string item.representation) info.type_identities;
-  list (fun (item : signature) -> string item.owner; string item.export_name;
-    list string item.parameters; list string item.results; string item.convention;
-    list string item.language_parameters; string item.language_result) info.signatures;
-  list (fun (item : tag_signature) -> string item.owner; string item.export_name; list string item.payload) info.tags;
-  string info.canonical_root; string info.root_layout;
-  list (fun (item : registration) -> string item.import_module; string item.import_name;
-    string item.export_name; string item.function_name; u32 item.arity) info.registration_table;
-  string info.initialization_export; string info.main_export; string info.root_global_export;
-  string info.integer_representation; list string info.unknowns;
-  Buffer.contents buffer
+let encode_cmw info = Unit_info.encode info
 
 let write path contents =
   let channel = open_out_bin path in

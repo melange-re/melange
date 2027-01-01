@@ -31,7 +31,7 @@ let write path bytes =
     (try Sys.remove temporary with Sys_error _ -> ());
     fail ("cannot write " ^ path ^ ": " ^ message)
 
-let emit ~compiler_revision capture =
+let emit ~compiler_revision ~cmjs capture =
   match !output_directory with
   | None -> ()
   | Some directory ->
@@ -41,12 +41,19 @@ let emit ~compiler_revision capture =
         | Unknown { reason } -> fail ("missing module identity: " ^ reason)
         | Error { message } -> fail message
       in
-      match Melange_wasm_lowering.lower capture with
+      match
+        Melange_wasm_lowering.lower ~artifact_directory:directory ~cmjs capture ()
+      with
       | Error { location; message } ->
           Location.raise_errorf ~loc:location "Wasm lowering for %s: %s" module_name message
       | Ok (wasm, info) ->
           let info = { info with Melange_wasm_lowering.Unit_info.compiler_revision = Known compiler_revision } in
-          let metadata = Melange_wasm_lowering.Unit_info.encode info in
+          let metadata =
+            try Melange_wasm_lowering.Unit_info.encode info with
+            | Melange_wasm_lowering.Unit_info.Error error ->
+                Location.raise_errorf "Wasm lowering for %s: %s" module_name
+                  (Melange_wasm_lowering.Unit_info.error_to_string error)
+          in
           let wasm_path = artifact_path directory module_name ".wasm" in
           let cmw_path = artifact_path directory module_name ".cmw" in
           (* Writer/encoder failures occur before either artifact is installed. *)

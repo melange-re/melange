@@ -366,8 +366,7 @@ module Compile = struct
       &&
       match apply.ap_func, frame.recursive_self, target.stages with
       | (Lambda.Lvar id | Lambda.Lmutvar id), Some self, Some (arity :: _)
-        when Ident.same id self && Int.equal arity argument_count -> true
-      | _ -> false
+        when Ident.same id self && Int.equal arity argument_count -> true      | _ -> false
     in
     let closure = fresh_value frame in
     let arguments = List.map (fun _ -> fresh_value frame) apply.ap_args in
@@ -961,12 +960,12 @@ let cmi_id capture : I.evidence * I.evidence * I.evidence * I.cmi_crc list =
   | Unknown { reason } -> (Unknown reason, Unknown reason, Unknown reason, [])
   | Error { message } -> (Unknown message, Unknown message, Unknown message, [])
 
-let lower capture =
+let lower ?artifact_directory ~cmjs capture () =
   match validate_capture capture with
   | Error _ as error -> error
   | Ok module_name ->
       (try
-         let cmi_types = Language_type.analyze_program capture in
+         let cmi_types = Language_type.analyze_program ?artifact_directory ~cmjs capture () in
          let builder = Builder.create () in
          let call_type, closure_type, block_type, argument_array_type, capture_array_type,
              exn_result_type, control_result_type = add_core_types builder in
@@ -1090,6 +1089,14 @@ let lower capture =
                   { I.source_name; ordinal; value_kind })
                  capture.export_identifiers
              in
+             let export_shapes =
+               List.map
+                 (fun ({ I.source_name; _ } : I.export) ->
+                   let exported = Language_type.export_shape cmi_types source_name in
+                   { I.source_name; shape = exported.shape; stages = exported.stages;
+                    nested = exported.nested })
+                 exports
+             in
              let type_identities =
                List.map
                  (fun ({ I.source_name; ordinal; _ } : I.export) ->
@@ -1123,7 +1130,7 @@ let lower capture =
                  source_filename = (match capture.source_filename with Known value -> Known value | Unknown { reason } -> Unknown reason | Error { message } -> Unknown message);
                  output_prefix = (match capture.output_prefix with Known value -> Known value | Unknown { reason } -> Unknown reason | Error { message } -> Unknown message);
                  main_module_block_size = capture.program.main_module_block_size;
-                 required_globals; exports; type_identities; signatures;
+                 required_globals; exports; export_shapes; type_identities; signatures;
                  tags = [ { I.owner = exception_owner; export_name = "ocaml_exception"; payload = [ "eqref(original OCaml exception aggregate)" ] } ];
                  canonical_root = canonical_global_name capture.program.module_ident;
                  root_layout = canonical_layout;

@@ -1,5 +1,6 @@
 open Wasm_link
 open Unit_info
+module Shape = Wasm_shape.Shape
 
 let fail label = raise (Failure label)
 
@@ -60,7 +61,13 @@ let make ?(required_globals = []) ?(exports = []) ?(registration_table = []) mod
     source_filename = Known (String.lowercase_ascii module_name ^ ".ml");
     output_prefix = Known (String.lowercase_ascii module_name);
     main_module_block_size = List.length exports; required_globals; exports;
-    type_identities = List.map (fun item ->
+    export_shapes = List.map (fun (item : Unit_info.export) ->
+      match item.value_kind with
+      | `Eqref -> { source_name = item.source_name; shape = Wasm_shape.Shape.Unknown; stages = None; nested = None }
+      | `Closure ->
+          let open Wasm_shape.Shape in
+          { source_name = item.source_name; shape = Arrow (Non_function, Non_function); stages = Some [1]; nested = None }) exports;
+    type_identities = List.map (fun (item : export) ->
       { scope = module_name; identity = Printf.sprintf "%s/%d" item.source_name item.ordinal;
         representation = "eqref" }) exports;
     signatures = []; tags = [ self_native_tag module_name ];
@@ -108,6 +115,30 @@ module Fixture = struct
     list (fun (item : Unit_info.export) ->
       string item.source_name; u32 item.ordinal;
       byte (match item.value_kind with `Eqref -> 0 | `Closure -> 1)) info.exports;
+    list (fun (item : Unit_info.export_shape) ->
+      let rec encode_shape = function
+        | Shape.Unknown -> byte 0
+        | Shape.Non_function -> byte 1
+        | Shape.Variable id -> byte 2; u32 id
+        | Shape.Arrow (parameter, result) -> byte 3; encode_shape parameter; encode_shape result
+        | Shape.Tuple fields -> byte 4; list encode_shape fields
+        | Shape.List field -> byte 5; encode_shape field
+        | Shape.Array fields -> byte 6; list encode_shape fields
+        | Shape.Record fields ->
+            byte 7;
+            list (fun (name, field) -> string name; encode_shape field) fields
+      in
+      string item.source_name;
+      let rec value (item : Shape.value) =
+        encode_shape item.shape;
+        (match item.stages with None -> byte 0 | Some stages -> byte 1; list u32 stages);
+        match item.nested with
+        | None -> byte 0
+        | Some (Shape.Result body) -> byte 1; value body
+        | Some (Shape.Fields fields) -> byte 2; list value fields
+      in
+      value { shape = item.shape; stages = item.stages; nested = item.nested })
+    info.export_shapes;
     list (fun (item : Unit_info.type_identity) ->
       string item.scope; string item.identity; string item.representation) info.type_identities;
     list (fun (item : Unit_info.signature) ->
@@ -148,8 +179,8 @@ let () =
   let main = make ~required_globals:[ root "Z_wasm_shared" ]
     ~exports:[ export "check" 0 ] "A_wasm_main" in
   let restored = decode (encoded shared) in
-  check "valid CMW v2 roundtrip" (restored = shared);
-  check "v2 encoding is deterministic" (encoded shared = encoded shared);
+  check "valid CMW v4 roundtrip" (restored = shared);
+  check "v4 encoding is deterministic" (encoded shared = encoded shared);
   let closure_fixture = make ~exports:[ export ~value_kind:`Closure "add" 0 ] "Z_wasm_shared" in
   check "Closure/Eqref value-kind tags are distinct and stable"
     (decode (encoded closure_fixture) = closure_fixture && (decode (encoded shared)).exports <> closure_fixture.exports);
@@ -214,6 +245,7 @@ let () =
     (fun () -> Graph.plan [ left; right ] ~roots:[ "A_cycle" ]);
   let typed_shared = make ~exports:[ export ~value_kind:`Closure "add" 0 ] "Z_typed_shared" in
   let typed_shared = { typed_shared with
+    export_shapes = [ { source_name = "add"; shape = Shape.Arrow (Shape.Non_function, Shape.Non_function); stages = Some [2]; nested = None } ];
     signatures = [ { owner = "Z_typed_shared"; export_name = "add";
       parameters = [ "eqref"; "eqref" ]; results = [ "eqref" ]; convention = "typed-closure";
       language_parameters = [ "predef:int"; "predef:int" ]; language_result = "predef:int" } ] }
@@ -229,11 +261,13 @@ let () =
     | Semantic_check.Error error -> fail ("positive semantic root check: " ^ Semantic_check.error_to_string error)
   in
   check "semantic root registration graph" (names checked.initialization_order = [ "Z_typed_shared"; "A_typed_main" ]);
-  let typed_staged = { typed_shared with signatures = List.map (fun signature ->
+  let typed_staged = { typed_shared with
+    export_shapes = [ { source_name = "add"; shape = Shape.Arrow (Shape.Unknown, Shape.Arrow (Shape.Unknown, Shape.Unknown)); stages = Some [1; 2]; nested = None } ];
+    signatures = List.map (fun signature ->
     { signature with
       parameters = [ "eqref" ];
       language_parameters = [ "predef:int"; "predef:int"; "predef:int" ];
-      language_result = "arrow(predef:int,arrow(predef:int,predef:int))" }) typed_shared.signatures }
+      language_result = "arrow(predef:int,predef:int)" }) typed_shared.signatures }
   in
   expect_unit_error "empty canonical arrow evidence" (has "incomplete typed signature")
     (fun () -> decode (encoded { typed_shared with signatures = List.map (fun signature ->
@@ -241,6 +275,8 @@ let () =
   expect_unit_error "half-present canonical arrow evidence" (has "partial canonical CMI arrow signature")
     (fun () -> decode (encoded { typed_shared with signatures = List.map (fun signature ->
       { signature with language_result = "" }) typed_shared.signatures }));
+  check "physical first stage with complete residual CMI prefix round-trips"
+    (decode (encoded typed_staged) = typed_staged);
   (try ignore (Semantic_check.validate_with_dependencies [ typed_main; typed_staged ] [ "A_typed_main" ])
    with Semantic_check.Error error -> fail ("source-stage semantic prefix: " ^ Semantic_check.error_to_string error));
   expect_semantic_error "runtime stage cannot exceed complete CMI prefix" "inconsistent CMW v2 signature"

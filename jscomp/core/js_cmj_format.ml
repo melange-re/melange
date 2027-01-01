@@ -99,6 +99,10 @@ let make ~(values : cmj_value String.Map.t) ~effect_ ~package_spec ~case
 (* Serialization .. *)
 let marshal_header_size = 16
 
+let from_string ~source:_ body : t =
+  (* [Cmj_info] validates the digest header before supplying this trailing body. *)
+  Marshal.from_string body 0
+
 let from_file_exn name : t =
   let s = Io.read_file_exn name in
   let _digest = Digest.substring s 0 marshal_header_size in

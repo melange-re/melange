@@ -1,7 +1,7 @@
 (library
  (name wasm_link)
  (modules unit_info graph cmi_check semantic_check artifact_manifest composer sha256 git_commit)
- (libraries melange_compiler_libs melange_wasm_lowering)
+ (libraries melange_compiler_libs melange_wasm_lowering wasm_shape)
  (flags (:standard -w +a-4-9-27-32-35-40-41-42-70 -warn-error +a)))
 
 (rule
@@ -138,24 +138,10 @@
   make_artifact_manifest.mjs
   (glob_files ../../../runtime-export/x/node_modules/melange.js/*.js)
   ../../../test/blackbox-tests/wasm-derived.t/run_functions.sh
-  ../../../test/blackbox-tests/wasm-derived.t/Z_structured_provider.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_structured_consumer.ml
-  ../../../test/blackbox-tests/wasm-derived.t/Z_stage_join_provider.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_stage_join_consumer.ml
-  ../../../test/blackbox-tests/wasm-derived.t/Z_unsupported_structured_provider.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_consumer.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_mutation.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_nested_mutation.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_import_mutation.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_record_mutation.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_computed_local_mutation.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_computed_import_mutation.ml
-  ../../../test/blackbox-tests/wasm-derived.t/A_unsupported_structured_raw_branch_import_mutation.ml
-  ../../../test/blackbox-tests/wasm-derived.t/structured_js_assert.cjs
-  ../../../test/blackbox-tests/wasm-derived.t/stage_join_js_assert.cjs
-  ../../../test/blackbox-tests/wasm-derived.t/function_semantic_checks.mjs
-  ../../../test/blackbox-tests/wasm-derived.t/stage_join_semantic_checks.mjs
-  ../../../test/blackbox-tests/wasm-derived.t/function_source_assert.mjs)
+  (glob_files ../../../test/blackbox-tests/wasm-derived.t/*.ml)
+  (glob_files ../../../test/blackbox-tests/wasm-derived.t/*.mjs)
+  (glob_files ../../../test/blackbox-tests/wasm-derived.t/*.cjs)
+  (glob_files ../../../test/blackbox-tests/wasm-derived.t/*.sh))
  (action
   (with-stdout-to %{targets}
     (run bash ../../../test/blackbox-tests/wasm-derived.t/run_functions.sh

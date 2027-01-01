@@ -40,6 +40,16 @@
   A_unsupported_structured_raw_branch_import_mutation.ml
   Z_boundary_provider.ml
   A_unsupported_boundary_parameter.ml
+  Z_boundary_return_provider.ml
+  A_unsupported_boundary_return.ml
+  A_unsupported_boundary_return_ref.ml
+  A_unsupported_boundary_return_array.ml
+  A_unsupported_boundary_return_record.ml
+  Z_boundary_external_record.ml
+  Z_boundary_record_consumer.ml
+  Z_boundary_external_types.ml
+  Z_boundary_type_only_record_consumer.ml
+  external_record_semantic_checks.mjs
   structured_js_assert.cjs
   stage_join_js_assert.cjs
   function_js_assert.mjs

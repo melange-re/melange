@@ -76,17 +76,17 @@ for name in unsupported_provider17 unsupported_arity17 unsupported_total17_alias
   case "$name" in
     unsupported_provider17|unsupported_arity17|unsupported_total17_alias|unsupported_consumer17)
       diagnostic='export arrow exceeds 16' ;;
-    unsupported_opaque_apply|unsupported_projected_opaque_apply|unsupported_projected_float_opaque_apply)
-      diagnostic='opaque non-function source cannot establish a callable value: opaque_function' ;;
-    unsupported_computed_opaque_apply)
+    unsupported_opaque_apply|unsupported_computed_opaque_apply)
       diagnostic='unknown or non-callable source cannot establish a callable value: opaque_function' ;;
+    unsupported_projected_opaque_apply|unsupported_projected_float_opaque_apply)
+      diagnostic='opaque non-function source cannot establish a callable value: opaque_function' ;;
     unsupported_branch_opaque_apply|unsupported_catch_opaque_apply)
       diagnostic='control-flow alternatives disagree on callable provenance' ;;
     unsupported_result_primitive|unsupported_result_apply)
       diagnostic='function result does not establish its residual CMI/source arrow' ;;
-    unsupported_structured_tuple|unsupported_structured_record|unsupported_structured_record_layout|unsupported_structured_mutable_record)
+    unsupported_structured_tuple|unsupported_structured_record|unsupported_structured_record_layout)
       diagnostic='structured binding does not establish its callable provenance' ;;
-    unsupported_structured_mutation|unsupported_structured_array_mutation|unsupported_structured_safe_array_cast|unsupported_structured_safe_record_cast|unsupported_structured_safe_ref_alias|unsupported_structured_safe_array_alias|unsupported_structured_tuple_safe_alias|unsupported_structured_branch_pair_erasure|unsupported_structured_branch_raw_erasure)
+    unsupported_structured_mutation|unsupported_structured_mutable_record|unsupported_structured_array_mutation|unsupported_structured_safe_array_cast|unsupported_structured_safe_record_cast|unsupported_structured_safe_ref_alias|unsupported_structured_safe_array_alias|unsupported_structured_tuple_safe_alias|unsupported_structured_branch_pair_erasure|unsupported_structured_branch_raw_erasure)
       diagnostic='mutation of a callable-containing container is outside the typed call subset' ;;
     unsupported_structured_parameter_record_cast|unsupported_structured_parameter_array_cast|unsupported_structured_parameter_ref_cast|unsupported_structured_identity_record_cast)
       diagnostic='application argument erases callable provenance at a non-callable parameter boundary' ;;

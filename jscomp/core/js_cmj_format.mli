@@ -91,6 +91,8 @@ val query_by_name : t -> string -> keyed_cmj_value
 val single_na : arity
 val call_arity : arity -> Lam_arity.t
 val call_summary_unknown : nested_call_summary
+(** Typed decoder for a validated binary CMJ body, without its digest header. *)
+val from_string : source:string -> string -> t
 val from_file_exn : string -> t
 val from_file : string -> (t, exn) result
 

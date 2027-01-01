@@ -1,6 +1,7 @@
 let add_three x y z = x + y + z
 let via_first x = add_three (10 + x)
 let nested_step x = fun y -> add_three (20 + x) y
+let nonmonotonic x y = fun z -> x + y + z
 
 (* Both branches have the same flattened CMI type, but their complete source
    stage lists differ: [3] versus [1; 2].  The alternative pair agrees on its

@@ -23,14 +23,18 @@
   $ tail -1 derived.log
   DEDICATED_REAL_SOURCE_TESTS_DONE
   $ bash run_functions.sh > functions-derived.log 2>&1 || { cat functions-derived.log; exit 1; }
-  $ grep -F '{"observed":[16,6,26,16,16,26],"stage_join_javascript_reference":true}' functions-derived.log
-  {"observed":[16,6,26,16,16,26],"stage_join_javascript_reference":true}
+  $ grep -F '{"observed":[16,6,26,16,16,26,6],"stage_join_javascript_reference":true}' functions-derived.log
+  {"observed":[16,6,26,16,16,26,6],"stage_join_javascript_reference":true}
   $ grep -F 'FUNCTION_STRUCTURED_AND_STAGE_JOIN_REPEATED_IDENTITY_OK' functions-derived.log
   FUNCTION_STRUCTURED_AND_STAGE_JOIN_REPEATED_IDENTITY_OK
   $ grep -F 'FUNCTION_STRUCTURED_AND_STAGE_JOIN_NODE_BUN_DONE' functions-derived.log
   FUNCTION_STRUCTURED_AND_STAGE_JOIN_NODE_BUN_DONE
+  $ grep -F 'FUNCTION_TYPED_EXTERNAL_RECORD_NODE_BUN_OK' functions-derived.log
+  FUNCTION_TYPED_EXTERNAL_RECORD_NODE_BUN_OK
+  $ grep -F 'FUNCTION_BOUNDARY_REAL_CMW_RESULT_REJECTION_AND_UNCHANGED_CAPTURE_OK' functions-derived.log
+  FUNCTION_BOUNDARY_REAL_CMW_RESULT_REJECTION_AND_UNCHANGED_CAPTURE_OK
   $ tail -1 functions-derived.log
-  FUNCTION-RAW-BRANCH-IMPORT-REJECTED
+  FUNCTION_BOUNDARY_REAL_CMW_RESULT_REJECTION_AND_UNCHANGED_CAPTURE_OK
   $ bash run_forward.sh > forward-derived.log 2>&1 || { cat forward-derived.log forward-compiler.log; exit 1; }
   $ grep -F 'trusted-artifact-manifest units=4 root=A_forward' forward-derived.log
   trusted-artifact-manifest units=4 root=A_forward

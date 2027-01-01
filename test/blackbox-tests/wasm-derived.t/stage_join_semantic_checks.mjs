@@ -10,7 +10,7 @@ export async function runStageJoinSemanticChecks(composition) {
     expect(unit.exports.main() === root, `${name}: idempotent initialization`);
   }
   const consumer = composition.instances.get("A_stage_join_consumer");
-  const expected = [16, 6, 26, 16, 16, 26];
+  const expected = [16, 6, 26, 16, 16, 26, 6];
   const values = expected.map((value, index) => {
     const encoded = consumer.exports.get_export(index);
     const actual = new WebAssembly.Global({value:"i32", mutable:false}, encoded).value;

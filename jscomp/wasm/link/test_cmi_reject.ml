@@ -44,7 +44,10 @@ let base_info source =
     cmi_all_cmi_crcs; source_filename = Known (Filename.chop_suffix source ".cmi" ^ ".ml");
     output_prefix = Known (Filename.chop_suffix source ".cmi");
     main_module_block_size = List.length exports;
-    required_globals = []; exports; type_identities; signatures = []; tags = [];
+    required_globals = []; exports;
+    export_shapes = List.map (fun (item : export) ->
+      { source_name = item.source_name; shape = Wasm_shape.Shape.Unknown; stages = None; nested = None }) exports;
+    type_identities; signatures = []; tags = [];
     canonical_root = cmi.cmi_name ^ "!";
     root_layout = "CMW.root.ml-block.v1:tag+i32,length+i32,fields[16]:eqref;tag248=generative-constructor";
     registration_table = [];
