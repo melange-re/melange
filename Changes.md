@@ -12,6 +12,11 @@ Unreleased
   for expressions such as `compare x y < 0` on booleans
   ([#2463](https://github.com/melange-re/melange/pull/2463)).
 
+- Keep the receiver of a forwarded JavaScript function independent of
+  whether its caller inlines the forwarder
+  ([#2477](https://github.com/melange-re/melange/pull/2477),
+  [#2490](https://github.com/melange-re/melange/pull/2490)).
+
 - Keep JavaScript externals in their defining module when inlining could
   lose a local binding or capture one in the caller
   ([#2005](https://github.com/melange-re/melange/pull/2005),

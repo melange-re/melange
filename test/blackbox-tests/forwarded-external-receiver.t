@@ -13,7 +13,7 @@ own export. Inlining the forwarder should not change the result.
   > ML
   $ melc -ppx melppx --mel-cross-module-opt -o lib.js lib.ml
   $ sed -n '/Object.prototype.hasOwnProperty/p' lib.js
-  const forward = Curry.__1(Object.prototype.hasOwnProperty);
+    return Curry._1(Object.prototype.hasOwnProperty, x);
   $ cat > run.ml <<'ML'
   > let[@inline never] through f x = f x
   > let direct () = try Lib.forward "forward" with _ -> false
@@ -30,4 +30,4 @@ own export. Inlining the forwarder should not change the result.
       return Lib.forward("forward");
       return through(Lib.forward, "forward");
   $ node -e 'const m = require("./run.js"); console.log(m.direct(), m.detached())'
-  true false
+  false false
