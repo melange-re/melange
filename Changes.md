@@ -1,6 +1,10 @@
 Unreleased
 ----------
 
+- Keep forwarding wrappers around JavaScript function values so direct
+  calls to the exported function use the same receiver after inlining
+  ([#2477](https://github.com/melange-re/melange/pull/2477)).
+
 - Build Melange without requiring `awk` or `sed`
   ([#2163](https://github.com/melange-re/melange/issues/2163)).
 

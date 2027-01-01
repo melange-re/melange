@@ -388,7 +388,11 @@ and pp_function ~return_unit ~is_method cxt ~fn_state (l : Ident.t list)
             {[function(x){return x(x)}]}
             here the function is also called `x`
          *)
-         | Id id -> not (List.exists ~f:(fun x -> Ident.same x id) l)
+         | Id id ->
+             (* Curry.__n can return its argument unchanged. A forwarded JS
+                function would then see the exporting module as [this]. *)
+             (arity = Full || not (Ident.is_js id))
+             && not (List.exists ~f:(fun x -> Ident.same x id) l)
          | Qualified _ -> true -> (
       let len = Js_fun_env.get_length env in
       (* length *)
