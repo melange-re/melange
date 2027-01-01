@@ -1,0 +1,27 @@
+A detached hasOwnProperty throws. A method call on Lib instead finds its
+own export. Inlining the forwarder should not change the result.
+
+  $ . ./setup.sh
+  $ cat > lib.ml <<'ML'
+  > type test = string -> bool
+  > external has : test = "Object.prototype.hasOwnProperty"
+  > let forward x = has x
+  > ML
+  $ melc -ppx melppx --mel-cross-module-opt -o lib.js lib.ml
+  $ cat > run.ml <<'ML'
+  > let[@inline never] through f x = f x
+  > let direct () = try Lib.forward "forward" with _ -> false
+  > let detached () = try through Lib.forward "forward" with _ -> false
+  > ML
+  $ melc -ppx melppx -I . --mel-cross-module-opt -o run.js run.ml
+  $ sed -n '/return .*"forward"/p' run.js
+      return Curry._1(Object.prototype.hasOwnProperty, "forward");
+      return through(Lib.forward, "forward");
+  $ node -e 'const m = require("./run.js"); console.log(m.direct(), m.detached())'
+  false false
+  $ melc -ppx melppx -I . --mel-no-cross-module-opt -o run.js run.ml
+  $ sed -n '/return .*"forward"/p' run.js
+      return Lib.forward("forward");
+      return through(Lib.forward, "forward");
+  $ node -e 'const m = require("./run.js"); console.log(m.direct(), m.detached())'
+  true false
