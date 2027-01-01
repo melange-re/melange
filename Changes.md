@@ -49,6 +49,10 @@ Unreleased
   ([#2141](https://github.com/melange-re/melange/pull/2141),
   [#2142](https://github.com/melange-re/melange/pull/2142)).
 
+- Report unsupported native integers and warn about overflowing integer
+  literals inside function and operator arguments
+  ([#2466](https://github.com/melange-re/melange/pull/2466)).
+
 - compiler: preserve effects and exceptions when negating raw JavaScript
   objects. In `[@mel.as]` JSON arguments, restrict unary minus to primitive
   literals and their negations
