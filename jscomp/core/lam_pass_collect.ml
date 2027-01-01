@@ -264,8 +264,8 @@ let collect_info (meta : Lam_stats.t) (lam : Lam.t) =
                 collect_bind meta Lam_rec Immutable ident arg)
               bindings);
         collect meta body
-    | Lglobal_module _ -> ()
     | Lprim { primitive = Praw_js_code raw; _ } -> observe raw
+    | Lglobal_module _ -> ()
     | Lprim { args; _ } -> List.iter ~f:(collect meta) args
     | Lswitch (l, { sw_failaction; sw_consts; sw_blocks; _ }) ->
         collect meta l;
