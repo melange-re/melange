@@ -25,6 +25,11 @@ shouldn't need Caml_obj (#2203).
   > let is_ruby lang = lang = Some "ruby"
   > let not_ruby lang = Some "ruby" <> lang
   > let is_none x = x = None
+  > let is_true x = x = Some true
+  > let not_false x = Some false <> x
+  > let is_empty_list x = x = Some []
+  > let is_red_option x = x = Some Red
+  > let is_ready_option x = Some `Ready = x
   > EOF
 
 Check both outcomes. Constructors with boxed payloads still need structural
@@ -32,6 +37,7 @@ equality, and comparing a function through Obj.repr must still raise.
 
   $ cat > run.ml <<'EOF'
   > open Equal
+  > type flag = Off [@mel.as undefined] | On
   > let check f yes no = assert (f yes && not (f no))
   > let () =
   >   check is_empty [] [1];
@@ -42,6 +48,13 @@ equality, and comparing a function through Obj.repr must still raise.
   >   check is_ruby (Some "ruby") None;
   >   check not_ruby None (Some "ruby");
   >   check is_none None (Some "ruby");
+  >   check is_true (Some true) (Some false);
+  >   check not_false None (Some false);
+  >   check is_empty_list (Some []) (Some [1]);
+  >   check is_red_option (Some Red) (Some (Blue 1));
+  >   check is_ready_option (Some `Ready) (Some (`Other 1));
+  >   check (fun o -> o = Some ()) (Some ()) None;
+  >   check (fun o -> o = Some Off) (Some Off) (Some On);
   >   check (fun c -> c = Blue 1) (Blue 1) (Blue 2);
   >   check (fun o -> o = Some None) (Some None) None;
   >   check (fun o -> o <> Some [1]) (Some [2]) (Some [1]);
@@ -62,11 +75,13 @@ equality, and comparing a function through Obj.repr must still raise.
   > let () =
   >   let fn = Some Fun.id in
   >   expect_invalid_argument (fun () -> fn = Some 1);
+  >   expect_invalid_argument (fun () -> fn = Some Red);
   >   expect_invalid_argument (fun () -> fn <> Some "ruby")
   > EOF
 
   $ dune build @melange
   $ grep -E 'require|return' _build/default/out/equal.js
+  const Caml_obj = require("melange.js/caml_obj.js");
     return xs === /* [] */ 0;
     return xs !== /* [] */ 0;
     return c === /* Red */ 0;
@@ -75,4 +90,9 @@ equality, and comparing a function through Obj.repr must still raise.
     return lang === "ruby";
     return "ruby" !== lang;
     return x === undefined;
+    return Caml_obj.caml_equal(x, true);
+    return Caml_obj.caml_notequal(false, x);
+    return Caml_obj.caml_equal(x, /* [] */ 0);
+    return Caml_obj.caml_equal(x, /* Red */ 0);
+    return Caml_obj.caml_equal("Ready", x);
   $ node _build/default/out/run.js
