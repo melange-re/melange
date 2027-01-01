@@ -2,8 +2,10 @@ Unreleased
 ----------
 
 - compiler: emit `===` and `!==` for equality checks against constant
-  constructors and option literals such as `[]`, `Red` and `Some "ruby"`
-  ([#2203](https://github.com/melange-re/melange/issues/2203)).
+  constructors and unboxed option literals such as `[]`, `Red`, `Some "ruby"`
+  and `Some true`
+  ([#2203](https://github.com/melange-re/melange/issues/2203),
+  [#2470](https://github.com/melange-re/melange/pull/2470)).
 
 - Fold boolean comparisons with known results and emit direct comparisons
   for expressions such as `compare x y < 0` on booleans
