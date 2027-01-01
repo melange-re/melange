@@ -18,9 +18,15 @@ type t = bool = false | true
 external not : bool -> bool = "%boolnot"
 external ( && ) : bool -> bool -> bool = "%sequand"
 external ( || ) : bool -> bool -> bool = "%sequor"
+#ifdef MELANGE
+let logand x y = x && y
+let logor x y = x || y
+let logxor (x : bool) y = x <> y
+#else
 external logand : bool -> bool -> bool = "%andint"
 external logor : bool -> bool -> bool = "%orint"
 external logxor : bool -> bool -> bool = "%xorint"
+#endif
 let equal : bool -> bool -> bool = ( = )
 let compare : bool -> bool -> int = Stdlib.compare
 #ifdef MELANGE
