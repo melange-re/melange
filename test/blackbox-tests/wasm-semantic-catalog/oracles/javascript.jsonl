@@ -1,0 +1,32 @@
+{"scenario":"variant_rec","expected":[42],"capture":"array trace; const array not executed"}
+{"scenario":"list_rec","expected":[5]}
+{"scenario":"patterns","expected":[0,1,2,3,4,5]}
+{"scenario":"record_patterns","expected":[9,6,7,-100]}
+{"scenario":"record16","expected":[136]}
+{"scenario":"record17","expected":[153]}
+{"scenario":"gadt","expected":[7,1,10,42]}
+{"scenario":"closures","expected":[40,42,42,42,6,42]}
+{"scenario":"labels","expected":[31,6,15,6]}
+{"scenario":"high_arity17","expected":[153]}
+{"scenario":"scalars","expected":[[22,12,85,3,2,1,21,20,68,8,8,1],[9,5,15,3,7,1],[65,10,66]]}
+{"scenario":"integer_target","expected":[-2147483648,0,1,-2147483648,2147483647],"native":"32-bit Melange/JS target differs intentionally; do not force native oracle"}
+{"scenario":"strings_bytes","expected":[4,4,65,0,66,255,67,-1,-1,0]}
+{"scenario":"string_switch","expected":[1,2,3,4,0]}
+{"scenario":"mutation_arrays","expected":[[18,9,30,9,3,1,4],[99,9,3],[30,9,3],[1],[0]]}
+{"scenario":"bounds_traps","expected":[-999,-999,5,-999,98,-999,98],"semantics":"expected JS exceptions, no Wasm trap claim"}
+{"scenario":"evaluation_order","expected":[102,22,9,0,3,14,35,[1,2,6,7,5,4,8,9,11,3,4,5]],"semantics":"observed evaluation order only"}
+{"scenario":"loops","expected":[1,2]}
+{"scenario":"switch_static","expected":[10,13,15,0,80,4]}
+{"scenario":"lazy_semantics","expected":[42,42,1,1,43,99],"semantics":"Melange/JS ordinary lazy identity; not native heap identity"}
+{"scenario":"modules_local","expected":[42,41,41]}
+{"scenario":"modules_functors","expected":[12,14,11,12,42]}
+{"scenario":"module_init_consumer","expected":[11,16,[11,"ready"]],"validate_by":"cross_unit_assert.cjs also checks provider-after state and provider_trace"}
+{"scenario":"exceptions","expected":[12,23,30,7]}
+{"scenario":"objects_classes","expected":[7,14,12,27,1]}
+{"scenario":"poly_variants","expected":[0,5,5,20,21,11,22]}
+{"scenario":"unboxed_records","expected":[4,4,6,4,7]}
+{"scenario":"global_categories","expected":[1,5],"state":"internal provider; consumer supplies the behavioral oracle"}
+{"scenario":"global_category_step","expected":[12,2,4,6,5,15,10],"validate_by":"cross_unit_assert.cjs also checks provider fields and updated pointer"}
+{"scenario":"ast_evaluator","expected":[3,1]}
+{"scenario":"ledger","expected":[1,10,40,35,40,6,3,21]}
+{"scenario":"owner_aliases","expected":[45,7,6]}
