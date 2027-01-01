@@ -56,7 +56,13 @@ let emit ~compiler_revision ~cmjs capture =
           in
           let wasm_path = artifact_path directory module_name ".wasm" in
           let cmw_path = artifact_path directory module_name ".cmw" in
-          (* Writer/encoder failures occur before either artifact is installed. *)
+          let wasm =
+            try Wasm_shape.Cmw_wasm.embed ~source:wasm_path ~metadata wasm with
+            | Wasm_shape.Cmw_wasm.Error error ->
+                Location.raise_errorf "Wasm lowering for %s: %s" module_name
+                  (Wasm_shape.Cmw_wasm.error_to_string error)
+          in
+          (* Writer/encoder/binding failures occur before either artifact is installed. *)
           write wasm_path wasm;
           write cmw_path metadata;
           Format.eprintf "[experimental-wasm] %s: validated unit bytes=%d cmw=%d@."

@@ -313,10 +313,16 @@ let forwarding_unit module_name parents offset check_parent_root =
 
 let write_unit directory (module_name, info, builder) =
   let prefix = Filename.concat directory module_name in
-  write (prefix ^ ".cmw") (encode_cmw info);
-  let parsed = Unit_info.read_file (prefix ^ ".cmw") in
+  let metadata = encode_cmw info in
+  let parsed = of_string ~source:(prefix ^ ".cmw") metadata in
   if parsed <> info then failwith (module_name ^ ": CMW roundtrip changed metadata");
-  write (prefix ^ ".wasm") (serialize module_name builder)
+  let wasm =
+    Wasm_shape.Cmw_wasm.embed ~source:(prefix ^ ".wasm") ~metadata
+      (serialize module_name builder)
+  in
+  (* Both artifacts are produced in memory before either is installed. *)
+  write (prefix ^ ".wasm") wasm;
+  write (prefix ^ ".cmw") metadata
 
 let synthetic_manifest directory ~roots ~names =
   let zero = String.make 64 '0' in
@@ -347,6 +353,11 @@ let compose ?(forwarding = false) directory =
   let path = Filename.concat directory "synthetic.mwlink" in
   let manifest = Artifact_manifest.read_file path in
   let pairs = Artifact_manifest.resolve_unit_paths ~manifest_path:path manifest in
+  List.iter
+    (fun ((info : Unit_info.t), (artifact : Artifact_manifest.artifact_unit)) ->
+      Wasm_shape.Cmw_wasm.verify_unit ~cmw_path:artifact.cmw_path
+        ~wasm_path:(Artifact_manifest.wasm_path artifact) ())
+    pairs;
   let composed = Composer.prepare pairs ~roots:manifest.roots in
   let expected_order = if forwarding then [ "Z_wasm_shared"; "B_reexport"; "C_reexport"; "A_forward" ]
     else [ "Z_wasm_shared"; "A_wasm_main" ]

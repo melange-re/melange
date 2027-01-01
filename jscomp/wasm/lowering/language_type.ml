@@ -622,6 +622,7 @@ let own_values cmi =
     cmi.Cmi_format.cmi_sign
 
 let imported_value t (unit : unit_cmi) field_name (description : type_description option) =
+  let module_name = unit.cmi.Cmi_format.cmi_name in
   let description =
     match description with
     | Some description -> description
@@ -658,6 +659,23 @@ let imported_value t (unit : unit_cmi) field_name (description : type_descriptio
                     "CMW import callable provenance disagrees with actual CMI for %s: %s"
                     field_name message))
           | None -> ());
+          (* Keep the established CMI diagnostic ordering, but do not admit
+             CMW shape/staging evidence into lowering without the exact bytes
+             from its producer Wasm.  This also authenticates zero-stage and
+             registration fields that CMI cannot establish. *)
+          let cmw_path =
+            let directory =
+              match t.artifact_directory with
+              | Some directory -> directory
+              | None -> Filename.dirname unit.path
+            in
+            Filename.concat directory (module_name ^ ".cmw")
+          in
+          let wasm_path = Filename.concat (Filename.dirname cmw_path) (module_name ^ ".wasm") in
+          (try Wasm_shape.Cmw_wasm.verify_unit ~cmw_path ~wasm_path ()
+           with Wasm_shape.Cmw_wasm.Error provenance_error ->
+             error ("invalid CMW/Wasm producer pair for import: " ^
+                    Wasm_shape.Cmw_wasm.error_to_string provenance_error));
           let staged =
             match found.stages with Some (_ :: _) -> true | None | Some [] -> false
           in

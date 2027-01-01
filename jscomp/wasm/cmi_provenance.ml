@@ -110,6 +110,12 @@ let field_types records ~count ty =
     match Types.get_desc ty with
     | Types.Ttuple elements -> Some (List.map snd elements)
     | Types.Tconstr (path, _, _) when Path.same path Predef.path_list -> None
+    | Types.Tconstr (path, [element], _)
+      when String.equal (Path.name path) "ref" || String.equal (Path.name path) "Stdlib.ref" ->
+        (* This is the same one-field ref representation as [shape_of_type].
+           Resolving its declared element type does not make the field
+           immutable; lowering still rejects a mutable callable projection. *)
+        Some [element]
     | Types.Tconstr (path, [element], _) when Path.same path Predef.path_array ->
         Some (List.init count (fun _ -> element))
     | Types.Tconstr (path, arguments, _) ->

@@ -7,10 +7,19 @@ let load path =
   let pairs = Artifact_manifest.resolve_unit_paths ~manifest_path:path manifest in
   pairs, manifest.roots
 
+let verify_wasm_pairs pairs =
+  List.iter
+    (fun ((info : Unit_info.t), (artifact : Artifact_manifest.artifact_unit)) ->
+      ignore info;
+      let wasm_path = Artifact_manifest.wasm_path artifact in
+      Wasm_shape.Cmw_wasm.verify_unit ~cmw_path:artifact.cmw_path ~wasm_path ())
+    pairs
+
 let validate path =
   let pairs, roots = load path in
   ignore (List.map (fun (info, _) -> Cmi_check.verify info) pairs);
   let composed = Composer.prepare pairs ~roots in
+  verify_wasm_pairs pairs;
   Printf.printf "METADATA_VALID source_acceptance=false instantiation=[%s] initialization=[%s]\n"
     (String.concat ";" (Composer.instantiation_order composed))
     (String.concat ";" (Composer.initialization_order composed))
@@ -35,6 +44,7 @@ let compose path output_directory =
   let composed = Composer.prepare pairs ~roots in
   verify_artifacts pairs;
   let checked = List.map (fun (info, _) -> Cmi_check.verify info) pairs in
+  verify_wasm_pairs pairs;
   let manifest, runner = Composer.render composed (Bounded_cmi checked) in
   Composer.write output_directory "link-manifest.json" manifest;
   Composer.write output_directory "run.mjs" runner;
@@ -45,6 +55,7 @@ let report = function
   | Unit_info.Error error -> Unit_info.error_to_string error
   | Graph.Error error -> Graph.error_to_string error
   | Cmi_check.Error error -> Cmi_check.error_to_string error
+  | Wasm_shape.Cmw_wasm.Error error -> Wasm_shape.Cmw_wasm.error_to_string error
   | Artifact_manifest.Error error -> Artifact_manifest.error_to_string error
   | Semantic_check.Error error -> Semantic_check.error_to_string error
   | Sys_error message -> message

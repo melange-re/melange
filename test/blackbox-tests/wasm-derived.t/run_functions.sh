@@ -213,6 +213,9 @@ for name in A_unsupported_structured_mutation A_unsupported_structured_raw_neste
   mutation_work="$work/$name-rejection"
   mkdir -p "$mutation_work/js" "$mutation_work/units"
   cp "$work/lower/work/units/Z_structured_provider.cmw" "$mutation_work/units/"
+  # These negatives exercise mutation semantics with a genuine CMW/Wasm pair,
+  # rather than failing earlier because the new producer binding has no Wasm.
+  cp "$work/lower/work/units/Z_structured_provider.wasm" "$mutation_work/units/"
   mutation_source="$runtime_root/test/blackbox-tests/wasm-derived.t/$name.ml"
   "$cc" -I "$work/lower/work/out" "$mutation_source" \
     -o "$mutation_work/js/$name.js"
