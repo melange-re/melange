@@ -30,6 +30,11 @@ shouldn't need Caml_obj (#2203).
   > let is_empty_list x = x = Some []
   > let is_red_option x = x = Some Red
   > let is_ready_option x = Some `Ready = x
+  > let red = ( = ) Red
+  > let nonempty = ( <> ) ([] : int list)
+  > let ruby = ( = ) (Some "ruby")
+  > let ready = ( = ) (`Ready : [ `Ready | `Other of int ])
+  > let yes = ( = ) (Some true)
   > EOF
 
 Check both outcomes. Constructors with boxed payloads still need structural
@@ -53,6 +58,13 @@ equality, and comparing a function through Obj.repr must still raise.
   >   check is_empty_list (Some []) (Some [1]);
   >   check is_red_option (Some Red) (Some (Blue 1));
   >   check is_ready_option (Some `Ready) (Some (`Other 1));
+  >   check red Red (Blue 1);
+  >   check nonempty [1] [];
+  >   check ruby (Some "ruby") None;
+  >   check ready `Ready (`Other 1);
+  >   check yes (Some true) (Some false);
+  >   check (( = ) (Blue 1)) (Blue 1) (Blue 2);
+  >   check (( = ) (Some None)) (Some None) None;
   >   check (fun o -> o = Some ()) (Some ()) None;
   >   check (fun o -> o = Some Off) (Some Off) (Some On);
   >   check (fun c -> c = Blue 1) (Blue 1) (Blue 2);
@@ -67,6 +79,8 @@ equality, and comparing a function through Obj.repr must still raise.
   >   | _ -> assert false
   > let () =
   >   let fn = Obj.repr Fun.id in
+  >   let erased = ( = ) fn in
+  >   expect_invalid_argument (fun () -> erased (Obj.repr Red));
   >   expect_invalid_argument (fun () -> fn = Obj.repr 0);
   >   expect_invalid_argument (fun () -> fn <> Obj.repr []);
   >   expect_invalid_argument (fun () -> fn = Obj.repr (Some "ruby"))
@@ -81,6 +95,7 @@ equality, and comparing a function through Obj.repr must still raise.
 
   $ dune build @melange
   $ grep -E 'require|return' _build/default/out/equal.js
+  const Caml_obj = require("melange.js/caml_obj.js");
     return xs === /* [] */ 0;
     return xs !== /* [] */ 0;
     return c === /* Red */ 0;
@@ -94,4 +109,9 @@ equality, and comparing a function through Obj.repr must still raise.
     return x === /* [] */ 0;
     return x === /* Red */ 0;
     return "Ready" === x;
+    return Caml_obj.caml_equal(/* Red */ 0, param);
+    return Caml_obj.caml_notequal(/* [] */ 0, param);
+    return Caml_obj.caml_equal(partial_arg, param);
+    return Caml_obj.caml_equal("Ready", param);
+    return Caml_obj.caml_equal(partial_arg$1, param);
   $ node _build/default/out/run.js
