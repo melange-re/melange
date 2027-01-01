@@ -10,7 +10,7 @@ the client should not change the receiver.
   $ melc -ppx melppx --mel-cross-module-opt -o lib.js lib.ml
   $ cat > run.ml <<'ML'
   > external to_string : Lib.callback = "Object.prototype.toString"
-  > let run x = Lib.call to_string x
+  > let run () = Lib.call to_string 42
   > ML
   $ melc -ppx melppx -I . --mel-cross-module-opt -o run.js run.ml
   $ sed -n '/^function call(/,/^}/p' lib.js
@@ -18,11 +18,11 @@ the client should not change the receiver.
     return Curry._1(k, x);
   }
   $ sed -n '/Object.prototype.toString/p' run.js
-  const run = Curry.__1(Object.prototype.toString);
-  $ node -e 'console.log(require("./run.js").run(42))'
+    return Curry._1(Object.prototype.toString, 42);
+  $ node -e 'console.log(require("./run.js").run())'
   [object Null]
   $ melc -ppx melppx -I . --mel-no-cross-module-opt -o run.js run.ml
   $ sed -n '/Object.prototype.toString/p' run.js
-    return Lib.call(Object.prototype.toString, x);
-  $ node -e 'console.log(require("./run.js").run(42))'
+    return Lib.call(Object.prototype.toString, 42);
+  $ node -e 'console.log(require("./run.js").run())'
   [object Null]
