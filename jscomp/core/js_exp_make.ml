@@ -1070,6 +1070,15 @@ let js_comp cmp ?loc ?comment e0 e1 =
   in
   bin ?loc ?comment op e0 e1
 
+let is_int_or_bool_compare (expr : t) =
+  match expr.expression_desc with
+  | Var
+      (Qualified
+         ({ kind = Runtime; _ }, Some ("caml_int_compare" | "caml_bool_compare")))
+    ->
+      true
+  | _ -> false
+
 let rec int_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
     (e1 : t) =
   match (cmp, e0.expression_desc, e1.expression_desc) with
@@ -1087,23 +1096,12 @@ let rec int_comp (cmp : Lam_compat.Integer_comparison.t) ?loc ?comment (e0 : t)
         | _ -> assert false
       in
       bool (compare_int_aux cmp l r)
-  | ( _,
-      Call
-        {
-          expr =
-            {
-              expression_desc =
-                Var
-                  (Qualified
-                     ( { kind = Runtime; _ },
-                       Some ("caml_int_compare" | "caml_bool_compare") ));
-              _;
-            };
-          args = [ l; r ];
-          _;
-        },
-      Number (Int { i = 0l; _ }) ) ->
-      int_comp cmp l r (* = 0 > 0 < 0 *)
+  | _, Call { expr; args = [ l; r ]; _ }, Number (Int { i = 0l; _ })
+    when is_int_or_bool_compare expr ->
+      int_comp cmp l r
+  | _, Number (Int { i = 0l; _ }), Call { expr; args = [ l; r ]; _ }
+    when is_int_or_bool_compare expr ->
+      int_comp (Lambda.swap_integer_comparison cmp) l r
   | (Ceq, Optional_block _, Undefined _ | Ceq, Undefined _, Optional_block _)
     when no_side_effect e0 && no_side_effect e1 ->
       false_
