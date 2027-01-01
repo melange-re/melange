@@ -229,6 +229,10 @@ Unreleased
   ([#2454](https://github.com/melange-re/melange/pull/2454),
   [#2455](https://github.com/melange-re/melange/pull/2455)).
 
+- Fix `Bool.logand`, `Bool.logor` and `Bool.logxor` returning the numbers
+  `0` and `1` in place of JavaScript booleans
+  ([#2462](https://github.com/melange-re/melange/pull/2462)).
+
 - stdlib: inline `Option.map`, `bind`, `join`, `value`, `fold` and `iter`
   when cross-module optimization is enabled
   ([#2133](https://github.com/melange-re/melange/pull/2133),
