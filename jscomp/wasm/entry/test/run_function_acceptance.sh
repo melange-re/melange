@@ -4,11 +4,12 @@ set -euo pipefail
 CC="${1:?compiler}"; ROOT="${2:?source root}"; BUILD="${3:?build root}"
 WORK="${INTEGRATION_OUTPUT_DIR:?run from run.sh}/functions"
 mkdir -p "$WORK"
-for name in function_prefix function_over function_effects; do
+for name in function_prefix function_over function_effects function_data_boundaries; do
   case "$name" in
     function_prefix) module_name=Function_prefix ;;
     function_over) module_name=Function_over ;;
     function_effects) module_name=Function_effects ;;
+    function_data_boundaries) module_name=Function_data_boundaries ;;
   esac
   base="$WORK/captures/$name"
   mkdir -p "$base/work/out" "$base/work/capture" "$base/units"
@@ -40,5 +41,6 @@ for runtime in node bun; do
   "${runner[@]}" "$ROOT/jscomp/wasm/entry/test/function_acceptance.mjs" \
     "$WORK/function_effects/run.mjs" \
     "$WORK/function_prefix/run.mjs" \
-    "$WORK/function_over/run.mjs" >>"$WORK/runtime-results.txt"
+    "$WORK/function_over/run.mjs" \
+    "$WORK/function_data_boundaries/run.mjs" >>"$WORK/runtime-results.txt"
 done

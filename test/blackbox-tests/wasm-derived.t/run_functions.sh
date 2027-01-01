@@ -115,6 +115,36 @@ for name in Z_unsupported_structured_provider A_unsupported_structured_consumer;
 done
 printf 'FUNCTION_STRUCTURED_PROVIDER_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'
 
+# An imported real-CMI non-callable parameter must not launder a callable
+# container.  The provider and consumer remain valid ordinary JS/CMJ units.
+boundary_work="$work/structured-boundary-parameter-rejection"
+name=A_unsupported_boundary_parameter
+mkdir -p "$boundary_work/js" "$boundary_work/units"
+"$cc" -I "$boundary_work/js" \
+  "$runtime_root/test/blackbox-tests/wasm-derived.t/Z_boundary_provider.ml" \
+  -o "$boundary_work/js/Z_boundary_provider.js"
+"$cc" -I "$boundary_work/js" \
+  "$runtime_root/test/blackbox-tests/wasm-derived.t/$name.ml" \
+  -o "$boundary_work/js/$name.js"
+cp "$boundary_work/js/$name.js" "$boundary_work/$name.before.js"
+cp "$boundary_work/js/$name.cmj" "$boundary_work/$name.before.cmj"
+if "$cc" -I "$boundary_work/js" --experimental-wasm-lowering "$boundary_work/units" \
+  "$runtime_root/test/blackbox-tests/wasm-derived.t/$name.ml" \
+  -o "$boundary_work/js/$name.js" \
+  >"$boundary_work/consumer.stdout" 2>"$boundary_work/consumer.stderr"; then
+  printf 'real-CMI callable parameter laundering unexpectedly emitted Wasm/CMW\n' >&2
+  exit 1
+fi
+grep -F 'application argument erases callable provenance at a non-callable parameter boundary' \
+  "$boundary_work/consumer.stderr"
+if find "$boundary_work/units" -type f \( -name '*.wasm' -o -name '*.cmw' \) -print -quit | grep -q .; then
+  printf 'real-CMI callable parameter laundering emitted an artifact\n' >&2
+  exit 1
+fi
+cmp "$boundary_work/$name.before.js" "$boundary_work/js/$name.js"
+cmp "$boundary_work/$name.before.cmj" "$boundary_work/js/$name.cmj"
+printf 'FUNCTION_BOUNDARY_REAL_CMI_REJECTION_AND_UNCHANGED_CAPTURE_OK\n'
+
 for name in A_unsupported_structured_mutation A_unsupported_structured_raw_nested_mutation A_unsupported_structured_raw_import_mutation A_unsupported_structured_raw_record_mutation A_unsupported_structured_raw_computed_local_mutation A_unsupported_structured_raw_computed_import_mutation A_unsupported_structured_raw_branch_import_mutation; do
   mutation_work="$work/$name-rejection"
   mkdir -p "$mutation_work/js" "$mutation_work/units"

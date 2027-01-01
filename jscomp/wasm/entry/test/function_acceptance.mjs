@@ -37,7 +37,7 @@ async function runCase(path, name, expected) {
   return {name, values, linked:Boolean(graph), root_idempotent:true, unit};
 }
 const paths = process.argv.slice(2);
-expect(paths.length === 3, "three actual function Wasm files or linker run.mjs inputs");
+expect(paths.length === 4, "four actual function Wasm files or linker run.mjs inputs");
 const effects = await runCase(paths[0], "Function_effects", [21,2122,136,2122,212223,6,42,16,26].map((value, index) => [index, value])
   .concat([[10,10], [11,10], [12,10]]));
 const prefixes = await runCase(paths[1], "Function_prefix", Array.from({length:15}, (_, index) => [index + 1, 136]));
@@ -57,4 +57,6 @@ const activation = effects_unit.exports.get_export(9);
 expect(typeof activation === "object" && activation !== null &&
   activation === effects_unit.exports.get_export(9), "typed zero-stage activation export");
 delete prefixes.unit;
-console.log(JSON.stringify({effects, prefixes, over, over_pending_alias_identity:true, activation_typed_closure:true}));
+const data = await runCase(paths[3], "Function_data_boundaries", [[4,5],[5,10],[6,8],[7,9],[8,51089]]);
+delete data.unit;
+console.log(JSON.stringify({effects, prefixes, over, data, over_pending_alias_identity:true, activation_typed_closure:true}));

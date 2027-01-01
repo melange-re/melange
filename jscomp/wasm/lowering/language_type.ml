@@ -716,6 +716,23 @@ and infer_function t expected description =
         expected_result.shape body.shape
   | Some _ | None -> ());
   expected_function expected expected_parameters body.shape body.stages
+  |> fun inferred ->
+  match expected with
+  | None -> inferred
+  | Some (expected_value : value) ->
+      (* Every Lambda parameter consumes one arrow here, including a shorthand
+         curried Lfunction.  A concrete result annotation is not evidence that
+         Obj.magic changed the runtime value returned by the body.  Retain the
+         body's provenance at the residual boundary so a returned non-callable
+         alias cannot launder a callable container past its caller. *)
+      let rec retain_result arity shape =
+        if arity = 0 then retain_provenance t shape body.shape
+        else
+          match deref t.substitutions shape with
+          | Arrow (parameter, result) -> Arrow (parameter, retain_result (pred arity) result)
+          | _ -> shape
+      in
+      { inferred with shape = retain_result arity expected_value.shape }
 
 and infer_apply t apply =
   (* A flattened apply can contain calls to several distinct closures.  The
@@ -739,9 +756,15 @@ and infer_apply t apply =
             (* Unification may have resolved a callback variable in either
                direction. Check the argument after that substitution, including
                callable provenance in supported structured containers. *)
-            if not (does_not_return argument_expression) then
+            if not (does_not_return argument_expression) then begin
+              if shape_has_callable t argument.shape
+                 && not (shape_has_callable t parameter)
+              then
+                error
+                  "application argument erases callable provenance at a non-callable parameter boundary";
               require_compatible t "application argument has no callable provenance after substitution"
-                parameter argument.shape;
+                parameter argument.shape
+            end;
             let stages =
               match current.stages with
               | None -> None
