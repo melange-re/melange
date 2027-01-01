@@ -521,6 +521,14 @@ let runtime_export_names (unit : unit_cmi) =
       | Types.Sig_type _ | Types.Sig_modtype _ | Types.Sig_class _ | Types.Sig_class_type _ -> None)
     unit.cmi.cmi_sign
 
+let own_values cmi =
+  List.filter_map
+    (fun item ->
+      match item with
+      | Types.Sig_value (id, description, _) -> Some (Ident.name id, description)
+      | _ -> None)
+    cmi.Cmi_format.cmi_sign
+
 let imported_metadata t (unit : unit_cmi) =
   let module_name = unit.cmi.Cmi_format.cmi_name in
   let cmw_paths =
@@ -610,19 +618,36 @@ let imported_metadata t (unit : unit_cmi) =
       if List.length declared <> List.length cmj_identities
          || not (List.for_all (fun name -> List.mem name declared) cmj_identities)
       then error "CMW/CMJ runtime exports disagree with the complete actual CMI declarations";
+      (* Check every imported export before the whole-module byte pair.  A
+         per-field pair check could otherwise let a valid first field hide an
+         established CMI diagnostic on a later, corrupt field. *)
+      let declared_values = own_values unit.cmi in
+      List.iter
+        (fun (found : Cmw_info.export_shape) ->
+          if not (Shape.valid_value ({ shape = found.shape; stages = found.stages; nested = found.nested } : Shape.value)) then
+            error "invalid CMW import shape/staging evidence";
+          match List.assoc_opt found.source_name declared_values with
+          | Some description ->
+              (match Wasm_shape.Cmi_provenance.validate ~records:t.records description.Types.val_type
+                       ({ shape = found.shape; stages = found.stages; nested = found.nested } : Shape.value) with
+              | None -> ()
+              | Some message ->
+                  error (Printf.sprintf
+                    "CMW import callable provenance disagrees with actual CMI for %s: %s"
+                    found.source_name message))
+          | None -> ())
+        info.export_shapes;
+      (* Only now admit CMW shape/staging evidence into lowering.  Exact bytes
+         also authenticate zero-stage and registration evidence outside CMI. *)
+      (try Wasm_shape.Cmw_wasm.verify_unit ~cmw_path
+             ~wasm_path:(Filename.concat (Filename.dirname cmw_path) (module_name ^ ".wasm")) ()
+       with Wasm_shape.Cmw_wasm.Error provenance_error ->
+         error ("invalid CMW/Wasm producer pair for import: " ^
+                Wasm_shape.Cmw_wasm.error_to_string provenance_error));
       Hashtbl.replace t.imported module_name info;
       Some info
 
-let own_values cmi =
-  List.filter_map
-    (fun item ->
-      match item with
-      | Types.Sig_value (id, description, _) -> Some (Ident.name id, description)
-      | _ -> None)
-    cmi.Cmi_format.cmi_sign
-
 let imported_value t (unit : unit_cmi) field_name (description : type_description option) =
-  let module_name = unit.cmi.Cmi_format.cmi_name in
   let description =
     match description with
     | Some description -> description
@@ -659,23 +684,6 @@ let imported_value t (unit : unit_cmi) field_name (description : type_descriptio
                     "CMW import callable provenance disagrees with actual CMI for %s: %s"
                     field_name message))
           | None -> ());
-          (* Keep the established CMI diagnostic ordering, but do not admit
-             CMW shape/staging evidence into lowering without the exact bytes
-             from its producer Wasm.  This also authenticates zero-stage and
-             registration fields that CMI cannot establish. *)
-          let cmw_path =
-            let directory =
-              match t.artifact_directory with
-              | Some directory -> directory
-              | None -> Filename.dirname unit.path
-            in
-            Filename.concat directory (module_name ^ ".cmw")
-          in
-          let wasm_path = Filename.concat (Filename.dirname cmw_path) (module_name ^ ".wasm") in
-          (try Wasm_shape.Cmw_wasm.verify_unit ~cmw_path ~wasm_path ()
-           with Wasm_shape.Cmw_wasm.Error provenance_error ->
-             error ("invalid CMW/Wasm producer pair for import: " ^
-                    Wasm_shape.Cmw_wasm.error_to_string provenance_error));
           let staged =
             match found.stages with Some (_ :: _) -> true | None | Some [] -> false
           in
