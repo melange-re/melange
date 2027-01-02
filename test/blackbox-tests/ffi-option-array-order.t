@@ -1,6 +1,8 @@
 Inlining a callback must preserve which external sees the finished array.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.20)' '(using melange 1.0)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js) (preprocess (pps melange.ppx)))' > dune
   $ cat > plain.ml <<'ML'
   > external install : unit -> int = "install"
   > external consume : 'a option array -> int = "consume"
@@ -12,8 +14,8 @@ Inlining a callback must preserve which external sees the finished array.
   > let fallback b = consume [|None; or_else (Some 2) (Some (change b))|]
   > ML
   $ sed 's/inline never/inline always/' plain.ml > run.ml
-  $ melc -ppx melppx -o run.js run.ml
-  $ melc -ppx melppx -o plain.js plain.ml
+  $ dune build @melange
+  $ cd _build/default/out
   $ node <<'JS'
   > for (const m of [require('./plain.js'), require('./run.js')]) {
   >   for (const f of [m.callback, m.fallback]) {
