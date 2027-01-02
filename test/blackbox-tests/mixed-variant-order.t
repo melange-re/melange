@@ -21,7 +21,7 @@ including when zero is on the left of a comparison.
   > EOF
   $ dune build @melange
   $ node _build/default/out/run.js
-  [ 1, 1, false, false, false, false ]
-  [ 1, 1, false, false, false, false ]
-  [ 1, -1, false, false, false, false ]
-  false
+  [ -1, 1, true, true, true, true ]
+  [ -1, 1, true, true, true, true ]
+  [ -1, 1, true, true, true, true ]
+  true
