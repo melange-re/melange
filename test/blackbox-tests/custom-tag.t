@@ -127,7 +127,7 @@ Literal quotes in the tag distinguish it from the payload key.
   
   
   function read(param) {
-    if (param."Kind" === /* A */ 0) {
+    if (param["\"Kind\""] === /* A */ 0) {
       return param.Kind;
     } else {
       return -1;
@@ -144,4 +144,4 @@ Literal quotes in the tag distinguish it from the payload key.
   }
   /*  Not a pure module */
   $ node --check quoted.js 2>/dev/null && node quoted.js
-  [1]
+  42

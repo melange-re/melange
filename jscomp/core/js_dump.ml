@@ -874,18 +874,13 @@ and expression_desc cxt ~(level : int) x : cxt =
         _;
       } ->
       expression_desc cxt ~level (Array { items = el; mutable_flag })
-  | Caml_block_tag { expr = e; name } ->
-      group cxt 0 (fun () ->
-          let cxt = expression ~level:15 cxt e in
-          string cxt L.dot;
-          string cxt name;
-          cxt)
   | Array_index { expr = e; index = p } | String_index { expr = e; index = p }
     ->
       cond_paren_group cxt (level > 15) (fun () ->
           group cxt 0 (fun () ->
               let cxt = expression ~level:15 cxt e in
               bracket_group cxt 1 (fun () -> expression ~level:0 cxt p)))
+  | Caml_block_tag { expr = e; name = s }
   | Static_index { expr = e; field = s; _ } ->
       cond_paren_group cxt (level > 15) (fun () ->
           let cxt = expression ~level:15 cxt e in
