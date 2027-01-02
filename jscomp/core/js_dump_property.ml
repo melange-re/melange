@@ -63,39 +63,26 @@ let obj_property_no_need_quot s =
   else false
 
 let matches_js_int_literal_key s =
+  (* A numeric property access must round-trip through a JS Number. Compare
+     canonical decimal strings against the safe integer bounds, including
+     the sign, without depending on the host int size. *)
   let len = String.length s in
-  let max_div_10 = max_int / 10 in
-  let positive_max_digit = max_int mod 10 in
-  let negative_max_digit = positive_max_digit + 1 in
-  let rec valid_digits_and_fits_int ~max_digit i acc =
-    if i = len then true
-    else
-      match String.unsafe_get s i with
-      | '0' .. '9' as c ->
-          let digit = Char.code c - Char.code '0' in
-          if acc > max_div_10 then false
-          else if acc = max_div_10 then
-            i + 1 = len && digit <= max_digit
-          else valid_digits_and_fits_int ~max_digit (i + 1) ((acc * 10) + digit)
-      | _ -> false
+  let nonzero start limit =
+    match s.[start] with
+    | '1' .. '9' ->
+        let max_len = String.length limit in
+        (len < max_len || (len = max_len && String.compare s limit <= 0))
+        && String.for_all_from s ~from:(start + 1) ~f:(function
+          | '0' .. '9' -> true
+          | _ -> false)
+    | _ -> false
   in
-  match len with
-  | 0 -> false
-  | _ -> (
-      match String.unsafe_get s 0 with
-      | '-' -> (
-          if len = 1 then false
-          else
-            match String.unsafe_get s 1 with
-            | '1' .. '9' as c ->
-                valid_digits_and_fits_int ~max_digit:negative_max_digit 2
-                  (Char.code c - Char.code '0')
-            | _ -> false)
-      | '0' -> len = 1
-      | '1' .. '9' as c ->
-          valid_digits_and_fits_int ~max_digit:positive_max_digit 1
-            (Char.code c - Char.code '0')
-      | _ -> false)
+  len > 0
+  &&
+  match s.[0] with
+  | '0' -> len = 1
+  | '-' -> len > 1 && nonzero 1 "-9007199254740991"
+  | _ -> nonzero 0 "9007199254740991"
 
 (** used in property access
     {[

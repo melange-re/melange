@@ -24,5 +24,5 @@ Adjacent integer keys can fit an OCaml int but round to the same JavaScript numb
   > let () = Js.log (r.a, r.b); r.b <- 3; Js.log (r.a, r.b)
   > EOF
   $ melc -o keys.js keys.ml && node keys.js
-  [ 1, 1 ]
-  [ 3, 3 ]
+  [ 1, 2 ]
+  [ 1, 3 ]
