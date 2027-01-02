@@ -8,6 +8,8 @@ Only the defining package can resolve its private JavaScript dependency.
   > let via x = greet x
   > let[@inline always] wrap x = greet x + 1
   > let[@inline always] load () = Js.import greet
+  > external init : int = "id" [@@mel.module "lib-a/init.js"]
+  > let[@inline always] preload () = let _p = Js.import init in ()
   > ML
   $ echo 'let () = Js.log (Facade.via 41, Facade.wrap 40)' > run.ml
   $ melc --mel-cross-module-opt -ppx melppx --mel-package-name facade --mel-package-output commonjs:. -o node_modules/facade/facade.js facade.ml
@@ -59,3 +61,14 @@ Dynamic imports should load the provider's copy, even if the caller has another 
   $ echo 'exports.greet = x => x + 100' > node_modules/lib-a/index.js
   $ node check.js
   141
+
+Static calls and unused dynamic imports must resolve the same way.
+
+  $ node run.js
+  [ 141, 141 ]
+  $ echo 'console.log("provider")' > node_modules/facade/node_modules/lib-a/init.js
+  $ echo 'console.log("caller")' > node_modules/lib-a/init.js
+  $ echo 'let () = Facade.preload ()' > preload.ml
+  $ melc --mel-cross-module-opt -I node_modules/facade --mel-package-name app --mel-package-output commonjs:. -o preload.js preload.ml
+  $ node preload.js
+  caller
