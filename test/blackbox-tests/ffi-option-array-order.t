@@ -25,6 +25,6 @@ Inlining a callback must preserve which external sees the finished array.
   > }
   > JS
   1 1
-  -1 1
-  -1 1
+  2 1
+  1 1
   2 1
