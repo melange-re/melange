@@ -68,11 +68,13 @@ Inlined arguments must retain their object identity, including across JavaScript
       0,
       42
     ];
-    console.log([
+    const tmp_2 = (remember(x$4), seen(x$4));
+    const tmp$2 = [
       tmp,
       tmp$1,
-      (remember(x$4), seen(x$4))
-    ]);
+      tmp_2
+    ];
+    console.log(tmp$2);
     console.log([
       x === x,
       x === copy,
@@ -82,13 +84,13 @@ Inlined arguments must retain their object identity, including across JavaScript
       1,
       2
     ];
-    const tmp$2 = x$5 === x$5;
+    const tmp$3 = x$5 === x$5;
     const x$6 = {
       mx: 1,
       my: 2
     };
     console.log([
-      tmp$2,
+      tmp$3,
       x$6 === x$6
     ]);
     const x_x = tick();
