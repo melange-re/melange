@@ -287,17 +287,21 @@ module Runtime : sig
 
   (* Start a fresh invocation of the first source stage with the same checked
       authority, engine and shared captures but fresh pending/history and frame.
-      A continuation must pass the original source entry explicitly. *)
+      A continuation must pass the original source entry explicitly. A failed
+      execution cannot be used to start a new invocation after the failure. *)
   val enter_stage :
     execution ->
     next_stage:Source.t ->
     engine:engine ->
     (callable, string) result
 
-  (* Advance exactly one source step, retaining real prior argument snapshots and
-      shared capture cells. [engine] is the typed residual continuation, not a
-      synthetic re-application of source arguments. When that continuation fully
-      applies the next stage, its own [enter_stage] can advance again. *)
+  (* Propose the next typed step only while the parent callback is running.
+     Return [callable_value proposal] to the runtime for checked handoff. Until
+     then the proposal is inert; failure, exception or returning a different
+     proposal leaves it inert permanently. A checked explicit residual remains
+     reusable. An implicit administrative transition is taken only by the
+     runtime and never grants public entry authority. History and capture views
+     are snapshots, not evidence that handoff succeeded. *)
   val default_value : default_value -> value
   val default_description : default_value -> Source.default
   val same_default_evaluation : default_value -> default_value -> bool
@@ -396,6 +400,10 @@ module Emitter : sig
   (* Repeated previews of an unconsumed omission preparation describe the
      same reserved frame. Consumption precludes new packets, but does not
      invalidate immutable packets already produced. *)
+  val matches_execution_frame : packet -> Runtime.execution -> bool
+
+  (* Read-only frame identity, not an execution capability. An omission packet
+     reserves the body's frame; explicit reusable inputs do not. *)
   val code_identity : packet -> string
   val validate : registration -> packet -> (unit, string) result
   val equal : registration -> packet -> packet -> (bool, string) result

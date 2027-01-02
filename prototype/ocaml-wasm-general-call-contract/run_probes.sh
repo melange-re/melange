@@ -36,14 +36,38 @@ bin=_build/default/$probe
 # The unmodified git_commit.ml generation rule needs the real revision.
 GIT_DIR=$git_dir GIT_WORK_TREE=$PWD dune build --display=quiet \
   bin/melc.exe jscomp/stdlib/.stdlib.objs/melange/stdlib.cmj \
-  "$probe"/{test_general_call_contract.exe,wasm_probe.exe,compiler_correspondence.exe,compiler_correspondence.bc}
+  "$probe"/{test_general_call_contract.exe,test_general_call_contract.bc,wasm_probe.exe,compiler_correspondence.exe,compiler_correspondence.bc}
 [[ -f $stdlib/stdlib.cmi ]]
 fixtures=(arity17 ordinary_calls source_default)
 for run in first second; do
   dest=$scratch/$run
   mkdir "$dest"
-  "$bin/test_general_call_contract.exe" > "$dest/host.log" || { cat "$dest/host.log"; exit 1; }
-  grep -x 'checks=75 failures=0 host_model_only=true' "$dest/host.log"
+  for mode in exe bc; do
+    "$bin/test_general_call_contract.$mode" > "$dest/host.$mode.log" || {
+      status=$?; cat "$dest/host.$mode.log"; exit "$status";
+    }
+  done
+  cmp "$dest/host.exe.log" "$dest/host.bc.log"
+  grep -x 'checks=89 failures=0 host_model_only=true' "$dest/host.exe.log"
+  printf 'host: native == bytecode\n'
+  # These must fail in the actual compiler, without producing lowering output.
+  for tag in arity17 labelled optional; do
+    name=unsupported_$tag
+    mkdir -p "negative/$name"/{wasm,js}
+    cp "jscomp/wasm/entry/test/$name.ml" "negative/$name/"
+    diagnostic='labelled/optional arrows are outside the typed call subset'
+    if [[ $tag == arity17 ]]; then diagnostic='export arrow exceeds 16'; fi
+    status=0
+    (cd "negative/$name" && ../../_build/default/bin/melc.exe -nostdlib -I "../../$stdlib" \
+        --experimental-wasm-lowering wasm -o "js/$name.js" "$name.ml") > "$dest/$name.log" 2>&1 || status=$?
+    if [[ $status != 2 ]] || ! grep -Fq "$diagnostic" "$dest/$name.log"; then
+      cat "$dest/$name.log"; exit 1
+    fi
+    [[ -z $(find "negative/$name" -type f \( -name '*.wasm' -o -name '*.cmw' \)) ]]
+    [[ -z $(find "negative/$name/wasm" -mindepth 1) ]]
+    printf 'negative %s: exit=%s wasm/cmw=0, lowering directory empty\n' "$name" "$status"
+    rm -r "negative/$name"
+  done
   "$bin/wasm_probe.exe" "$dest/calls.wasm" > "$dest/emit.log"
   grep -x 'actual-core-wasm types=14 functions=36 exports=26 imports=0' "$dest/emit.log"
   for fixture in "${fixtures[@]}"; do

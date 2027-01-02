@@ -1450,7 +1450,9 @@ let sealed_omission use_default =
         (fun execution ->
           incr calls;
           saved := Some execution;
-          C.Staging.apply (Option.get !active) |> reject_with spent;
+          (* Bound the reentry probe even when the claim guard is deleted. *)
+          if !calls = 1 then
+            C.Staging.apply (Option.get !active) |> reject_with spent;
           match C.Vector.to_list (C.Runtime.execution_arguments execution) with
           | [ Int 5; Optional_none ] when not use_default ->
               Ok (C.Runtime.int 5)
@@ -1562,6 +1564,11 @@ let sealed_omission use_default =
   let previous = run first in
   get (C.Emitter.validate registration p);
   let current = run second in
+  check
+    (C.Emitter.matches_execution_frame p previous
+    && C.Emitter.matches_execution_frame q current
+    && not (C.Emitter.matches_execution_frame p current))
+    "omission preview did not reserve the matching execution frame";
   check
     ((C.Runtime.argument_root (C.Runtime.execution_self previous)).root_frame
    != (C.Runtime.argument_root (C.Runtime.execution_self current)).root_frame)
@@ -1956,6 +1963,430 @@ let regressions () =
       test opaque C.Runtime.unit;
       test C.Runtime.unit (C.Runtime.optional_some opaque))
 
+(* [enter_stage] creates an inert proposal, not an independently callable
+   child. Exercise every public route without relying on an outer Error. *)
+let unpublished = "continuation was not published by its parent"
+let late = "continuation proposal requires a running parent callback"
+
+let completed_self =
+  "completed source stage cannot be replayed; use checked source reentry for \
+   recursion"
+
+let check_inert registration child =
+  let open C in
+  Runtime.as_callable (Runtime.callable_value child) |> reject_with unpublished;
+  Runtime.positional_operands child [] |> reject_with unpublished;
+  Runtime.check_capture_root child (Runtime.capture_root child)
+  |> reject_with unpublished;
+  Runtime.check_argument_root child (Runtime.argument_root child)
+  |> reject_with unpublished;
+  Runtime.read_capture child (identity 10) |> reject_with unpublished;
+  Emitter.invoke registration child [] |> reject_with unpublished;
+  apply child [] |> reject_with unpublished
+
+let omission_parameter stamp name dependencies =
+  let default =
+    C.Source.default
+      ~runtime_parameter:(identity (stamp + 1000))
+      ~source_binder:(identity stamp)
+      ~expression:(identity (12000 + stamp))
+      ~capture_dependencies:[]
+      ~parameter_dependencies:(List.map identity dependencies)
+  in
+  optional ~default ~name stamp
+
+let check_default_handoff mode =
+  let open C in
+  let source =
+    authority ~name:"two-omissions"
+      ~captures:[ intern 10 ]
+      [ omission_parameter 1 "x" []; omission_parameter 2 "y" [ 1 ] ]
+      [ Source.Arguments 1; Source.Arguments 1 ]
+  in
+  let registration =
+    get (Emitter.register_code source ~code_identity:"two-omissions")
+  in
+  let defaults = [| 0; 0 |] and bodies = [| 0; 0 |] in
+  let parent = ref None and saved = ref None and other = ref None in
+  let prepare_y child =
+    Staging.prepare child [ Staging.Optional ("y", None) ]
+  in
+  let blocked child =
+    check_inert registration child;
+    prepare_y child |> reject_with unpublished
+  in
+  let rec callbacks : Runtime.engine =
+    {
+      activate_default =
+        (fun activation ->
+          let index = activation.default_stage_index in
+          defaults.(index) <- defaults.(index) + 1;
+          if index = 0 then Ok (Runtime.int 37)
+          else (
+            Runtime.default_binding activation (identity 1)
+            |> get |> expect_int 37;
+            Ok (Runtime.int 42)));
+      execute =
+        (fun execution ->
+          let index = Runtime.execution_stage_index execution in
+          bodies.(index) <- bodies.(index) + 1;
+          if index = 1 then (
+            check
+              (vector_ints (Runtime.execution_arguments execution) = [ 42 ])
+              "y payload";
+            Ok (Runtime.int 42))
+          else (
+            parent := Some execution;
+            let propose () =
+              get
+                (Runtime.enter_stage execution ~next_stage:source
+                   ~engine:callbacks)
+            in
+            if mode = `Late then Error "x failed"
+            else
+              let child = propose () in
+              saved := Some child;
+              blocked child;
+              let sibling = propose () in
+              other := Some sibling;
+              match mode with
+              | `Success -> Ok (Runtime.callable_value child)
+              | `Wrong -> Ok (Runtime.int 0)
+              | `Raise -> raise Exit
+              | `Early | `Late -> Error "x failed"));
+    }
+  in
+  let entry =
+    get
+      (Runtime.make source ~engine:callbacks
+         ~captures:[ Runtime.immutable_capture (identity 10) (Runtime.int 7) ])
+  in
+  let prepared = get (Staging.prepare entry [ Staging.Optional ("x", None) ]) in
+  let original = get (Emitter.of_prepared registration prepared) in
+  get (Emitter.validate registration original);
+  (match (mode, Staging.apply prepared) with
+  | `Success, Ok result ->
+      let child = get (Runtime.as_callable result) in
+      check (child == Option.get !saved) "published wrong sibling";
+      Runtime.read_capture child (identity 10) |> get |> expect_int 7;
+      for _ = 1 to 2 do
+        let y = get (prepare_y child) in
+        let packet = get (Emitter.of_prepared registration y) in
+        get (Emitter.validate registration packet);
+        check
+          (get (Vector.get packet.argument_history 0) == original.arguments)
+          "lost exact x snapshot";
+        Staging.apply y |> get |> expect_int 42;
+        Staging.apply y
+        |> reject_with "omission preparation has already been consumed";
+        get (Emitter.validate registration packet)
+      done
+  | (`Early | `Late), result -> reject_with "x failed" result
+  | `Wrong, result ->
+      reject_with "a declared continuation stage returned a non-callable result"
+        result
+  | exception Exit when mode = `Raise -> ()
+  | _ -> fail "wrong parent result");
+  let execution = Option.get !parent in
+  Runtime.enter_stage execution ~next_stage:source ~engine:callbacks
+  |> reject_with late;
+  if mode <> `Success then (
+    Runtime.reenter_source execution
+    |> reject_with "cannot reenter a failed execution";
+    Option.iter blocked !saved);
+  Option.iter blocked !other;
+  Staging.apply prepared
+  |> reject_with "omission preparation has already been consumed";
+  get (Emitter.validate registration original);
+  let expected = if mode = `Success then [| 1; 2 |] else [| 1; 0 |] in
+  check
+    (defaults = expected && bodies = expected)
+    "unexpected x/y callback counts"
+
+let check_admin_handoff mode =
+  let open C in
+  let source =
+    authority ~name:"handoff-zero"
+      [ omission_parameter 1 "x" [] ]
+      [ Source.Arguments 1; Source.Administrative_zero ]
+  in
+  let registration =
+    get (Emitter.register_code source ~code_identity:"handoff-zero")
+  in
+  let defaults = ref 0 and parents = ref 0 and admins = ref 0 in
+  let saved = ref None and proposal = ref None and completed = ref None in
+  let rec callbacks : Runtime.engine =
+    {
+      activate_default =
+        (fun _ ->
+          incr defaults;
+          Ok (Runtime.int 37));
+      execute =
+        (fun execution ->
+          if Runtime.execution_stage_index execution = 0 then (
+            incr parents;
+            saved := Some execution;
+            let child =
+              get
+                (Runtime.enter_stage execution ~next_stage:source
+                   ~engine:callbacks)
+            in
+            proposal := Some child;
+            (* This used to run the child before the implicit runtime transition. *)
+            check_inert registration child;
+            check (!admins = 0) "premature implicit execution";
+            if mode = `Error then Error "failed before handoff"
+            else Ok (Runtime.callable_value child))
+          else (
+            incr admins;
+            if !admins > 1 then fail "repeated administrative child";
+            check_inert registration (Option.get !proposal);
+            let self = Runtime.execution_self execution in
+            completed := Some self;
+            check
+              (Vector.count (Runtime.execution_arguments execution) = 0)
+              "admin payload";
+            get (Runtime.check_capture_root self (Runtime.capture_root self));
+            match mode with
+            | `Self -> Ok (Runtime.callable_value self)
+            | `Child_error -> Error "admin failed"
+            | `Success | `Error -> Ok (Runtime.int 42)));
+    }
+  in
+  let entry = get (Runtime.make source ~engine:callbacks ~captures:[]) in
+  let p = get (Staging.prepare entry [ Staging.Optional ("x", None) ]) in
+  let packet = get (Emitter.of_prepared registration p) in
+  get (Emitter.validate registration packet);
+  let result = Staging.apply p in
+  (match mode with
+  | `Success -> get result |> expect_int 42
+  | `Error -> reject_with "failed before handoff" result
+  | `Child_error -> reject_with "admin failed" result
+  | `Self -> reject_with completed_self result);
+  let child = Option.get !proposal in
+  let history = get (Vector.get (Runtime.argument_history child) 0) in
+  check
+    (Runtime.current_stage child = Source.Administrative_zero
+    && Vector.capacity (Runtime.pending child) = 0
+    && history == packet.arguments
+    && get (Vector.get history 0) == get (Vector.get packet.arguments 0))
+    "test did not retain the exact spent slot on a zero-width child";
+  check_inert registration child;
+  Runtime.enter_stage (Option.get !saved) ~next_stage:source ~engine:callbacks
+  |> reject_with late;
+  Option.iter
+    (fun self ->
+      apply self [] |> reject_with completed_self;
+      Emitter.invoke registration self [] |> reject_with completed_self)
+    !completed;
+  get (Emitter.validate registration packet);
+  check
+    (!parents = 1 && !defaults = 1 && !admins = if mode = `Error then 0 else 1)
+    "admin counts"
+
+(* Manufacture the stale value through a real successful handoff, not by
+   allowing the current proposal to run. Both attempts share one invocation
+   token, stage index and source. The exact refusal distinguishes these guards
+   from the later stale-parent test. *)
+let stale_child completed =
+  let open C in
+  let parameters, stage =
+    if completed then ([ plain 1 ], Source.Administrative_zero)
+    else ([ plain 1; plain 2; plain 3 ], Source.Arguments 2)
+  in
+  let source =
+    authority ~name:"stale" parameters [ Source.Arguments 1; stage ]
+  in
+  let stale = ref None
+  and parents = ref 0
+  and children = ref 0
+  and discarded = ref None in
+  let child_engine =
+    engine (fun execution ->
+        incr children;
+        if completed then stale := Some (Runtime.execution_self execution);
+        Ok (Runtime.int 9))
+  in
+  let parent_engine =
+    engine (fun execution ->
+        incr parents;
+        let child =
+          get
+            (Runtime.enter_stage execution ~next_stage:source
+               ~engine:child_engine)
+        in
+        match !stale with
+        | None -> Ok (Runtime.callable_value child)
+        | Some previous ->
+            discarded := Some child;
+            Ok (Runtime.callable_value previous))
+  in
+  let entry = get (Runtime.make source ~engine:parent_engine ~captures:[]) in
+  let first = get (apply entry [ Runtime.int 1 ]) in
+  (if completed then expect_int 9 first
+   else
+     let partial =
+       apply (residual first) [ Runtime.int 2 ] |> get |> residual
+     in
+     check (Runtime.supplied_count partial = 1) "expected occupied child";
+     stale := Some partial);
+  apply entry [ Runtime.int 1 ]
+  |> reject_with
+       (if completed then "returned continuation already executed"
+        else
+          "returned continuation already contains unobserved source arguments");
+  apply (Option.get !discarded) [] |> reject_with unpublished;
+  if not completed then
+    for _ = 1 to 2 do
+      apply (Option.get !stale) [ Runtime.int 3 ] |> get |> expect_int 9
+    done;
+  check
+    (!parents = 2 && !children = if completed then 1 else 2)
+    "stale target executed"
+
+let explicit_frames () =
+  let open C in
+  let id = identity 10 and other = identity 11 in
+  let capture = Runtime.cell id (Runtime.sub_path 1 (Runtime.int 3)) in
+  let source =
+    authority ~name:"frames"
+      ~captures:[ intern ~mutable_:true 10; intern 11 ]
+      [ plain 1 ]
+      [ Source.Arguments 1 ]
+  in
+  let seen = ref [] in
+  let callback =
+    engine (fun execution ->
+        let self = Runtime.execution_self execution in
+        Runtime.positional_operands self [] |> reject_with completed_self;
+        let root = Runtime.capture_root self in
+        get (Runtime.check_capture_root self root);
+        List.iter
+          (fun (previous : Runtime.capture Runtime.root) ->
+            check
+              (previous.root_values == root.root_values
+              && previous.root_frame != root.root_frame)
+              "each body needs a fresh frame despite identical capture storage";
+            Runtime.check_capture_root self previous
+            |> reject_with
+                 "root does not belong to this exact stage of the callable")
+          !seen;
+        seen := root :: !seen;
+        Runtime.read_capture self id |> get |> expect_int 3;
+        Runtime.read_capture self other |> get |> expect_int 4;
+        (* Default lookup consumes capture_value, distinct from read_capture. *)
+        Vector.get root.root_values 1
+        |> get |> Runtime.capture_value |> expect_int 4;
+        Ok (Runtime.int 7))
+  in
+  let entry =
+    get
+      (Runtime.make source
+         ~captures:
+           [
+             Runtime.mutable_capture capture;
+             Runtime.immutable_capture other
+               (Runtime.sub_path 0 (Runtime.int 4));
+           ]
+         ~engine:callback)
+  in
+  seen := [ Runtime.capture_root entry ];
+  let prepared =
+    get (Staging.prepare entry [ Staging.Positional (Runtime.int 2) ])
+  in
+  for _ = 1 to 2 do
+    Staging.apply prepared |> get |> expect_int 7
+  done;
+  check (List.length !seen = 3) "explicit body not reused twice"
+
+let handoffs () =
+  List.iter
+    (fun (name, mode) -> record name (fun () -> check_default_handoff mode))
+    [
+      ("no late child on a failed parent", `Late);
+      ( "retained proposal cannot seal packets or activate defaults after \
+         failure",
+        `Early );
+      ("invalid callback result revokes all proposals", `Wrong);
+      ("callback exception closes proposal window", `Raise);
+      ("only the returned child receives reusable default authority", `Success);
+    ];
+  List.iter
+    (fun (name, mode) -> record name (fun () -> check_admin_handoff mode))
+    [
+      ("spent-slot zero-width child has no packet after failure", `Error);
+      ("implicit administrative handoff runs exactly once", `Success);
+      ("implicit administrative self is not a residual", `Self);
+      ("failed administrative execution cannot reopen child", `Child_error);
+    ];
+  record "stale completed zero-width child is rejected directly" (fun () ->
+      stale_child true);
+  record "occupied child rejected directly; original partial remains reusable"
+    (fun () -> stale_child false);
+  record "a returned independent administrative entry is explicit, not implicit"
+    (fun () ->
+      let calls = ref 0 in
+      let admin =
+        fresh
+          ~engine:
+            (engine (fun _ ->
+                 incr calls;
+                 Ok (C.Runtime.int !calls)))
+          ~name:"explicit" []
+          [ C.Source.Administrative_zero ]
+      in
+      let parent =
+        fresh
+          ~engine:(engine (fun _ -> Ok (C.Runtime.callable_value admin)))
+          ~name:"factory"
+          [ plain 1 ]
+          [ C.Source.Arguments 1 ]
+      in
+      let child = apply parent [ C.Runtime.int 1 ] |> get |> residual in
+      check (!calls = 0 && child == admin) "explicit entry executed implicitly";
+      apply child [] |> get |> expect_int 1;
+      apply child [] |> get |> expect_int 2);
+  record "shared capture storage does not authorize an earlier frame"
+    explicit_frames;
+  record "omissions require saturation and exact declared captures" (fun () ->
+      let default =
+        C.Source.default ~runtime_parameter:(identity 1002)
+          ~source_binder:(identity 2) ~expression:(identity 12002)
+          ~capture_dependencies:[ identity 10 ]
+          ~parameter_dependencies:[]
+      in
+      let n = ref 0 in
+      let callbacks =
+        {
+          sum with
+          activate_default =
+            (fun activation ->
+              incr n;
+              C.Runtime.default_binding activation (identity 10)
+              |> get |> expect_int 0;
+              C.Runtime.default_binding activation (identity 11)
+              |> reject_with
+                   "identity is not a typed dependency of this default \
+                    expression";
+              Ok (C.Runtime.int 3));
+        }
+      in
+      let entry =
+        fresh
+          ~captures:[ intern 10; intern 11 ]
+          ~engine:callbacks ~name:"dependencies"
+          [ plain 1; optional ~default ~name:"x" 2 ]
+          [ C.Source.Arguments 2 ]
+      in
+      let omit = C.Staging.Optional ("x", None) in
+      C.Staging.prepare entry [ omit ]
+      |> reject_with
+           "cannot activate an omission before all other arguments are resolved";
+      check (!n = 0) "early default";
+      C.Staging.prepare entry [ omit; C.Staging.Positional (C.Runtime.int 2) ]
+      |> get |> C.Staging.apply |> get |> expect_int 5;
+      check (!n = 1) "missing callback")
+
 let () =
   record "private probe library checks layout"
     General_call_contract_probe.Layout_probe.checked_layout;
@@ -1969,5 +2400,6 @@ let () =
   provenance ();
   recursion ();
   declaration_boundaries ();
+  handoffs ();
   Printf.printf "checks=%d failures=%d host_model_only=true\n" !checks !failures;
   if !failures <> 0 then exit 1

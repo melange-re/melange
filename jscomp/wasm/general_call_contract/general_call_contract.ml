@@ -460,6 +460,11 @@ end
 module Runtime = struct
   type activation_key = unit ref
 
+  (* A callback can propose several continuations, including none. Only the
+     exact ticket selected by a checked return authorizes an explicit residual.
+     No child list or traversal is needed to revoke all the other proposals. *)
+  type handoff = Running | Closed | Finished | Published of unit ref
+
   type value =
     | Int of int
     | Bool of bool
@@ -485,10 +490,14 @@ module Runtime = struct
     invocation_token : unit ref;
     frame : unit ref;
     completed : bool;
+    handoff : handoff Atomic.t;
     execution_ancestry : execution_link option;
   }
 
-  and execution_link = { completed_stage_callable : callable }
+  and execution_link = {
+    completed_stage_callable : callable;
+    ticket : unit ref;
+  }
 
   and capture =
     | Immutable of { identity : Identity.t; contents : value }
@@ -601,8 +610,27 @@ module Runtime = struct
     | Bool value -> Ok value
     | _ -> Error "runtime value is not a boolean"
 
+  let check_handoff callable =
+    match callable.execution_ancestry with
+    | None -> Ok ()
+    | Some { completed_stage_callable; ticket } -> (
+        (* Completed selves may inspect their own roots even for an internal
+           administrative transition. They cannot be opened for execution. *)
+        match Atomic.get completed_stage_callable.handoff with
+        | Published selected when selected == ticket -> Ok ()
+        | _ when callable.completed -> Ok ()
+        | _ -> Error "continuation was not published by its parent")
+
+  let check_open callable =
+    if callable.completed then
+      Error
+        "completed source stage cannot be replayed; use checked source reentry \
+         for recursion"
+    else check_handoff callable
+
   let as_callable = function
-    | Callable_value callable -> Ok callable
+    | Callable_value callable ->
+        Result.map (fun () -> callable) (check_open callable)
     | _ -> Error "runtime value has no checked local callable authority"
 
   let authority callable = callable.authority
@@ -636,7 +664,9 @@ module Runtime = struct
 
   let reenter_source execution =
     let callable = execution.execution_self in
-    if callable.stage_index <> 0 then
+    if Atomic.get callable.handoff = Closed then
+      Error "cannot reenter a failed execution"
+    else if callable.stage_index <> 0 then
       Error
         "source reentry requires the original first-stage engine, not a later \
          continuation"
@@ -657,13 +687,16 @@ module Runtime = struct
               invocation_token = ref ();
               frame = ref ();
               completed = false;
+              handoff = Atomic.make Closed;
               execution_ancestry = None;
             }
 
   let enter_stage execution ~next_stage ~engine =
     let callable = execution.execution_self in
     let index = callable.stage_index + 1 in
-    if execution.execution_stage_index <> callable.stage_index then
+    if Atomic.get callable.handoff <> Running then
+      Error "continuation proposal requires a running parent callback"
+    else if execution.execution_stage_index <> callable.stage_index then
       Error "stage execution does not belong to its callable"
     else if not (Source.equal next_stage callable.authority) then
       Error "continuation authority differs from its typed declaration"
@@ -710,7 +743,8 @@ module Runtime = struct
               engine;
               frame = ref ();
               completed = false;
-              execution_ancestry = Some { completed_stage_callable = callable };
+              execution_ancestry =
+                Some { completed_stage_callable = callable; ticket = ref () };
             }
       | Error message, _ -> Error message
       | _, Error message -> Error message
@@ -763,6 +797,8 @@ module Runtime = struct
     root callable `Captures (Vector.count callable.captures) callable.captures
 
   let check_root callable candidate expected =
+    let ( let* ) = Result.bind in
+    let* () = check_handoff callable in
     if
       candidate.root_frame != callable.frame
       || candidate.root_values != expected.root_values
@@ -785,6 +821,8 @@ module Runtime = struct
     check_root callable candidate (capture_root callable)
 
   let find_capture callable identity =
+    let ( let* ) = Result.bind in
+    let* () = check_handoff callable in
     match
       List.find_opt
         (fun capture -> Identity.equal identity (capture_identity capture))
@@ -888,6 +926,7 @@ module Runtime = struct
                 invocation_token = ref ();
                 frame = ref ();
                 completed = false;
+                handoff = Atomic.make Closed;
                 execution_ancestry = None;
               })
 
@@ -983,15 +1022,6 @@ module Runtime = struct
       (fun count -> function Bound _ -> count + 1 | Pending -> count)
       0 (Vector.to_list pending)
 
-  (* [execution_self] is evidence of a completed stage, never a new entry.
-     Occupancy alone cannot make this distinction for a unit or zero stage. *)
-  let check_open callable =
-    if callable.completed then
-      Error
-        "completed source stage cannot be replayed; use checked source reentry \
-         for recursion"
-    else Ok ()
-
   let preview callable operands =
     match
       Result.bind (check_open callable) (fun () -> merge callable operands)
@@ -1031,7 +1061,9 @@ module Runtime = struct
     execute_frame { callable with frame = ref () }
 
   and execute_frame callable =
-    let callable = { callable with completed = true } in
+    let callable =
+      { callable with completed = true; handoff = Atomic.make Running }
+    in
     let stage = current_stage callable in
     let values =
       match stage with
@@ -1064,26 +1096,32 @@ module Runtime = struct
             execution_stage_index = callable.stage_index;
           }
         in
-        match callable.engine.execute execution with
+        (* Close the proposal window on every exit, including exceptions.
+           Validation below may publish one ticket, never a whole family. *)
+        let result =
+          Fun.protect
+            ~finally:(fun () -> Atomic.set callable.handoff Closed)
+            (fun () -> callable.engine.execute execution)
+        in
+        match result with
         | Error _ as error -> error
-        | Ok result -> continue callable result)
+        | Ok value -> continue callable value)
 
   and continue previous result =
     let remaining =
       Source.stages_after previous.authority previous.stage_index
     in
-    let after_administrative callable =
-      match current_stage callable with
-      | Source.Administrative_zero -> (
-          match activate callable with
-          | Error _ as error -> error
-          | Ok value -> Ok value)
-      | Source.Unit_activation | Source.Arguments _ ->
-          Ok (Callable_value callable)
+    let finish value =
+      Atomic.set previous.handoff Finished;
+      Ok value
     in
     match (remaining, result) with
-    | [], value -> Ok value
-    | _ :: _, Callable_value next ->
+    (* A final callback can return an independently callable value. This is not
+       a declared transition, even when that value starts at width zero. *)
+    | [], (Callable_value entry as value) ->
+        Result.bind (check_open entry) (fun () -> finish value)
+    | [], value -> finish value
+    | _ :: _, Callable_value next -> (
         if next.invocation_token != previous.invocation_token then
           Error
             "returned continuation does not belong to this exact source \
@@ -1095,15 +1133,6 @@ module Runtime = struct
           in
           if not (Source.equal previous.authority next.authority) then
             Error "returned callable has different typed declaration authority"
-          else if
-            match next.execution_ancestry with
-            | Some { completed_stage_callable } ->
-                completed_stage_callable != previous
-            | None -> true
-          then
-            Error
-              "returned continuation does not descend from the exact completed \
-               stage execution"
           else if next.stage_index <> previous.stage_index + 1 then
             Error
               "returned callable does not advance exactly one typed source \
@@ -1120,7 +1149,23 @@ module Runtime = struct
             Error
               "returned callable stage layout differs from the checked \
                continuation"
-          else after_administrative next
+          else
+            match next.execution_ancestry with
+            | None -> Error "returned continuation has no parent"
+            | Some { completed_stage_callable; ticket } -> (
+                if completed_stage_callable != previous then
+                  Error
+                    "returned continuation does not descend from the exact \
+                     completed stage execution"
+                else
+                  match current_stage next with
+                  | Source.Administrative_zero ->
+                      (* Only this transition can run this child. Never publish
+                          its entry, even transiently during its callback. *)
+                      Result.bind (activate next) finish
+                  | Source.Unit_activation | Source.Arguments _ ->
+                      Atomic.set previous.handoff (Published ticket);
+                      Ok (Callable_value next)))
     | _ :: _, _ ->
         Error "a declared continuation stage returned a non-callable result"
 
@@ -1778,6 +1823,10 @@ module Emitter = struct
 
   let register_code = Registration.make
   let code_identity (packet : packet) = packet.code_identity
+
+  let matches_execution_frame (packet : packet) execution =
+    packet.provenance.activation_key
+    == Runtime.activation_key (Runtime.execution_self execution)
 
   let count_bound arguments =
     List.fold_left
