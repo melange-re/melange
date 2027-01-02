@@ -1,0 +1,52 @@
+# Private general-call contract and executable probes
+
+**This is not OCaml-to-Wasm lowering.** At base `47909fe6469ff02a060d7f907b3fb778ea1c6dd9` the private CMWv4 boundary is still width 16. The [language checker](../../jscomp/wasm/lowering/language_type.ml), [closure signatures and padding](../../jscomp/wasm/lowering/melange_wasm_lowering.ml), [CMI provenance](../../jscomp/wasm/cmi_provenance.ml) and [link checks](../../jscomp/wasm/link/cmi_check.ml) are unchanged. The [existing arity-17 negative](../../jscomp/wasm/entry/test/unsupported_arity17.ml) remains a negative. Nothing here switches the backend to a new calling convention.
+
+## Reproduce offline
+
+From the root of the **committed** candidate or a descendant containing it:
+
+```sh
+nix --offline develop --no-write-lock-file "$PWD#" -c \
+  prototype/ocaml-wasm-general-call-contract/run_probes.sh
+```
+
+The development shell, locked flake inputs, Node and Bun must already be available. Tested with OCaml `5.6.0~alpha1`, Dune `3.25.0`, Node `v24.22.3` and Bun `1.4.5`. In this dedicated worktree the `?submodules=1#` flake form failed resolving the unpopulated gitlink offline. The [runner](run_probes.sh) instead verifies **both** the gitlink and the locked Nix input revision `c5a808411bd933bf42c0c0a804563452f2c193ad`, then exposes that input's store tree as `vendor/melange-compiler-libs` **only in a temporary archive of HEAD**. No submodule initialization, network fetch, generated files in the working tree or shared Dune edits are required. Uncommitted changes are not included.
+
+The runner builds the private probes, ordinary native `bin/melc.exe` and matching Melange stdlib once per fresh archive. It then runs two independent passes (new processes), compares the native and bytecode observer logs for each fixture, and compares the two passes' model, observer, emission and engine logs, generated JS, CMI, CMJ and Wasm byte-for-byte. It prints SHA-256 hashes and checks the Wasm digest. These are output comparisons, not a reproducible-build claim about the host compiler executable.
+
+| Evidence per pass | Observed result |
+| --- | --- |
+| [OCaml host model](../../jscomp/wasm/probes/general-call-contract/test_general_call_contract.ml) | 69 cases, 0 failures; cases include loops over all 18 split points of width 17 and all 16 positive two-stage partitions |
+| [Compiler correspondence](../../jscomp/wasm/probes/general-call-contract/compiler_correspondence.ml) | Three fixtures × native and bytecode, raw Lambda and after the Melange simplifier/TMC; identical logs for each mode pair |
+| [Ordinary, unmodified Melange JS](../../jscomp/wasm/probes/general-call-contract/execute_compiler_fixtures.cjs) | 41 checks per engine, 0 failures; includes returned callables, shared cell writes, branches, omitted/present defaults and labelled residuals |
+| [Independently built core Wasm](../../jscomp/wasm/probes/general-call-contract/wasm_probe.ml) | 14 types, 36 functions, 26 exports, 0 imports; 33 counted checks per engine (validation, 27 results and 5 traps), 0 failures |
+
+`calls.wasm` SHA-256: `c7569d7b618c279cc218607b5c3668f7e6e78440e213c294765e19867c1763bc`.
+
+### What the compiler actually showed
+
+The observer uses Melange global and per-file initialization, `Parse.implementation`, `Typemod.type_implementation`, the Melange typed invariant check, `Translmod.transl_implementation` and `Melangelib.Lambda_simplif.simplify_lambda`. Names select unique fixture definitions; joins to Lambda use `Ident.same`, not spelling. Counts below are **sets of binder identities**, not arities, executions or a proof of arbitrary correspondence.
+
+| Fixture | Typed pattern binders / Lambda binders, both phases | Focused assertions |
+| --- | ---: | --- |
+| `arity17.ml` | 20 / 20 | All 17 ordered parameter identities and the width-17 application to that function; generated JS returns 153. |
+| `ordinary_calls.ml` | 42 / 44 | Direct, curried, returned and overapplied calls, labelled reordering, two conditional nodes and one self call; exact captured counter and argument identities on writes. |
+| `source_default.ml` | 31 / 36 | Two distinct runtime-option/source-binder pairs, default expression dependencies on `first` or `defaults, capture, first`, and staged labelled applications. |
+
+No typed pattern binder was missing from either Lambda set for these fixtures. Optional calls contain five typed `Arg None`, five `Arg (Some _)` and one `Omitted ()` in the selected checks. Constructor UIDs are checked against the predefined option constructors. In particular an inserted `None` and explicit `?flag:None` can both become the same absent value; `Omitted ()` abstracts a pending slot instead. `label_waiting` remains callable and later completes to 17. Warning 16 for that intentionally unerasable optional is expected. The ordinary compiler driver runs with `-nostdlib -I _build/default/jscomp/stdlib/.stdlib.objs/melange` and no Wasm or observer switches. Its JS is executed as emitted, not rewritten. Source arrows, JS `Function.length` and a core-Wasm function signature are **not** interchangeable evidence.
+
+**Earlier exit 139:** An exploratory observer with manual compiler setup (`Compmisc` and the host standard library) was unreliable on `ordinary_calls.ml`; one native run faulted in GC marking (`SIGSEGV`/`EXC_BAD_ACCESS`, `do_some_marking`), and a bytecode retry stopped after the typing-start marker. Neither is counted as a pass. The committed observer builds against the pinned compiler in the same Dune graph as Melange, requires the built Melange `stdlib.cmi` directory above, uses Melange initialization and resets the compile environment. It forces a full major GC before printing its final marker. Each mode and fixture must exit successfully and print that marker; there is no retry or fallback in the runner. This bounds the failure to the earlier setup in these experiments, not a diagnosis or fix of a GC/compiler defect.
+
+## Contract for a future adapter
+
+The [private interface](../../jscomp/wasm/general_call_contract/general_call_contract.mli) separates four concerns. The observer is a fixture test, **not** an adapter that supplies this model automatically.
+
+1. **Source authority.** A trusted typed adapter must preserve owning unit evidence, exact declaration, runtime parameter and pattern binder identities, ordered stage/arrow boundaries, labels, capture identities and mutability. Retain the actual `Tparam_optional_default` expression and ordered lexical and prior-parameter dependencies, including read/write paths, plus each call's resolved `Arg` versus `Omitted` state. Do not regenerate these from Lambda branches, local names, CMI shape, block tags or a generic unknown value. The host model uses supplied owner/stamp values and engine callbacks; it cannot authenticate invented metadata. Its restricted dependency lists reject duplicates rather than deduplicating occurrences. A general adapter must preserve repeated occurrences and evaluation order or refuse them.
+2. **Staging.** `Staging.prepare` resolves a single source stage. Missing slots remain pending; `Optional (label, None)` supplies checked absence (including typechecker insertion). Duplicate, ambiguous, premature or conflicting omission is rejected. When all other inputs are resolved, omitted defaults run in declaration order during preparation; packet validation and application do not evaluate them again. Without a default the body receives an option; with one it receives a payload. A new preparation is a new evaluation, not a cached default. Mixed partial calls with unresolved omissions are deliberately outside this model.
+3. **Runtime roots.** `Arguments n` has `n` source arrows and slots. `Unit_activation` consumes one explicit source unit but has zero packet fields; `Administrative_zero` has neither a source arrow nor a packet field. A vector has exact persistent storage (`count = capacity = length`); **occupancy** counts only `Bound` entries. At 16+1, storage is 17 slots, 16 bound and one `Pending`, not 16 slots or 17 payloads. The separate two-stage optional regression enters stage 1 with `Runtime.supplied_count = 0` **and exactly `[Pending; Pending]`**. An empty application leaves occupancy zero. Supplying 5 binds one slot; explicit absence then returns 5, while supplying 5 and `Some 7` returns 12. Prior arguments stay in history, not the new buffer. `check_extent` checks bounds only; checked roots also retain the frame and storage identity. Mutable captures share the exact cell. Continuations must descend from the exact completed parent, not merely a declaration or stage number. Width 257 is exercised on the host; the finite model rejects total ordinary widths above 1,000,000 before allocating slots. This is not a performance or unlimited-arity claim.
+4. **Emitter packets.** `register_code` ties a model code identity to a declaration. `invoke` previews explicit inputs; `of_prepared` retains a complete sealed omission/default preparation. `validate` checks the layout and history, including snapshots of prior frames and ordered default activation. `equal` is a conservative same-frame reuse predicate over ordered slots, restricted literal/projection paths, exact shared capture cells and evaluation instances. It is not function equality, a foreign-value validator or permission to eliminate effects. No packet here is executable generated code.
+
+The separate [engine harness](../../jscomp/wasm/probes/general-call-contract/execute_core_calls.cjs) validates and instantiates a hand-built `Wasm_emit` module. It exercises typed `call_ref`, exact 17-argument calls, GC structs for saved 16- and 3-value prefixes, a mutable cell, explicit branch/default/presence examples and recursive calls. Wrong count, stage, signature, missing saved prefix and incompatible mutation target trap in fresh instances. Two globals hold one saved prefix of each shape; this is **not** a general closure heap. The caller manually orders labelled values. There are no host imports, JS implementations of the Wasm functions or compiler-generated Wasm fixtures.
+
+**Gate still closed:** before changing width 16, separately specify and validate a versioned calling convention across source capture, typing, lowering, concrete closure/root layout, CMI/CMW provenance, linking, entry and negative checks. Preserve fail-closed handling of unverified or foreign callables. No shared ABI, variant integration, production lowering, browser or multi-host acceptance is claimed here.

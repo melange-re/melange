@@ -1,0 +1,24 @@
+(library
+ (name general_call_contract_probe)
+ (modules layout_probe)
+ (libraries general_call_contract)
+ (flags (:standard -w +a-4-9-27-32-35-37-40-42-44-45-48-58-69-70 -warn-error +a)))
+
+(executable
+ (name wasm_probe)
+ (modules wasm_probe)
+ (libraries wasm_emit)
+ (flags (:standard -w +a-4-9-27-32-35-37-40-42-44-45-48-58-69-70 -warn-error +a)))
+
+(executable
+ (name test_general_call_contract)
+ (modules test_general_call_contract)
+ (libraries general_call_contract general_call_contract_probe)
+ (flags (:standard -w +a-4-9-27-32-35-37-40-42-44-45-48-58-69-70 -warn-error +a)))
+
+(executable
+ (name compiler_correspondence)
+ (modules compiler_correspondence)
+ (modes exe byte)
+ (libraries melange_compiler_libs melangelib)
+ (flags (:standard -w +a-4-9-27-32-35-37-40-42-44-45-48-58-69-70 -warn-error +a)))

@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Offline replay. Everything generated (including native annotations) lives in scratch.
+set -euo pipefail
+export LC_ALL=C
+cd "$(dirname "$0")/../.."
+base=47909fe6469ff02a060d7f907b3fb778ea1c6dd9
+pin=c5a808411bd933bf42c0c0a804563452f2c193ad
+probe=jscomp/wasm/probes/general-call-contract
+model=jscomp/wasm/general_call_contract
+head=$(git rev-parse HEAD)
+git merge-base --is-ancestor "$base" "$head"
+[[ $(git rev-parse HEAD:vendor/melange-compiler-libs) == "$pin" ]]
+# The checkout may have an empty gitlink. Check the exact locked input and use
+# its Nix store tree in scratch; never populate or modify the user's submodule.
+input="(builtins.getFlake (builtins.getEnv \"PWD\")).inputs.melange-compiler-libs"
+[[ $(nix --offline eval --impure --raw --expr "$input.rev") == "$pin" ]]
+mcl=$(nix --offline eval --impure --raw --expr "$input.outPath")
+[[ -d $mcl ]]
+printf 'base=%s head=%s mcl=%s ocaml=%s dune=%s\n' "$base" "$head" "$pin" "$(ocamlc -version)" "$(dune --version)"
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/general-call-replay.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+mkdir "$scratch/src"
+git archive "$head" | tar -x -C "$scratch/src"
+# All probe and compiler sources come from one revision, not from _build or
+# an untracked working-tree overlay.
+[[ -f $scratch/src/$model/dune && -f $scratch/src/$probe/dune ]]
+git_dir=$(git rev-parse --absolute-git-dir)
+cd "$scratch/src"
+rmdir vendor/melange-compiler-libs
+ln -s "$mcl" vendor/melange-compiler-libs
+stdlib=_build/default/jscomp/stdlib/.stdlib.objs/melange
+bin=_build/default/$probe
+# The unmodified git_commit.ml generation rule needs the real revision.
+GIT_DIR=$git_dir GIT_WORK_TREE=$PWD dune build --display=quiet \
+  bin/melc.exe jscomp/stdlib/.stdlib.objs/melange/stdlib.cmj \
+  "$probe"/{test_general_call_contract.exe,wasm_probe.exe,compiler_correspondence.exe,compiler_correspondence.bc}
+[[ -f $stdlib/stdlib.cmi ]]
+fixtures=(arity17 ordinary_calls source_default)
+for run in first second; do
+  dest=$scratch/$run
+  mkdir "$dest"
+  "$bin/test_general_call_contract.exe" > "$dest/host.log" || { cat "$dest/host.log"; exit 1; }
+  grep -x 'checks=69 failures=0 host_model_only=true' "$dest/host.log"
+  "$bin/wasm_probe.exe" "$dest/calls.wasm" > "$dest/emit.log"
+  grep -x 'actual-core-wasm types=14 functions=36 exports=26 imports=0' "$dest/emit.log"
+  for fixture in "${fixtures[@]}"; do
+    for mode in exe bc; do
+      log=$dest/$fixture.$mode.log
+      "$bin/compiler_correspondence.$mode" "$probe/fixtures/$fixture.ml" "$stdlib" > "$log" 2>&1 || {
+        status=$?; cat "$log"; exit "$status";
+      }
+      grep -q '^OBSERVER_NOT_WASM' "$log"
+    done
+    cmp "$dest/$fixture.exe.log" "$dest/$fixture.bc.log"
+    printf '%s: native == bytecode\n' "$fixture"
+    grep -E '^(IDENTITY phase=|FUNCTION .*id=arity17_|TYPED_OPTION |SOURCE_DEFAULT |CAPTURE |RECURSION |APPLICATION )' "$dest/$fixture.exe.log"
+    # Compile with the ordinary native Melange driver, no observer or Wasm flags.
+    # Keep the same relative filenames for both runs, remove previous outputs.
+    cp "$probe/fixtures/$fixture.ml" .
+    _build/default/bin/melc.exe -nostdlib -I "$stdlib" -o "$fixture.js" "$fixture.ml"
+    mv "$fixture".{js,cmi,cmj} "$dest/"
+    rm -f "$fixture.cmt"
+  done
+  ln -s "$scratch/src/node_modules" "$dest/node_modules"
+  for engine in node bun; do
+    "$engine" "$probe/execute_compiler_fixtures.cjs" "$dest"/{arity17,ordinary_calls,source_default}.js > "$dest/$engine-js.log"
+    "$engine" "$probe/execute_core_calls.cjs" "$dest/calls.wasm" > "$dest/$engine-wasm.log"
+    cat "$dest/$engine-js.log"
+    tail -n 1 "$dest/$engine-wasm.log"
+  done
+done
+for output in "$scratch/first"/*; do
+  if [[ -f $output ]]; then cmp "$output" "$scratch/second/${output##*/}"; fi
+done
+(cd "$scratch/first" && sha256sum calls.wasm *.js &&
+  printf '%s  calls.wasm\n' c7569d7b618c279cc218607b5c3668f7e6e78440e213c294765e19867c1763bc | sha256sum -c -)
+printf 'replay=byte-identical host,observers,js,cmi,cmj,wasm,engine-logs; no compiler-generated Wasm\n'

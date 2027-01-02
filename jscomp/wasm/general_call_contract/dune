@@ -1,0 +1,4 @@
+(library
+ (name general_call_contract)
+ (modules general_call_contract)
+ (flags (:standard -w +a-4-9-27-32-35-37-40-42-44-45-48-58-69-70 -warn-error +a)))
