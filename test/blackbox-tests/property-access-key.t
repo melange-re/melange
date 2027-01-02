@@ -15,3 +15,14 @@ The key is `min_int` with a trailing zero on 64-bit hosts.
   > console.log(get_property({ [key]: 42 }));
   > EOF
   42
+
+Adjacent integer keys can fit an OCaml int but round to the same JavaScript number.
+
+  $ cat > keys.ml <<'EOF'
+  > type t = { a : int [@mel.as "9007199254740992"]; mutable b : int [@mel.as "9007199254740993"] }
+  > let r = Sys.opaque_identity { a = 1; b = 2 }
+  > let () = Js.log (r.a, r.b); r.b <- 3; Js.log (r.a, r.b)
+  > EOF
+  $ melc -o keys.js keys.ml && node keys.js
+  [ 1, 1 ]
+  [ 3, 3 ]
