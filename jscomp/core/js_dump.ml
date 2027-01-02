@@ -142,6 +142,48 @@ end
 let semi cxt = string cxt L.semi
 let comma cxt = string cxt L.comma
 
+let cons_fields = function
+  | J.Caml_block
+      { tag_info = Blk_constructor { name; num_nonconst = 1; _ }; fields; _ }
+    when Js_op.is_cons name ->
+      fields
+  | _ -> []
+
+(* Look ahead without allocating for ordinary short lists. *)
+let rec exceeds_list_depth limit e =
+  match cons_fields e with
+  | [ _; tl ] -> limit = 0 || exceeds_list_depth (limit - 1) tl.expression_desc
+  | _ -> false
+
+(* Deeply nested cons literals overflow the JavaScript parser's stack.
+   Evaluate the heads and the final tail in their original scope and order,
+   then build the cells backwards without calling into the runtime. *)
+let long_list head tail tag_info =
+  let rec collect n heads (tail : J.expression) =
+    match cons_fields tail.expression_desc with
+    | [ hd; tl ] -> collect (n + 1) (hd :: heads) tl
+    | _ -> (n, List.rev heads, tail)
+  in
+  let n, heads, tail = collect 1 [ head ] tail in
+  let items = Ident.create_local "items" in
+  let acc = Ident.create_local "tail" in
+  let i = Ident.create_local "i" in
+  let hd = E.array_index (E.var items) (E.var i) in
+  let cell =
+    E.make_block E.zero_int_literal tag_info [ hd; E.var acc ] Immutable
+  in
+  let loop =
+    S.for_
+      (Some (E.small_int (n - 1)))
+      E.zero_int_literal i Downto
+      [ S.assign acc cell ]
+  in
+  let build =
+    E.ocaml_fun ~return_unit:false [ items; acc ]
+      [ loop; S.return_stmt (E.var acc) ]
+  in
+  E.call ~info:Js_call_info.ml_full_call build [ E.array Immutable heads; tail ]
+
 let exn_block_as_obj (el : J.expression list) (ext : J.tag_info) : J.expression
     =
   let field_name, exn =
@@ -836,6 +878,9 @@ and expression_desc cxt ~(level : int) x : cxt =
         :: tails
       in
       expression_desc cxt ~level (Object objs)
+  | Caml_block { fields = [ hd; tl ]; tag_info; _ } when exceeds_list_depth 64 x
+    ->
+      expression ~level cxt (long_list hd tl tag_info)
   | Caml_block { fields = el; tag; tag_info = Blk_constructor p; _ } ->
       let is_cons = Js_op.is_cons p.name in
       let objs =

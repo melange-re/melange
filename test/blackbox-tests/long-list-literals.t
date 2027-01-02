@@ -10,9 +10,7 @@ Keep the order of calls and the original tail of an open list.
   > JS
   $ melc -ppx melppx -o run.js run.ml
   $ node --stack-size=512 <<'JS'
-  > let m;
-  > try { m = require("./run.js"); }
-  > catch (e) { console.log(e.name); process.exit(0); }
+  > const m = require("./run.js");
   > let next = 0;
   > global.mark = i => { if (i !== next++) throw Error("order"); return i; };
   > function check(xs, tail) {
@@ -24,4 +22,6 @@ Keep the order of calls and the original tail of an open list.
   > check(m.build(m.all), m.all);
   > console.log(next);
   > JS
-  RangeError
+  true
+  true
+  2000
