@@ -1,12 +1,14 @@
 An anonymous argument makes signature checking see T.t as exn.
 
   $ . ./setup.sh
+  $ printf '%s\n' '(lang dune 3.20)' '(using melange 1.0)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
   $ cat > run.ml <<'ML'
   > module Make (T : sig type t = .. end) = struct type T.t += X of int end
   > module F = Make (struct type t = exn = .. end)
   > let () = Js.log (try raise (F.X 42) with F.X n -> n)
   > ML
-  $ melc -o run.js run.ml && node run.js
+  $ dune build @melange && node _build/default/out/run.js
   42
 
 A matching constructor name still requires the same extended type and payload.
