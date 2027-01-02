@@ -75,6 +75,57 @@ let test_file_errors () =
       expect_exception "write_filev_exn" (fun () ->
           Io.write_filev_exn missing [ "contents" ]))
 
+let with_interrupt ~on_alarm f =
+  let handler = Sys.Signal_handle (fun _ -> on_alarm ()) in
+  let previous = Sys.signal Sys.sigalrm handler in
+  let timer =
+    Unix.setitimer ITIMER_REAL { it_interval = 0.; it_value = 0.05 }
+  in
+  Fun.protect f ~finally:(fun () ->
+      ignore (Unix.setitimer ITIMER_REAL timer);
+      Sys.set_signal Sys.sigalrm previous)
+
+let test_interrupted_open () =
+  with_temp_path ~f:(fun path ->
+      (* Opening a FIFO without a peer blocks. Replace it with a regular file
+         when the signal interrupts open, so the retry can make progress. *)
+      Unix.mkfifo path 0o600;
+      let on_alarm () =
+        Sys.remove path;
+        Out_channel.with_open_bin path (fun oc -> output_string oc "input")
+      in
+      let contents =
+        with_interrupt ~on_alarm (fun () -> Io.read_file_exn path)
+      in
+      Alcotest.(check string) "input" "input" contents);
+  with_temp_path ~f:(fun path ->
+      Unix.mkfifo path 0o600;
+      with_interrupt
+        ~on_alarm:(fun () -> Sys.remove path)
+        (fun () -> Io.write_file_exn path "output");
+      Alcotest.(check string) "output" "output" (Io.read_file_exn path))
+
+let test_interrupted_read () =
+  let reader, writer = Unix.pipe () in
+  Fun.protect
+    ~finally:(fun () ->
+      Unix.close reader;
+      Unix.close writer)
+    (fun () ->
+      Io.write writer "ab" ~off:0 ~len:2;
+      let on_alarm () = Io.write writer "cdef" ~off:0 ~len:4 in
+      let prefix =
+        with_interrupt ~on_alarm (fun () -> Io.read_up_to reader ~len:4)
+      in
+      Alcotest.(check string) "prefix" "abcd" prefix;
+      Alcotest.(check string) "remaining" "ef" (Io.read_up_to reader ~len:2))
+
+let test_read_up_to_eof () =
+  with_temp_path ~f:(fun path ->
+      Io.write_file_exn path "short";
+      let contents = Io.with_file_in_fd path ~f:(Io.read_up_to ~len:16) in
+      Alcotest.(check string) "truncated header" "short" contents)
+
 let test_read_file_with_zero_reported_size () =
   let path = Filename.temp_file "melange-io" ".fifo" in
   Sys.remove path;
@@ -155,6 +206,9 @@ let suite =
     Alcotest.test_case "read and write files" `Quick test_read_and_write_file;
     Alcotest.test_case "read and write filev" `Quick test_read_and_write_filev;
     Alcotest.test_case "file errors" `Quick test_file_errors;
+    Alcotest.test_case "interrupted open" `Quick test_interrupted_open;
+    Alcotest.test_case "interrupted read" `Quick test_interrupted_read;
+    Alcotest.test_case "read up to EOF" `Quick test_read_up_to_eof;
     Alcotest.test_case "read zero-size streams" `Quick
       test_read_file_with_zero_reported_size;
     Alcotest.test_case "preserve errors during cleanup" `Quick

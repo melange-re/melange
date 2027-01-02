@@ -2,45 +2,21 @@
  (deps stdlib.cppo.ml)
  (target stdlib.ml)
  (action
-  (progn
-   (with-stdout-to
-    %{target}.awk
-    (run awk -f %{dep:expand_module_aliases.awk} %{deps}))
-   (run
-    cppo
-    -D=MELANGE
-    %{env:CPPO_FLAGS=}
-    -V
-    OCAML:%{ocaml_version}
-    %{target}.awk
-    -o
-    %{target}.awk)
-   (with-stdout-to
-    %{target}
-    ;; Horrible hack: CPPO replaces [__LINE__] and [__FILE__], but Stdlib has
-    ;; [external __FILE__] and [__LINE__]
-    (run sed -e s/_\\_/__/g %{target}.awk)))))
+  (with-stdout-to
+   %{target}
+   (pipe-stdout
+    (run ../gen/expand_module_aliases.exe Stdlib %{deps})
+    (run cppo -D=MELANGE %{env:CPPO_FLAGS=} -V OCAML:%{ocaml_version})))))
 
 (rule
  (deps stdlib.cppo.mli)
  (target stdlib.mli)
  (action
-  (progn
-   (with-stdout-to
-    %{target}.awki
-    (run awk -f %{dep:expand_module_aliases.awk} %{deps}))
-   (run
-    cppo
-    -D=MELANGE
-    %{env:CPPO_FLAGS=}
-    -V
-    OCAML:%{ocaml_version}
-    %{target}.awki
-    -o
-    %{target}.awki)
-   (with-stdout-to
-    %{target}
-    (run sed -e s/_\\_/__/g %{target}.awki)))))
+  (with-stdout-to
+   %{target}
+   (pipe-stdout
+    (run ../gen/expand_module_aliases.exe Stdlib %{deps})
+    (run cppo -D=MELANGE %{env:CPPO_FLAGS=} -V OCAML:%{ocaml_version})))))
 
 (library
  (public_name melange)
@@ -59,6 +35,12 @@
   -nolabels
   -w
   -9))
+
+(rule
+ (deps arg.cppo.ml)
+ (target arg.ml)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
 
 (rule
  (deps array.cppo.ml)
@@ -163,6 +145,12 @@
 (rule
  (deps float.cppo.mli)
  (target float.mli)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
+ (deps gc.cppo.ml)
+ (target gc.ml)
  (action
   (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
 
@@ -281,6 +269,18 @@
   (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
 
 (rule
+ (deps obj.cppo.ml)
+ (target obj.ml)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
+ (deps obj.cppo.mli)
+ (target obj.mli)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
  (deps out_channel.cppo.ml)
  (target out_channel.ml)
  (action
@@ -313,6 +313,12 @@
 (rule
  (deps random.cppo.mli)
  (target random.mli)
+ (action
+  (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
+
+(rule
+ (deps scanf.cppo.ml)
+ (target scanf.ml)
  (action
   (run cppo -D=MELANGE %{env:CPPO_FLAGS=} %{deps} -o %{target})))
 

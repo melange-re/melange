@@ -16,10 +16,9 @@
  (deps node.pre.ml)
  (target node.ml)
  (action
-  (progn
-   (with-stdout-to
-    %{target}
-    (run awk -f %{dep:expand_module_aliases_node.awk} %{deps})))))
+  (with-stdout-to
+   %{target}
+   (run ../gen/expand_module_aliases.exe Node %{deps}))))
 
 (library
  (modes melange)

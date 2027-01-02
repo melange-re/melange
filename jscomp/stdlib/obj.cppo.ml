@@ -25,7 +25,11 @@ external magic : 'a -> 'b = "%identity"
 external is_int : t -> bool = "%obj_is_int"
 let [@inline always] is_block a = not (is_int a)
 external tag : t -> int = "caml_obj_tag" [@@noalloc]
+#ifdef MELANGE
 external size : t -> int = "#obj_length"
+#else
+external size : t -> int = "%obj_size"
+#endif
 external reachable_words : t -> int = "caml_obj_reachable_words"
 external field : t -> int -> t = "%obj_field"
 external set_field : t -> int -> t -> unit = "%obj_set_field"
@@ -85,6 +89,36 @@ let unaligned_tag = 1002
 module Extension_constructor =
 struct
   type t = extension_constructor
+#ifdef MELANGE
+
+  (* [%extension_constructor C] is the string stored in C's MEL_EXN_ID. *)
+  external slot : 'a -> t = "caml_exn_slot_name"
+  external slot_string : t -> string = "%identity"
+
+  let of_val x =
+    if Js.Exn.isCamlExceptionOrOpenVariant x then slot x
+    else invalid_arg "Obj.extension_constructor"
+
+  let name slot =
+    let s = slot_string slot in
+    match Js.String.lastIndexOf ~search:"/" s with
+    | -1 -> s (* Predefined exceptions *)
+    | end_ ->
+        let start = Js.String.lastIndexOf ~search:"." s + 1 in
+        Js.String.slice ~start ~end_ s
+
+  (* The /n counter is local to a name, so assign IDs by the full slot. *)
+  let ids = Js.Dict.empty ()
+  let next_id = ref 0
+  let id slot =
+    let key = slot_string slot in
+    match Js.Dict.get ids key with
+    | Some id -> id
+    | None ->
+        incr next_id;
+        Js.Dict.set ids key !next_id;
+        !next_id
+#else
   let of_val x =
     let x = repr x in
     let slot =
@@ -103,6 +137,7 @@ struct
 
   let [@inline always] id (slot : t) =
     (obj (field (repr slot) 1) : int)
+#endif
 end
 
 module Ephemeron = struct

@@ -1,14 +1,6 @@
 open Import
 
-let write_ast (type a) (kind : a Ml_binary.kind) fn (ast : a) =
-  Io.write_filev_exn fn
-    (Ml_binary.to_strings kind ~input_name:!Location.input_name ast)
-
-let temp_ppx_file () =
-  Filename.temp_file "ppx" (Filename.basename !Location.input_name)
-
-let apply_rewriter fn_in ppx =
-  let fn_out = temp_ppx_file () in
+let apply_rewriter fn_in ppx fn_out =
   let comm =
     String.concat ~sep:" " [ ppx; Filename.quote fn_in; Filename.quote fn_out ]
   in
@@ -31,16 +23,23 @@ let read_ast (type a) (kind : a Ml_binary.kind) fn : a =
     are stored as [-ppx3; -ppx2; -ppx1]
     [fold_right] happens to process the first one *)
 let rewrite kind ppxs ast =
-  let fn_in = temp_ppx_file () in
-  write_ast kind fn_in ast;
-  let (temp_file :: temp_files) =
-    List.fold_right ppxs ~init:[ fn_in ]
-      ~f:(fun ppx (fn_in :: fns : string Nonempty_list.t) ->
-        apply_rewriter fn_in ppx :: fns)
+  let input_name = !Location.input_name in
+  let suffix = Filename.basename input_name in
+  let fn_in, oc = Filename.open_temp_file ~mode:[ Open_binary ] "ppx" suffix in
+  let files = ref [ fn_in ] in
+  let apply ppx input =
+    let output = Filename.temp_file "ppx" suffix in
+    files := output :: !files;
+    apply_rewriter input ppx output
   in
-  let out = read_ast kind temp_file in
-  List.iter ~f:Misc.remove_file (temp_file :: temp_files);
-  out
+  Fun.protect
+    ~finally:(fun () ->
+      close_out_noerr oc;
+      List.iter !files ~f:Misc.remove_file)
+    (fun () ->
+      Ml_binary.output kind oc ~input_name ast;
+      close_out oc;
+      read_ast kind (List.fold_right ppxs ~init:fn_in ~f:apply))
 
 let apply_rewriters ?(restore = true) ~tool_name (type a)
     (kind : a Ml_binary.kind) (ast : a) : a =

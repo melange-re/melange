@@ -99,6 +99,7 @@ let recursive_dummy =
   let rec layout env (lam : Lam.t) =
     match lam with
     | Lprim { primitive = Pmakeblock (_, info, _); _ } -> `Block info
+    | Lprim { primitive = Pmakearray; _ } -> `Block Lam.Tag_info.Blk_array
     | Lconst c -> constant c
     | Lvar id -> Ident.Map.find_default id env ~default:`Unknown
     | Llet (_, id, rhs, body) ->

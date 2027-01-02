@@ -66,6 +66,39 @@ external get_minor_free : unit -> int = "caml_get_minor_free"
 let eventlog_pause () = ()
 let eventlog_resume () = ()
 
+#ifdef MELANGE
+external format_float : string -> float -> string = "caml_format_float"
+external format_int : string -> int -> string = "caml_format_int"
+
+let print_stat c =
+  let st = stat () in
+  let line label value = output_string c (label ^ value ^ "\n") in
+  let int label n = line label (string_of_int n) in
+  let width s = string_of_int (String.length s) in
+  int "minor_collections:      " st.minor_collections;
+  int "major_collections:      " st.major_collections;
+  int "compactions:            " st.compactions;
+  int "forced_major_collections: " st.forced_major_collections;
+  output_char c '\n';
+  let minor_words = format_float "%.0f" st.minor_words in
+  let words = format_float ("%" ^ width minor_words ^ ".0f") in
+  line "minor_words:    " minor_words;
+  line "promoted_words: " (words st.promoted_words);
+  line "major_words:    " (words st.major_words);
+  output_char c '\n';
+  let top_heap_words = string_of_int st.top_heap_words in
+  let heap = format_int ("%" ^ width top_heap_words ^ "d") in
+  line "top_heap_words: " top_heap_words;
+  line "heap_words:     " (heap st.heap_words);
+  line "live_words:     " (heap st.live_words);
+  line "free_words:     " (heap st.free_words);
+  line "largest_free:   " (heap st.largest_free);
+  line "fragments:      " (heap st.fragments);
+  output_char c '\n';
+  int "live_blocks: " st.live_blocks;
+  int "free_blocks: " st.free_blocks;
+  int "heap_chunks: " st.heap_chunks
+#else
 open Printf
 
 let print_stat c =
@@ -91,6 +124,7 @@ let print_stat c =
   fprintf c "live_blocks: %d\n" st.live_blocks;
   fprintf c "free_blocks: %d\n" st.free_blocks;
   fprintf c "heap_chunks: %d\n" st.heap_chunks
+#endif
 
 
 let allocated_bytes () =

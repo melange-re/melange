@@ -4356,7 +4356,7 @@ function iter_f(obj, _param) {
 
 function run_initializers(obj, table) {
   const inits = table.initializers;
-  if (Caml_obj.caml_notequal(inits, /* [] */ 0)) {
+  if (inits !== /* [] */ 0) {
     return iter_f(obj, inits);
   }
   
@@ -4367,7 +4367,7 @@ function run_initializers_opt(obj_0, obj, table) {
     return obj;
   }
   const inits = table.initializers;
-  if (Caml_obj.caml_notequal(inits, /* [] */ 0)) {
+  if (inits !== /* [] */ 0) {
     iter_f(obj, inits);
   }
   return obj;
@@ -4403,7 +4403,7 @@ function lookup_keys(i, keys, tables) {
     if (tables$1.key === key) {
       return lookup_keys(i - 1 | 0, keys, tables$1.data);
     }
-    if (Caml_obj.caml_notequal(tables$1.next, /* Empty */ 0)) {
+    if (tables$1.next !== /* Empty */ 0) {
       _tables = tables$1.next;
       continue;
     }
@@ -4419,7 +4419,7 @@ function lookup_keys(i, keys, tables) {
 }
 
 function lookup_tables(root, keys) {
-  if (Caml_obj.caml_notequal(root.data, /* Empty */ 0)) {
+  if (root.data !== /* Empty */ 0) {
     return lookup_keys(keys.length - 1 | 0, keys, root.data);
   } else {
     return build_path(keys.length - 1 | 0, keys, root);

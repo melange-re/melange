@@ -70,7 +70,7 @@ function f5(a) {
 }
 
 function f6(a) {
-  return Caml_option.some(a) !== undefined;
+  return true;
 }
 
 const f10 = Caml_option.some(Caml_option.some(Caml_option.some(Caml_option.some(undefined))));
