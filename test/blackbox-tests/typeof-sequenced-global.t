@@ -9,6 +9,8 @@ Only a bare missing name is safe under typeof. A sequence reads its result.
   > let branch b = Js.typeof ((if b then tick ()); missing)
   > let some b = Js.typeof (Some ((if b then tick ()); missing))
   > let raw b = Js.typeof ((if b then tick ()); [%mel.raw "missingGlobal"])
+  > let wrapped b =
+  >   Js.typeof (Some ((if b then tick ()); ([%mel.raw "missingGlobal"] : int)))
   > ML
   $ melc -ppx melppx -o run.js run.ml
   $ cat run.js
@@ -45,19 +47,27 @@ Only a bare missing name is safe under typeof. A sequence reads its result.
     return typeof missingGlobal;
   }
   
+  function wrapped(b) {
+    if (b) {
+      tick();
+    }
+    return typeof missingGlobal;
+  }
+  
   module.exports = {
     bare,
     comma,
     branch,
     some,
     raw,
+    wrapped,
   }
   /* No side effect */
   $ node <<'JS'
   > let calls = 0
   > globalThis.tick = () => { calls++ }
-  > const { bare, comma, branch, some, raw } = require('./run.js')
-  > for (const f of [bare, comma, branch, some, raw]) {
+  > const { bare, comma, branch, some, raw, wrapped } = require('./run.js')
+  > for (const f of [bare, comma, branch, some, raw, wrapped]) {
   >   try { console.log(f(true)) } catch (e) { console.log(e.name) }
   > }
   > console.log(calls)
@@ -67,4 +77,5 @@ Only a bare missing name is safe under typeof. A sequence reads its result.
   undefined
   undefined
   undefined
-  4
+  undefined
+  5
