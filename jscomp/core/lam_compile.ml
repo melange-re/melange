@@ -285,15 +285,16 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
     | Lprim { primitive = Popaque; args = [ fn ]; _ } -> is_method fn
     | _ -> false
   in
+  let is_ffi = match kind with `Ffi | `Ffi_call -> true | _ -> false in
   let rec stable (value : J.expression) =
     match value.expression_desc with
     | Var (Id id) ->
         not (Ident.is_js id || Ident.Hashtbl.mem cxt.meta.assigned id)
     | Number _ | Bool _ | Str _ | Undefined _ | Null | Unicode _ | Fun _ -> true
-    | Bin { op = EqEqEq | NotEqEq; expr1; expr2 } when kind = `Ffi ->
+    | Bin { op = EqEqEq | NotEqEq; expr1; expr2 } when is_ffi ->
         stable expr1 && stable expr2
-    | Array { items; _ } when kind = `Ffi -> List.for_all items ~f:stable
-    | Caml_block { tag; fields; _ } when kind = `Ffi ->
+    | Array { items; _ } when is_ffi -> List.for_all items ~f:stable
+    | Caml_block { tag; fields; _ } when is_ffi ->
         stable tag && List.for_all fields ~f:stable
     | _ -> false
   in
@@ -321,10 +322,14 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
           match value with Some value -> value | None -> assert false
         in
         let blocks, values = loop false rest in
-        (* A getter on an external callee can run between the statements
-           and final expression of one argument, even on the last one. *)
+        (* A callee lookup can interrupt an argument between its statements
+           and its final expression. Inlining can move a callback into an
+           array element, so check whether even a statement-free array can
+           be delayed. Variadic literals become separate arguments. *)
         let lookup =
-          kind = `Ffi && not (List.for_all block ~f:stable_binding)
+          match (kind, value.expression_desc) with
+          | `Ffi_call, Array _ -> true
+          | _ -> is_ffi && not (List.for_all block ~f:stable_binding)
         in
         if (blocks = [] && not lookup) || can_delay arg value then
           (List.append block blocks, value :: values)
@@ -340,7 +345,7 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
                     expression_desc =
                       Static_index { access with expr = E.var id };
                   } )
-            | Optional_block (payload, true) when kind = `Ffi ->
+            | Optional_block (payload, true) when is_ffi ->
                 (payload, E.optional_not_nest_block (E.var id))
             | _ -> (value, E.var id)
           in
@@ -1924,6 +1929,17 @@ and compile_prim (prim_info : Lam.prim_info)
   | { primitive; args; loc } ->
       let kind =
         match primitive with
+        | Pjs_call
+            {
+              dynamic_import = false;
+              ffi =
+                ( Js_call { variadic = false; _ }
+                | Js_new { variadic = false; _ }
+                | Js_send { variadic = false; _ }
+                | Js_module_as_fn { variadic = false; _ } );
+              _;
+            } ->
+            `Ffi_call
         | Pjs_call { dynamic_import = false; _ } -> `Ffi
         | _ -> `Args
       in
