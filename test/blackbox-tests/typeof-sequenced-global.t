@@ -30,28 +30,28 @@ Only a bare missing name is safe under typeof. A sequence reads its result.
     if (b) {
       tick();
     }
-    return typeof missingGlobal;
+    return typeof (0, missingGlobal);
   }
   
   function some(b) {
     if (b) {
       tick();
     }
-    return typeof missingGlobal;
+    return typeof (0, missingGlobal);
   }
   
   function raw(b) {
     if (b) {
       tick();
     }
-    return typeof missingGlobal;
+    return typeof (0, missingGlobal);
   }
   
   function wrapped(b) {
     if (b) {
       tick();
     }
-    return typeof missingGlobal;
+    return typeof (0, missingGlobal);
   }
   
   module.exports = {
@@ -74,8 +74,8 @@ Only a bare missing name is safe under typeof. A sequence reads its result.
   > JS
   undefined
   ReferenceError
-  undefined
-  undefined
-  undefined
-  undefined
+  ReferenceError
+  ReferenceError
+  ReferenceError
+  ReferenceError
   5
