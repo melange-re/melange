@@ -39,6 +39,9 @@ cells have no tag.
 A functor can extend a type that turns out to be exn. Error is ordinary
 payload data, but MEL_EXN_ID still holds the constructor.
 
+  $ mkdir functors && cd functors
+  $ printf '%s\n' '(lang dune 3.20)' '(using melange 1.0)' > dune-project
+  $ echo '(melange.emit (target out) (emit_stdlib false) (libraries melange.js))' > dune
   $ cat > functor_exn.ml <<'ML'
   > module Make (T : sig type t = .. end) = struct
   >   type T.t += X of { x : int [@mel.as "Error"] }
@@ -47,8 +50,8 @@ payload data, but MEL_EXN_ID still holds the constructor.
   > module F = Make (M)
   > let () = Js.log (try raise (F.X {x = 42}) with F.X {x} -> x | _ -> -1)
   > ML
-  $ melc -o functor_exn.js functor_exn.ml && node functor_exn.js
+  $ dune build @melange && node _build/default/out/functor_exn.js
   42
   $ sed 's/"Error"/"MEL_EXN_ID"/' functor_exn.ml > clash.ml
-  $ melc -o clash.js clash.ml && node clash.js
+  $ dune build @melange && node _build/default/out/clash.js
   -1
