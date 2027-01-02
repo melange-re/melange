@@ -194,6 +194,39 @@ let external_ffi attrs =
   let ffi = List.fold_left attrs ~init:None ~f:read in
   Melange_ffi.External_ffi_types.from_string (Option.value ~default:"" ffi)
 
+let check_record_tag tag fields =
+  List.iter fields ~f:(fun (field : Types.label_declaration) ->
+      let alias =
+        List.find_map field.ld_attributes ~f:Record_attributes_check.find_name_with_loc
+      in
+      let label = Ident.name field.ld_id in
+      let name = match alias with Some name -> name.txt | None -> label in
+      if String.equal name tag then
+        Location.raise_errorf ~loc:field.ld_loc
+          "Inline record field %s conflicts with the JavaScript tag %S"
+          label tag)
+
+let check_payload_tag constructors (c : Types.constructor_declaration) =
+  match c.cd_args with
+  | Cstr_record fields ->
+      let tag = Lam_variant_tag.process_tag_name c.cd_attributes in
+      check_record_tag (Option.value tag ~default:Js_dump_lit.tag) fields
+  | Cstr_tuple (_ :: _ as args) when c.cd_attributes <> [] ->
+      Option.iter (Lam_variant_tag.process_tag_name c.cd_attributes) ~f:(fun tag ->
+          let constr = Ident.name c.cd_id in
+          (* Js_dump omits the tag on (::) when it is the only block. *)
+          let other_block (other : Types.constructor_declaration) =
+            other != c && other.cd_args <> Cstr_tuple []
+          in
+          if not (Js_op.is_cons constr) || List.exists constructors ~f:other_block then
+            List.iteri args ~f:(fun i _ ->
+                let key = Js_exp_make.variant_pos ~constr (Int32.of_int i) in
+                if String.equal tag key then
+                  Location.raise_errorf ~loc:c.cd_loc
+                    "Argument %d of constructor %s conflicts with the JavaScript tag %S"
+                    (i + 1) constr tag))
+  | Cstr_tuple _ -> ()
+
 let check_typed_structure, check_typed_signature =
   let check_inline ~env ~typ ~loc (constant : Melange_ffi.Lam_constant.t) =
     let path =
@@ -249,6 +282,17 @@ let check_typed_structure, check_typed_signature =
   let super = Tast_iterator.default_iterator in
   let iterator =
     { super with
+      type_declaration = (fun self decl ->
+          (match decl.typ_type.type_kind with
+          | Type_variant (constructors, Variant_regular) ->
+              List.iter constructors ~f:(check_payload_tag constructors)
+          | _ -> ());
+          super.type_declaration self decl);
+      extension_constructor = (fun self ext ->
+          (match ext.ext_type.ext_args with
+          | Cstr_record fields -> check_record_tag Js_dump_lit.exception_id fields
+          | Cstr_tuple _ -> ());
+          super.extension_constructor self ext);
 #if OCAML_VERSION >= (5, 6, 0)
       primitive_description = (fun self p ->
           (match p.prim_kind with
