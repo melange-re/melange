@@ -322,18 +322,14 @@ and compile_args ?(kind = `Args) (lambda_cxt : Lam_compile_context.t) args =
           match value with Some value -> value | None -> assert false
         in
         let blocks, values = loop false rest in
-        (* A getter on an external callee can run between the statements
-           and final expression of one argument, even on the last one. *)
+        (* A callee lookup can interrupt an argument between its statements
+           and its final expression. Inlining can move a callback into an
+           array element, so check whether even a statement-free array can
+           be delayed. Variadic literals become separate arguments. *)
         let lookup =
-          (is_ffi && not (List.for_all block ~f:stable_binding))
-          ||
           match (kind, value.expression_desc) with
-          (* Inlining can move a callback from a statement into an array
-                element. Finish the array before reading the callee in both
-                cases. A variadic literal is a list of separate arguments. *)
-          | `Ffi_call, Array _ ->
-              not (Js_analyzer.no_side_effect_expression value)
-          | _ -> false
+          | `Ffi_call, Array _ -> true
+          | _ -> is_ffi && not (List.for_all block ~f:stable_binding)
         in
         if (blocks = [] && not lookup) || can_delay arg value then
           (List.append block blocks, value :: values)
