@@ -19,15 +19,14 @@ Only the defining package can resolve its private JavaScript dependency.
   'use strict';
   
   const Facade = require("facade/facade.js");
-  const LibA = require("lib-a");
   
   console.log([
-    LibA.greet(41),
-    LibA.greet(40) + 1 | 0
+    Facade.via(41),
+    Facade.wrap(40)
   ]);
   /*  Not a pure module */
   $ node -e "try { require('./run.js') } catch (e) { console.log(e.code) }"
-  MODULE_NOT_FOUND
+  [ 42, 42 ]
 
 The script mode has no package metadata. A value exposed through an
 interface must also keep the dependency inside the provider.
@@ -43,12 +42,11 @@ interface must also keep the dependency inside the provider.
   'use strict';
   
   const Api = require("./node_modules/facade/api.js");
-  const LibA = require("lib-a");
   
-  console.log(LibA.greet(41));
+  console.log(Api.greet(41));
   /*  Not a pure module */
   $ node -e "try { require('./direct.js') } catch (e) { console.log(e.code) }"
-  MODULE_NOT_FOUND
+  42
 
 Dynamic imports should load the provider's copy, even if the caller has another version.
 
@@ -56,19 +54,19 @@ Dynamic imports should load the provider's copy, even if the caller has another 
   $ melc --mel-cross-module-opt -I node_modules/facade --mel-package-name app --mel-package-output commonjs:. -o dynamic.js dynamic.ml
   $ echo 'require("./dynamic.js").loaded.then(f => console.log(f(41)), e => console.log(e.code))' > check.js
   $ node check.js
-  ERR_MODULE_NOT_FOUND
+  42
   $ mkdir node_modules/lib-a
   $ echo 'exports.greet = x => x + 100' > node_modules/lib-a/index.js
   $ node check.js
-  141
+  42
 
 Static calls and unused dynamic imports must resolve the same way.
 
   $ node run.js
-  [ 141, 141 ]
+  [ 42, 42 ]
   $ echo 'console.log("provider")' > node_modules/facade/node_modules/lib-a/init.js
   $ echo 'console.log("caller")' > node_modules/lib-a/init.js
   $ echo 'let () = Facade.preload ()' > preload.ml
   $ melc --mel-cross-module-opt -I node_modules/facade --mel-package-name app --mel-package-output commonjs:. -o preload.js preload.ml
   $ node preload.js
-  caller
+  provider

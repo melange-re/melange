@@ -43,6 +43,16 @@ let same_package_by_name (x : t) (y : t) =
   | None, Some _ | Some _, None -> false
   | Some s1, Some s2 -> s1 = s2
 
+let same_output_directory x y =
+  same_package_by_name x y
+  &&
+  match (x.info, y.info) with
+  (* Script mode locates JS files on the load path at emission time. *)
+  | Empty, _ | _, Empty -> false
+  | Separate_emission a, Separate_emission b ->
+      String.equal a.module_path b.module_path
+  | a, b -> a = b
+
 (* we don't want force people to use package *)
 
 (**

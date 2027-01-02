@@ -28,6 +28,7 @@ type output_info = { module_system : Module_system.t; suffix : Js_suffix.t }
 type t
 
 val same_package_by_name : t -> t -> bool
+val same_output_directory : t -> t -> bool
 val empty : t
 val from_name : ?t:t -> string -> t
 val dump_output_info : Format.formatter -> output_info -> unit
