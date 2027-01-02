@@ -463,7 +463,12 @@ module Runtime = struct
   (* A callback can propose several continuations, including none. Only the
      exact ticket selected by a checked return authorizes an explicit residual.
      No child list or traversal is needed to revoke all the other proposals. *)
-  type handoff = Running | Closed | Finished | Published of unit ref
+  type handoff =
+    | Running
+    | Closed
+    | In_admin
+    | Finished
+    | Published of unit ref
 
   type value =
     | Int of int
@@ -1160,9 +1165,19 @@ module Runtime = struct
                 else
                   match current_stage next with
                   | Source.Administrative_zero ->
-                      (* Only this transition can run this child. Never publish
-                          its entry, even transiently during its callback. *)
-                      Result.bind (activate next) finish
+                      (* Fresh source recursion through the retained parent is
+                         valid while this checked child runs. Only [Running]
+                         can propose children, and no ticket is published here.
+                         On success [finish] commits the handoff; otherwise
+                         close it on both Error and exception. *)
+                      Fun.protect
+                        ~finally:(fun () ->
+                          ignore
+                            (Atomic.compare_and_set previous.handoff In_admin
+                               Closed))
+                        (fun () ->
+                          Atomic.set previous.handoff In_admin;
+                          Result.bind (activate next) finish)
                   | Source.Unit_activation | Source.Arguments _ ->
                       Atomic.set previous.handoff (Published ticket);
                       Ok (Callable_value next)))

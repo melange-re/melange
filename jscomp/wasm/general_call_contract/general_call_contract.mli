@@ -287,8 +287,10 @@ module Runtime : sig
 
   (* Start a fresh invocation of the first source stage with the same checked
       authority, engine and shared captures but fresh pending/history and frame.
-      A continuation must pass the original source entry explicitly. A failed
-      execution cannot be used to start a new invocation after the failure. *)
+      A continuation must pass the original first-stage execution explicitly.
+      It may do so during a checked implicit administrative transition. This
+      neither reopens proposals nor publishes the administrative child. After
+      an error or exception that execution cannot start another invocation. *)
   val enter_stage :
     execution ->
     next_stage:Source.t ->

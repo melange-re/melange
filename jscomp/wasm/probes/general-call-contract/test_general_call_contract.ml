@@ -1021,9 +1021,9 @@ let continuations () =
       check (!callbacks = 1) "missing stage callback";
       apply next (ints 5 17) |> get |> expect_int 153);
   record
-    "same declaration stage and invocation token cannot replay another parent \
-     continuation" (fun () ->
-      let replay = ref None in
+    "stale parent and distinct invocation have separate continuation refusals"
+    (fun () ->
+      let replay = ref None and first = ref None in
       let rec engine =
         {
           C.Runtime.execute =
@@ -1039,6 +1039,7 @@ let continuations () =
                               (C.Runtime.execution_self execution))
                          ~engine)
                   in
+                  first := Some execution;
                   replay := Some next;
                   Ok (C.Runtime.callable_value next));
           activate_default = no_default;
@@ -1053,7 +1054,15 @@ let continuations () =
       check
         (Option.get !replay == legitimate)
         "test did not retain the first exact continuation";
-      apply entry [ C.Runtime.int 2 ] |> reject)
+      apply entry [ C.Runtime.int 2 ]
+      |> reject_with
+           "returned continuation does not descend from the exact completed \
+            stage execution";
+      let fresh = get (C.Runtime.reenter_source (Option.get !first)) in
+      apply fresh [ C.Runtime.int 2 ]
+      |> reject_with
+           "returned continuation does not belong to this exact source \
+            invocation")
 
 let recursion () =
   let engine : C.Runtime.engine =
@@ -2103,6 +2112,85 @@ let check_default_handoff mode =
     (defaults = expected && bodies = expected)
     "unexpected x/y callback counts"
 
+(* A continuation can retain the first execution for fresh source calls,
+   but the continuation's own engine must never become the source engine. *)
+let check_fresh_reentry original =
+  let open C in
+  let fresh = get (Runtime.reenter_source original) in
+  let self = Runtime.execution_self original in
+  check
+    (Runtime.stage_index fresh = 0
+    && Runtime.supplied_count fresh = 0
+    && Vector.count (Runtime.argument_history fresh) = 0
+    && (Runtime.argument_root fresh).root_frame
+       != (Runtime.argument_root self).root_frame)
+    "source reentry recycled an execution";
+  fresh
+
+let recursive_admin_residual () =
+  let open C in
+  let source =
+    authority ~name:"recursive-admin"
+      [ plain 1; plain 2; plain 3 ]
+      [ Source.Arguments 1; Source.Administrative_zero; Source.Arguments 2 ]
+  in
+  let reg =
+    get (Emitter.register_code source ~code_identity:"recursive-admin")
+  in
+  let frames = ref [] and counts = Array.make 3 0 in
+  let observe stage execution =
+    check
+      (Runtime.execution_stage_index execution = stage)
+      "wrong recursive stage";
+    counts.(stage) <- counts.(stage) + 1;
+    check (counts.(stage) <= 5) "unbounded recursive handoff";
+    let frame =
+      (Runtime.argument_root (Runtime.execution_self execution)).root_frame
+    in
+    check (not (List.exists (( == ) frame) !frames)) "reused recursive frame";
+    frames := frame :: !frames
+  in
+  let next execution run =
+    Runtime.enter_stage execution ~next_stage:source ~engine:(engine run)
+    |> Result.map Runtime.callable_value
+  in
+  let call entry n = get (apply entry [ Runtime.int n ]) |> residual in
+  let execute parent =
+    observe 0 parent;
+    let n =
+      get (Vector.get (Runtime.execution_arguments parent) 0) |> integer
+    in
+    next parent (fun admin ->
+        observe 1 admin;
+        let base =
+          if n = 0 then 0
+          else
+            let child = call (check_fresh_reentry parent) (n - 1) in
+            apply child [ Runtime.int 1; Runtime.int 0 ] |> get |> integer
+        in
+        next admin (fun result ->
+            observe 2 result;
+            let first = get (Vector.get (Runtime.execution_history result) 0) in
+            check
+              (vector_ints first = [ n ])
+              "recursive history crossed invocations";
+            let args = Vector.to_list (Runtime.execution_arguments result) in
+            Ok (Runtime.int (base + sum_values args))))
+  in
+  let root = get (Runtime.make source ~engine:(engine execute) ~captures:[]) in
+  let returned = call root 3 in
+  let preview = get (Emitter.invoke reg returned []) in
+  check
+    (preview.argument_capacity = 2 && preview.argument_count = 0)
+    "expected empty two-slot residual";
+  let partial = call returned 4 in
+  apply partial [ Runtime.int 5 ] |> get |> expect_int 12;
+  apply partial [ Runtime.int 6 ] |> get |> expect_int 13;
+  get (Emitter.validate reg preview);
+  check
+    (counts = [| 4; 4; 5 |] && List.length !frames = 13)
+    "recursive callback counts"
+
 let check_admin_handoff mode =
   let open C in
   let source =
@@ -2126,6 +2214,7 @@ let check_admin_handoff mode =
           if Runtime.execution_stage_index execution = 0 then (
             incr parents;
             saved := Some execution;
+            ignore (check_fresh_reentry execution);
             let child =
               get
                 (Runtime.enter_stage execution ~next_stage:source
@@ -2141,6 +2230,14 @@ let check_admin_handoff mode =
             incr admins;
             if !admins > 1 then fail "repeated administrative child";
             check_inert registration (Option.get !proposal);
+            let original = Option.get !saved in
+            Runtime.enter_stage original ~next_stage:source ~engine:callbacks
+            |> reject_with late;
+            Runtime.reenter_source execution
+            |> reject_with
+                 "source reentry requires the original first-stage engine, not \
+                  a later continuation";
+            ignore (check_fresh_reentry original);
             let self = Runtime.execution_self execution in
             completed := Some self;
             check
@@ -2150,6 +2247,7 @@ let check_admin_handoff mode =
             match mode with
             | `Self -> Ok (Runtime.callable_value self)
             | `Child_error -> Error "admin failed"
+            | `Child_raise -> raise Exit
             | `Success | `Error -> Ok (Runtime.int 42)));
     }
   in
@@ -2157,12 +2255,20 @@ let check_admin_handoff mode =
   let p = get (Staging.prepare entry [ Staging.Optional ("x", None) ]) in
   let packet = get (Emitter.of_prepared registration p) in
   get (Emitter.validate registration packet);
-  let result = Staging.apply p in
-  (match mode with
-  | `Success -> get result |> expect_int 42
-  | `Error -> reject_with "failed before handoff" result
-  | `Child_error -> reject_with "admin failed" result
-  | `Self -> reject_with completed_self result);
+  (match Staging.apply p with
+  | exception Exit when mode = `Child_raise -> ()
+  | result -> (
+      match mode with
+      | `Success -> get result |> expect_int 42
+      | `Error -> reject_with "failed before handoff" result
+      | `Child_error -> reject_with "admin failed" result
+      | `Child_raise -> fail "missing admin exception"
+      | `Self -> reject_with completed_self result));
+  let original = Option.get !saved in
+  if mode = `Success then ignore (check_fresh_reentry original)
+  else
+    Runtime.reenter_source original
+    |> reject_with "cannot reenter a failed execution";
   let child = Option.get !proposal in
   let history = get (Vector.get (Runtime.argument_history child) 0) in
   check
@@ -2311,14 +2417,17 @@ let handoffs () =
       ("callback exception closes proposal window", `Raise);
       ("only the returned child receives reusable default authority", `Success);
     ];
-  List.iter
-    (fun (name, mode) -> record name (fun () -> check_admin_handoff mode))
-    [
-      ("spent-slot zero-width child has no packet after failure", `Error);
-      ("implicit administrative handoff runs exactly once", `Success);
-      ("implicit administrative self is not a residual", `Self);
-      ("failed administrative execution cannot reopen child", `Child_error);
-    ];
+  record "spent-slot zero-width child has no packet after failure" (fun () ->
+      check_admin_handoff `Error);
+  record "implicit admin runs once and allows fresh recursive residuals"
+    (fun () ->
+      check_admin_handoff `Success;
+      recursive_admin_residual ());
+  record "implicit administrative self is not a residual" (fun () ->
+      check_admin_handoff `Self);
+  record "admin error or exception closes original reentry and child" (fun () ->
+      check_admin_handoff `Child_error;
+      check_admin_handoff `Child_raise);
   record "stale completed zero-width child is rejected directly" (fun () ->
       stale_child true);
   record "occupied child rejected directly; original partial remains reusable"
