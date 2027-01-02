@@ -15,8 +15,16 @@ const suites_0 = [
   })
 ];
 
-const suites_1 = {
-  hd: [
+const suites_1 = (function (items, tail) {
+  for (let i = 72; i >= 0; --i) {
+    tail = {
+      hd: items[i],
+      tl: tail
+    };
+  }
+  return tail;
+})([
+  [
     "isArray_int",
     (function (param) {
       return {
@@ -26,1482 +34,1337 @@ const suites_1 = {
       };
     })
   ],
-  tl: {
-    hd: [
-      "length",
-      (function (param) {
-        return {
-          TAG: /* Eq */ 0,
-          _0: 3,
-          _1: [
+  [
+    "length",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 3,
+        _1: [
+          1,
+          2,
+          3
+        ].length
+      };
+    })
+  ],
+  [
+    "copyWithin",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          2,
+          3,
+          1,
+          2
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ].copyWithin(-2)
+      };
+    })
+  ],
+  [
+    "copyWithinFrom",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          4,
+          5,
+          3,
+          4,
+          5
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ].copyWithin(0, 3)
+      };
+    })
+  ],
+  [
+    "copyWithinFromRange",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          4,
+          2,
+          3,
+          4,
+          5
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ].copyWithin(0, 3, 4)
+      };
+    })
+  ],
+  [
+    "fillInPlace",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          4,
+          4,
+          4
+        ],
+        _1: [
+          1,
+          2,
+          3
+        ].fill(4)
+      };
+    })
+  ],
+  [
+    "fillFromInPlace",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          4,
+          4
+        ],
+        _1: [
+          1,
+          2,
+          3
+        ].fill(4, 1)
+      };
+    })
+  ],
+  [
+    "fillRangeInPlace",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          4,
+          3
+        ],
+        _1: [
+          1,
+          2,
+          3
+        ].fill(4, 1, 2)
+      };
+    })
+  ],
+  [
+    "pop",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 3,
+        _1: Js__Array.pop([
+          1,
+          2,
+          3
+        ])
+      };
+    })
+  ],
+  [
+    "pop - empty array",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: undefined,
+        _1: Js__Array.pop([])
+      };
+    })
+  ],
+  [
+    "push",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 4,
+        _1: [
+          1,
+          2,
+          3
+        ].push(4)
+      };
+    })
+  ],
+  [
+    "pushMany",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 5,
+        _1: [
+          1,
+          2,
+          3
+        ].push(4, 5)
+      };
+    })
+  ],
+  [
+    "reverseInPlace",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          3,
+          2,
+          1
+        ],
+        _1: [
+          1,
+          2,
+          3
+        ].reverse()
+      };
+    })
+  ],
+  [
+    "shift",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 1,
+        _1: Js__Array.shift([
+          1,
+          2,
+          3
+        ])
+      };
+    })
+  ],
+  [
+    "shift - empty array",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: undefined,
+        _1: Js__Array.shift([])
+      };
+    })
+  ],
+  [
+    "sortInPlace",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          2,
+          3
+        ],
+        _1: [
+          3,
+          1,
+          2
+        ].sort()
+      };
+    })
+  ],
+  [
+    "sortInPlaceWith",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          3,
+          2,
+          1
+        ],
+        _1: [
+          3,
+          1,
+          2
+        ].sort(function (a, b) {
+          return b - a | 0;
+        })
+      };
+    })
+  ],
+  [
+    "spliceInPlace",
+    (function (param) {
+      const arr = [
+        1,
+        2,
+        3,
+        4
+      ];
+      const removed = arr.splice(2, 0, 5);
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          [
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          []
+        ],
+        _1: [
+          arr,
+          removed
+        ]
+      };
+    })
+  ],
+  [
+    "removeFromInPlace",
+    (function (param) {
+      const arr = [
+        1,
+        2,
+        3,
+        4
+      ];
+      const removed = arr.splice(2);
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        _1: [
+          arr,
+          removed
+        ]
+      };
+    })
+  ],
+  [
+    "removeCountInPlace",
+    (function (param) {
+      const arr = [
+        1,
+        2,
+        3,
+        4
+      ];
+      const removed = arr.splice(2, 1);
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          [
+            1,
+            2,
+            4
+          ],
+          [3]
+        ],
+        _1: [
+          arr,
+          removed
+        ]
+      };
+    })
+  ],
+  [
+    "unshift",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 4,
+        _1: [
+          1,
+          2,
+          3
+        ].unshift(4)
+      };
+    })
+  ],
+  [
+    "unshiftMany",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 5,
+        _1: [
+          1,
+          2,
+          3
+        ].unshift(4, 5)
+      };
+    })
+  ],
+  [
+    "append",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          2,
+          3,
+          4
+        ],
+        _1: [
+          1,
+          2,
+          3
+        ].concat([4])
+      };
+    })
+  ],
+  [
+    "concat",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        _1: [
+          1,
+          2,
+          3
+        ].concat([
+          4,
+          5
+        ])
+      };
+    })
+  ],
+  [
+    "concatMany",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        _1: [
+          1,
+          2,
+          3
+        ].concat([
+          4,
+          5
+        ], [
+          6,
+          7
+        ])
+      };
+    })
+  ],
+  [
+    "includes",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: true,
+        _1: [
+          1,
+          2,
+          3
+        ].includes(3)
+      };
+    })
+  ],
+  [
+    "indexOf",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 1,
+        _1: [
+          1,
+          2,
+          3
+        ].indexOf(2)
+      };
+    })
+  ],
+  [
+    "indexOfFrom",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 3,
+        _1: [
+          1,
+          2,
+          3,
+          2
+        ].indexOf(2, 2)
+      };
+    })
+  ],
+  [
+    "join",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: "1,2,3",
+        _1: [
+          1,
+          2,
+          3
+        ].join(",")
+      };
+    })
+  ],
+  [
+    "joinWith",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: "1;2;3",
+        _1: [
+          1,
+          2,
+          3
+        ].join(";")
+      };
+    })
+  ],
+  [
+    "lastIndexOf",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 1,
+        _1: [
+          1,
+          2,
+          3
+        ].lastIndexOf(2)
+      };
+    })
+  ],
+  [
+    "lastIndexOfFrom",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 1,
+        _1: [
+          1,
+          2,
+          3,
+          2
+        ].lastIndexOf(2, 2)
+      };
+    })
+  ],
+  [
+    "slice",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          2,
+          3
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ].slice(1, 3)
+      };
+    })
+  ],
+  [
+    "copy",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ].slice()
+      };
+    })
+  ],
+  [
+    "sliceFrom",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          3,
+          4,
+          5
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4,
+          5
+        ].slice(2)
+      };
+    })
+  ],
+  [
+    "toString",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: "1,2,3",
+        _1: [
+          1,
+          2,
+          3
+        ].toString()
+      };
+    })
+  ],
+  [
+    "toLocaleString",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: "1,2,3",
+        _1: [
+          1,
+          2,
+          3
+        ].toLocaleString()
+      };
+    })
+  ],
+  [
+    "every",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: true,
+        _1: [
+          1,
+          2,
+          3
+        ].every(function (n) {
+          return n > 0;
+        })
+      };
+    })
+  ],
+  [
+    "everyi",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: false,
+        _1: [
+          1,
+          2,
+          3
+        ].every(function (param, i) {
+          return i > 0;
+        })
+      };
+    })
+  ],
+  [
+    "filter",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          2,
+          4
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].filter(function (n) {
+          return (n % 2 | 0) === 0;
+        })
+      };
+    })
+  ],
+  [
+    "filteri",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          3
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].filter(function (param, i) {
+          return (i % 2 | 0) === 0;
+        })
+      };
+    })
+  ],
+  [
+    "find",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 2,
+        _1: Js__Array.find((function (n) {
+          return (n % 2 | 0) === 0;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "find - no match",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: undefined,
+        _1: Js__Array.find((function (n) {
+          return (n % 2 | 0) === 5;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "findi",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 1,
+        _1: Js__Array.findi((function (param, i) {
+          return (i % 2 | 0) === 0;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "findi - no match",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: undefined,
+        _1: Js__Array.findi((function (param, i) {
+          return (i % 2 | 0) === 5;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "findIndex",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 1,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].findIndex(function (n) {
+          return (n % 2 | 0) === 0;
+        })
+      };
+    })
+  ],
+  [
+    "findIndexi",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 0,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].findIndex(function (param, i) {
+          return (i % 2 | 0) === 0;
+        })
+      };
+    })
+  ],
+  [
+    "forEach",
+    (function (param) {
+      const sum = {
+        contents: 0
+      };
+      [
+        1,
+        2,
+        3
+      ].forEach(function (n) {
+        sum.contents = sum.contents + n | 0;
+      });
+      return {
+        TAG: /* Eq */ 0,
+        _0: 6,
+        _1: sum.contents
+      };
+    })
+  ],
+  [
+    "forEachi",
+    (function (param) {
+      const sum = {
+        contents: 0
+      };
+      [
+        1,
+        2,
+        3
+      ].forEach(function (param, i) {
+        sum.contents = sum.contents + i | 0;
+      });
+      return {
+        TAG: /* Eq */ 0,
+        _0: 3,
+        _1: sum.contents
+      };
+    })
+  ],
+  [
+    "map",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          2,
+          4,
+          6,
+          8
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].map(function (n) {
+          return (n << 1);
+        })
+      };
+    })
+  ],
+  [
+    "map",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          0,
+          2,
+          4,
+          6
+        ],
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].map(function (param, i) {
+          return (i << 1);
+        })
+      };
+    })
+  ],
+  [
+    "reduce",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: -10,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].reduce((function (acc, n) {
+          return acc - n | 0;
+        }), 0)
+      };
+    })
+  ],
+  [
+    "reducei",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: -6,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].reduce((function (acc, param, i) {
+          return acc - i | 0;
+        }), 0)
+      };
+    })
+  ],
+  [
+    "reduceRight",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: -10,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].reduceRight((function (acc, n) {
+          return acc - n | 0;
+        }), 0)
+      };
+    })
+  ],
+  [
+    "reduceRighti",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: -6,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].reduceRight((function (acc, param, i) {
+          return acc - i | 0;
+        }), 0)
+      };
+    })
+  ],
+  [
+    "some",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: false,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].some(function (n) {
+          return n <= 0;
+        })
+      };
+    })
+  ],
+  [
+    "somei",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: true,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].some(function (param, i) {
+          return i <= 0;
+        })
+      };
+    })
+  ],
+  [
+    "flat",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          1,
+          2,
+          3,
+          4
+        ],
+        _1: [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            4
+          ]
+        ].flat()
+      };
+    })
+  ],
+  [
+    "at",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 1,
+        _1: Js__Array.at(0, [
+          1,
+          2,
+          3
+        ])
+      };
+    })
+  ],
+  [
+    "at - negative index",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 2,
+        _1: Js__Array.at(-2, [
+          1,
+          2,
+          3
+        ])
+      };
+    })
+  ],
+  [
+    "at - missing",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: undefined,
+        _1: Js__Array.at(99, [
+          1,
+          2,
+          3
+        ])
+      };
+    })
+  ],
+  [
+    "findLast",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 4,
+        _1: Js__Array.findLast((function (n) {
+          return (n % 2 | 0) === 0;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "findLast - no match",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: undefined,
+        _1: Js__Array.findLast((function (n) {
+          return (n % 2 | 0) === 5;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "findLasti",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 3,
+        _1: Js__Array.findLasti((function (param, i) {
+          return (i % 2 | 0) === 0;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "findLasti - no match",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: undefined,
+        _1: Js__Array.findLasti((function (param, i) {
+          return (i % 2 | 0) === 5;
+        }), [
+          1,
+          2,
+          3,
+          4
+        ])
+      };
+    })
+  ],
+  [
+    "findLastIndex",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 3,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].findLastIndex(function (n) {
+          return (n % 2 | 0) === 0;
+        })
+      };
+    })
+  ],
+  [
+    "findLastIndexi",
+    (function (param) {
+      return {
+        TAG: /* Eq */ 0,
+        _0: 2,
+        _1: [
+          1,
+          2,
+          3,
+          4
+        ].findLastIndex(function (param, i) {
+          return (i % 2 | 0) === 0;
+        })
+      };
+    })
+  ],
+  [
+    "toReversed",
+    (function (param) {
+      const arr = [
+        1,
+        2,
+        3,
+        4
+      ];
+      const new_arr = arr.toReversed();
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          arr,
+          [
+            4,
+            3,
+            2,
+            1
+          ]
+        ],
+        _1: [
+          arr,
+          new_arr
+        ]
+      };
+    })
+  ],
+  [
+    "toSorted",
+    (function (param) {
+      const arr = [
+        3,
+        1,
+        2
+      ];
+      const new_arr = arr.toSorted();
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          arr,
+          [
             1,
             2,
             3
-          ].length
-        };
-      })
-    ],
-    tl: {
-      hd: [
-        "copyWithin",
-        (function (param) {
-          return {
-            TAG: /* Eq */ 0,
-            _0: [
-              1,
-              2,
-              3,
-              1,
-              2
-            ],
-            _1: [
-              1,
-              2,
-              3,
-              4,
-              5
-            ].copyWithin(-2)
-          };
-        })
-      ],
-      tl: {
-        hd: [
-          "copyWithinFrom",
-          (function (param) {
-            return {
-              TAG: /* Eq */ 0,
-              _0: [
-                4,
-                5,
-                3,
-                4,
-                5
-              ],
-              _1: [
-                1,
-                2,
-                3,
-                4,
-                5
-              ].copyWithin(0, 3)
-            };
-          })
+          ]
         ],
-        tl: {
-          hd: [
-            "copyWithinFromRange",
-            (function (param) {
-              return {
-                TAG: /* Eq */ 0,
-                _0: [
-                  4,
-                  2,
-                  3,
-                  4,
-                  5
-                ],
-                _1: [
-                  1,
-                  2,
-                  3,
-                  4,
-                  5
-                ].copyWithin(0, 3, 4)
-              };
-            })
-          ],
-          tl: {
-            hd: [
-              "fillInPlace",
-              (function (param) {
-                return {
-                  TAG: /* Eq */ 0,
-                  _0: [
-                    4,
-                    4,
-                    4
-                  ],
-                  _1: [
-                    1,
-                    2,
-                    3
-                  ].fill(4)
-                };
-              })
-            ],
-            tl: {
-              hd: [
-                "fillFromInPlace",
-                (function (param) {
-                  return {
-                    TAG: /* Eq */ 0,
-                    _0: [
-                      1,
-                      4,
-                      4
-                    ],
-                    _1: [
-                      1,
-                      2,
-                      3
-                    ].fill(4, 1)
-                  };
-                })
-              ],
-              tl: {
-                hd: [
-                  "fillRangeInPlace",
-                  (function (param) {
-                    return {
-                      TAG: /* Eq */ 0,
-                      _0: [
-                        1,
-                        4,
-                        3
-                      ],
-                      _1: [
-                        1,
-                        2,
-                        3
-                      ].fill(4, 1, 2)
-                    };
-                  })
-                ],
-                tl: {
-                  hd: [
-                    "pop",
-                    (function (param) {
-                      return {
-                        TAG: /* Eq */ 0,
-                        _0: 3,
-                        _1: Js__Array.pop([
-                          1,
-                          2,
-                          3
-                        ])
-                      };
-                    })
-                  ],
-                  tl: {
-                    hd: [
-                      "pop - empty array",
-                      (function (param) {
-                        return {
-                          TAG: /* Eq */ 0,
-                          _0: undefined,
-                          _1: Js__Array.pop([])
-                        };
-                      })
-                    ],
-                    tl: {
-                      hd: [
-                        "push",
-                        (function (param) {
-                          return {
-                            TAG: /* Eq */ 0,
-                            _0: 4,
-                            _1: [
-                              1,
-                              2,
-                              3
-                            ].push(4)
-                          };
-                        })
-                      ],
-                      tl: {
-                        hd: [
-                          "pushMany",
-                          (function (param) {
-                            return {
-                              TAG: /* Eq */ 0,
-                              _0: 5,
-                              _1: [
-                                1,
-                                2,
-                                3
-                              ].push(4, 5)
-                            };
-                          })
-                        ],
-                        tl: {
-                          hd: [
-                            "reverseInPlace",
-                            (function (param) {
-                              return {
-                                TAG: /* Eq */ 0,
-                                _0: [
-                                  3,
-                                  2,
-                                  1
-                                ],
-                                _1: [
-                                  1,
-                                  2,
-                                  3
-                                ].reverse()
-                              };
-                            })
-                          ],
-                          tl: {
-                            hd: [
-                              "shift",
-                              (function (param) {
-                                return {
-                                  TAG: /* Eq */ 0,
-                                  _0: 1,
-                                  _1: Js__Array.shift([
-                                    1,
-                                    2,
-                                    3
-                                  ])
-                                };
-                              })
-                            ],
-                            tl: {
-                              hd: [
-                                "shift - empty array",
-                                (function (param) {
-                                  return {
-                                    TAG: /* Eq */ 0,
-                                    _0: undefined,
-                                    _1: Js__Array.shift([])
-                                  };
-                                })
-                              ],
-                              tl: {
-                                hd: [
-                                  "sortInPlace",
-                                  (function (param) {
-                                    return {
-                                      TAG: /* Eq */ 0,
-                                      _0: [
-                                        1,
-                                        2,
-                                        3
-                                      ],
-                                      _1: [
-                                        3,
-                                        1,
-                                        2
-                                      ].sort()
-                                    };
-                                  })
-                                ],
-                                tl: {
-                                  hd: [
-                                    "sortInPlaceWith",
-                                    (function (param) {
-                                      return {
-                                        TAG: /* Eq */ 0,
-                                        _0: [
-                                          3,
-                                          2,
-                                          1
-                                        ],
-                                        _1: [
-                                          3,
-                                          1,
-                                          2
-                                        ].sort(function (a, b) {
-                                          return b - a | 0;
-                                        })
-                                      };
-                                    })
-                                  ],
-                                  tl: {
-                                    hd: [
-                                      "spliceInPlace",
-                                      (function (param) {
-                                        const arr = [
-                                          1,
-                                          2,
-                                          3,
-                                          4
-                                        ];
-                                        const removed = arr.splice(2, 0, 5);
-                                        return {
-                                          TAG: /* Eq */ 0,
-                                          _0: [
-                                            [
-                                              1,
-                                              2,
-                                              5,
-                                              3,
-                                              4
-                                            ],
-                                            []
-                                          ],
-                                          _1: [
-                                            arr,
-                                            removed
-                                          ]
-                                        };
-                                      })
-                                    ],
-                                    tl: {
-                                      hd: [
-                                        "removeFromInPlace",
-                                        (function (param) {
-                                          const arr = [
-                                            1,
-                                            2,
-                                            3,
-                                            4
-                                          ];
-                                          const removed = arr.splice(2);
-                                          return {
-                                            TAG: /* Eq */ 0,
-                                            _0: [
-                                              [
-                                                1,
-                                                2
-                                              ],
-                                              [
-                                                3,
-                                                4
-                                              ]
-                                            ],
-                                            _1: [
-                                              arr,
-                                              removed
-                                            ]
-                                          };
-                                        })
-                                      ],
-                                      tl: {
-                                        hd: [
-                                          "removeCountInPlace",
-                                          (function (param) {
-                                            const arr = [
-                                              1,
-                                              2,
-                                              3,
-                                              4
-                                            ];
-                                            const removed = arr.splice(2, 1);
-                                            return {
-                                              TAG: /* Eq */ 0,
-                                              _0: [
-                                                [
-                                                  1,
-                                                  2,
-                                                  4
-                                                ],
-                                                [3]
-                                              ],
-                                              _1: [
-                                                arr,
-                                                removed
-                                              ]
-                                            };
-                                          })
-                                        ],
-                                        tl: {
-                                          hd: [
-                                            "unshift",
-                                            (function (param) {
-                                              return {
-                                                TAG: /* Eq */ 0,
-                                                _0: 4,
-                                                _1: [
-                                                  1,
-                                                  2,
-                                                  3
-                                                ].unshift(4)
-                                              };
-                                            })
-                                          ],
-                                          tl: {
-                                            hd: [
-                                              "unshiftMany",
-                                              (function (param) {
-                                                return {
-                                                  TAG: /* Eq */ 0,
-                                                  _0: 5,
-                                                  _1: [
-                                                    1,
-                                                    2,
-                                                    3
-                                                  ].unshift(4, 5)
-                                                };
-                                              })
-                                            ],
-                                            tl: {
-                                              hd: [
-                                                "append",
-                                                (function (param) {
-                                                  return {
-                                                    TAG: /* Eq */ 0,
-                                                    _0: [
-                                                      1,
-                                                      2,
-                                                      3,
-                                                      4
-                                                    ],
-                                                    _1: [
-                                                      1,
-                                                      2,
-                                                      3
-                                                    ].concat([4])
-                                                  };
-                                                })
-                                              ],
-                                              tl: {
-                                                hd: [
-                                                  "concat",
-                                                  (function (param) {
-                                                    return {
-                                                      TAG: /* Eq */ 0,
-                                                      _0: [
-                                                        1,
-                                                        2,
-                                                        3,
-                                                        4,
-                                                        5
-                                                      ],
-                                                      _1: [
-                                                        1,
-                                                        2,
-                                                        3
-                                                      ].concat([
-                                                        4,
-                                                        5
-                                                      ])
-                                                    };
-                                                  })
-                                                ],
-                                                tl: {
-                                                  hd: [
-                                                    "concatMany",
-                                                    (function (param) {
-                                                      return {
-                                                        TAG: /* Eq */ 0,
-                                                        _0: [
-                                                          1,
-                                                          2,
-                                                          3,
-                                                          4,
-                                                          5,
-                                                          6,
-                                                          7
-                                                        ],
-                                                        _1: [
-                                                          1,
-                                                          2,
-                                                          3
-                                                        ].concat([
-                                                          4,
-                                                          5
-                                                        ], [
-                                                          6,
-                                                          7
-                                                        ])
-                                                      };
-                                                    })
-                                                  ],
-                                                  tl: {
-                                                    hd: [
-                                                      "includes",
-                                                      (function (param) {
-                                                        return {
-                                                          TAG: /* Eq */ 0,
-                                                          _0: true,
-                                                          _1: [
-                                                            1,
-                                                            2,
-                                                            3
-                                                          ].includes(3)
-                                                        };
-                                                      })
-                                                    ],
-                                                    tl: {
-                                                      hd: [
-                                                        "indexOf",
-                                                        (function (param) {
-                                                          return {
-                                                            TAG: /* Eq */ 0,
-                                                            _0: 1,
-                                                            _1: [
-                                                              1,
-                                                              2,
-                                                              3
-                                                            ].indexOf(2)
-                                                          };
-                                                        })
-                                                      ],
-                                                      tl: {
-                                                        hd: [
-                                                          "indexOfFrom",
-                                                          (function (param) {
-                                                            return {
-                                                              TAG: /* Eq */ 0,
-                                                              _0: 3,
-                                                              _1: [
-                                                                1,
-                                                                2,
-                                                                3,
-                                                                2
-                                                              ].indexOf(2, 2)
-                                                            };
-                                                          })
-                                                        ],
-                                                        tl: {
-                                                          hd: [
-                                                            "join",
-                                                            (function (param) {
-                                                              return {
-                                                                TAG: /* Eq */ 0,
-                                                                _0: "1,2,3",
-                                                                _1: [
-                                                                  1,
-                                                                  2,
-                                                                  3
-                                                                ].join(",")
-                                                              };
-                                                            })
-                                                          ],
-                                                          tl: {
-                                                            hd: [
-                                                              "joinWith",
-                                                              (function (param) {
-                                                                return {
-                                                                  TAG: /* Eq */ 0,
-                                                                  _0: "1;2;3",
-                                                                  _1: [
-                                                                    1,
-                                                                    2,
-                                                                    3
-                                                                  ].join(";")
-                                                                };
-                                                              })
-                                                            ],
-                                                            tl: {
-                                                              hd: [
-                                                                "lastIndexOf",
-                                                                (function (param) {
-                                                                  return {
-                                                                    TAG: /* Eq */ 0,
-                                                                    _0: 1,
-                                                                    _1: [
-                                                                      1,
-                                                                      2,
-                                                                      3
-                                                                    ].lastIndexOf(2)
-                                                                  };
-                                                                })
-                                                              ],
-                                                              tl: {
-                                                                hd: [
-                                                                  "lastIndexOfFrom",
-                                                                  (function (param) {
-                                                                    return {
-                                                                      TAG: /* Eq */ 0,
-                                                                      _0: 1,
-                                                                      _1: [
-                                                                        1,
-                                                                        2,
-                                                                        3,
-                                                                        2
-                                                                      ].lastIndexOf(2, 2)
-                                                                    };
-                                                                  })
-                                                                ],
-                                                                tl: {
-                                                                  hd: [
-                                                                    "slice",
-                                                                    (function (param) {
-                                                                      return {
-                                                                        TAG: /* Eq */ 0,
-                                                                        _0: [
-                                                                          2,
-                                                                          3
-                                                                        ],
-                                                                        _1: [
-                                                                          1,
-                                                                          2,
-                                                                          3,
-                                                                          4,
-                                                                          5
-                                                                        ].slice(1, 3)
-                                                                      };
-                                                                    })
-                                                                  ],
-                                                                  tl: {
-                                                                    hd: [
-                                                                      "copy",
-                                                                      (function (param) {
-                                                                        return {
-                                                                          TAG: /* Eq */ 0,
-                                                                          _0: [
-                                                                            1,
-                                                                            2,
-                                                                            3,
-                                                                            4,
-                                                                            5
-                                                                          ],
-                                                                          _1: [
-                                                                            1,
-                                                                            2,
-                                                                            3,
-                                                                            4,
-                                                                            5
-                                                                          ].slice()
-                                                                        };
-                                                                      })
-                                                                    ],
-                                                                    tl: {
-                                                                      hd: [
-                                                                        "sliceFrom",
-                                                                        (function (param) {
-                                                                          return {
-                                                                            TAG: /* Eq */ 0,
-                                                                            _0: [
-                                                                              3,
-                                                                              4,
-                                                                              5
-                                                                            ],
-                                                                            _1: [
-                                                                              1,
-                                                                              2,
-                                                                              3,
-                                                                              4,
-                                                                              5
-                                                                            ].slice(2)
-                                                                          };
-                                                                        })
-                                                                      ],
-                                                                      tl: {
-                                                                        hd: [
-                                                                          "toString",
-                                                                          (function (param) {
-                                                                            return {
-                                                                              TAG: /* Eq */ 0,
-                                                                              _0: "1,2,3",
-                                                                              _1: [
-                                                                                1,
-                                                                                2,
-                                                                                3
-                                                                              ].toString()
-                                                                            };
-                                                                          })
-                                                                        ],
-                                                                        tl: {
-                                                                          hd: [
-                                                                            "toLocaleString",
-                                                                            (function (param) {
-                                                                              return {
-                                                                                TAG: /* Eq */ 0,
-                                                                                _0: "1,2,3",
-                                                                                _1: [
-                                                                                  1,
-                                                                                  2,
-                                                                                  3
-                                                                                ].toLocaleString()
-                                                                              };
-                                                                            })
-                                                                          ],
-                                                                          tl: {
-                                                                            hd: [
-                                                                              "every",
-                                                                              (function (param) {
-                                                                                return {
-                                                                                  TAG: /* Eq */ 0,
-                                                                                  _0: true,
-                                                                                  _1: [
-                                                                                    1,
-                                                                                    2,
-                                                                                    3
-                                                                                  ].every(function (n) {
-                                                                                    return n > 0;
-                                                                                  })
-                                                                                };
-                                                                              })
-                                                                            ],
-                                                                            tl: {
-                                                                              hd: [
-                                                                                "everyi",
-                                                                                (function (param) {
-                                                                                  return {
-                                                                                    TAG: /* Eq */ 0,
-                                                                                    _0: false,
-                                                                                    _1: [
-                                                                                      1,
-                                                                                      2,
-                                                                                      3
-                                                                                    ].every(function (param, i) {
-                                                                                      return i > 0;
-                                                                                    })
-                                                                                  };
-                                                                                })
-                                                                              ],
-                                                                              tl: {
-                                                                                hd: [
-                                                                                  "filter",
-                                                                                  (function (param) {
-                                                                                    return {
-                                                                                      TAG: /* Eq */ 0,
-                                                                                      _0: [
-                                                                                        2,
-                                                                                        4
-                                                                                      ],
-                                                                                      _1: [
-                                                                                        1,
-                                                                                        2,
-                                                                                        3,
-                                                                                        4
-                                                                                      ].filter(function (n) {
-                                                                                        return (n % 2 | 0) === 0;
-                                                                                      })
-                                                                                    };
-                                                                                  })
-                                                                                ],
-                                                                                tl: {
-                                                                                  hd: [
-                                                                                    "filteri",
-                                                                                    (function (param) {
-                                                                                      return {
-                                                                                        TAG: /* Eq */ 0,
-                                                                                        _0: [
-                                                                                          1,
-                                                                                          3
-                                                                                        ],
-                                                                                        _1: [
-                                                                                          1,
-                                                                                          2,
-                                                                                          3,
-                                                                                          4
-                                                                                        ].filter(function (param, i) {
-                                                                                          return (i % 2 | 0) === 0;
-                                                                                        })
-                                                                                      };
-                                                                                    })
-                                                                                  ],
-                                                                                  tl: {
-                                                                                    hd: [
-                                                                                      "find",
-                                                                                      (function (param) {
-                                                                                        return {
-                                                                                          TAG: /* Eq */ 0,
-                                                                                          _0: 2,
-                                                                                          _1: Js__Array.find((function (n) {
-                                                                                            return (n % 2 | 0) === 0;
-                                                                                          }), [
-                                                                                            1,
-                                                                                            2,
-                                                                                            3,
-                                                                                            4
-                                                                                          ])
-                                                                                        };
-                                                                                      })
-                                                                                    ],
-                                                                                    tl: {
-                                                                                      hd: [
-                                                                                        "find - no match",
-                                                                                        (function (param) {
-                                                                                          return {
-                                                                                            TAG: /* Eq */ 0,
-                                                                                            _0: undefined,
-                                                                                            _1: Js__Array.find((function (n) {
-                                                                                              return (n % 2 | 0) === 5;
-                                                                                            }), [
-                                                                                              1,
-                                                                                              2,
-                                                                                              3,
-                                                                                              4
-                                                                                            ])
-                                                                                          };
-                                                                                        })
-                                                                                      ],
-                                                                                      tl: {
-                                                                                        hd: [
-                                                                                          "findi",
-                                                                                          (function (param) {
-                                                                                            return {
-                                                                                              TAG: /* Eq */ 0,
-                                                                                              _0: 1,
-                                                                                              _1: Js__Array.findi((function (param, i) {
-                                                                                                return (i % 2 | 0) === 0;
-                                                                                              }), [
-                                                                                                1,
-                                                                                                2,
-                                                                                                3,
-                                                                                                4
-                                                                                              ])
-                                                                                            };
-                                                                                          })
-                                                                                        ],
-                                                                                        tl: {
-                                                                                          hd: [
-                                                                                            "findi - no match",
-                                                                                            (function (param) {
-                                                                                              return {
-                                                                                                TAG: /* Eq */ 0,
-                                                                                                _0: undefined,
-                                                                                                _1: Js__Array.findi((function (param, i) {
-                                                                                                  return (i % 2 | 0) === 5;
-                                                                                                }), [
-                                                                                                  1,
-                                                                                                  2,
-                                                                                                  3,
-                                                                                                  4
-                                                                                                ])
-                                                                                              };
-                                                                                            })
-                                                                                          ],
-                                                                                          tl: {
-                                                                                            hd: [
-                                                                                              "findIndex",
-                                                                                              (function (param) {
-                                                                                                return {
-                                                                                                  TAG: /* Eq */ 0,
-                                                                                                  _0: 1,
-                                                                                                  _1: [
-                                                                                                    1,
-                                                                                                    2,
-                                                                                                    3,
-                                                                                                    4
-                                                                                                  ].findIndex(function (n) {
-                                                                                                    return (n % 2 | 0) === 0;
-                                                                                                  })
-                                                                                                };
-                                                                                              })
-                                                                                            ],
-                                                                                            tl: {
-                                                                                              hd: [
-                                                                                                "findIndexi",
-                                                                                                (function (param) {
-                                                                                                  return {
-                                                                                                    TAG: /* Eq */ 0,
-                                                                                                    _0: 0,
-                                                                                                    _1: [
-                                                                                                      1,
-                                                                                                      2,
-                                                                                                      3,
-                                                                                                      4
-                                                                                                    ].findIndex(function (param, i) {
-                                                                                                      return (i % 2 | 0) === 0;
-                                                                                                    })
-                                                                                                  };
-                                                                                                })
-                                                                                              ],
-                                                                                              tl: {
-                                                                                                hd: [
-                                                                                                  "forEach",
-                                                                                                  (function (param) {
-                                                                                                    const sum = {
-                                                                                                      contents: 0
-                                                                                                    };
-                                                                                                    [
-                                                                                                      1,
-                                                                                                      2,
-                                                                                                      3
-                                                                                                    ].forEach(function (n) {
-                                                                                                      sum.contents = sum.contents + n | 0;
-                                                                                                    });
-                                                                                                    return {
-                                                                                                      TAG: /* Eq */ 0,
-                                                                                                      _0: 6,
-                                                                                                      _1: sum.contents
-                                                                                                    };
-                                                                                                  })
-                                                                                                ],
-                                                                                                tl: {
-                                                                                                  hd: [
-                                                                                                    "forEachi",
-                                                                                                    (function (param) {
-                                                                                                      const sum = {
-                                                                                                        contents: 0
-                                                                                                      };
-                                                                                                      [
-                                                                                                        1,
-                                                                                                        2,
-                                                                                                        3
-                                                                                                      ].forEach(function (param, i) {
-                                                                                                        sum.contents = sum.contents + i | 0;
-                                                                                                      });
-                                                                                                      return {
-                                                                                                        TAG: /* Eq */ 0,
-                                                                                                        _0: 3,
-                                                                                                        _1: sum.contents
-                                                                                                      };
-                                                                                                    })
-                                                                                                  ],
-                                                                                                  tl: {
-                                                                                                    hd: [
-                                                                                                      "map",
-                                                                                                      (function (param) {
-                                                                                                        return {
-                                                                                                          TAG: /* Eq */ 0,
-                                                                                                          _0: [
-                                                                                                            2,
-                                                                                                            4,
-                                                                                                            6,
-                                                                                                            8
-                                                                                                          ],
-                                                                                                          _1: [
-                                                                                                            1,
-                                                                                                            2,
-                                                                                                            3,
-                                                                                                            4
-                                                                                                          ].map(function (n) {
-                                                                                                            return (n << 1);
-                                                                                                          })
-                                                                                                        };
-                                                                                                      })
-                                                                                                    ],
-                                                                                                    tl: {
-                                                                                                      hd: [
-                                                                                                        "map",
-                                                                                                        (function (param) {
-                                                                                                          return {
-                                                                                                            TAG: /* Eq */ 0,
-                                                                                                            _0: [
-                                                                                                              0,
-                                                                                                              2,
-                                                                                                              4,
-                                                                                                              6
-                                                                                                            ],
-                                                                                                            _1: [
-                                                                                                              1,
-                                                                                                              2,
-                                                                                                              3,
-                                                                                                              4
-                                                                                                            ].map(function (param, i) {
-                                                                                                              return (i << 1);
-                                                                                                            })
-                                                                                                          };
-                                                                                                        })
-                                                                                                      ],
-                                                                                                      tl: {
-                                                                                                        hd: [
-                                                                                                          "reduce",
-                                                                                                          (function (param) {
-                                                                                                            return {
-                                                                                                              TAG: /* Eq */ 0,
-                                                                                                              _0: -10,
-                                                                                                              _1: [
-                                                                                                                1,
-                                                                                                                2,
-                                                                                                                3,
-                                                                                                                4
-                                                                                                              ].reduce((function (acc, n) {
-                                                                                                                return acc - n | 0;
-                                                                                                              }), 0)
-                                                                                                            };
-                                                                                                          })
-                                                                                                        ],
-                                                                                                        tl: {
-                                                                                                          hd: [
-                                                                                                            "reducei",
-                                                                                                            (function (param) {
-                                                                                                              return {
-                                                                                                                TAG: /* Eq */ 0,
-                                                                                                                _0: -6,
-                                                                                                                _1: [
-                                                                                                                  1,
-                                                                                                                  2,
-                                                                                                                  3,
-                                                                                                                  4
-                                                                                                                ].reduce((function (acc, param, i) {
-                                                                                                                  return acc - i | 0;
-                                                                                                                }), 0)
-                                                                                                              };
-                                                                                                            })
-                                                                                                          ],
-                                                                                                          tl: {
-                                                                                                            hd: [
-                                                                                                              "reduceRight",
-                                                                                                              (function (param) {
-                                                                                                                return {
-                                                                                                                  TAG: /* Eq */ 0,
-                                                                                                                  _0: -10,
-                                                                                                                  _1: [
-                                                                                                                    1,
-                                                                                                                    2,
-                                                                                                                    3,
-                                                                                                                    4
-                                                                                                                  ].reduceRight((function (acc, n) {
-                                                                                                                    return acc - n | 0;
-                                                                                                                  }), 0)
-                                                                                                                };
-                                                                                                              })
-                                                                                                            ],
-                                                                                                            tl: {
-                                                                                                              hd: [
-                                                                                                                "reduceRighti",
-                                                                                                                (function (param) {
-                                                                                                                  return {
-                                                                                                                    TAG: /* Eq */ 0,
-                                                                                                                    _0: -6,
-                                                                                                                    _1: [
-                                                                                                                      1,
-                                                                                                                      2,
-                                                                                                                      3,
-                                                                                                                      4
-                                                                                                                    ].reduceRight((function (acc, param, i) {
-                                                                                                                      return acc - i | 0;
-                                                                                                                    }), 0)
-                                                                                                                  };
-                                                                                                                })
-                                                                                                              ],
-                                                                                                              tl: {
-                                                                                                                hd: [
-                                                                                                                  "some",
-                                                                                                                  (function (param) {
-                                                                                                                    return {
-                                                                                                                      TAG: /* Eq */ 0,
-                                                                                                                      _0: false,
-                                                                                                                      _1: [
-                                                                                                                        1,
-                                                                                                                        2,
-                                                                                                                        3,
-                                                                                                                        4
-                                                                                                                      ].some(function (n) {
-                                                                                                                        return n <= 0;
-                                                                                                                      })
-                                                                                                                    };
-                                                                                                                  })
-                                                                                                                ],
-                                                                                                                tl: {
-                                                                                                                  hd: [
-                                                                                                                    "somei",
-                                                                                                                    (function (param) {
-                                                                                                                      return {
-                                                                                                                        TAG: /* Eq */ 0,
-                                                                                                                        _0: true,
-                                                                                                                        _1: [
-                                                                                                                          1,
-                                                                                                                          2,
-                                                                                                                          3,
-                                                                                                                          4
-                                                                                                                        ].some(function (param, i) {
-                                                                                                                          return i <= 0;
-                                                                                                                        })
-                                                                                                                      };
-                                                                                                                    })
-                                                                                                                  ],
-                                                                                                                  tl: {
-                                                                                                                    hd: [
-                                                                                                                      "flat",
-                                                                                                                      (function (param) {
-                                                                                                                        return {
-                                                                                                                          TAG: /* Eq */ 0,
-                                                                                                                          _0: [
-                                                                                                                            1,
-                                                                                                                            2,
-                                                                                                                            3,
-                                                                                                                            4
-                                                                                                                          ],
-                                                                                                                          _1: [
-                                                                                                                            [
-                                                                                                                              1,
-                                                                                                                              2
-                                                                                                                            ],
-                                                                                                                            [
-                                                                                                                              3,
-                                                                                                                              4
-                                                                                                                            ]
-                                                                                                                          ].flat()
-                                                                                                                        };
-                                                                                                                      })
-                                                                                                                    ],
-                                                                                                                    tl: {
-                                                                                                                      hd: [
-                                                                                                                        "at",
-                                                                                                                        (function (param) {
-                                                                                                                          return {
-                                                                                                                            TAG: /* Eq */ 0,
-                                                                                                                            _0: 1,
-                                                                                                                            _1: Js__Array.at(0, [
-                                                                                                                              1,
-                                                                                                                              2,
-                                                                                                                              3
-                                                                                                                            ])
-                                                                                                                          };
-                                                                                                                        })
-                                                                                                                      ],
-                                                                                                                      tl: {
-                                                                                                                        hd: [
-                                                                                                                          "at - negative index",
-                                                                                                                          (function (param) {
-                                                                                                                            return {
-                                                                                                                              TAG: /* Eq */ 0,
-                                                                                                                              _0: 2,
-                                                                                                                              _1: Js__Array.at(-2, [
-                                                                                                                                1,
-                                                                                                                                2,
-                                                                                                                                3
-                                                                                                                              ])
-                                                                                                                            };
-                                                                                                                          })
-                                                                                                                        ],
-                                                                                                                        tl: {
-                                                                                                                          hd: [
-                                                                                                                            "at - missing",
-                                                                                                                            (function (param) {
-                                                                                                                              return {
-                                                                                                                                TAG: /* Eq */ 0,
-                                                                                                                                _0: undefined,
-                                                                                                                                _1: Js__Array.at(99, [
-                                                                                                                                  1,
-                                                                                                                                  2,
-                                                                                                                                  3
-                                                                                                                                ])
-                                                                                                                              };
-                                                                                                                            })
-                                                                                                                          ],
-                                                                                                                          tl: {
-                                                                                                                            hd: [
-                                                                                                                              "findLast",
-                                                                                                                              (function (param) {
-                                                                                                                                return {
-                                                                                                                                  TAG: /* Eq */ 0,
-                                                                                                                                  _0: 4,
-                                                                                                                                  _1: Js__Array.findLast((function (n) {
-                                                                                                                                    return (n % 2 | 0) === 0;
-                                                                                                                                  }), [
-                                                                                                                                    1,
-                                                                                                                                    2,
-                                                                                                                                    3,
-                                                                                                                                    4
-                                                                                                                                  ])
-                                                                                                                                };
-                                                                                                                              })
-                                                                                                                            ],
-                                                                                                                            tl: {
-                                                                                                                              hd: [
-                                                                                                                                "findLast - no match",
-                                                                                                                                (function (param) {
-                                                                                                                                  return {
-                                                                                                                                    TAG: /* Eq */ 0,
-                                                                                                                                    _0: undefined,
-                                                                                                                                    _1: Js__Array.findLast((function (n) {
-                                                                                                                                      return (n % 2 | 0) === 5;
-                                                                                                                                    }), [
-                                                                                                                                      1,
-                                                                                                                                      2,
-                                                                                                                                      3,
-                                                                                                                                      4
-                                                                                                                                    ])
-                                                                                                                                  };
-                                                                                                                                })
-                                                                                                                              ],
-                                                                                                                              tl: {
-                                                                                                                                hd: [
-                                                                                                                                  "findLasti",
-                                                                                                                                  (function (param) {
-                                                                                                                                    return {
-                                                                                                                                      TAG: /* Eq */ 0,
-                                                                                                                                      _0: 3,
-                                                                                                                                      _1: Js__Array.findLasti((function (param, i) {
-                                                                                                                                        return (i % 2 | 0) === 0;
-                                                                                                                                      }), [
-                                                                                                                                        1,
-                                                                                                                                        2,
-                                                                                                                                        3,
-                                                                                                                                        4
-                                                                                                                                      ])
-                                                                                                                                    };
-                                                                                                                                  })
-                                                                                                                                ],
-                                                                                                                                tl: {
-                                                                                                                                  hd: [
-                                                                                                                                    "findLasti - no match",
-                                                                                                                                    (function (param) {
-                                                                                                                                      return {
-                                                                                                                                        TAG: /* Eq */ 0,
-                                                                                                                                        _0: undefined,
-                                                                                                                                        _1: Js__Array.findLasti((function (param, i) {
-                                                                                                                                          return (i % 2 | 0) === 5;
-                                                                                                                                        }), [
-                                                                                                                                          1,
-                                                                                                                                          2,
-                                                                                                                                          3,
-                                                                                                                                          4
-                                                                                                                                        ])
-                                                                                                                                      };
-                                                                                                                                    })
-                                                                                                                                  ],
-                                                                                                                                  tl: {
-                                                                                                                                    hd: [
-                                                                                                                                      "findLastIndex",
-                                                                                                                                      (function (param) {
-                                                                                                                                        return {
-                                                                                                                                          TAG: /* Eq */ 0,
-                                                                                                                                          _0: 3,
-                                                                                                                                          _1: [
-                                                                                                                                            1,
-                                                                                                                                            2,
-                                                                                                                                            3,
-                                                                                                                                            4
-                                                                                                                                          ].findLastIndex(function (n) {
-                                                                                                                                            return (n % 2 | 0) === 0;
-                                                                                                                                          })
-                                                                                                                                        };
-                                                                                                                                      })
-                                                                                                                                    ],
-                                                                                                                                    tl: {
-                                                                                                                                      hd: [
-                                                                                                                                        "findLastIndexi",
-                                                                                                                                        (function (param) {
-                                                                                                                                          return {
-                                                                                                                                            TAG: /* Eq */ 0,
-                                                                                                                                            _0: 2,
-                                                                                                                                            _1: [
-                                                                                                                                              1,
-                                                                                                                                              2,
-                                                                                                                                              3,
-                                                                                                                                              4
-                                                                                                                                            ].findLastIndex(function (param, i) {
-                                                                                                                                              return (i % 2 | 0) === 0;
-                                                                                                                                            })
-                                                                                                                                          };
-                                                                                                                                        })
-                                                                                                                                      ],
-                                                                                                                                      tl: {
-                                                                                                                                        hd: [
-                                                                                                                                          "toReversed",
-                                                                                                                                          (function (param) {
-                                                                                                                                            const arr = [
-                                                                                                                                              1,
-                                                                                                                                              2,
-                                                                                                                                              3,
-                                                                                                                                              4
-                                                                                                                                            ];
-                                                                                                                                            const new_arr = arr.toReversed();
-                                                                                                                                            return {
-                                                                                                                                              TAG: /* Eq */ 0,
-                                                                                                                                              _0: [
-                                                                                                                                                arr,
-                                                                                                                                                [
-                                                                                                                                                  4,
-                                                                                                                                                  3,
-                                                                                                                                                  2,
-                                                                                                                                                  1
-                                                                                                                                                ]
-                                                                                                                                              ],
-                                                                                                                                              _1: [
-                                                                                                                                                arr,
-                                                                                                                                                new_arr
-                                                                                                                                              ]
-                                                                                                                                            };
-                                                                                                                                          })
-                                                                                                                                        ],
-                                                                                                                                        tl: {
-                                                                                                                                          hd: [
-                                                                                                                                            "toSorted",
-                                                                                                                                            (function (param) {
-                                                                                                                                              const arr = [
-                                                                                                                                                3,
-                                                                                                                                                1,
-                                                                                                                                                2
-                                                                                                                                              ];
-                                                                                                                                              const new_arr = arr.toSorted();
-                                                                                                                                              return {
-                                                                                                                                                TAG: /* Eq */ 0,
-                                                                                                                                                _0: [
-                                                                                                                                                  arr,
-                                                                                                                                                  [
-                                                                                                                                                    1,
-                                                                                                                                                    2,
-                                                                                                                                                    3
-                                                                                                                                                  ]
-                                                                                                                                                ],
-                                                                                                                                                _1: [
-                                                                                                                                                  arr,
-                                                                                                                                                  new_arr
-                                                                                                                                                ]
-                                                                                                                                              };
-                                                                                                                                            })
-                                                                                                                                          ],
-                                                                                                                                          tl: {
-                                                                                                                                            hd: [
-                                                                                                                                              "toSortedWith",
-                                                                                                                                              (function (param) {
-                                                                                                                                                const arr = [
-                                                                                                                                                  3,
-                                                                                                                                                  1,
-                                                                                                                                                  2
-                                                                                                                                                ];
-                                                                                                                                                const new_arr = arr.toSorted(function (a, b) {
-                                                                                                                                                  return b - a | 0;
-                                                                                                                                                });
-                                                                                                                                                return {
-                                                                                                                                                  TAG: /* Eq */ 0,
-                                                                                                                                                  _0: [
-                                                                                                                                                    arr,
-                                                                                                                                                    [
-                                                                                                                                                      3,
-                                                                                                                                                      2,
-                                                                                                                                                      1
-                                                                                                                                                    ]
-                                                                                                                                                  ],
-                                                                                                                                                  _1: [
-                                                                                                                                                    arr,
-                                                                                                                                                    new_arr
-                                                                                                                                                  ]
-                                                                                                                                                };
-                                                                                                                                              })
-                                                                                                                                            ],
-                                                                                                                                            tl: {
-                                                                                                                                              hd: [
-                                                                                                                                                "toSpliced",
-                                                                                                                                                (function (param) {
-                                                                                                                                                  const arr = [
-                                                                                                                                                    1,
-                                                                                                                                                    2,
-                                                                                                                                                    3,
-                                                                                                                                                    4
-                                                                                                                                                  ];
-                                                                                                                                                  const new_arr = arr.toSpliced(2, 0, 5);
-                                                                                                                                                  return {
-                                                                                                                                                    TAG: /* Eq */ 0,
-                                                                                                                                                    _0: [
-                                                                                                                                                      arr,
-                                                                                                                                                      [
-                                                                                                                                                        1,
-                                                                                                                                                        2,
-                                                                                                                                                        5,
-                                                                                                                                                        3,
-                                                                                                                                                        4
-                                                                                                                                                      ]
-                                                                                                                                                    ],
-                                                                                                                                                    _1: [
-                                                                                                                                                      arr,
-                                                                                                                                                      new_arr
-                                                                                                                                                    ]
-                                                                                                                                                  };
-                                                                                                                                                })
-                                                                                                                                              ],
-                                                                                                                                              tl: {
-                                                                                                                                                hd: [
-                                                                                                                                                  "removeFrom",
-                                                                                                                                                  (function (param) {
-                                                                                                                                                    const arr = [
-                                                                                                                                                      1,
-                                                                                                                                                      2,
-                                                                                                                                                      3,
-                                                                                                                                                      4
-                                                                                                                                                    ];
-                                                                                                                                                    const new_arr = arr.toSpliced(2);
-                                                                                                                                                    return {
-                                                                                                                                                      TAG: /* Eq */ 0,
-                                                                                                                                                      _0: [
-                                                                                                                                                        arr,
-                                                                                                                                                        [
-                                                                                                                                                          1,
-                                                                                                                                                          2
-                                                                                                                                                        ]
-                                                                                                                                                      ],
-                                                                                                                                                      _1: [
-                                                                                                                                                        arr,
-                                                                                                                                                        new_arr
-                                                                                                                                                      ]
-                                                                                                                                                    };
-                                                                                                                                                  })
-                                                                                                                                                ],
-                                                                                                                                                tl: {
-                                                                                                                                                  hd: [
-                                                                                                                                                    "removeCount",
-                                                                                                                                                    (function (param) {
-                                                                                                                                                      const arr = [
-                                                                                                                                                        1,
-                                                                                                                                                        2,
-                                                                                                                                                        3,
-                                                                                                                                                        4
-                                                                                                                                                      ];
-                                                                                                                                                      const new_arr = arr.toSpliced(2, 1);
-                                                                                                                                                      return {
-                                                                                                                                                        TAG: /* Eq */ 0,
-                                                                                                                                                        _0: [
-                                                                                                                                                          arr,
-                                                                                                                                                          [
-                                                                                                                                                            1,
-                                                                                                                                                            2,
-                                                                                                                                                            4
-                                                                                                                                                          ]
-                                                                                                                                                        ],
-                                                                                                                                                        _1: [
-                                                                                                                                                          arr,
-                                                                                                                                                          new_arr
-                                                                                                                                                        ]
-                                                                                                                                                      };
-                                                                                                                                                    })
-                                                                                                                                                  ],
-                                                                                                                                                  tl: /* [] */ 0
-                                                                                                                                                }
-                                                                                                                                              }
-                                                                                                                                            }
-                                                                                                                                          }
-                                                                                                                                        }
-                                                                                                                                      }
-                                                                                                                                    }
-                                                                                                                                  }
-                                                                                                                                }
-                                                                                                                              }
-                                                                                                                            }
-                                                                                                                          }
-                                                                                                                        }
-                                                                                                                      }
-                                                                                                                    }
-                                                                                                                  }
-                                                                                                                }
-                                                                                                              }
-                                                                                                            }
-                                                                                                          }
-                                                                                                        }
-                                                                                                      }
-                                                                                                    }
-                                                                                                  }
-                                                                                                }
-                                                                                              }
-                                                                                            }
-                                                                                          }
-                                                                                        }
-                                                                                      }
-                                                                                    }
-                                                                                  }
-                                                                                }
-                                                                              }
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      }
-                                                                    }
-                                                                  }
-                                                                }
-                                                              }
-                                                            }
-                                                          }
-                                                        }
-                                                      }
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-};
+        _1: [
+          arr,
+          new_arr
+        ]
+      };
+    })
+  ],
+  [
+    "toSortedWith",
+    (function (param) {
+      const arr = [
+        3,
+        1,
+        2
+      ];
+      const new_arr = arr.toSorted(function (a, b) {
+        return b - a | 0;
+      });
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          arr,
+          [
+            3,
+            2,
+            1
+          ]
+        ],
+        _1: [
+          arr,
+          new_arr
+        ]
+      };
+    })
+  ],
+  [
+    "toSpliced",
+    (function (param) {
+      const arr = [
+        1,
+        2,
+        3,
+        4
+      ];
+      const new_arr = arr.toSpliced(2, 0, 5);
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          arr,
+          [
+            1,
+            2,
+            5,
+            3,
+            4
+          ]
+        ],
+        _1: [
+          arr,
+          new_arr
+        ]
+      };
+    })
+  ],
+  [
+    "removeFrom",
+    (function (param) {
+      const arr = [
+        1,
+        2,
+        3,
+        4
+      ];
+      const new_arr = arr.toSpliced(2);
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          arr,
+          [
+            1,
+            2
+          ]
+        ],
+        _1: [
+          arr,
+          new_arr
+        ]
+      };
+    })
+  ],
+  [
+    "removeCount",
+    (function (param) {
+      const arr = [
+        1,
+        2,
+        3,
+        4
+      ];
+      const new_arr = arr.toSpliced(2, 1);
+      return {
+        TAG: /* Eq */ 0,
+        _0: [
+          arr,
+          [
+            1,
+            2,
+            4
+          ]
+        ],
+        _1: [
+          arr,
+          new_arr
+        ]
+      };
+    })
+  ]
+], /* [] */ 0);
 
 const suites = {
   hd: suites_0,
