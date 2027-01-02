@@ -64,3 +64,24 @@ cells have no tag.
   > EOF
   $ melc valid.ml -o valid.js && node valid.js
   [ { TAG: 0, Foo: 'ok' }, 'ok', { kind: 0, TAG: 'ok' } ]
+
+A functor can extend a type that turns out to be exn. Error is ordinary
+payload data, but MEL_EXN_ID still holds the constructor.
+
+  $ cat > functor_exn.ml <<'ML'
+  > module Make (T : sig type t = .. end) = struct
+  >   type T.t += X of { x : int [@mel.as "Error"] }
+  > end
+  > module M = struct type t = exn = .. end
+  > module F = Make (M)
+  > let () = Js.log (try raise (F.X {x = 42}) with F.X {x} -> x | _ -> -1)
+  > ML
+  $ melc -o functor_exn.js functor_exn.ml && node functor_exn.js
+  42
+  $ sed 's/"Error"/"MEL_EXN_ID"/' functor_exn.ml > clash.ml
+  $ melc -o clash.js clash.ml && node clash.js
+  File "clash.ml", line 2, characters 21-51:
+  2 |   type T.t += X of { x : int [@mel.as "MEL_EXN_ID"] }
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  Error: Inline record field x conflicts with the JavaScript tag "MEL_EXN_ID"
+  [2]
