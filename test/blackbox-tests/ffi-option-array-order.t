@@ -11,22 +11,28 @@ Inlining a callback must preserve which external sees the finished array.
   > let[@inline never] mapped x f = consume [|or_else (map f x) None|]
   > let[@inline never] change b = if b then ignore (install ()); 3
   > let callback () = mapped (Some 1) (fun x -> ignore (install ()); x)
+  > type obj
+  > external get : obj -> int = "field" [@@mel.get]
+  > let getter obj = mapped (Some obj) (fun x -> get x)
   > let fallback b = consume [|None; or_else (Some 2) (Some (change b))|]
   > ML
   $ sed 's/inline never/inline always/' plain.ml > run.ml
   $ dune build @melange
   $ cd _build/default/out
   $ node <<'JS'
+  > const obj = {get field() { return globalThis.install(); }};
   > for (const m of [require('./plain.js'), require('./run.js')]) {
-  >   for (const f of [m.callback, m.fallback]) {
+  >   for (const [f, x] of [[m.callback], [m.fallback, true], [m.getter, obj]]) {
   >     let calls = 0;
   >     globalThis.consume = () => -1;
   >     globalThis.install = () => { ++calls; globalThis.consume = xs => xs.length; return 42; };
-  >     console.log(f(true), calls);
+  >     console.log(f(x), calls);
   >   }
   > }
   > JS
   1 1
   -1 1
+  1 1
   -1 1
   2 1
+  -1 1
