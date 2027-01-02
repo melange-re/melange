@@ -84,13 +84,10 @@ let values_of_export =
         ~find_ident:(find_ident_summary meta)
         ~find_external:Lam_compile_env.resolve_external_call_summary
     in
-    if Lam_call_summary.is_relocatable call_summary then call_summary
-    else Lam_call_summary.Unknown
+    Lam_compile_env.relocatable_summary call_summary
   in
   let nested_call_summary_of_summary summary =
-    Js_cmj_format.Call_summary
-      (if Lam_call_summary.is_relocatable summary then summary
-       else Lam_call_summary.Unknown)
+    Js_cmj_format.Call_summary (Lam_compile_env.relocatable_summary summary)
   in
   let nested_call_summary_cache = Ident.Hashtbl.create 32 in
   let rec nested_call_summary_of_lambda (meta : Lam_stats.t) seen = function

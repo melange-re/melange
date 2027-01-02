@@ -3,7 +3,6 @@
 
 const Caml = require("melange.js/caml.js");
 const Caml_js_exceptions = require("melange.js/caml_js_exceptions.js");
-const Caml_obj = require("melange.js/caml_obj.js");
 const Caml_option = require("melange.js/caml_option.js");
 const Curry = require("melange.js/curry.js");
 const Stdlib = require("melange/stdlib.js");
@@ -1009,7 +1008,7 @@ function find_opt(x, _param) {
 }
 
 function try_join(l, v, r) {
-  if ((Caml_obj.caml_equal(l, /* Empty */ 0) || Caml.caml_string_compare(max_elt(l), v) < 0) && (Caml_obj.caml_equal(r, /* Empty */ 0) || Caml.caml_string_compare(v, min_elt(r)) < 0)) {
+  if ((l === /* Empty */ 0 || Caml.caml_string_compare(max_elt(l), v) < 0) && (r === /* Empty */ 0 || Caml.caml_string_compare(v, min_elt(r)) < 0)) {
     return join(l, v, r);
   } else {
     return union(l, add(v, r));

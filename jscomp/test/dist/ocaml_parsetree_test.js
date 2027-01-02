@@ -2416,7 +2416,7 @@ function associate_docstrings(dsl) {
 const pre_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_pre_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(pre_table, pos, dsl);
   }
   
@@ -2453,7 +2453,7 @@ function mark_pre_docs(pos) {
 const post_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_post_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(post_table, pos, dsl);
   }
   
@@ -2504,7 +2504,7 @@ function get_info(pos) {
 const floating_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_floating_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(floating_table, pos, dsl);
   }
   
@@ -2526,7 +2526,7 @@ function get_text(pos) {
 const pre_extra_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_pre_extra_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(pre_extra_table, pos, dsl);
   }
   
@@ -2548,7 +2548,7 @@ function get_pre_extra_text(pos) {
 const post_extra_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_post_extra_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(post_extra_table, pos, dsl);
   }
   
@@ -4988,7 +4988,7 @@ const yyact = [
       exit = 1;
     }
     if (exit === 1) {
-      if (Caml_obj.caml_notequal(lbs.lbs_attributes, /* [] */ 0)) {
+      if (lbs.lbs_attributes !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$1, {
             MEL_EXN_ID: $$Error$1,
             _1: {
@@ -5601,7 +5601,7 @@ const yyact = [
     const _1 = Stdlib__Parsing.peek_val(__caml_parser_env, 2);
     const _3 = Stdlib__Parsing.peek_val(__caml_parser_env, 0);
     const bindings = Stdlib__List.map((function (lb) {
-      if (Caml_obj.caml_notequal(lb.lb_attributes, /* [] */ 0)) {
+      if (lb.lb_attributes !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$1, {
             MEL_EXN_ID: $$Error$1,
             _1: {
@@ -5623,7 +5623,7 @@ const yyact = [
           }
         });
     }
-    if (Caml_obj.caml_notequal(_1.lbs_attributes, /* [] */ 0)) {
+    if (_1.lbs_attributes !== /* [] */ 0) {
       throw new Caml_js_exceptions.MelangeError($$Error$1, {
           MEL_EXN_ID: $$Error$1,
           _1: {
@@ -6449,7 +6449,7 @@ const yyact = [
     const _1 = Stdlib__Parsing.peek_val(__caml_parser_env, 2);
     const _3 = Stdlib__Parsing.peek_val(__caml_parser_env, 0);
     const bindings = Stdlib__List.map((function (lb) {
-      if (Caml_obj.caml_notequal(lb.lb_attributes, /* [] */ 0)) {
+      if (lb.lb_attributes !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$1, {
             MEL_EXN_ID: $$Error$1,
             _1: {
@@ -11913,7 +11913,7 @@ function char_for_decimal_code(lexbuf, i) {
   if (!(c < 0 || c > 255)) {
     return Stdlib__Char.chr(c);
   }
-  if (Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+  if (comment_start_loc.contents !== /* [] */ 0) {
     return /* 'x' */120;
   }
   throw new Caml_js_exceptions.MelangeError($$Error$2, {
@@ -12307,7 +12307,7 @@ function string(lexbuf) {
         store_string_char(char_for_hexadecimal_code(lexbuf, 2));
         return string(lexbuf);
       case 5 :
-        if (Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+        if (comment_start_loc.contents !== /* [] */ 0) {
           return string(lexbuf);
         }
         const loc = curr(lexbuf);
@@ -12316,7 +12316,7 @@ function string(lexbuf) {
         store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 1));
         return string(lexbuf);
       case 6 :
-        if (!Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+        if (comment_start_loc.contents === /* [] */ 0) {
           prerr_warning(curr(lexbuf), /* Eol_in_string */ 14);
         }
         update_loc(lexbuf, undefined, 1, false, 0);
@@ -13168,14 +13168,14 @@ function token$1(lexbuf) {
                           let _param;
                           while (true) {
                             const token = token_with_comments(lexbuf);
-                            if (Caml_obj.caml_equal(token, /* EOF */ 25)) {
+                            if (token === /* EOF */ 25) {
                               throw new Caml_js_exceptions.MelangeError($$Error$2, {
                                   MEL_EXN_ID: $$Error$2,
                                   _1: /* Unterminated_if */ 2,
                                   _2: curr(lexbuf)
                                 });
                             }
-                            if (Caml_obj.caml_equal(token, /* SHARP */ 84) && at_bol(lexbuf)) {
+                            if (token === /* SHARP */ 84 && at_bol(lexbuf)) {
                               const token$1 = token_with_comments(lexbuf);
                               if (/* tag */ typeof token$1 !== "object" && typeof token$1 !== "function") {
                                 switch (token$1) {
@@ -13229,18 +13229,18 @@ function token$1(lexbuf) {
               }
               switch (if_then_else$1) {
                 case /* Dir_if_true */ 0 :
-                  let _else_seen = Caml_obj.caml_equal(match, /* ELSE */ 23);
+                  let _else_seen = match === /* ELSE */ 23;
                   while (true) {
                     const else_seen = _else_seen;
                     const token$2 = token_with_comments(lexbuf);
-                    if (Caml_obj.caml_equal(token$2, /* EOF */ 25)) {
+                    if (token$2 === /* EOF */ 25) {
                       throw new Caml_js_exceptions.MelangeError($$Error$2, {
                           MEL_EXN_ID: $$Error$2,
                           _1: /* Unterminated_else */ 3,
                           _2: curr(lexbuf)
                         });
                     }
-                    if (Caml_obj.caml_equal(token$2, /* SHARP */ 84) && at_bol(lexbuf)) {
+                    if (token$2 === /* SHARP */ 84 && at_bol(lexbuf)) {
                       const token$3 = token_with_comments(lexbuf);
                       if (/* tag */ typeof token$3 !== "object" && typeof token$3 !== "function") {
                         switch (token$3) {

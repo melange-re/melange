@@ -37,13 +37,19 @@ let function_arity params =
   count 0 params
 
 let classify_exp ~has_comments =
+  (* Unary minus can run user code or throw when it coerces an object. *)
+  let rec is_primitive_literal = function
+    | Flow_ast.Expression.StringLiteral _ | BooleanLiteral _ | NullLiteral _
+    | NumberLiteral _ | BigIntLiteral _ ->
+        true
+    | Unary { operator = Minus; argument = _, arg; _ } ->
+        is_primitive_literal arg
+    | _ -> false
+  in
   let rec is_obj_literal = function
     | Flow_ast.Expression.Identifier (_, { name = "undefined"; _ })
-    | StringLiteral _ | BooleanLiteral _ | NullLiteral _ | NumberLiteral _
-    | BigIntLiteral _ | RegExpLiteral _ | ModuleRefLiteral _ ->
+    | RegExpLiteral _ | ModuleRefLiteral _ ->
         true
-    | Unary { operator = Minus; argument = _, argument; _ } ->
-        is_obj_literal argument
     | Object { properties; _ } -> List.for_all ~f:is_literal_kv properties
     | Array { elements; _ } ->
         List.for_all
@@ -51,7 +57,7 @@ let classify_exp ~has_comments =
             | Flow_ast.Expression.Array.Expression (_, x) -> is_obj_literal x
             | _ -> false)
           elements
-    | _ -> false
+    | expr -> is_primitive_literal expr
   and is_literal_kv = function
     | Flow_ast.Expression.Object.Property
         ( _,
@@ -123,12 +129,12 @@ let classify ?(check_errors = Flow_ast_utils.Dont_check) ~loc str =
   | Check _, None | Dont_check, None -> classify_exp ~has_comments prog
   | Dont_check, Some _ -> Js_exp_unknown
 
-let classify_stmt ~loc (prog : string) : Js_raw_info.stmt =
+let classify_stmt ~loc ~on_binding (prog : string) : Js_raw_info.stmt =
   let { Flow_ast_utils.prog; _ } =
     Flow_ast_utils.parse_program ~loc ~check_errors:Dont_check prog
   in
   match prog with
   | { statements = []; _ } -> Js_stmt_comment
-  | _ -> Js_stmt_unknown
-(* we can also analyze throw
-   x.x pure access *)
+  | { statements; _ } ->
+      Js_raw_identifiers.iter_bindings statements ~f:on_binding;
+      Js_stmt_unknown

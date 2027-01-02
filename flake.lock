@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797988331,
-        "narHash": "sha256-vzgtcJzp8bIvPAfm06kG9HL+nevBIacP6eldjngas+A=",
+        "lastModified": 1798763452,
+        "narHash": "sha256-orpAwlv1/fv3ZwQLa7asiht2DHL33ZPGP2dZNRTnAk8=",
         "owner": "melange-re",
         "repo": "melange-compiler-libs",
-        "rev": "c5a808411bd933bf42c0c0a804563452f2c193ad",
+        "rev": "7534e30256d5d6397f1ac25a28a12fc319642252",
         "type": "github"
       },
       "original": {
@@ -25,11 +25,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797984495,
-        "narHash": "sha256-MaliApz9UyfJ93Q5NJlI1rsPuRyeIy50JQ4XI5Gv8iQ=",
+        "lastModified": 1798750178,
+        "narHash": "sha256-3yHgC/TpVGQ1QcFVlq45eH5JgAOzvM+vaWqQMz6Xwvo=",
         "owner": "nix-ocaml",
         "repo": "nix-overlays",
-        "rev": "02472c1bffa0bd05e3d652f86c04d3e88768d619",
+        "rev": "05cf78bef6561bc44c46f63254c2b461580b9d72",
         "type": "github"
       },
       "original": {
@@ -40,17 +40,17 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797958690,
-        "narHash": "sha256-2pJhkEkZ3Pz6KNF1GfdcaPlzGO0WbijWihMIXruUTkY=",
+        "lastModified": 1798701357,
+        "narHash": "sha256-WoCT6R+ZPkAmOsc++v7YO1b3BDWU8MNtbJvmJP8fqOg=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ffe81c1c3387509a8f9d2062a62847df3b723caf",
+        "rev": "4b0c9d97a80e7f2b77b09b974e8c5786f2ad193e",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ffe81c1c3387509a8f9d2062a62847df3b723caf",
+        "rev": "4b0c9d97a80e7f2b77b09b974e8c5786f2ad193e",
         "type": "github"
       }
     },

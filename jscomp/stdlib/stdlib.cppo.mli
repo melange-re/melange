@@ -208,13 +208,13 @@ external __LOC__ : string = "%loc_LOC"
     @since 4.02
 *)
 
-external _\_FILE__ : string = "%loc_FILE"
+external CONCAT(__,FILE__) : string = "%loc_FILE"
 (** [__FILE__] returns the name of the file currently being
     parsed by the compiler.
     @since 4.02
 *)
 
-external _\_LINE__ : int = "%loc_LINE"
+external CONCAT(__,LINE__) : int = "%loc_LINE"
 (** [__LINE__] returns the line number at which this expression
     appears in the file currently being parsed by the compiler.
     @since 4.02

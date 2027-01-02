@@ -61,7 +61,7 @@ const q = {
   last: /* Nil */ 0
 };
 
-if (!(Caml_obj.caml_equal(to_list(q), /* [] */ 0) && q.length === 0)) {
+if (to_list(q) !== /* [] */ 0 || q.length !== 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -249,7 +249,7 @@ if (Stdlib__Queue.take(q) !== 4) {
     });
 }
 
-if (!(Caml_obj.caml_equal(to_list(q), /* [] */ 0) && q.length === 0)) {
+if (to_list(q) !== /* [] */ 0 || q.length !== 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -814,7 +814,7 @@ if (q1$1.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q1$1), /* [] */ 0)) {
+if (to_list(q1$1) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -836,7 +836,7 @@ if (q2$1.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q2$1), /* [] */ 0)) {
+if (to_list(q2$1) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -860,7 +860,7 @@ if (q1$1.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q1$1), /* [] */ 0)) {
+if (to_list(q1$1) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -882,7 +882,7 @@ if (q2$1.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q2$1), /* [] */ 0)) {
+if (to_list(q2$1) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -954,7 +954,7 @@ if (q2$2.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q2$2), /* [] */ 0)) {
+if (to_list(q2$2) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -978,7 +978,7 @@ if (q1$2.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q1$2), /* [] */ 0)) {
+if (to_list(q1$2) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -1050,7 +1050,7 @@ if (q1$3.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q1$3), /* [] */ 0)) {
+if (to_list(q1$3) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -1108,7 +1108,7 @@ if (q1$3.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q1$3), /* [] */ 0)) {
+if (to_list(q1$3) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [
@@ -1254,7 +1254,7 @@ if (q1$4.length !== 0) {
     });
 }
 
-if (!Caml_obj.caml_equal(to_list(q1$4), /* [] */ 0)) {
+if (to_list(q1$4) !== /* [] */ 0) {
   throw new Caml_js_exceptions.MelangeError("Assert_failure", {
       MEL_EXN_ID: "Assert_failure",
       _1: [

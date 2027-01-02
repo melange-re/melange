@@ -1,6 +1,29 @@
 Unreleased
 ----------
 
+- Build Melange without requiring `awk` or `sed`
+  ([#2163](https://github.com/melange-re/melange/issues/2163)).
+
+- compiler: emit `===` and `!==` for equality checks against constant
+  constructors and option literals such as `[]`, `Red` and `Some "ruby"`
+  ([#2203](https://github.com/melange-re/melange/issues/2203)).
+
+- Fold boolean comparisons with known results and emit direct comparisons
+  for expressions such as `compare x y < 0` on booleans
+  ([#2463](https://github.com/melange-re/melange/pull/2463)).
+
+- Keep JavaScript externals in their defining module when inlining could
+  lose a local binding or capture one in the caller
+  ([#2005](https://github.com/melange-re/melange/pull/2005),
+  [#2007](https://github.com/melange-re/melange/pull/2007),
+  [#2411](https://github.com/melange-re/melange/pull/2411),
+  [#2412](https://github.com/melange-re/melange/pull/2412)).
+
+- Allow ESM bundlers to remove `CamlinternalFormat` from programs using
+  `Fun`, `Domain`, `Hashtbl`, `Printexc.to_string` or `Dynarray` by building
+  their exception messages without `Printf`.
+  ([#2195](https://github.com/melange-re/melange/pull/2195))
+
 - BREAKING(Belt): rename the `Belt` compilation units so that `Belt.X` is an
   alias of `Belt__X` (e.g. `Belt__Belt_Array` is now `Belt__Array`). Type errors
   now print `Belt.MutableStack.t` instead of `Belt__Belt_MutableStack.t`.
@@ -18,11 +41,32 @@ Unreleased
   of `Js__Js_exn.Error`; rebuild dependent code
   ([#1154](https://github.com/melange-re/melange/issues/1154))
 
+- PPX: reject invalid JavaScript globals and scope roots in external
+  declarations and allow arbitrary property names on modules and receivers
+  ([#2208](https://github.com/melange-re/melange/pull/2208),
+  [#2210](https://github.com/melange-re/melange/pull/2210)).
+
 - compiler: preserve eager argument evaluation during inlining and keep
   each operand's effects and result together when generating JavaScript
   statements
   ([#2141](https://github.com/melange-re/melange/pull/2141),
   [#2142](https://github.com/melange-re/melange/pull/2142)).
+
+- compiler: preserve effects and exceptions when negating raw JavaScript
+  objects. In `[@mel.as]` JSON arguments, restrict unary minus to primitive
+  literals and their negations
+  ([#2405](https://github.com/melange-re/melange/pull/2405),
+  [#2406](https://github.com/melange-re/melange/pull/2406)).
+
+- compiler: preserve JavaScript `this` when one branch calls a method
+  directly and another calls it as a standalone function
+  ([#2388](https://github.com/melange-re/melange/pull/2388),
+  [#2390](https://github.com/melange-re/melange/pull/2390)).
+
+- compiler: initialize recursive arrays before their elements or earlier
+  members of the recursive group refer to them
+  ([#2399](https://github.com/melange-re/melange/pull/2399),
+  [#2400](https://github.com/melange-re/melange/pull/2400)).
 
 - compiler: preserve recursive record layouts and cycles when initializers
   contain effects, local bindings, nested options or record updates,
@@ -148,6 +192,23 @@ Unreleased
   ([#2091](https://github.com/melange-re/melange/pull/2091),
   [#2093](https://github.com/melange-re/melange/pull/2093)).
 
+- runtime: make hash-table lookups independent of object field insertion
+  order. Hash values can change for objects, dates and arrays with extra
+  fields
+  ([#2398](https://github.com/melange-re/melange/pull/2398),
+  [#2403](https://github.com/melange-re/melange/pull/2403)).
+
+- runtime: respect the total traversal limit in `Hashtbl.hash_param` so
+  hashing cyclic values terminates. Hashes can change for keys that
+  exceed the limit
+  ([#2401](https://github.com/melange-re/melange/pull/2401),
+  [#2402](https://github.com/melange-re/melange/pull/2402)).
+
+- runtime: handle JavaScript `null` in polymorphic hashing, including
+  inside records and arrays
+  ([#2395](https://github.com/melange-re/melange/pull/2395),
+  [#2397](https://github.com/melange-re/melange/pull/2397)).
+
 - compiler: preserve the timing of side effects when partially applying
   wrappers around imported functions
   ([#2315](https://github.com/melange-re/melange/pull/2315),
@@ -171,6 +232,17 @@ Unreleased
 - PPX: keep `.` and `..` module externals relative to their defining modules
   ([#2364](https://github.com/melange-re/melange/pull/2364),
   [#2360](https://github.com/melange-re/melange/pull/2360)).
+
+- Fix `Obj.Extension_constructor.of_val` raising `Invalid_argument` on
+  extensible variants and exceptions. `name` now returns the constructor's
+  short name, and `id` distinguishes constructors that share a name.
+  This also fixes `Type.Id.uid` for freshly created type identifiers
+  ([#2454](https://github.com/melange-re/melange/pull/2454),
+  [#2455](https://github.com/melange-re/melange/pull/2455)).
+
+- Fix `Bool.logand`, `Bool.logor` and `Bool.logxor` returning the numbers
+  `0` and `1` in place of JavaScript booleans
+  ([#2462](https://github.com/melange-re/melange/pull/2462)).
 
 - stdlib: inline `Option.map`, `bind`, `join`, `value`, `fold` and `iter`
   when cross-module optimization is enabled

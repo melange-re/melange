@@ -179,7 +179,7 @@ b("File \"jscomp/test/bs_poly_set_test.ml\", line 82, characters 4-11", Belt__Se
 
 b("File \"jscomp/test/bs_poly_set_test.ml\", line 83, characters 4-11", 47 === Belt__Set.getUndefined(u22, 47));
 
-b("File \"jscomp/test/bs_poly_set_test.ml\", line 84, characters 4-11", Caml_obj.caml_equal(47, Belt__Set.get(u22, 47)));
+b("File \"jscomp/test/bs_poly_set_test.ml\", line 84, characters 4-11", 47 === Belt__Set.get(u22, 47));
 
 b("File \"jscomp/test/bs_poly_set_test.ml\", line 85, characters 4-11", Belt__Set.getUndefined(u22, 59) === undefined);
 

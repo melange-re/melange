@@ -30,31 +30,15 @@ function eq(loc, x, y) {
   };
 }
 
-const expected_0 = true === false;
-
-const expected_1 = false === true;
-
-const expected_2 = false === false;
-
-const expected_3 = true === true;
-
-const expected_4 = Caml.caml_int_compare(false, true);
-
-const expected_5 = Caml.caml_int_compare(true, false);
-
-const expected_6 = Caml.caml_int_compare(false, false);
-
-const expected_7 = Caml.caml_int_compare(true, true);
-
 const expected = [
-  expected_0,
-  expected_1,
-  expected_2,
-  expected_3,
-  expected_4,
-  expected_5,
-  expected_6,
-  expected_7
+  false,
+  false,
+  true,
+  true,
+  -1,
+  1,
+  0,
+  0
 ];
 
 const expected2 = [
@@ -68,31 +52,15 @@ const expected2 = [
   0
 ];
 
-const u_0 = true === false;
-
-const u_1 = false === true;
-
-const u_2 = false === false;
-
-const u_3 = true === true;
-
-const u_4 = Caml.caml_int_compare(false, true);
-
-const u_5 = Caml.caml_int_compare(true, false);
-
-const u_6 = Caml.caml_int_compare(false, false);
-
-const u_7 = Caml.caml_int_compare(true, true);
-
 const u = [
-  u_0,
-  u_1,
-  u_2,
-  u_3,
-  u_4,
-  u_5,
-  u_6,
-  u_7
+  false,
+  false,
+  true,
+  true,
+  -1,
+  1,
+  0,
+  0
 ];
 
 eq("File \"jscomp/test/gpr496_test.ml\", line 42, characters 12-19", expected, u);
@@ -100,7 +68,7 @@ eq("File \"jscomp/test/gpr496_test.ml\", line 42, characters 12-19", expected, u
 eq("File \"jscomp/test/gpr496_test.ml\", line 44, characters 12-19", expected, expected2);
 
 function ff(x, y) {
-  return Caml.caml_int_min(x, Curry._1(y, undefined));
+  return Caml.caml_bool_min(x, Curry._1(y, undefined));
 }
 
 eq("File \"jscomp/test/gpr496_test.ml\", line 48, characters 5-12", true < false ? true : false, false);

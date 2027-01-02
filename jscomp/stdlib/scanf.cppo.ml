@@ -412,6 +412,26 @@ exception Scan_failure of string
 
 let bad_input s = raise (Scan_failure s)
 
+#ifdef MELANGE
+external format_int : string -> int -> string = "caml_format_int"
+
+let quoted_char c = "'" ^ Char.escaped c ^ "'"
+
+let bad_input_escape c =
+  bad_input ("illegal escape character " ^ quoted_char c)
+
+
+let bad_token_length message =
+  bad_input
+    ("scanning of " ^ message
+     ^ " failed: the specified length was too short for token")
+
+
+let bad_end_of_input message =
+  bad_input
+    ("scanning of " ^ message
+     ^ " failed: premature end of file occurred before end of token")
+#else
 let bad_input_escape c =
   bad_input (Printf.sprintf "illegal escape character %C" c)
 
@@ -430,6 +450,7 @@ let bad_end_of_input message =
        "scanning of %s failed: \
         premature end of file occurred before end of token"
        message)
+#endif
 
 
 let bad_float () =
@@ -441,7 +462,11 @@ let bad_hex_float () =
 
 
 let character_mismatch_err c ci =
+#ifdef MELANGE
+  "looking for " ^ quoted_char c ^ ", found " ^ quoted_char ci
+#else
   Printf.sprintf "looking for %C, found %C" c ci
+#endif
 
 
 let character_mismatch c ci =
@@ -501,7 +526,11 @@ let token_bool ib =
   match Scanning.token ib with
   | "true" -> true
   | "false" -> false
+#ifdef MELANGE
+  | s -> bad_input ("invalid boolean '" ^ s ^ "'")
+#else
   | s -> bad_input (Printf.sprintf "invalid boolean '%s'" s)
+#endif
 
 
 (* The type of integer conversions. *)
@@ -601,7 +630,11 @@ let scan_decimal_digit_plus width ib =
     let width = Scanning.store_char width ib c in
     scan_decimal_digit_star width ib
   | c ->
+#ifdef MELANGE
+    bad_input ("character " ^ quoted_char c ^ " is not a decimal digit")
+#else
     bad_input (Printf.sprintf "character %C is not a decimal digit" c)
+#endif
 
 
 (* To scan numbers from other bases, we use a predicate argument to
@@ -631,7 +664,11 @@ let scan_digit_plus basis digitp width ib =
     let width = Scanning.store_char width ib c in
     scan_digit_star digitp width ib
   else
+#ifdef MELANGE
+    bad_input ("character " ^ quoted_char c ^ " is not a valid " ^ basis ^ " digit")
+#else
     bad_input (Printf.sprintf "character %C is not a valid %s digit" c basis)
+#endif
 
 
 let is_binary_digit = function
@@ -967,9 +1004,14 @@ let char_for_decimal_code c0 c1 c2 =
      10 * decimal_value_of_char c1 +
           decimal_value_of_char c2 in
   if c > 255 then
+#ifdef MELANGE
+    bad_input
+      ("bad character decimal encoding \\" ^ string_of_int c) else
+#else
     bad_input
       (Printf.sprintf
          "bad character decimal encoding \\%c%c%c" c0 c1 c2) else
+#endif
   char_of_int c
 
 
@@ -983,9 +1025,14 @@ let char_for_octal_code c0 c1 c2 =
      8 * octal_value_of_char c1 +
          octal_value_of_char c2 in
   if c > 255 then
+#ifdef MELANGE
+    bad_input
+      ("bad character octal encoding \\o" ^ format_int "%o" c) else
+#else
     bad_input
       (Printf.sprintf
          "bad character octal encoding \\o%c%c%c" c0 c1 c2) else
+#endif
   char_of_int c
 
 
@@ -1010,8 +1057,14 @@ let char_for_hexadecimal_code c1 c2 =
     16 * hexadecimal_value_of_char c1 +
          hexadecimal_value_of_char c2 in
   if c > 255 then
+#ifdef MELANGE
+    bad_input
+      ("bad character hexadecimal encoding \\"
+       ^ String.make 1 c1 ^ String.make 1 c2) else
+#else
     bad_input
       (Printf.sprintf "bad character hexadecimal encoding \\%c%c" c1 c2) else
+#endif
   char_of_int c
 
 
@@ -1083,8 +1136,13 @@ let scan_backslash_uchar width ib =
     | '}' when n > 0 ->
       check_escape_width ~width (n + 3);
       if not (Uchar.is_valid cp) then
+#ifdef MELANGE
+        bad_input
+          (format_int "%X" cp ^ " is not a Unicode scalar value");
+#else
         bad_input
           (Printf.sprintf "%X is not a Unicode scalar value" cp);
+#endif
       Scanning.store_uchar (width - n - 2) ib (Uchar.unsafe_of_int cp)
     | c -> bad_input_escape c in
   match Scanning.next_char ib with
@@ -1158,8 +1216,13 @@ let scan_bool ib =
     | 't' -> 4
     | 'f' -> 5
     | c ->
+#ifdef MELANGE
+      bad_input
+        ("the character " ^ quoted_char c ^ " cannot start a boolean") in
+#else
       bad_input
         (Printf.sprintf "the character %C cannot start a boolean" c) in
+#endif
   scan_string None m ib
 
 
@@ -1184,11 +1247,21 @@ let scan_chars_in_char_set char_set scan_indic width ib =
       else character_mismatch c ci
 
 
+#ifdef MELANGE
+let check_end_of_input ib =
+  if not (Scanning.end_of_input ib) then bad_input "end of input not found"
+#endif
+
+
 (* The global error report function for [Scanf]. *)
 let scanf_bad_input ib = function
   | Scan_failure s | Failure s ->
     let i = Scanning.char_count ib in
+#ifdef MELANGE
+    bad_input ("scanf: bad input at char number " ^ string_of_int i ^ ": " ^ s)
+#else
     bad_input (Printf.sprintf "scanf: bad input at char number %i: %s" i s)
+#endif
   | x -> raise x
 
 
@@ -1400,8 +1473,13 @@ fun ib fmt readers -> match fmt with
         invalid_arg "scanf: missing reader"
     end
   | Flush rest ->
+#ifdef MELANGE
+    check_end_of_input ib;
+    make_scanf ib rest readers
+#else
     if Scanning.end_of_input ib then make_scanf ib rest readers
     else bad_input "end of input not found"
+#endif
 
   | String_literal (str, rest) ->
     String.iter (check_char ib) str;
@@ -1584,4 +1662,19 @@ let format_from_string s fmt =
 
 
 let unescaped s =
+#ifdef MELANGE
+  (* Specialize sscanf's "%S%!" so this fixed scan doesn't pull in the
+     general format interpreter. *)
+  let ib = Scanning.from_string ("\"" ^ s ^ "\"") in
+  Scanning.reset_token ib;
+  try
+    let _ = scan_caml_string max_int ib in
+    let str = token_string ib in
+    check_end_of_input ib;
+    str
+  with
+  | Scan_failure _ | Failure _ | End_of_file as exc -> scanf_bad_input ib exc
+  | Invalid_argument msg -> invalid_arg (msg ^ " in format \"%S%!\"")
+#else
   sscanf ("\"" ^ s ^ "\"") "%S%!" (fun x -> x)
+#endif

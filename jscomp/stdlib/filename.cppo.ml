@@ -333,10 +333,18 @@ external close_desc: int -> unit = "caml_sys_close"
 let prng_key =
   Domain.DLS.new_key Random.State.make_self_init
 
+#ifdef MELANGE
+external format_int : string -> int -> string = "caml_format_int"
+#endif
+
 let temp_file_name temp_dir prefix suffix =
   let random_state = Domain.DLS.get prng_key in
   let rnd = (Random.State.bits random_state) land 0xFFFFFF in
+#ifdef MELANGE
+  concat temp_dir (prefix ^ format_int "%06x" rnd ^ suffix)
+#else
   concat temp_dir (Printf.sprintf "%s%06x%s" prefix rnd suffix)
+#endif
 
 let current_temp_dir_name =
   Domain.DLS.new_key ~split_from_parent:Fun.id (fun () -> temp_dir_name)

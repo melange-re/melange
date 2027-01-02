@@ -3630,7 +3630,7 @@ function parse(multiline, dollar_endonly, dotall, ungreedy, s) {
   const bracket = function (_s) {
     while (true) {
       const s = _s;
-      if (Caml_obj.caml_notequal(s, /* [] */ 0) && accept(/* ']' */93)) {
+      if (s !== /* [] */ 0 && accept(/* ']' */93)) {
         return s;
       }
       const match = $$char();

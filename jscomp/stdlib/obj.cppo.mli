@@ -28,7 +28,11 @@ external magic : 'a -> 'b = "%identity"
 val is_block : t -> bool
 external is_int : t -> bool = "%obj_is_int"
 external tag : t -> int = "caml_obj_tag" [@@noalloc]
+#ifdef MELANGE
 external size : t -> int = "#obj_length"
+#else
+external size : t -> int = "%obj_size"
+#endif
 external reachable_words : t -> int = "caml_obj_reachable_words"
   (**
      Computes the total size (in words, including the headers) of all

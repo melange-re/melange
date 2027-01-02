@@ -5530,7 +5530,7 @@ function repr(_t) {
     const t$p = t.desc;
     switch (t$p.TAG) {
       case /* Tfield */ 5 :
-        if (!Caml_obj.caml_equal(field_kind_repr(t$p._1), /* Fabsent */ 1)) {
+        if (field_kind_repr(t$p._1) !== /* Fabsent */ 1) {
           return t;
         }
         _t = t$p._3;
@@ -5551,7 +5551,7 @@ function commu_repr(_r) {
       return r;
     }
     const r$1 = r._0;
-    if (!Caml_obj.caml_notequal(r$1.contents, /* Cunknown */ 1)) {
+    if (r$1.contents === /* Cunknown */ 1) {
       return r;
     }
     _r = r$1.contents;
@@ -5567,7 +5567,7 @@ function row_field_repr_aux(_tl, _fi) {
       return fi;
     }
     if (fi.TAG === /* Rpresent */ 0) {
-      if (fi._0 !== undefined && Caml_obj.caml_notequal(tl, /* [] */ 0)) {
+      if (fi._0 !== undefined && tl !== /* [] */ 0) {
         return {
           TAG: /* Rpresent */ 0,
           _0: Stdlib__List.hd(tl)
@@ -5613,13 +5613,13 @@ function row_repr_aux(_ll, _row) {
     if (row$p.TAG === /* Tvariant */ 8) {
       const f = row.row_fields;
       _row = row$p._0;
-      _ll = Caml_obj.caml_equal(f, /* [] */ 0) ? ll : ({
+      _ll = f === /* [] */ 0 ? ll : ({
           hd: f,
           tl: ll
         });
       continue;
     }
-    if (Caml_obj.caml_equal(ll, /* [] */ 0)) {
+    if (ll === /* [] */ 0) {
       return row;
     } else {
       return {
@@ -6145,7 +6145,7 @@ function copy_kind(_param) {
 }
 
 function copy_commu(c) {
-  if (Caml_obj.caml_equal(commu_repr(c), /* Cok */ 0)) {
+  if (commu_repr(c) === /* Cok */ 0) {
     return /* Cok */ 0;
   } else {
     return {
@@ -7082,7 +7082,7 @@ function extension_descr(path_ext, ext) {
         contents: /* Mnil */ 0
       }
     });
-  const tag_1 = Caml_obj.caml_equal(ext.ext_args, /* [] */ 0);
+  const tag_1 = ext.ext_args === /* [] */ 0;
   const tag = {
     TAG: /* Cstr_extension */ 2,
     _0: path_ext,
@@ -8049,7 +8049,7 @@ function associate_docstrings(dsl) {
 const pre_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_pre_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(pre_table, pos, dsl);
   }
   
@@ -8086,7 +8086,7 @@ function mark_pre_docs(pos) {
 const post_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_post_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(post_table, pos, dsl);
   }
   
@@ -8137,7 +8137,7 @@ function get_info(pos) {
 const floating_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_floating_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(floating_table, pos, dsl);
   }
   
@@ -8159,7 +8159,7 @@ function get_text(pos) {
 const pre_extra_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_pre_extra_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(pre_extra_table, pos, dsl);
   }
   
@@ -8181,7 +8181,7 @@ function get_pre_extra_text(pos) {
 const post_extra_table = Stdlib__Hashtbl.create(undefined, 50);
 
 function set_post_extra_docstrings(pos, dsl) {
-  if (Caml_obj.caml_notequal(dsl, /* [] */ 0)) {
+  if (dsl !== /* [] */ 0) {
     return Stdlib__Hashtbl.add(post_extra_table, pos, dsl);
   }
   
@@ -11014,7 +11014,7 @@ function typexp(s, ty) {
               _2: desc$1._2,
               _3: typexp(s, desc$1._3)
             };
-          } else if (Caml_obj.caml_equal(field_kind_repr(desc$1._1), /* Fabsent */ 1)) {
+          } else if (field_kind_repr(desc$1._1) === /* Fabsent */ 1) {
             tmp = {
               TAG: /* Tlink */ 6,
               _0: typexp(s, desc$1._3)
@@ -12498,7 +12498,7 @@ function normalize_path$1(oloc, env, path) {
 function find_type_expansion(path, env) {
   const decl = find_type_full(path, env)[0];
   const body = decl.type_manifest;
-  if (body !== undefined && (decl.type_private === /* Public */ 1 || Caml_obj.caml_notequal(decl.type_kind, /* Type_abstract */ 0) || has_constr_row(body))) {
+  if (body !== undefined && (decl.type_private === /* Public */ 1 || decl.type_kind !== /* Type_abstract */ 0 || has_constr_row(body))) {
     return [
       decl.type_params,
       body,
@@ -13687,7 +13687,7 @@ function constructors_of_type(ty_path, decl) {
     Stdlib__List.iter((function (param) {
       const cd_args = param.cd_args;
       const cd_res = param.cd_res;
-      if (Caml_obj.caml_equal(cd_args, /* [] */ 0)) {
+      if (cd_args === /* [] */ 0) {
         num_consts.contents = num_consts.contents + 1 | 0;
       } else {
         num_nonconsts.contents = num_nonconsts.contents + 1 | 0;
@@ -17511,7 +17511,7 @@ const yyact = [
       exit = 1;
     }
     if (exit === 1) {
-      if (Caml_obj.caml_notequal(lbs.lbs_attributes, /* [] */ 0)) {
+      if (lbs.lbs_attributes !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$3, {
             MEL_EXN_ID: $$Error$3,
             _1: {
@@ -18124,7 +18124,7 @@ const yyact = [
     const _1 = Stdlib__Parsing.peek_val(__caml_parser_env, 2);
     const _3 = Stdlib__Parsing.peek_val(__caml_parser_env, 0);
     const bindings = Stdlib__List.map((function (lb) {
-      if (Caml_obj.caml_notequal(lb.lb_attributes, /* [] */ 0)) {
+      if (lb.lb_attributes !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$3, {
             MEL_EXN_ID: $$Error$3,
             _1: {
@@ -18146,7 +18146,7 @@ const yyact = [
           }
         });
     }
-    if (Caml_obj.caml_notequal(_1.lbs_attributes, /* [] */ 0)) {
+    if (_1.lbs_attributes !== /* [] */ 0) {
       throw new Caml_js_exceptions.MelangeError($$Error$3, {
           MEL_EXN_ID: $$Error$3,
           _1: {
@@ -18972,7 +18972,7 @@ const yyact = [
     const _1 = Stdlib__Parsing.peek_val(__caml_parser_env, 2);
     const _3 = Stdlib__Parsing.peek_val(__caml_parser_env, 0);
     const bindings = Stdlib__List.map((function (lb) {
-      if (Caml_obj.caml_notequal(lb.lb_attributes, /* [] */ 0)) {
+      if (lb.lb_attributes !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$3, {
             MEL_EXN_ID: $$Error$3,
             _1: {
@@ -24442,7 +24442,7 @@ function char_for_decimal_code(lexbuf, i) {
   if (!(c < 0 || c > 255)) {
     return Stdlib__Char.chr(c);
   }
-  if (Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+  if (comment_start_loc.contents !== /* [] */ 0) {
     return /* 'x' */120;
   }
   throw new Caml_js_exceptions.MelangeError($$Error$4, {
@@ -24836,7 +24836,7 @@ function string(lexbuf) {
         store_string_char(char_for_hexadecimal_code(lexbuf, 2));
         return string(lexbuf);
       case 5 :
-        if (Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+        if (comment_start_loc.contents !== /* [] */ 0) {
           return string(lexbuf);
         }
         const loc = curr(lexbuf);
@@ -24845,7 +24845,7 @@ function string(lexbuf) {
         store_string_char(Stdlib__Lexing.lexeme_char(lexbuf, 1));
         return string(lexbuf);
       case 6 :
-        if (!Caml_obj.caml_notequal(comment_start_loc.contents, /* [] */ 0)) {
+        if (comment_start_loc.contents === /* [] */ 0) {
           prerr_warning(curr(lexbuf), /* Eol_in_string */ 14);
         }
         update_loc(lexbuf, undefined, 1, false, 0);
@@ -25697,14 +25697,14 @@ function token$1(lexbuf) {
                           let _param;
                           while (true) {
                             const token = token_with_comments(lexbuf);
-                            if (Caml_obj.caml_equal(token, /* EOF */ 25)) {
+                            if (token === /* EOF */ 25) {
                               throw new Caml_js_exceptions.MelangeError($$Error$4, {
                                   MEL_EXN_ID: $$Error$4,
                                   _1: /* Unterminated_if */ 2,
                                   _2: curr(lexbuf)
                                 });
                             }
-                            if (Caml_obj.caml_equal(token, /* SHARP */ 84) && at_bol(lexbuf)) {
+                            if (token === /* SHARP */ 84 && at_bol(lexbuf)) {
                               const token$1 = token_with_comments(lexbuf);
                               if (/* tag */ typeof token$1 !== "object" && typeof token$1 !== "function") {
                                 switch (token$1) {
@@ -25758,18 +25758,18 @@ function token$1(lexbuf) {
               }
               switch (if_then_else$1) {
                 case /* Dir_if_true */ 0 :
-                  let _else_seen = Caml_obj.caml_equal(match, /* ELSE */ 23);
+                  let _else_seen = match === /* ELSE */ 23;
                   while (true) {
                     const else_seen = _else_seen;
                     const token$2 = token_with_comments(lexbuf);
-                    if (Caml_obj.caml_equal(token$2, /* EOF */ 25)) {
+                    if (token$2 === /* EOF */ 25) {
                       throw new Caml_js_exceptions.MelangeError($$Error$4, {
                           MEL_EXN_ID: $$Error$4,
                           _1: /* Unterminated_else */ 3,
                           _2: curr(lexbuf)
                         });
                     }
-                    if (Caml_obj.caml_equal(token$2, /* SHARP */ 84) && at_bol(lexbuf)) {
+                    if (token$2 === /* SHARP */ 84 && at_bol(lexbuf)) {
                       const token$3 = token_with_comments(lexbuf);
                       if (/* tag */ typeof token$3 !== "object" && typeof token$3 !== "function") {
                         switch (token$3) {
@@ -28431,7 +28431,7 @@ const simple_abbrevs = {
 };
 
 function proper_abbrevs(path, tl, abbrev) {
-  if (Caml_obj.caml_notequal(tl, /* [] */ 0) || trace_gadt_instances.contents || principal.contents || is_object_type(path)) {
+  if (tl !== /* [] */ 0 || trace_gadt_instances.contents || principal.contents || is_object_type(path)) {
     return abbrev;
   } else {
     return simple_abbrevs;
@@ -29042,7 +29042,7 @@ function closed_schema_rec(_ty) {
         }
         return iter_type_expr(closed_schema_rec, ty$1);
       case /* Tfield */ 5 :
-        if (Caml_obj.caml_equal(field_kind_repr(row._1), /* Fpresent */ 0)) {
+        if (field_kind_repr(row._1) === /* Fpresent */ 0) {
           closed_schema_rec(row._2);
         }
         _ty = row._3;
@@ -29292,7 +29292,7 @@ function closed_class(params, sign) {
     mark_type_node(repr(sign.csig_self));
     Stdlib__List.iter((function (param) {
       const ty = param[2];
-      if (!Caml_obj.caml_equal(field_kind_repr(param[1]), /* Fpresent */ 0)) {
+      if (field_kind_repr(param[1]) !== /* Fpresent */ 0) {
         return;
       }
       try {
@@ -30496,7 +30496,7 @@ function copy_sep(fixed, free, bound, visited, ty) {
   try {
     const match = Stdlib__List.assq(ty$1, visited);
     const dl = is_Tunivar(ty$1) ? /* [] */ 0 : diff_list(bound, match[1]);
-    if (Caml_obj.caml_notequal(dl, /* [] */ 0) && conflicts(univars, dl)) {
+    if (dl !== /* [] */ 0 && conflicts(univars, dl)) {
       throw new Caml_js_exceptions.MelangeError(Stdlib.Not_found, {
           MEL_EXN_ID: Stdlib.Not_found
         });
@@ -30958,7 +30958,7 @@ function extract_concrete_typedecl(env, ty) {
   if (match.TAG === /* Tconstr */ 3) {
     const p = match._0;
     const decl = find_type_full(p, env)[0];
-    if (Caml_obj.caml_notequal(decl.type_kind, /* Type_abstract */ 0)) {
+    if (decl.type_kind !== /* Type_abstract */ 0) {
       return [
         p,
         p,
@@ -31473,7 +31473,7 @@ function add_univars(param, param$1) {
 }
 
 function get_univar_family(univar_pairs, univars) {
-  if (Caml_obj.caml_equal(univars, /* [] */ 0)) {
+  if (univars === /* [] */ 0) {
     return /* Empty */ 0;
   }
   const insert = function (s, param) {
@@ -31827,7 +31827,7 @@ function reify(env, t) {
 function is_newtype(env, p) {
   try {
     const decl = find_type_full(p, env)[0];
-    if (decl.type_newtype_level !== undefined && Caml_obj.caml_equal(decl.type_kind, /* Type_abstract */ 0)) {
+    if (decl.type_newtype_level !== undefined && decl.type_kind === /* Type_abstract */ 0) {
       return decl.type_private === /* Public */ 1;
     } else {
       return false;
@@ -32645,7 +32645,7 @@ function mcomp_fields(type_pairs, env, ty1, ty2) {
   const match$1 = flatten_fields(ty1);
   const match$2 = associate_fields(match$1[0], match[0]);
   mcomp(type_pairs, env, match$1[1], match[1]);
-  if (Caml_obj.caml_notequal(match$2[1], /* [] */ 0) && Caml_obj.caml_equal(object_row(ty1).desc, /* Tnil */ 0) || Caml_obj.caml_notequal(match$2[2], /* [] */ 0) && Caml_obj.caml_equal(object_row(ty2).desc, /* Tnil */ 0)) {
+  if (match$2[1] !== /* [] */ 0 && object_row(ty1).desc === /* Tnil */ 0 || match$2[2] !== /* [] */ 0 && object_row(ty2).desc === /* Tnil */ 0) {
     throw new Caml_js_exceptions.MelangeError(Unify, {
         MEL_EXN_ID: Unify,
         _1: /* [] */ 0
@@ -33797,7 +33797,7 @@ function unify3(env, t1, t1$p, t2, t2$p) {
               });
           } else if (f !== dummy_method) {
             set_kind(r._0, /* Fabsent */ 1);
-            if (Caml_obj.caml_equal(d2, /* Tnil */ 0)) {
+            if (d2 === /* Tnil */ 0) {
               unify(env, rem, t2$p);
             } else {
               unify(env, newty2(rem.level, /* Tnil */ 0), rem);
@@ -33850,7 +33850,7 @@ function unify_fields(env, ty1, ty2) {
   const miss1 = match$2[1];
   const l1 = repr(ty1).level;
   const l2 = repr(ty2).level;
-  const va = make_rowvar(l1 < l2 ? l1 : l2, Caml_obj.caml_equal(miss2, /* [] */ 0), rest1, Caml_obj.caml_equal(miss1, /* [] */ 0), rest2);
+  const va = make_rowvar(l1 < l2 ? l1 : l2, miss2 === /* [] */ 0, rest1, miss1 === /* [] */ 0, rest2);
   const d1 = rest1.desc;
   const d2 = rest2.desc;
   try {
@@ -33937,7 +33937,7 @@ function unify_row(env, row1, row2) {
   const pairs = match[2];
   const r2 = match[1];
   const r1 = match[0];
-  if (Caml_obj.caml_notequal(r1, /* [] */ 0) && Caml_obj.caml_notequal(r2, /* [] */ 0)) {
+  if (r1 !== /* [] */ 0 && r2 !== /* [] */ 0) {
     const ht = Stdlib__Hashtbl.create(undefined, Stdlib__List.length(r1));
     Stdlib__List.iter((function (param) {
       const l = param[0];
@@ -33974,23 +33974,23 @@ function unify_row(env, row1, row2) {
   const keep = function ($$switch) {
     return Stdlib__List.for_all((function (param) {
       const match = $$switch(param[1], param[2]);
-      if (Caml_obj.caml_equal(row_field_repr_aux(/* [] */ 0, match[0]), /* Rabsent */ 0)) {
+      if (row_field_repr_aux(/* [] */ 0, match[0]) === /* Rabsent */ 0) {
         return true;
       } else {
-        return Caml_obj.caml_notequal(row_field_repr_aux(/* [] */ 0, match[1]), /* Rabsent */ 0);
+        return row_field_repr_aux(/* [] */ 0, match[1]) !== /* Rabsent */ 0;
       }
     }), pairs);
   };
   const empty = function (fields) {
     return Stdlib__List.for_all((function (param) {
-      return Caml_obj.caml_equal(row_field_repr_aux(/* [] */ 0, param[1]), /* Rabsent */ 0);
+      return row_field_repr_aux(/* [] */ 0, param[1]) === /* Rabsent */ 0;
     }), fields);
   };
   if (closed && (empty(r1) || row2$1.row_closed) && (empty(r2) || row1$1.row_closed) && Stdlib__List.for_all((function (param) {
-      if (Caml_obj.caml_equal(row_field_repr_aux(/* [] */ 0, param[1]), /* Rabsent */ 0)) {
+      if (row_field_repr_aux(/* [] */ 0, param[1]) === /* Rabsent */ 0) {
         return true;
       } else {
-        return Caml_obj.caml_equal(row_field_repr_aux(/* [] */ 0, param[2]), /* Rabsent */ 0);
+        return row_field_repr_aux(/* [] */ 0, param[2]) === /* Rabsent */ 0;
       }
     }), pairs)) {
     throw new Caml_js_exceptions.MelangeError(Unify, {
@@ -34019,7 +34019,7 @@ function unify_row(env, row1, row2) {
     );
   const set_more = function (row, rest) {
     const rest$1 = closed ? filter_row_fields(row.row_closed, rest) : rest;
-    if (Caml_obj.caml_notequal(rest$1, /* [] */ 0) && (row.row_closed || row_fixed(row)) || closed && row_fixed(row) && !row.row_closed) {
+    if (rest$1 !== /* [] */ 0 && (row.row_closed || row_fixed(row)) || closed && row_fixed(row) && !row.row_closed) {
       const t1 = mkvariant(/* [] */ 0, true);
       const t2 = mkvariant(rest$1, false);
       throw new Caml_js_exceptions.MelangeError(Unify, {
@@ -34037,7 +34037,7 @@ function unify_row(env, row1, row2) {
         });
     }
     const rm = row_more(row);
-    if (!(trace_gadt_instances.contents && Caml_obj.caml_equal(rm.desc, /* Tnil */ 0)) && trace_gadt_instances.contents) {
+    if (!(trace_gadt_instances.contents && rm.desc === /* Tnil */ 0) && trace_gadt_instances.contents) {
       update_level(env.contents, rm.level, newty2(100000000, {
         TAG: /* Tvariant */ 8,
         _0: row
@@ -34550,7 +34550,7 @@ function filter_method_field(env, name, priv, _ty) {
         return ty1;
       case /* Tfield */ 5 :
         const kind = field_kind_repr(match._1);
-        if (match._0 === name && Caml_obj.caml_notequal(kind, /* Fabsent */ 1)) {
+        if (match._0 === name && kind !== /* Fabsent */ 1) {
           if (priv === /* Public */ 1) {
             unify_kind(kind, /* Fpresent */ 0);
           }
@@ -34849,7 +34849,7 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                 if (rm1 === rm2) {
                   return;
                 }
-                const may_inst = is_Tvar(rm1) && may_instantiate(inst_nongen, rm1) || Caml_obj.caml_equal(rm1.desc, /* Tnil */ 0);
+                const may_inst = is_Tvar(rm1) && may_instantiate(inst_nongen, rm1) || rm1.desc === /* Tnil */ 0;
                 const match$4 = merge_row_fields(row1$1.row_fields, row2$1.row_fields);
                 const r2 = match$4[1];
                 const r1 = match$4[0];
@@ -34861,7 +34861,7 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                     r2
                   ];
                 const r2$1 = match$5[1];
-                if (Caml_obj.caml_notequal(match$5[0], /* [] */ 0) || row1$1.row_closed && (!row2$1.row_closed || Caml_obj.caml_notequal(r2$1, /* [] */ 0))) {
+                if (match$5[0] !== /* [] */ 0 || row1$1.row_closed && (!row2$1.row_closed || r2$1 !== /* [] */ 0)) {
                   throw new Caml_js_exceptions.MelangeError(Unify, {
                       MEL_EXN_ID: Unify,
                       _1: /* [] */ 0
@@ -35072,7 +35072,7 @@ function moregen(inst_nongen, type_pairs, env, t1, t2) {
                         moregen(inst_nongen, type_pairs, env, t1, t2$2);
                       }), tl1);
                     }
-                    if (!Caml_obj.caml_notequal(tl1, /* [] */ 0)) {
+                    if (tl1 === /* [] */ 0) {
                       return;
                     }
                     throw new Caml_js_exceptions.MelangeError(Unify, {
@@ -35189,7 +35189,7 @@ function moregen_fields(inst_nongen, type_pairs, env, ty1, ty2) {
   const match$1 = flatten_fields(ty2);
   const rest2 = match$1[1];
   const match$2 = associate_fields(match[0], match$1[0]);
-  if (Caml_obj.caml_notequal(match$2[1], /* [] */ 0)) {
+  if (match$2[1] !== /* [] */ 0) {
     throw new Caml_js_exceptions.MelangeError(Unify, {
         MEL_EXN_ID: Unify,
         _1: /* [] */ 0
@@ -35664,7 +35664,7 @@ function eqtype(rename, type_pairs, subst, env, t1, t2) {
                   const match$5 = merge_row_fields(row1$1.row_fields, row2$2.row_fields);
                   const r2 = match$5[1];
                   const r1 = match$5[0];
-                  if (row1$1.row_closed !== row2$2.row_closed || !row1$1.row_closed && (Caml_obj.caml_notequal(r1, /* [] */ 0) || Caml_obj.caml_notequal(r2, /* [] */ 0)) || Caml_obj.caml_notequal(filter_row_fields(false, Stdlib.$at(r1, r2)), /* [] */ 0)) {
+                  if (row1$1.row_closed !== row2$2.row_closed || !row1$1.row_closed && (r1 !== /* [] */ 0 || r2 !== /* [] */ 0) || filter_row_fields(false, Stdlib.$at(r1, r2)) !== /* [] */ 0) {
                     throw new Caml_js_exceptions.MelangeError(Unify, {
                         MEL_EXN_ID: Unify,
                         _1: /* [] */ 0
@@ -35948,7 +35948,7 @@ function eqtype_fields(rename, type_pairs, subst, env, ty1, _ty2) {
     }
     const match$4 = associate_fields(match[0], match$1[0]);
     eqtype(rename, type_pairs, subst, env, rest1, rest2);
-    if (Caml_obj.caml_notequal(match$4[1], /* [] */ 0) || Caml_obj.caml_notequal(match$4[2], /* [] */ 0)) {
+    if (match$4[1] !== /* [] */ 0 || match$4[2] !== /* [] */ 0) {
       throw new Caml_js_exceptions.MelangeError(Unify, {
           MEL_EXN_ID: Unify,
           _1: /* [] */ 0
@@ -36143,7 +36143,7 @@ function moregen_clty(trace, type_pairs, env, cty1, cty2) {
     const error = Caml_js_exceptions.internalToOCamlException(raw_error);
     if (error.MEL_EXN_ID === Failure) {
       const error$1 = error._1;
-      if (trace || Caml_obj.caml_equal(error$1, /* [] */ 0)) {
+      if (trace || error$1 === /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError(Failure, {
             MEL_EXN_ID: Failure,
             _1: {
@@ -37514,8 +37514,8 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
                   const match$4 = associate_fields(match$2[0], match$3[0]);
                   const miss2 = match$4[2];
                   const miss1 = match$4[1];
-                  const cstrs$2 = Caml_obj.caml_equal(rest2.desc, /* Tnil */ 0) ? cstrs : (
-                      Caml_obj.caml_equal(miss1, /* [] */ 0) ? subtype_rec(env, {
+                  const cstrs$2 = rest2.desc === /* Tnil */ 0 ? cstrs : (
+                      miss1 === /* [] */ 0 ? subtype_rec(env, {
                           hd: [
                             rest1,
                             rest2
@@ -37532,7 +37532,7 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
                         })
                     );
                   let cstrs$3;
-                  if (Caml_obj.caml_equal(miss2, /* [] */ 0)) {
+                  if (miss2 === /* [] */ 0) {
                     cstrs$3 = cstrs$2;
                   } else {
                     const apply_arg = repr(f2).level;
@@ -37610,7 +37610,7 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
                         break;
                       case /* Tunivar */ 9 :
                         if (match$7.TAG === /* Tunivar */ 9) {
-                          if (row1$1.row_closed === row2$1.row_closed && Caml_obj.caml_equal(r1, /* [] */ 0) && Caml_obj.caml_equal(match$5[1], /* [] */ 0)) {
+                          if (row1$1.row_closed === row2$1.row_closed && r1 === /* [] */ 0 && match$5[1] === /* [] */ 0) {
                             const cstrs$4 = subtype_rec(env, {
                               hd: [
                                 more1,
@@ -37785,7 +37785,7 @@ function subtype_rec(env, _trace, _t1, _t2, _cstrs) {
                       }
                     }
                     if (exit$6 === 2) {
-                      if (row1$1.row_closed && Caml_obj.caml_equal(r1, /* [] */ 0)) {
+                      if (row1$1.row_closed && r1 === /* [] */ 0) {
                         return Stdlib__List.fold_left((function (cstrs, param) {
                           const match = row_field_repr_aux(/* [] */ 0, param[1]);
                           const match$1 = row_field_repr_aux(/* [] */ 0, param[2]);
@@ -38462,7 +38462,7 @@ function normalize_type_rec(env, visited, ty) {
       const fields$1 = Stdlib__List.sort((function (param, param$1) {
         return Caml.caml_string_compare(param[0], param$1[0]);
       }), Stdlib__List.filter((function (param) {
-        return Caml_obj.caml_notequal(param[1], /* Rabsent */ 0);
+        return param[1] !== /* Rabsent */ 0;
       }), fields));
       log_type(ty$1);
       ty$1.desc = {
@@ -39644,7 +39644,7 @@ function print_simple_out_type(ppf, s) {
                         const match$11 = match$9.hd;
                         const variant$1 = match$11[0];
                         const make$1 = function (tys, result) {
-                          if (Caml_obj.caml_equal(tys, /* [] */ 0)) {
+                          if (tys === /* [] */ 0) {
                             return {
                               TAG: /* Otyp_arrow */ 1,
                               _0: "",
@@ -40346,7 +40346,7 @@ function print_row_field(ppf, param) {
         },
         _1: " of@ &@ "
       });
-    } else if (Caml_obj.caml_notequal(tyl, /* [] */ 0)) {
+    } else if (tyl !== /* [] */ 0) {
       return Stdlib__Format.fprintf(ppf)({
         TAG: /* Format */ 0,
         _0: {
@@ -42624,7 +42624,7 @@ function print_out_sig_item(ppf, param) {
       }), print_name_params, print_out_tkind, ty, print_constraints);
     case /* Osig_value */ 6 :
       const prims = param._2;
-      const kwd = Caml_obj.caml_equal(prims, /* [] */ 0) ? "val" : "external";
+      const kwd = prims === /* [] */ 0 ? "val" : "external";
       const pr_prims = function (ppf, param) {
         if (param) {
           Curry._1(Stdlib__Format.fprintf(ppf)({
@@ -45148,7 +45148,7 @@ function set_printing_env(env) {
   printing_depth.contents = 0;
   const partial_arg = iter_types(function (p, param) {
     const match = normalize_type_path(true, env, param[0]);
-    if (!Caml_obj.caml_equal(match[1], /* Id */ 0)) {
+    if (match[1] !== /* Id */ 0) {
       return;
     }
     const p1 = match[0];
@@ -45286,7 +45286,7 @@ function best_type_path(p) {
   };
   while ((function () {
       let tmp = false;
-      if (Caml_obj.caml_notequal(printing_cont.contents, /* [] */ 0)) {
+      if (printing_cont.contents !== /* [] */ 0) {
         let tmp$1;
         try {
           get_path();
@@ -45514,7 +45514,7 @@ function namable_row(row) {
       const l = match._1;
       if (row.row_closed) {
         if (match._0) {
-          return Caml_obj.caml_equal(l, /* [] */ 0);
+          return l === /* [] */ 0;
         } else {
           return Stdlib__List.length(l) === 1;
         }
@@ -45577,13 +45577,13 @@ function mark_loops_rec(_visited, _ty) {
         }
         const match$2 = flatten_fields(tyl._0);
         return Stdlib__List.iter((function (param) {
-          if (Caml_obj.caml_equal(field_kind_repr(param[1]), /* Fpresent */ 0)) {
+          if (field_kind_repr(param[1]) === /* Fpresent */ 0) {
             return mark_loops_rec(visited$1, param[2]);
           }
           
         }), match$2[0]);
       case /* Tfield */ 5 :
-        if (Caml_obj.caml_equal(field_kind_repr(tyl._1), /* Fpresent */ 0)) {
+        if (field_kind_repr(tyl._1) === /* Fpresent */ 0) {
           mark_loops_rec(visited$1, tyl._2);
           _ty = tyl._3;
           _visited = visited$1;
@@ -45756,7 +45756,7 @@ function tree_of_typexp(sch, ty) {
       case /* Tvariant */ 8 :
         const row = row_repr_aux(/* [] */ 0, tyl._0);
         const fields = row.row_closed ? Stdlib__List.filter((function (param) {
-            return Caml_obj.caml_notequal(row_field_repr_aux(/* [] */ 0, param[1]), /* Rabsent */ 0);
+            return row_field_repr_aux(/* [] */ 0, param[1]) !== /* Rabsent */ 0;
           }), row.row_fields) : row.row_fields;
         const present = Stdlib__List.filter((function (param) {
           const match = row_field_repr_aux(/* [] */ 0, param[1]);
@@ -45911,7 +45911,7 @@ function tree_of_typexp(sch, ty) {
           return tree_of_typexp(sch, ty$2);
         }
         const tyl$3 = Stdlib__List.map(repr, tyl._1);
-        if (Caml_obj.caml_equal(tyl$3, /* [] */ 0)) {
+        if (tyl$3 === /* [] */ 0) {
           return tree_of_typexp(sch, ty$2);
         }
         const old_delayed = delayed.contents;
@@ -45968,7 +45968,7 @@ function tree_of_typobject(sch, fi, nm) {
       return tree_of_typexp(sch, param);
     }), match.tl);
     const match$1 = best_type_path(nm[0]);
-    if (!Caml_obj.caml_equal(match$1[1], /* Id */ 0)) {
+    if (match$1[1] !== /* Id */ 0) {
       throw new Caml_js_exceptions.MelangeError("Assert_failure", {
           MEL_EXN_ID: "Assert_failure",
           _1: [
@@ -46561,7 +46561,7 @@ function tree_of_class_type(sch, params, _sign) {
             return param;
           }
           const kind = field_kind_repr(param$1[1]);
-          const priv = Caml_obj.caml_notequal(kind, /* Fpresent */ 0);
+          const priv = kind !== /* Fpresent */ 0;
           const virt = !mem$2(lab, partial_arg);
           const match = method_type([
             lab,
@@ -47376,7 +47376,7 @@ function filter_trace(keep_last, param) {
   }
   const t2$p = match$1[1];
   const rem$p = filter_trace(keep_last, match.tl);
-  if (is_constr_row(t1$p) || is_constr_row(t2$p) || same_path(t1, t1$p) && same_path(t2, t2$p) && !(keep_last && Caml_obj.caml_equal(rem$p, /* [] */ 0))) {
+  if (is_constr_row(t1$p) || is_constr_row(t2$p) || same_path(t1, t1$p) && same_path(t2, t2$p) && !(keep_last && rem$p === /* [] */ 0)) {
     return rem$p;
   } else {
     return {
@@ -48349,7 +48349,7 @@ function explanation(unif, mis, ppf) {
     }
     switch (exit) {
       case 1 :
-        const apply_arg$1 = Caml_obj.caml_equal(t4.desc, /* Tnil */ 0) ? "first" : "second";
+        const apply_arg$1 = t4.desc === /* Tnil */ 0 ? "first" : "second";
         return Curry._1(Stdlib__Format.fprintf(ppf)({
           TAG: /* Format */ 0,
           _0: {
@@ -48641,9 +48641,9 @@ function report_unification_error(ppf, env, unifOpt, tr, txt1, txt2) {
       if (match) {
         try {
           const tr$2 = filter_trace(mis === undefined, match.tl);
-          const match$1 = may_prepare_expansion(Caml_obj.caml_equal(tr$2, /* [] */ 0), tr$1.hd);
+          const match$1 = may_prepare_expansion(tr$2 === /* [] */ 0, tr$1.hd);
           const t1 = match$1[0];
-          const match$2 = may_prepare_expansion(Caml_obj.caml_equal(tr$2, /* [] */ 0), match.hd);
+          const match$2 = may_prepare_expansion(tr$2 === /* [] */ 0, match.hd);
           const t2 = match$2[0];
           print_labels.contents = !classic.contents;
           const tr$3 = Stdlib__List.map(prepare_expansion, tr$2);
@@ -49388,11 +49388,11 @@ function private_flags(decl1, decl2) {
   const match = decl1.type_private;
   const match$1 = decl2.type_private;
   if (match === /* Private */ 0 && match$1 !== /* Private */ 0) {
-    if (Caml_obj.caml_equal(decl2.type_kind, /* Type_abstract */ 0)) {
+    if (decl2.type_kind === /* Type_abstract */ 0) {
       if (decl2.type_manifest === undefined) {
         return true;
       } else {
-        return Caml_obj.caml_notequal(decl1.type_kind, /* Type_abstract */ 0);
+        return decl1.type_kind !== /* Type_abstract */ 0;
       }
     } else {
       return false;
@@ -49463,7 +49463,7 @@ function type_manifest(env, ty1, params1, ty2, params2, priv2) {
             return false;
           }
           const match$5 = associate_fields(match$3[0], match$2[0]);
-          if (!Caml_obj.caml_equal(match$5[2], /* [] */ 0)) {
+          if (match$5[2] !== /* [] */ 0) {
             return false;
           }
           const match$6 = Stdlib__List.split(Stdlib__List.map((function (param) {
@@ -49511,7 +49511,7 @@ function type_manifest(env, ty1, params1, ty2, params2, priv2) {
             return false;
           }
           const match$9 = merge_row_fields(row1.row_fields, row2$1.row_fields);
-          if (!(!row2$1.row_closed || row1.row_closed && Caml_obj.caml_equal(filter_row_fields(false, match$9[0]), /* [] */ 0))) {
+          if (!(!row2$1.row_closed || row1.row_closed && filter_row_fields(false, match$9[0]) === /* [] */ 0)) {
             return false;
           }
           if (!Stdlib__List.for_all((function (param) {
@@ -49635,7 +49635,7 @@ function type_manifest(env, ty1, params1, ty2, params2, priv2) {
 
 function report_type_mismatch(first, second, decl, ppf) {
   const partial_arg = function (err) {
-    if (Caml_obj.caml_equal(err, /* Manifest */ 4)) {
+    if (err === /* Manifest */ 4) {
       return;
     }
     const apply_arg = function (param, param$1) {
@@ -50122,7 +50122,7 @@ function type_declarations$1(equalityOpt, env, name, decl1, id, decl2) {
       } else {
         const rep2 = match$1._1;
         const err$1 = compare_records(env, decl1, decl2, 1, match._0, match$1._0);
-        err = Caml_obj.caml_notequal(err$1, /* [] */ 0) || match._1 === rep2 ? err$1 : ({
+        err = err$1 !== /* [] */ 0 || match._1 === rep2 ? err$1 : ({
             hd: {
               TAG: /* Record_representation */ 5,
               _0: rep2 === /* Record_float */ 1
@@ -50153,7 +50153,7 @@ function type_declarations$1(equalityOpt, env, name, decl1, id, decl2) {
       }
     }
   }
-  if (Caml_obj.caml_notequal(err, /* [] */ 0)) {
+  if (err !== /* [] */ 0) {
     return err;
   }
   const match$2 = decl1.type_manifest;
@@ -50199,11 +50199,11 @@ function type_declarations$1(equalityOpt, env, name, decl1, id, decl2) {
         tl: /* [] */ 0
       });
   }
-  if (Caml_obj.caml_notequal(err$2, /* [] */ 0)) {
+  if (err$2 !== /* [] */ 0) {
     return err$2;
   }
-  const abstr = decl2.type_private === /* Private */ 0 || Caml_obj.caml_equal(decl2.type_kind, /* Type_abstract */ 0) && decl2.type_manifest === undefined;
-  const opn = Caml_obj.caml_equal(decl2.type_kind, /* Type_open */ 1) && decl2.type_manifest === undefined;
+  const abstr = decl2.type_private === /* Private */ 0 || decl2.type_kind === /* Type_abstract */ 0 && decl2.type_manifest === undefined;
+  const opn = decl2.type_kind === /* Type_open */ 1 && decl2.type_manifest === undefined;
   if (Stdlib__List.for_all2((function (ty, param) {
       const v2 = param[1];
       const v1 = param[0];
@@ -50394,7 +50394,7 @@ function strengthen_sig(env, sg, p) {
             contents: /* Mnil */ 0
           }
         });
-        newdecl = Caml_obj.caml_equal(decl.type_kind, /* Type_abstract */ 0) ? ({
+        newdecl = decl.type_kind === /* Type_abstract */ 0 ? ({
             type_params: decl.type_params,
             type_arity: decl.type_arity,
             type_kind: decl.type_kind,
@@ -51909,7 +51909,7 @@ function type_declarations$2(env, old_envOpt, cxt, subst, id, decl1, decl2) {
   mark_type_used(env, id.name, decl1);
   const decl2$1 = type_declaration(subst, decl2);
   const err = type_declarations$1(undefined, env, id.name, decl1, id, decl2$1);
-  if (!Caml_obj.caml_notequal(err, /* [] */ 0)) {
+  if (err === /* [] */ 0) {
     return;
   }
   throw new Caml_js_exceptions.MelangeError($$Error$5, {
@@ -52620,7 +52620,7 @@ function signatures(env, cxt, subst, sig1, sig2) {
               if (match[0] !== pos) {
                 return false;
               }
-              if (!Caml_obj.caml_equal(match[1], /* Tcoerce_none */ 0)) {
+              if (match[1] !== /* Tcoerce_none */ 0) {
                 return false;
               }
               _param = param.tl;
@@ -54055,7 +54055,7 @@ function path_of_context(param) {
 }
 
 function context$1(ppf, cxt) {
-  if (Caml_obj.caml_equal(cxt, /* [] */ 0)) {
+  if (cxt === /* [] */ 0) {
     return;
   }
   if (!Stdlib__List.for_all((function (param) {
@@ -54199,7 +54199,7 @@ function is_big(obj) {
 }
 
 function report_error$4(ppf, errs) {
-  if (Caml_obj.caml_equal(errs, /* [] */ 0)) {
+  if (errs === /* [] */ 0) {
     return;
   }
   const match = split_last(errs);
@@ -54373,7 +54373,7 @@ const zero = make_pat({
 }, none$2, empty);
 
 function is_absent(tag, row) {
-  return Caml_obj.caml_equal(row_field(tag, row.contents), /* Rabsent */ 0);
+  return row_field(tag, row.contents) === /* Rabsent */ 0;
 }
 
 function is_absent_pat(p) {
@@ -56795,7 +56795,7 @@ function full_match(ignore_generalized, closing, env) {
         }), row.row_fields);
       } else if (row.row_closed) {
         return Stdlib__List.for_all((function (param) {
-          if (Caml_obj.caml_equal(row_field_repr_aux(/* [] */ 0, param[1]), /* Rabsent */ 0)) {
+          if (row_field_repr_aux(/* [] */ 0, param[1]) === /* Rabsent */ 0) {
             return true;
           } else {
             return Stdlib__List.mem(param[0], fields);
@@ -57829,7 +57829,7 @@ function exhaust_gadt$1(ext, pss, n) {
     return /* Rnone */ 0;
   }
   const lst = ret._0;
-  if (Caml_obj.caml_equal(lst, /* [] */ 0)) {
+  if (lst === /* [] */ 0) {
     return {
       TAG: /* Rsome */ 0,
       _0: omegas(n)
@@ -60738,7 +60738,7 @@ function transl_type(env, policy, styp) {
             exit = 1;
           }
           if (exit === 1) {
-            if (Stdlib__List.length(stl) > 1 || c && Caml_obj.caml_notequal(stl, /* [] */ 0)) {
+            if (Stdlib__List.length(stl) > 1 || c && stl !== /* [] */ 0) {
               throw new Caml_js_exceptions.MelangeError($$Error$6, {
                   MEL_EXN_ID: $$Error$6,
                   _1: styp.ptyp_loc,
@@ -61321,7 +61321,7 @@ function spellcheck(ppf, fold, env, lid) {
     }
     const rev_rest = match.tl;
     const apply_arg = Stdlib__String.concat(", ", Stdlib__List.rev(rev_rest));
-    const apply_arg$1 = Caml_obj.caml_equal(rev_rest, /* [] */ 0) ? "" : " or ";
+    const apply_arg$1 = rev_rest === /* [] */ 0 ? "" : " or ";
     Curry._3(Stdlib__Format.fprintf(ppf)({
       TAG: /* Format */ 0,
       _0: {
@@ -63113,7 +63113,7 @@ function build_as_type(env, _p) {
       case /* Tpat_construct */ 4 :
         const pl$1 = pl._2;
         const cstr = pl._1;
-        const keep = cstr.cstr_private === /* Private */ 0 || Caml_obj.caml_notequal(cstr.cstr_existentials, /* [] */ 0);
+        const keep = cstr.cstr_private === /* Private */ 0 || cstr.cstr_existentials !== /* [] */ 0;
         if (keep) {
           return p.pat_type;
         }
@@ -63659,7 +63659,7 @@ function disambiguate(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
           const lbl_tpath = get_type_path$1(env, lbls.hd[0]);
           if (compare_type_path(env, tpath, lbl_tpath)) {
             const paths = ambiguous_types(env, lbl$1, lbls.tl);
-            if (Caml_obj.caml_notequal(paths, /* [] */ 0)) {
+            if (paths !== /* [] */ 0) {
               Curry._2(warn, lid.loc, {
                 TAG: /* Ambiguous_name */ 24,
                 _0: {
@@ -63704,7 +63704,7 @@ function disambiguate(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
         catch (raw_exn$1){
           const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
           if (exn$1.MEL_EXN_ID === Stdlib.Not_found) {
-            if (Caml_obj.caml_equal(lbls, /* [] */ 0)) {
+            if (lbls === /* [] */ 0) {
               lbl = unbound_label_error(env, lid);
             } else {
               const tp_0 = opath[0];
@@ -63747,7 +63747,7 @@ function disambiguate(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
     const lbl$3 = match$1[0];
     Curry._1(match$1[1], undefined);
     const paths$1 = ambiguous_types(env, lbl$3, lbls.tl);
-    if (Caml_obj.caml_notequal(paths$1, /* [] */ 0)) {
+    if (paths$1 !== /* [] */ 0) {
       Curry._2(warn, lid.loc, {
         TAG: /* Ambiguous_name */ 24,
         _0: {
@@ -63789,14 +63789,14 @@ function disambiguate_label_by_ids(keep, env, closed, ids, labels) {
     }
   };
   const labels$p = Stdlib__List.filter(check_ids, labels);
-  if (keep && Caml_obj.caml_equal(labels$p, /* [] */ 0)) {
+  if (keep && labels$p === /* [] */ 0) {
     return [
       false,
       labels
     ];
   }
   const labels$p$p = Stdlib__List.filter(check_closed, labels$p);
-  if (keep && Caml_obj.caml_equal(labels$p$p, /* [] */ 0)) {
+  if (keep && labels$p$p === /* [] */ 0) {
     return [
       false,
       labels$p
@@ -63862,7 +63862,7 @@ function disambiguate_lid_a_list(loc, closed, env, opath, lid_a_list) {
   };
   const process_label = function (lid) {
     const scope = find_all_labels(env, lid.loc, lid.txt);
-    if (opath === undefined && Caml_obj.caml_equal(scope, /* [] */ 0)) {
+    if (opath === undefined && scope === /* [] */ 0) {
       unbound_label_error(env, lid);
     }
     let match;
@@ -63932,7 +63932,7 @@ function disambiguate_lid_a_list(loc, closed, env, opath, lid_a_list) {
     }
     
   }
-  if (Caml_obj.caml_notequal(w_scope.contents, /* [] */ 0)) {
+  if (w_scope.contents !== /* [] */ 0) {
     prerr_warning(loc, {
       TAG: /* Name_out_of_scope */ 23,
       _0: w_scope_ty.contents,
@@ -64077,7 +64077,7 @@ function check_recordpat_labels(loc, lbl_pat_list, closed) {
     }
     
   }
-  if (!Caml_obj.caml_notequal($$undefined, /* [] */ 0)) {
+  if ($$undefined === /* [] */ 0) {
     return;
   }
   const u = Stdlib__String.concat(", ", Stdlib__List.rev($$undefined));
@@ -64217,7 +64217,7 @@ function disambiguate$1(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
           const lbl_tpath = get_type_path$2(env, lbls.hd[0]);
           if (compare_type_path(env, tpath, lbl_tpath)) {
             const paths = ambiguous_types$1(env, lbl$1, lbls.tl);
-            if (Caml_obj.caml_notequal(paths, /* [] */ 0)) {
+            if (paths !== /* [] */ 0) {
               Curry._2(warn, lid.loc, {
                 TAG: /* Ambiguous_name */ 24,
                 _0: {
@@ -64262,7 +64262,7 @@ function disambiguate$1(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
         catch (raw_exn$1){
           const exn$1 = Caml_js_exceptions.internalToOCamlException(raw_exn$1);
           if (exn$1.MEL_EXN_ID === Stdlib.Not_found) {
-            if (Caml_obj.caml_equal(lbls, /* [] */ 0)) {
+            if (lbls === /* [] */ 0) {
               lbl = unbound_constructor_error(env, lid);
             } else {
               const tp_0 = opath[0];
@@ -64305,7 +64305,7 @@ function disambiguate$1(warnOpt, check_lkOpt, scope, lid, env, opath, lbls) {
     const lbl$3 = match$1[0];
     Curry._1(match$1[1], undefined);
     const paths$1 = ambiguous_types$1(env, lbl$3, lbls.tl);
-    if (Caml_obj.caml_notequal(paths$1, /* [] */ 0)) {
+    if (paths$1 !== /* [] */ 0) {
       Curry._2(warn, lid.loc, {
         TAG: /* Ambiguous_name */ 24,
         _0: {
@@ -64586,7 +64586,7 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
       }), constrs$1);
       mark_constructor(/* Pattern */ 1, env.contents, last$1(lid.txt), constr);
       check_deprecated(loc, constr.cstr_attributes, constr.cstr_name);
-      if (no_existentials && Caml_obj.caml_notequal(constr.cstr_existentials, /* [] */ 0)) {
+      if (no_existentials && constr.cstr_existentials !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
             MEL_EXN_ID: $$Error$7,
             _1: loc,
@@ -64721,7 +64721,7 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
     case /* Ppat_record */ 7 :
       const closed = name._1;
       const lid_sp_list = name._0;
-      if (Caml_obj.caml_equal(lid_sp_list, /* [] */ 0)) {
+      if (lid_sp_list === /* [] */ 0) {
         ill_formed_ast(loc, "Records cannot be empty.");
       }
       let match$3;
@@ -64756,7 +64756,7 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
         const match = instance_label(false, label);
         const ty_arg = match[1];
         const vars = match[0];
-        if (Caml_obj.caml_equal(vars, /* [] */ 0)) {
+        if (vars === /* [] */ 0) {
           end_def();
         }
         try {
@@ -64779,7 +64779,7 @@ function type_pat(constrs, labels, no_existentials, mode, env, sp, expected_ty) 
           throw raw_trace;
         }
         const arg = type_pat$1(undefined, undefined)(param[2], ty_arg);
-        if (Caml_obj.caml_notequal(vars, /* [] */ 0)) {
+        if (vars !== /* [] */ 0) {
           end_def();
           iter_generalize$1({
             contents: /* [] */ 0
@@ -66074,7 +66074,7 @@ function check_absent_variant(env) {
     const row = row_repr_aux(/* [] */ 0, match._2.contents);
     if (Stdlib__List.exists((function (param) {
         if (s === param[0]) {
-          return Caml_obj.caml_notequal(row_field_repr_aux(/* [] */ 0, param[1]), /* Rabsent */ 0);
+          return row_field_repr_aux(/* [] */ 0, param[1]) !== /* Rabsent */ 0;
         } else {
           return false;
         }
@@ -66550,7 +66550,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       });
     case /* Pexp_apply */ 5 :
       const sargs = lid._1;
-      if (Caml_obj.caml_equal(sargs, /* [] */ 0)) {
+      if (sargs === /* [] */ 0) {
         ill_formed_ast(loc, "Function application with no argument.");
       }
       begin_def();
@@ -66669,7 +66669,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
       const match$12 = split_cases(/* [] */ 0, /* [] */ 0, lid._1);
       const exn_caselist = match$12[1];
       const val_caselist = match$12[0];
-      if (Caml_obj.caml_equal(val_caselist, /* [] */ 0) && Caml_obj.caml_notequal(exn_caselist, /* [] */ 0)) {
+      if (val_caselist === /* [] */ 0 && exn_caselist !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$7, {
             MEL_EXN_ID: $$Error$7,
             _1: loc,
@@ -67019,7 +67019,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
     case /* Pexp_record */ 11 :
       const opt_sexp = lid._1;
       const lid_sexp_list = lid._0;
-      if (Caml_obj.caml_equal(lid_sexp_list, /* [] */ 0)) {
+      if (lid_sexp_list === /* [] */ 0) {
         ill_formed_ast(loc, "Records cannot be empty.");
       }
       let opt_exp;
@@ -67527,7 +67527,7 @@ function type_expect_(in_function, env, sexp, ty_expected) {
           exit$2 = 1;
         }
         if (exit$2 === 1) {
-          if (Caml_obj.caml_equal(free_variables$1(Caml_option.some(env), arg$4.exp_type), /* [] */ 0) && Caml_obj.caml_equal(free_variables$1(Caml_option.some(env), ty$p$2), /* [] */ 0)) {
+          if (free_variables$1(Caml_option.some(env), arg$4.exp_type) === /* [] */ 0 && free_variables$1(Caml_option.some(env), ty$p$2) === /* [] */ 0) {
             let tmp$3 = false;
             if (!gen) {
               const snap = snapshot();
@@ -68833,7 +68833,7 @@ function type_function(in_function, loc, attrs, env, ty_expected, l, caselist) {
   const cases = match$3[0];
   const not_function = function (ty) {
     const match = list_labels(env, ty);
-    if (Caml_obj.caml_equal(match[0], /* [] */ 0)) {
+    if (match[0] === /* [] */ 0) {
       return !match[1];
     } else {
       return false;
@@ -69177,7 +69177,7 @@ function type_application(env, funct, sargs) {
         const match$3 = match$1.desc;
         if (match$3.TAG === /* Tarrow */ 1) {
           const ty0 = match$3._1;
-          if ((Caml_obj.caml_notequal(sargs, /* [] */ 0) || Caml_obj.caml_notequal(more_sargs, /* [] */ 0)) && Caml_obj.caml_equal(commu_repr(match$2._3), /* Cok */ 0)) {
+          if ((sargs !== /* [] */ 0 || more_sargs !== /* [] */ 0) && commu_repr(match$2._3) === /* Cok */ 0) {
             const may_warn = function (loc, w) {
               if (!warned.contents && principal.contents && lv !== 100000000) {
                 warned.contents = true;
@@ -69242,7 +69242,7 @@ function type_application(env, funct, sargs) {
                   const match$8 = extract_label_aux(/* [] */ 0, name, sargs);
                   const sargs1 = match$8[2];
                   const sarg0$1 = match$8[1];
-                  if (Caml_obj.caml_notequal(sargs1, /* [] */ 0)) {
+                  if (sargs1 !== /* [] */ 0) {
                     may_warn(sarg0$1.pexp_loc, {
                       TAG: /* Not_principal */ 8,
                       _0: "commuting this argument"
@@ -69261,7 +69261,7 @@ function type_application(env, funct, sargs) {
                     const match$9 = extract_label_aux(/* [] */ 0, name, more_sargs);
                     const sargs1$1 = match$9[2];
                     const sarg0$2 = match$9[1];
-                    if (Caml_obj.caml_notequal(sargs1$1, /* [] */ 0) || Caml_obj.caml_notequal(sargs, /* [] */ 0)) {
+                    if (sargs1$1 !== /* [] */ 0 || sargs !== /* [] */ 0) {
                       may_warn(sarg0$2.pexp_loc, {
                         TAG: /* Not_principal */ 8,
                         _0: "commuting this argument"
@@ -69336,7 +69336,7 @@ function type_application(env, funct, sargs) {
                 ],
                 tl: omitted
               }) : omitted;
-            const ty_old$1 = Caml_obj.caml_equal(sargs$1, /* [] */ 0) ? ty_fun$1 : ty_old;
+            const ty_old$1 = sargs$1 === /* [] */ 0 ? ty_fun$1 : ty_old;
             _more_sargs = match$4[1];
             _sargs = sargs$1;
             _ty_old = ty_old$1;
@@ -69711,7 +69711,7 @@ function type_argument(env, sarg, ty_expected$p, ty_expected) {
           exp_env: texp_exp_env,
           exp_attributes: texp_exp_attributes
         }, ty_expected);
-        if (Caml_obj.caml_equal(args, /* [] */ 0)) {
+        if (args === /* [] */ 0) {
           return texp$1;
         }
         const var_pair = function (name, ty) {
@@ -69924,12 +69924,12 @@ function type_label_exp(create, env, loc, ty_expected, param) {
         }
       });
   }
-  const snap = Caml_obj.caml_equal(vars, /* [] */ 0) ? undefined : Caml_option.some(snapshot());
+  const snap = vars === /* [] */ 0 ? undefined : Caml_option.some(snapshot());
   const arg = type_argument(env, sarg, ty_arg$1, instance(undefined, env, ty_arg$1));
   end_def();
   let arg$1;
   try {
-    check_univars(env, Caml_obj.caml_notequal(vars, /* [] */ 0), "field value", arg, label.lbl_arg, vars);
+    check_univars(env, vars !== /* [] */ 0, "field value", arg, label.lbl_arg, vars);
     arg$1 = arg;
   }
   catch (exn){
@@ -71554,7 +71554,7 @@ register_error_of_exn(function (err) {
               reset();
               const tr1$1 = Stdlib__List.map(prepare_expansion, tr1);
               const tr2$1 = Stdlib__List.map(prepare_expansion, tr2);
-              const partial_arg = Caml_obj.caml_equal(tr2$1, /* [] */ 0);
+              const partial_arg = tr2$1 === /* [] */ 0;
               const apply_arg = function (param, param$1) {
                 return trace$1(true, partial_arg, txt1$1, param, param$1);
               };
@@ -71581,7 +71581,7 @@ register_error_of_exn(function (err) {
                 },
                 _1: "@[<v>%a"
               }), apply_arg, tr1$1);
-              if (Caml_obj.caml_equal(tr2$1, /* [] */ 0)) {
+              if (tr2$1 === /* [] */ 0) {
                 return Stdlib__Format.fprintf(param)({
                   TAG: /* Format */ 0,
                   _0: {
@@ -72202,7 +72202,7 @@ function enter_type$1(env, sdecl, id) {
 
 function is_fixed_type(sd) {
   const sty = sd.ptype_manifest;
-  if (sty !== undefined && Caml_obj.caml_equal(sd.ptype_kind, /* Ptype_abstract */ 0) && sd.ptype_private === /* Private */ 0) {
+  if (sty !== undefined && sd.ptype_kind === /* Ptype_abstract */ 0 && sd.ptype_private === /* Private */ 0) {
     let _sty = sty;
     while (true) {
       const sty$1 = _sty;
@@ -72782,7 +72782,7 @@ function check_coherence(env, loc, id, decl) {
               tl: /* [] */ 0
             })
         );
-      if (!Caml_obj.caml_notequal(err, /* [] */ 0)) {
+      if (err === /* [] */ 0) {
         return;
       }
       throw new Caml_js_exceptions.MelangeError($$Error$8, {
@@ -72956,7 +72956,7 @@ function check_well_founded_decl(env, loc, path, decl, to_check) {
 }
 
 function check_recursion(env, loc, path, decl, to_check) {
-  if (Caml_obj.caml_equal(decl.type_params, /* [] */ 0)) {
+  if (decl.type_params === /* [] */ 0) {
     return;
   }
   const visited = {
@@ -73091,7 +73091,7 @@ function compute_variance(env, visited, vari, ty) {
           return Stdlib__List.iter(compute_same, tl._0);
         case /* Tconstr */ 3 :
           const tl$1 = tl._1;
-          if (Caml_obj.caml_equal(tl$1, /* [] */ 0)) {
+          if (tl$1 === /* [] */ 0) {
             return;
           }
           try {
@@ -73253,7 +73253,7 @@ function compute_variance_type(env, check, param, decl, tyl) {
     const fvl$1 = Stdlib__List.filter((function (v) {
       return !Stdlib__List.memq(v, params);
     }), fvl);
-    if (!Caml_obj.caml_equal(fvl$1, /* [] */ 0)) {
+    if (fvl$1 !== /* [] */ 0) {
       const tvl2 = {
         contents: /* Empty */ 0
       };
@@ -73335,7 +73335,7 @@ function compute_variance_type(env, check, param, decl, tyl) {
   return Stdlib__List.map2((function (ty, param) {
     const v = get_variance(ty, tvl);
     const tr = decl.type_private;
-    const concr = Caml_obj.caml_notequal(decl.type_kind, /* Type_abstract */ 0);
+    const concr = decl.type_kind !== /* Type_abstract */ 0;
     const match = tr === /* Private */ 0 || !is_Tvar(ty) ? [
         param[0],
         param[1]
@@ -73354,7 +73354,7 @@ function compute_variance_type(env, check, param, decl, tyl) {
                 ) : Types_Variance.conjugate(Types_Variance.covariant))
           )
       ) : v$1;
-    if (Caml_obj.caml_equal(decl.type_kind, /* Type_abstract */ 0) && tr === /* Public */ 1) {
+    if (decl.type_kind === /* Type_abstract */ 0 && tr === /* Public */ 1) {
       return v$2;
     } else {
       return Types_Variance.set(/* May_weak */ 2, Types_Variance.mem(/* May_neg */ 1)(v$2), v$2);
@@ -73480,9 +73480,9 @@ function compute_variance_extension(env, check, decl, ext, rloc) {
 }
 
 function compute_variance_decl(env, check, decl, rloc) {
-  if ((Caml_obj.caml_equal(decl.type_kind, /* Type_abstract */ 0) || Caml_obj.caml_equal(decl.type_kind, /* Type_open */ 1)) && decl.type_manifest === undefined) {
+  if ((decl.type_kind === /* Type_abstract */ 0 || decl.type_kind === /* Type_open */ 1) && decl.type_manifest === undefined) {
     return Stdlib__List.map((function (param) {
-      return make(!param[1], !param[0], Caml_obj.caml_notequal(decl.type_kind, /* Type_abstract */ 0) || param[2]);
+      return make(!param[1], !param[0], decl.type_kind !== /* Type_abstract */ 0 || param[2]);
     }), rloc[0]);
   }
   const ty = decl.type_manifest;
@@ -73929,7 +73929,7 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
         ];
     } else if (scstrs.TAG === /* Ptype_variant */ 0) {
       const scstrs$1 = scstrs._0;
-      if (Caml_obj.caml_equal(scstrs$1, /* [] */ 0)) {
+      if (scstrs$1 === /* [] */ 0) {
         ill_formed_ast(name_sdecl.ptype_loc, "Variant types cannot be empty.");
       }
       const all_constrs = {
@@ -73951,7 +73951,7 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
         all_constrs.contents = add$12(name, all_constrs.contents);
       }), scstrs$1);
       if (Stdlib__List.length(Stdlib__List.filter((function (cd) {
-          return Caml_obj.caml_notequal(cd.pcd_args, /* [] */ 0);
+          return cd.pcd_args !== /* [] */ 0;
         }), scstrs$1)) > 246) {
         throw new Caml_js_exceptions.MelangeError($$Error$8, {
             MEL_EXN_ID: $$Error$8,
@@ -74007,7 +74007,7 @@ function transl_type_decl(env, rec_flag, sdecl_list) {
       ];
     } else {
       const lbls = scstrs._0;
-      if (Caml_obj.caml_equal(lbls, /* [] */ 0)) {
+      if (lbls === /* [] */ 0) {
         ill_formed_ast(name_sdecl.ptype_loc, "Records cannot be empty.");
       }
       const all_labels = {
@@ -74739,7 +74739,7 @@ function transl_type_extension(check_open, env, loc, styext) {
           tl: /* [] */ 0
         })
     );
-  if (Caml_obj.caml_notequal(err, /* [] */ 0)) {
+  if (err !== /* [] */ 0) {
     throw new Caml_js_exceptions.MelangeError($$Error$8, {
         MEL_EXN_ID: $$Error$8,
         _1: loc,
@@ -75008,9 +75008,9 @@ function transl_with_constraint(env, id, row_path, orig_decl, sdecl) {
   }
   const man = match[1];
   const priv = sdecl.ptype_private === /* Private */ 0 ? /* Private */ 0 : (
-      arity_ok && Caml_obj.caml_notequal(orig_decl$1.type_kind, /* Type_abstract */ 0) ? orig_decl$1.type_private : sdecl.ptype_private
+      arity_ok && orig_decl$1.type_kind !== /* Type_abstract */ 0 ? orig_decl$1.type_private : sdecl.ptype_private
     );
-  if (arity_ok && Caml_obj.caml_notequal(orig_decl$1.type_kind, /* Type_abstract */ 0) && sdecl.ptype_private === /* Private */ 0) {
+  if (arity_ok && orig_decl$1.type_kind !== /* Type_abstract */ 0 && sdecl.ptype_private === /* Private */ 0) {
     prerr_warning(sdecl.ptype_loc, {
       TAG: /* Deprecated */ 0,
       _0: "spurious use of private"
@@ -77658,7 +77658,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
   };
   if ($$final) {
     Stdlib__List.iter((function (param) {
-      const k = Caml_obj.caml_equal(field_kind_repr(param[1]), /* Fpresent */ 0) ? /* Public */ 1 : /* Private */ 0;
+      const k = field_kind_repr(param[1]) === /* Fpresent */ 0 ? /* Public */ 1 : /* Private */ 0;
       try {
         return unify$2(val_env$1, param[2], filter_method(val_env$1, param[0], k, self_type));
       }
@@ -78268,7 +78268,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
   };
   const methods = get_methods(self_type);
   const priv_meths = Stdlib__List.filter((function (param) {
-    return Caml_obj.caml_notequal(field_kind_repr(param[1]), /* Fpresent */ 0);
+    return field_kind_repr(param[1]) !== /* Fpresent */ 0;
   }), methods);
   if ($$final) {
     close_object(self_type);
@@ -78288,7 +78288,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
         return l;
       }
     }), sign_csig_vars, /* [] */ 0);
-    if (Caml_obj.caml_notequal(mets, /* [] */ 0) || Caml_obj.caml_notequal(vals, /* [] */ 0)) {
+    if (mets !== /* [] */ 0 || vals !== /* [] */ 0) {
       throw new Caml_js_exceptions.MelangeError($$Error$9, {
           MEL_EXN_ID: $$Error$9,
           _1: loc,
@@ -78365,7 +78365,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
     return param[0];
   }), meths.contents);
   const pub_meths$p = Stdlib__List.filter((function (param) {
-    return Caml_obj.caml_equal(field_kind_repr(param[1]), /* Fpresent */ 0);
+    return field_kind_repr(param[1]) === /* Fpresent */ 0;
   }), get_methods(public_self));
   const partial_arg = function (param) {
     return param[0];
@@ -78378,7 +78378,7 @@ function class_structure(cl_num, $$final, val_env, met_env, loc, param) {
   const added = Stdlib__List.filter((function (x) {
     return Stdlib__List.mem(x, l1);
   }), l2);
-  if (Caml_obj.caml_notequal(added, /* [] */ 0)) {
+  if (added !== /* [] */ 0) {
     prerr_warning(loc, {
       TAG: /* Implicit_public_methods */ 6,
       _0: added
@@ -78670,7 +78670,7 @@ function class_expr(cl_num, val_env, met_env, _scl) {
         });
       case /* Pcl_apply */ 3 :
         const sargs = cl_str._1;
-        if (Caml_obj.caml_equal(sargs, /* [] */ 0)) {
+        if (sargs === /* [] */ 0) {
           ill_formed_ast(scl.pcl_loc, "Function application with no argument.");
         }
         if (principal.contents) {
@@ -78735,7 +78735,7 @@ function class_expr(cl_num, val_env, met_env, _scl) {
                   case /* Cty_signature */ 1 :
                     break;
                   case /* Cty_arrow */ 2 :
-                    if (Caml_obj.caml_notequal(sargs, /* [] */ 0) || Caml_obj.caml_notequal(more_sargs, /* [] */ 0)) {
+                    if (sargs !== /* [] */ 0 || more_sargs !== /* [] */ 0) {
                       const ty0 = ty_fun0._1;
                       const name = label_name(l);
                       const optional = is_optional(l) ? /* Optional */ 1 : /* Required */ 0;
@@ -78888,7 +78888,7 @@ function class_expr(cl_num, val_env, met_env, _scl) {
                 }), ty_fun0, omitted)
               ];
             }
-            if (Caml_obj.caml_notequal(omitted, /* [] */ 0)) {
+            if (omitted !== /* [] */ 0) {
               const match$7 = match$6.hd;
               throw new Caml_js_exceptions.MelangeError($$Error$9, {
                   MEL_EXN_ID: $$Error$9,
@@ -79529,7 +79529,7 @@ function type_classes(define_class, approx, kind, env, cls) {
           return l;
         }
       }), sign.csig_vars, /* [] */ 0);
-      if (Caml_obj.caml_notequal(mets, /* [] */ 0) || Caml_obj.caml_notequal(vals, /* [] */ 0)) {
+      if (mets !== /* [] */ 0 || vals !== /* [] */ 0) {
         throw new Caml_js_exceptions.MelangeError($$Error$9, {
             MEL_EXN_ID: $$Error$9,
             _1: cl.pci_loc,
@@ -83704,7 +83704,7 @@ function check_recmodule_inclusion(env, bindings) {
 }
 
 function package_constraints(env, loc, mty, constrs) {
-  if (Caml_obj.caml_equal(constrs, /* [] */ 0)) {
+  if (constrs === /* [] */ 0) {
     return mty;
   }
   const sg = extract_sig(env, loc, mty);
@@ -83805,7 +83805,7 @@ function modtype_of_package(env, loc, p, nl, tl) {
     const mty = find_modtype(p, env).mtd_type;
     let exit = 0;
     if (mty !== undefined) {
-      if (Caml_obj.caml_notequal(nl, /* [] */ 0)) {
+      if (nl !== /* [] */ 0) {
         return package_constraints(env, loc, mty, Stdlib__List.combine(Stdlib__List.map(flatten, nl), tl));
       }
       exit = 1;
@@ -83813,7 +83813,7 @@ function modtype_of_package(env, loc, p, nl, tl) {
       exit = 1;
     }
     if (exit === 1) {
-      if (Caml_obj.caml_equal(nl, /* [] */ 0)) {
+      if (nl === /* [] */ 0) {
         return {
           TAG: /* Mty_ident */ 0,
           _0: p
@@ -83849,7 +83849,7 @@ function modtype_of_package(env, loc, p, nl, tl) {
 function package_subtype$1(env, p1, nl1, tl1, p2, nl2, tl2) {
   const mkmty = function (p, nl, tl) {
     const ntl = Stdlib__List.filter((function (param) {
-      return Caml_obj.caml_equal(free_variables$1(undefined, param[1]), /* [] */ 0);
+      return free_variables$1(undefined, param[1]) === /* [] */ 0;
     }), Stdlib__List.combine(nl, tl));
     const match = Stdlib__List.split(ntl);
     return modtype_of_package(env, none, p, match[0], match[1]);
@@ -83857,7 +83857,7 @@ function package_subtype$1(env, p1, nl1, tl1, p2, nl2, tl2) {
   const mty1 = mkmty(p1, nl1, tl1);
   const mty2 = mkmty(p2, nl2, tl2);
   try {
-    return Caml_obj.caml_equal(modtypes$1(env, mty1, mty2), /* Tcoerce_none */ 0);
+    return modtypes$1(env, mty1, mty2) === /* Tcoerce_none */ 0;
   }
   catch (raw_msg){
     const msg = Caml_js_exceptions.internalToOCamlException(raw_msg);
@@ -84219,7 +84219,7 @@ function type_module$1(aliasOpt, sttn, funct_body, anchor, env, smod) {
         case /* Tpackage */ 11 :
           const tl = match$4._2;
           if (Stdlib__List.exists((function (t) {
-              return Caml_obj.caml_notequal(free_variables$1(undefined, t), /* [] */ 0);
+              return free_variables$1(undefined, t) !== /* [] */ 0;
             }), tl)) {
             throw new Caml_js_exceptions.MelangeError($$Error$10, {
                 MEL_EXN_ID: $$Error$10,
@@ -85021,7 +85021,7 @@ function type_package$1(env, m, p, nl, tl) {
     });
   }), nl);
   end_def();
-  if (Caml_obj.caml_equal(nl, /* [] */ 0)) {
+  if (nl === /* [] */ 0) {
     return [
       wrap_constraint(env$1, modl, {
         TAG: /* Mty_ident */ 0,
