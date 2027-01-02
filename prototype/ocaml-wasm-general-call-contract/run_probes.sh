@@ -20,7 +20,10 @@ printf 'base=%s head=%s mcl=%s ocaml=%s dune=%s\n' "$base" "$head" "$pin" "$(oca
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/general-call-replay.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
 mkdir "$scratch/src"
-git archive "$head" | tar -x -C "$scratch/src"
+git archive --format=tar "$head" > "$scratch/source.tar"
+git archive --format=tar "$head" | cmp "$scratch/source.tar" -
+(cd "$scratch" && sha256sum source.tar)
+tar -xf "$scratch/source.tar" -C "$scratch/src"
 # All probe and compiler sources come from one revision, not from _build or
 # an untracked working-tree overlay.
 [[ -f $scratch/src/$model/dune && -f $scratch/src/$probe/dune ]]
@@ -40,7 +43,7 @@ for run in first second; do
   dest=$scratch/$run
   mkdir "$dest"
   "$bin/test_general_call_contract.exe" > "$dest/host.log" || { cat "$dest/host.log"; exit 1; }
-  grep -x 'checks=69 failures=0 host_model_only=true' "$dest/host.log"
+  grep -x 'checks=75 failures=0 host_model_only=true' "$dest/host.log"
   "$bin/wasm_probe.exe" "$dest/calls.wasm" > "$dest/emit.log"
   grep -x 'actual-core-wasm types=14 functions=36 exports=26 imports=0' "$dest/emit.log"
   for fixture in "${fixtures[@]}"; do
@@ -52,8 +55,24 @@ for run in first second; do
       grep -q '^OBSERVER_NOT_WASM' "$log"
     done
     cmp "$dest/$fixture.exe.log" "$dest/$fixture.bc.log"
+    log=$dest/$fixture.exe.log
+    case $fixture in
+      arity17) calls=1; changes=(swap-result) ;;
+      ordinary_calls) calls=5; changes=(swap-label_reverse) ;;
+      source_default)
+        calls=12
+        changes=(switch-optional_default switch-capture_default reverse-default-order
+                 present-to-absent pending-to-absent drop-forwarded-option
+                 swap-label_call replace-option-payload) ;;
+    esac
+    for phase in raw after-Tmc; do
+      [[ $(grep -c "^APPLICATION phase=$phase .* ordered=true$" "$log") == "$calls" ]]
+      for change in "${changes[@]}"; do
+        grep -Fxq "REJECTED_CHANGE phase=$phase mutation=$change" "$log"
+      done
+    done
     printf '%s: native == bytecode\n' "$fixture"
-    grep -E '^(IDENTITY phase=|FUNCTION .*id=arity17_|TYPED_OPTION |SOURCE_DEFAULT |CAPTURE |RECURSION |APPLICATION )' "$dest/$fixture.exe.log"
+    grep -E '^(IDENTITY phase=|FUNCTION .*id=arity17_|TYPED_OPTION |SOURCE_DEFAULT |CAPTURE |RECURSION |APPLICATION |PENDING |REJECTED_CHANGE )' "$log"
     # Compile with the ordinary native Melange driver, no observer or Wasm flags.
     # Keep the same relative filenames for both runs, remove previous outputs.
     cp "$probe/fixtures/$fixture.ml" .

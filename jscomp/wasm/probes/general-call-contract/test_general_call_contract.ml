@@ -20,6 +20,11 @@ let record name test =
 let check condition message = if not condition then fail message
 let reject = function Ok _ -> fail "expected checked refusal" | Error _ -> ()
 
+let reject_with expected = function
+  | Ok _ -> fail ("accepted instead of refusing: " ^ expected)
+  | Error actual when String.equal actual expected -> ()
+  | Error actual -> fail ("wrong refusal: " ^ actual ^ "; expected: " ^ expected)
+
 let owner =
   get
     (C.Owner.of_typed_unit ~compilation_unit:"General_contract_probe"
@@ -993,20 +998,28 @@ let continuations () =
         fresh ~name:"other-authority" seventeen
           [ C.Source.Arguments 4; C.Source.Arguments 13 ]
       in
+      let callbacks = ref 0 in
       let victim =
         fresh ~name:"source-authority" seventeen
           [ C.Source.Arguments 4; C.Source.Arguments 13 ]
           ~engine:
             (engine (fun execution ->
-                 match
-                   C.Runtime.enter_stage execution
-                     ~next_stage:(C.Runtime.authority other)
+                 incr callbacks;
+                 let enter next_stage =
+                   C.Runtime.enter_stage execution ~next_stage
                      ~engine:staged_sum
-                 with
-                 | Ok _ -> Error "wrong authority was accepted"
-                 | Error message -> Error message))
+                 in
+                 enter (C.Runtime.authority other)
+                 |> reject_with
+                      "continuation authority differs from its typed \
+                       declaration";
+                 enter
+                   (C.Runtime.authority (C.Runtime.execution_self execution))
+                 |> Result.map C.Runtime.callable_value))
       in
-      apply victim (ints 1 4) |> reject);
+      let next = apply victim (ints 1 4) |> get |> residual in
+      check (!callbacks = 1) "missing stage callback";
+      apply next (ints 5 17) |> get |> expect_int 153);
   record
     "same declaration stage and invocation token cannot replay another parent \
      continuation" (fun () ->
@@ -1386,33 +1399,332 @@ let declaration_boundaries () =
       let default =
         C.Source.default ~runtime_parameter:(identity 1002)
           ~source_binder:(identity 2) ~expression:(identity 9500)
-          ~capture_dependencies:[] ~parameter_dependencies:[]
+          ~capture_dependencies:[]
+          ~parameter_dependencies:[ identity 3 ]
+      in
+      let callbacks = ref 0 in
+      let engine =
+        {
+          sum with
+          activate_default =
+            (fun execution ->
+              incr callbacks;
+              (* Both inputs are actually bound; only the second is declared. *)
+              C.Runtime.default_binding execution (identity 1)
+              |> reject_with
+                   "identity is not a typed dependency of this default \
+                    expression";
+              C.Runtime.default_binding execution (identity 3));
+        }
+      in
+      let callable =
+        fresh ~engine ~name:"unlisted-default-dependency"
+          [ plain 1; plain 3; optional ~default ~name:"extra" 2 ]
+          [ C.Source.Arguments 3 ]
+      in
+      C.Staging.prepare callable
+        [
+          C.Staging.Positional (C.Runtime.int 8);
+          C.Staging.Positional (C.Runtime.int 5);
+          C.Staging.Optional ("extra", None);
+        ]
+      |> get |> C.Staging.apply |> get |> expect_int 18;
+      check (!callbacks = 1) "missing default callback")
+
+let sealed_omission use_default =
+  let default =
+    if not use_default then None
+    else
+      Some
+        (C.Source.default ~runtime_parameter:(identity 1002)
+           ~source_binder:(identity 2) ~expression:(identity 9500)
+           ~capture_dependencies:[]
+           ~parameter_dependencies:[ identity 1 ])
+  in
+  let calls = ref 0 and evaluations = ref 0 and saved = ref None in
+  let active = ref None in
+  let spent = "omission preparation has already been consumed" in
+  let engine =
+    {
+      C.Runtime.execute =
+        (fun execution ->
+          incr calls;
+          saved := Some execution;
+          C.Staging.apply (Option.get !active) |> reject_with spent;
+          match C.Vector.to_list (C.Runtime.execution_arguments execution) with
+          | [ Int 5; Optional_none ] when not use_default ->
+              Ok (C.Runtime.int 5)
+          | [ Int 5; Int 9 ] when use_default -> Ok (C.Runtime.int 14)
+          | _ -> Error "wrong omitted execution payload");
+      activate_default =
+        (fun execution ->
+          incr evaluations;
+          C.Runtime.default_binding execution (identity 1)
+          |> get |> expect_int 5;
+          Ok (C.Runtime.int 9));
+    }
+  in
+  let entry =
+    fresh ~engine ~name:"sealed-omission"
+      [ plain 1; optional ?default ~name:"x" 2 ]
+      [ C.Source.Arguments 2 ]
+  in
+  let registration =
+    get
+      (C.Emitter.register_code
+         (C.Runtime.authority entry)
+         ~code_identity:"sealed-omission")
+  in
+  let prepare callable =
+    get
+      (C.Staging.prepare callable
+         [
+           C.Staging.Positional (C.Runtime.int 5); C.Staging.Optional ("x", None);
+         ])
+  in
+  let packet prepared =
+    let p = get (C.Emitter.of_prepared registration prepared) in
+    get (C.Emitter.validate registration p);
+    p
+  in
+  let get_operand (p : C.Emitter.packet) =
+    match get (C.Vector.get p.arguments 1) with
+    | Bound op -> op
+    | Pending -> fail "unbound omission"
+  in
+  let first = prepare entry in
+  let p = packet first and copy = packet first in
+  check (get (C.Emitter.equal registration p copy)) "preview changed a seal";
+  let second = prepare entry in
+  let q = packet second in
+  check
+    ((not (C.Provenance.same_activation p.provenance q.provenance))
+    && (not (get (C.Emitter.equal registration p q)))
+    && get_operand p != get_operand q)
+    "separate omissions shared a frame or cell";
+  (* Even when the prefix is literally shared, an omission cell itself cannot
+     be borrowed from a second preparation. *)
+  let partial =
+    C.Staging.prepare entry [ C.Staging.Positional (C.Runtime.int 5) ]
+    |> get |> C.Staging.apply |> get |> residual
+  in
+  let with_shared_prefix () =
+    C.Staging.prepare partial [ C.Staging.Optional ("x", None) ]
+    |> get |> packet
+  in
+  let target = with_shared_prefix () and donor = with_shared_prefix () in
+  get (C.Emitter.validate_splice_for_test registration ~target ~donor ~index:0);
+  C.Emitter.validate_splice_for_test registration ~target ~donor ~index:1
+  |> reject_with "argument cells differ from their sealed activation";
+  if use_default then begin
+    let evaluation packet =
+      match C.Runtime.operand_origin (get_operand packet) with
+      | Default_activated value -> value
+      | _ -> fail "missing evaluation stamp"
+    in
+    check
+      (C.Runtime.same_default_evaluation (evaluation p) (evaluation copy)
+      && not (C.Runtime.same_default_evaluation (evaluation p) (evaluation q)))
+      "coalesced or lost evaluation stamps";
+    let splice donor =
+      C.Emitter.validate_splice_for_test registration ~target:p ~donor ~index:0
+    in
+    get (splice copy);
+    (* Same declaration, width, count and literal, different bound operand. *)
+    splice q
+    |> reject_with "default snapshot differs from its activation prefix"
+  end;
+  let completed =
+    "completed source stage cannot be replayed; use checked source reentry for \
+     recursion"
+  in
+  let run prepared =
+    let args = C.Staging.operands prepared in
+    C.Emitter.invoke registration (C.Staging.callable prepared) args
+    |> reject_with
+         "an omission or evaluated default must travel with its sealed \
+          preparation";
+    active := Some prepared;
+    C.Staging.apply prepared |> get
+    |> expect_int (if use_default then 14 else 5);
+    C.Staging.apply prepared |> reject_with spent;
+    C.Emitter.of_prepared registration prepared |> reject_with spent;
+    let execution = Option.get !saved in
+    let self = C.Runtime.execution_self execution in
+    check (C.Runtime.supplied_count self = 2) "did not retain saturated self";
+    C.Staging.prepare self [] |> reject_with completed;
+    C.Emitter.invoke registration self [] |> reject_with completed;
+    C.Emitter.forge_same_owner registration ~callable:self ~arguments:[]
+    |> reject_with completed;
+    apply self [] |> reject_with completed;
+    execution
+  in
+  let previous = run first in
+  get (C.Emitter.validate registration p);
+  let current = run second in
+  check
+    ((C.Runtime.argument_root (C.Runtime.execution_self previous)).root_frame
+   != (C.Runtime.argument_root (C.Runtime.execution_self current)).root_frame)
+    "completed frames were reused";
+  let reentry = get (C.Runtime.reenter_source current) in
+  ignore (run (prepare reentry));
+  check
+    (!calls = 3 && !evaluations = if use_default then 5 else 0)
+    "previews or rejected replays executed a callback"
+
+let regressions () =
+  record "checked absence reserves one frame and cannot be resealed" (fun () ->
+      sealed_omission false);
+  record
+    "evaluated defaults reserve one frame and reject foreign prefix snapshots"
+    (fun () -> sealed_omission true);
+  record "zero-width completed frames are not entries even at zero occupancy"
+    (fun () ->
+      let check_stage parameters stage args =
+        let saved = ref None in
+        let engine =
+          engine (fun execution ->
+              saved := Some execution;
+              Ok (C.Runtime.int 17))
+        in
+        let entry = fresh ~name:"zero-replay" ~engine parameters [ stage ] in
+        let reg =
+          get
+            (C.Emitter.register_code
+               (C.Runtime.authority entry)
+               ~code_identity:"zero")
+        in
+        get (C.Emitter.invoke reg entry []) |> C.Emitter.validate reg |> get;
+        apply entry args |> get |> expect_int 17;
+        let execution = Option.get !saved in
+        let self = C.Runtime.execution_self execution in
+        let completed =
+          "completed source stage cannot be replayed; use checked source \
+           reentry for recursion"
+        in
+        C.Staging.prepare self [] |> reject_with completed;
+        C.Emitter.invoke reg self [] |> reject_with completed;
+        apply self args |> reject_with completed;
+        apply (get (C.Runtime.reenter_source execution)) args
+        |> get |> expect_int 17
+      in
+      check_stage
+        [ C.Source.unit_parameter () ]
+        C.Source.Unit_activation [ C.Runtime.unit ];
+      check_stage [] C.Source.Administrative_zero []);
+  record "failed omission bodies also consume their preparation" (fun () ->
+      let calls = ref 0 in
+      let entry =
+        fresh
+          ~engine:
+            (engine (fun _ ->
+                 incr calls;
+                 Error "body failed"))
+          ~name:"failed-body"
+          [ optional ~name:"x" 2 ]
+          [ C.Source.Arguments 1 ]
+      in
+      let prepared =
+        get (C.Staging.prepare entry [ C.Staging.Optional ("x", None) ])
+      in
+      C.Staging.apply prepared |> reject_with "body failed";
+      C.Staging.apply prepared
+      |> reject_with "omission preparation has already been consumed";
+      check (!calls = 1) "failed body executed twice");
+  record "same frame and extent cannot substitute a sibling partial's storage"
+    (fun () ->
+      let entry =
+        fresh ~name:"storage" [ plain 1; plain 2 ] [ C.Source.Arguments 2 ]
+      in
+      let branch () = apply entry [ C.Runtime.int 7 ] |> get |> residual in
+      let left = branch () and right = branch () in
+      let a = C.Runtime.argument_root left
+      and b = C.Runtime.argument_root right in
+      check
+        (a.root_frame == b.root_frame
+        && a.root_count = b.root_count
+        && a.root_capacity = b.root_capacity
+        && a.root_values != b.root_values)
+        "test must isolate storage identity";
+      get (C.Runtime.check_argument_root left a);
+      get (C.Runtime.check_argument_root right b);
+      C.Runtime.check_argument_root right a
+      |> reject_with "root does not belong to this exact stage of the callable");
+  record
+    "Some projection routes survive equality but not execution or default reads"
+    (fun () ->
+      let default =
+        C.Source.default ~runtime_parameter:(identity 1003)
+          ~source_binder:(identity 3) ~expression:(identity 9500)
+          ~capture_dependencies:[]
+          ~parameter_dependencies:[ identity 1 ]
+      in
+      let read_some = function
+        | C.Runtime.Optional_some x -> integer x
+        | _ -> fail "lost Some"
       in
       let engine =
         {
           C.Runtime.execute =
             (fun execution ->
-              Ok
-                (C.Runtime.int
-                   (sum_values
-                      (C.Vector.to_list
-                         (C.Runtime.execution_arguments execution)))));
+              match
+                C.Vector.to_list (C.Runtime.execution_arguments execution)
+              with
+              | [ value; extra; prior ] ->
+                  let number = read_some value in
+                  expect_int number prior;
+                  Ok (C.Runtime.int (number + integer extra))
+              | _ -> fail "wrong optional shape");
           activate_default =
             (fun execution ->
-              match C.Runtime.default_binding execution (identity 1) with
-              | Ok _ -> Error "an undeclared default dependency was accepted"
-              | Error message -> Error message);
+              let value =
+                get (C.Runtime.default_binding execution (identity 1))
+              in
+              Ok (C.Runtime.int (read_some value)));
         }
       in
-      let callable =
-        fresh ~engine ~name:"unlisted-default-dependency"
-          [ optional ~default ~name:"extra" 2 ]
-          [ C.Source.Arguments 1 ]
+      let entry =
+        fresh ~engine ~name:"some-route"
+          [
+            optional ~name:"x" 1; plain 2; optional ~default ~name:"previous" 3;
+          ]
+          [ C.Source.Arguments 3 ]
       in
-      C.Staging.prepare callable [ C.Staging.Optional ("extra", None) ]
-      |> reject)
-
-let regressions () =
+      let registration =
+        get
+          (C.Emitter.register_code
+             (C.Runtime.authority entry)
+             ~code_identity:"route")
+      in
+      let run value =
+        let arguments =
+          [
+            C.Staging.Optional ("x", Some value);
+            C.Staging.Positional (C.Runtime.int 2);
+          ]
+        in
+        let prepared =
+          get
+            (C.Staging.prepare entry
+               (arguments
+               @ [ C.Staging.Optional ("previous", Some (C.Runtime.int 10)) ]))
+        in
+        let packet = get (C.Emitter.of_prepared registration prepared) in
+        get (C.Emitter.validate registration packet);
+        C.Staging.apply prepared |> get |> expect_int 12;
+        C.Staging.prepare entry
+          (arguments @ [ C.Staging.Optional ("previous", None) ])
+        |> get |> C.Staging.apply |> get |> expect_int 12;
+        packet
+      in
+      let literal = C.Runtime.int 10 in
+      let project n = run (C.Runtime.sub_path n literal) in
+      let route = project 1 in
+      check
+        (get (C.Emitter.equal registration route (project 1))
+        && (not (get (C.Emitter.equal registration route (project 2))))
+        && not (get (C.Emitter.equal registration route (run literal))))
+        "optional projection provenance lost");
   record "same source direct and 16+1 calls preserve all 17 operand identities"
     (fun () ->
       let ordered =

@@ -484,6 +484,7 @@ module Runtime = struct
     engine : engine;
     invocation_token : unit ref;
     frame : unit ref;
+    completed : bool;
     execution_ancestry : execution_link option;
   }
 
@@ -568,15 +569,18 @@ module Runtime = struct
     if field < 0 then invalid_arg "immutable tuple field cannot be negative";
     Sub_path (field, value)
 
+  (* Only the execution view is unwrapped. In particular, keep [Some] and
+     nested options, but do not expose a projection route as their payload. *)
   let rec erase_projection = function
     | Sub_path (_, value) -> erase_projection value
+    | Optional_some value -> Optional_some (erase_projection value)
     | value -> value
 
   let callable_value callable = Callable_value callable
   let cell identity contents = { cell_identity = identity; contents }
   let cell_value cell = Cell_value cell
   let cell_identity cell = cell.cell_identity
-  let read_cell (cell : cell) = cell.contents
+  let read_cell (cell : cell) = erase_projection cell.contents
   let write_cell (cell : cell) value = cell.contents <- value
   let immutable_capture identity contents = Immutable { identity; contents }
   let mutable_capture cell = Mutable cell
@@ -586,7 +590,7 @@ module Runtime = struct
     | Mutable cell -> cell.cell_identity
 
   let capture_value = function
-    | Immutable { contents; _ } -> contents
+    | Immutable { contents; _ } -> erase_projection contents
     | Mutable cell -> Cell_value cell
 
   let as_int = function
@@ -652,6 +656,7 @@ module Runtime = struct
               engine = callable.engine;
               invocation_token = ref ();
               frame = ref ();
+              completed = false;
               execution_ancestry = None;
             }
 
@@ -704,6 +709,7 @@ module Runtime = struct
               argument_history;
               engine;
               frame = ref ();
+              completed = false;
               execution_ancestry = Some { completed_stage_callable = callable };
             }
       | Error message, _ -> Error message
@@ -800,8 +806,9 @@ module Runtime = struct
         with
         | Some specification -> (
             match (specification.Source.mutability, capture) with
-            | Immutable_capture, Immutable { contents; _ } -> Ok contents
-            | Mutable_capture, Mutable cell -> Ok cell.contents
+            | Immutable_capture, Immutable { contents; _ } ->
+                Ok (erase_projection contents)
+            | Mutable_capture, Mutable cell -> Ok (read_cell cell)
             | Immutable_capture, Mutable _ ->
                 Error "immutable capture was paired with mutable storage"
             | Mutable_capture, Immutable _ ->
@@ -880,6 +887,7 @@ module Runtime = struct
                 engine;
                 invocation_token = ref ();
                 frame = ref ();
+                completed = false;
                 execution_ancestry = None;
               })
 
@@ -975,8 +983,19 @@ module Runtime = struct
       (fun count -> function Bound _ -> count + 1 | Pending -> count)
       0 (Vector.to_list pending)
 
+  (* [execution_self] is evidence of a completed stage, never a new entry.
+     Occupancy alone cannot make this distinction for a unit or zero stage. *)
+  let check_open callable =
+    if callable.completed then
+      Error
+        "completed source stage cannot be replayed; use checked source reentry \
+         for recursion"
+    else Ok ()
+
   let preview callable operands =
-    match merge callable operands with
+    match
+      Result.bind (check_open callable) (fun () -> merge callable operands)
+    with
     | Error _ as error -> error
     | Ok pending ->
         let supplied = count_bound pending in
@@ -990,21 +1009,11 @@ module Runtime = struct
               | Source.Arguments _ -> Complete_activation )
         else Ok (pending, Partial_activation { supplied; capacity })
 
-  let activation callable operands =
-    match preview callable operands with
-    | Error _ as error -> error
-    | Ok (_, activation) -> Ok activation
-
   let next_stage callable pending =
     { callable with pending; supplied = count_bound pending }
 
   let rec apply callable operands =
     match current_stage callable with
-    | Source.Arguments width
-      when width > 0 && callable.supplied = width && operands = [] ->
-        Error
-          "completed ordinary source stage cannot be replayed; use checked \
-           source reentry for recursion"
     | Source.Unit_activation ->
         Error
           "source unit activation requires Runtime.apply_positional with an \
@@ -1019,7 +1028,10 @@ module Runtime = struct
 
   and activate callable =
     (* Even unit/administrative calls need a fresh completed parent per execution. *)
-    let callable = { callable with frame = ref () } in
+    execute_frame { callable with frame = ref () }
+
+  and execute_frame callable =
+    let callable = { callable with completed = true } in
     let stage = current_stage callable in
     let values =
       match stage with
@@ -1096,6 +1108,8 @@ module Runtime = struct
             Error
               "returned callable does not advance exactly one typed source \
                stage"
+          else if next.completed then
+            Error "returned continuation already executed"
           else if next.supplied <> 0 || count_bound next.pending <> 0 then
             Error
               "returned continuation already contains unobserved source \
@@ -1118,6 +1132,8 @@ module Runtime = struct
         Error "overapplication to a value without checked call authority"
 
   and apply_positional callable values =
+    let ( let* ) = Result.bind in
+    let* () = check_open callable in
     match current_stage callable with
     | Source.Administrative_zero -> (
         match activate callable with
@@ -1147,6 +1163,8 @@ module Runtime = struct
             | Ok result -> apply_result result extra))
 
   and positional_operands callable values =
+    let ( let* ) = Result.bind in
+    let* () = check_open callable in
     let parameters =
       get (Source.stage_parameters callable.authority callable.stage_index)
     in
@@ -1223,6 +1241,9 @@ module Runtime = struct
 
   let default_value value = value.activated_value
   let default_description value = value.activated_default
+
+  let same_default_evaluation left right =
+    left.activated_stamp == right.activated_stamp
 
   let default_binding execution identity =
     let description = execution.default_description in
@@ -1307,8 +1328,13 @@ module Staging = struct
     | Labelled of string * Runtime.value
     | Optional of string * Runtime.value option
 
+  (* Absence is resolved at saturation, never in a partial. Reserve a single
+     completed frame for these cells: inspection is pure, execution one-shot. *)
+  type seal = { completed : Runtime.callable; used : bool Atomic.t }
+
   type t = {
     callable : Runtime.callable;
+    seal : seal option;
     operands : Runtime.operand list;
     pending : Runtime.slot Vector.t;
     activation : Runtime.activation;
@@ -1323,6 +1349,7 @@ module Staging = struct
     match result with Ok value -> next value | Error _ as error -> error
 
   let prepare callable arguments =
+    let* () = Runtime.check_open callable in
     match Runtime.current_stage callable with
     | Source.Unit_activation | Source.Administrative_zero ->
         Error
@@ -1520,12 +1547,38 @@ module Staging = struct
                   | _ -> next ())
           in
           let* () = activate 0 parameters in
-          let pending = Vector.of_list (Array.to_list slots) in
           let operands = List.rev !fresh in
-          let* activation = Runtime.activation callable operands in
-          Ok { callable; operands; pending; activation }
+          let* pending, activation = Runtime.preview callable operands in
+          let* seal =
+            match (omitted, activation) with
+            | [], _ -> Ok None
+            | _ :: _, Runtime.Complete_activation ->
+                let completed = Runtime.next_stage callable pending in
+                Ok
+                  (Some
+                     {
+                       completed = { completed with frame = ref () };
+                       used = Atomic.make false;
+                     })
+            | _ -> Error "an omission must complete its ordinary stage"
+          in
+          Ok { callable; seal; operands; pending; activation }
 
-  let apply prepared = Runtime.apply prepared.callable prepared.operands
+  let consumed = Error "omission preparation has already been consumed"
+
+  let packet_frame prepared =
+    match prepared.seal with
+    | None -> Ok prepared.callable
+    | Some seal -> if Atomic.get seal.used then consumed else Ok seal.completed
+
+  let apply prepared =
+    match prepared.seal with
+    | None -> Runtime.apply prepared.callable prepared.operands
+    | Some seal ->
+        (* Claim before entering user code, also on failure or reentrancy. *)
+        if Atomic.compare_and_set seal.used false true then
+          Runtime.execute_frame seal.completed
+        else consumed
 end
 
 module Provenance = struct
@@ -1684,7 +1737,7 @@ module Provenance = struct
     | Runtime.Default_activated left, Runtime.Default_activated right ->
         (* The stamp denotes one immutable evaluation with its entire snapshot.
            Traversing every earlier snapshot recursively would be exponential. *)
-        left.Runtime.activated_stamp == right.Runtime.activated_stamp
+        Runtime.same_default_evaluation left right
         && literal_equal left.Runtime.activated_value
              right.Runtime.activated_value
     | Runtime.Default_activated _, _ | _, Runtime.Default_activated _ -> false
@@ -1859,10 +1912,9 @@ module Emitter = struct
           make registration callable arguments activation
 
   let of_prepared registration prepared =
-    make registration
-      (Staging.callable prepared)
-      (Staging.pending prepared)
-      (Staging.activation prepared)
+    Result.bind (Staging.packet_frame prepared) (fun frame ->
+        make registration frame (Staging.pending prepared)
+          (Staging.activation prepared))
 
   let validate_slots authority ~actual_roots ~captures index arguments
       ~completed =
@@ -2005,6 +2057,11 @@ module Emitter = struct
                     packet.arguments ~completed:false
                 with
                 | Error _ as error -> error
+                | Ok ()
+                  when not
+                         (Array.for_all2 ( == ) packet.arguments
+                            packet.provenance.arguments) ->
+                    Error "argument cells differ from their sealed activation"
                 | Ok () -> (
                     match
                       Runtime.validate_captures authority packet.captures
@@ -2046,6 +2103,13 @@ module Emitter = struct
     match (validate registration left, validate registration right) with
     | (Error _ as error), _ | _, (Error _ as error) -> error
     | Ok (), Ok () -> Ok (Provenance.equal left.provenance right.provenance)
+
+  (* Exercise the real validator against a damaged snapshot without exporting
+     a packet constructor or letting a substituted packet escape. *)
+  let validate_splice_for_test registration ~target ~donor ~index =
+    Result.bind (Vector.get donor.arguments index) (fun slot ->
+        Result.bind (Vector.replace target.arguments index slot)
+          (fun arguments -> validate registration { target with arguments }))
 
   let forge_same_owner registration ~callable ~arguments =
     match invoke registration callable arguments with

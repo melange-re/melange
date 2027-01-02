@@ -300,6 +300,8 @@ module Runtime : sig
       applies the next stage, its own [enter_stage] can advance again. *)
   val default_value : default_value -> value
   val default_description : default_value -> Source.default
+  val same_default_evaluation : default_value -> default_value -> bool
+  (* Evaluation identity only. Not authority to reuse a packet. *)
 
   val default_binding :
     default_execution -> Identity.t -> (value, string) result
@@ -323,7 +325,12 @@ module Staging : sig
      At saturation, defaults execute in declaration order during preparation,
      not when validating or applying the prepared call. Without a default the
      body receives [Optional_none] or [Optional_some payload]. With a default
-     it receives the evaluated default or the explicit payload. *)
+     it receives the evaluated default or the explicit payload. A preparation
+     containing omissions reserves one execution frame. Claiming it with
+     [apply] consumes it before entering the body, including on error. Prepare
+     again from the open entry to call again. Completed frames cannot
+     be prepared, previewed or replayed. Projection routes are retained on
+     operands, not in execution values, including inside [Optional_some]. *)
   val callable : t -> Runtime.callable
   val operands : t -> Runtime.operand list
   val pending : t -> Runtime.slot Vector.t
@@ -385,6 +392,10 @@ module Emitter : sig
     (packet, string) result
 
   val of_prepared : registration -> Staging.t -> (packet, string) result
+
+  (* Repeated previews of an unconsumed omission preparation describe the
+     same reserved frame. Consumption precludes new packets, but does not
+     invalidate immutable packets already produced. *)
   val code_identity : packet -> string
   val validate : registration -> packet -> (unit, string) result
   val equal : registration -> packet -> packet -> (bool, string) result
@@ -394,6 +405,15 @@ module Emitter : sig
      mutable capture cells and default evaluation identities. Opaque values,
      functions and cells used as literal operands return false even for the
      same packet. This is not an import checker. *)
+
+  val validate_splice_for_test :
+    registration ->
+    target:packet ->
+    donor:packet ->
+    index:int ->
+    (unit, string) result
+  (* Adversarial probe: run the validator on a slot substitution. Returns
+     only the verdict, never a modified packet or an unsealed operand. *)
 
   val forge_same_owner :
     registration ->
